@@ -208,7 +208,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
   - `conda-installation.yaml` / `conda-installation-not-in-path.yaml`: Verify Windows conda environment setup from `examples/Jupyter_Notebook/`.
   - `citation.yml`: Validates `CITATION.cff` with `cffconvert`.
   - `codeql-analysis.yml`: GitHub CodeQL analysis for Python.
-- **Read the Docs (`.readthedocs.yaml`):** Ubuntu with latest Python; installs `.[dev]` and builds `docs/conf.py`. When `IS_RTD` is set, `docs/conf.py` downloads all three prepared databases and installs Chrome via `plotly_get_chrome -y` for Kaleido.
+- **Read the Docs (`.readthedocs.yaml`):** Ubuntu with latest Python; installs `.[dev]` and builds `docs/conf.py`. Google Chrome (required by kaleido for static image export) is installed from the official .deb in the `post_install` build job. When `IS_RTD` is set, `docs/conf.py` downloads all three prepared databases.
 - **Publishing a release:**
   1. Manually bump `__version__` in `conflowgen/metadata.py` and `version` in `CITATION.cff`.
   2. Clean previous artifacts, build sdist/wheel, and validate with `prepare_publish.bat` (or `python -m build` and `python -m twine check dist/*`).
