@@ -151,7 +151,7 @@ class ExportContainerFlowService:
 
     @classmethod
     def _convert_table_to_pandas_dataframe(
-        cls, model: Type[BaseModel] | ModelSelect, resolved_column: str | None = None
+        cls, model: type[BaseModel] | ModelSelect, resolved_column: str | None = None
     ) -> pd.DataFrame:
 
         if resolved_column is not None:
@@ -166,14 +166,14 @@ class ExportContainerFlowService:
             model = model.model
 
         foreign_keys_to_resolve = {}
-        if model in cls.foreign_keys_to_resolve.keys():
+        if model in cls.foreign_keys_to_resolve:
             foreign_keys_to_resolve = cls.foreign_keys_to_resolve[model]
 
         # resolve some foreign keys
         for i, row in enumerate(data):
             for column, value in list(row.items()):
                 if (
-                    column not in foreign_keys_to_resolve.keys()
+                    column not in foreign_keys_to_resolve
                 ):  # This is not a foreign key to resolve
                     continue
                 if (
@@ -193,7 +193,7 @@ class ExportContainerFlowService:
                 )
                 nested_values = nested_df.iloc[0]
                 for nested_column in nested_df.columns:
-                    assert nested_column not in row.keys(), (
+                    assert nested_column not in row, (
                         "Do not accidentally overwrite a column by a nested column"
                     )
                     data[i][nested_column] = nested_values[nested_column]
@@ -257,7 +257,7 @@ class ExportContainerFlowService:
         return df_table
 
     @classmethod
-    def _convert_sql_database_to_pandas_dataframe(cls) -> Dict[str, pd.DataFrame]:
+    def _convert_sql_database_to_pandas_dataframe(cls) -> dict[str, pd.DataFrame]:
 
         df_container = cls._convert_table_to_pandas_dataframe(Container)
         result = {
@@ -288,10 +288,10 @@ class ExportContainerFlowService:
     def _get_metadata_of_model(
         cls,
         model: type[peewee.Model],
-        metadata: Optional[dict] = None,
+        metadata: dict | None = None,
         single: bool = False,
         resolve: bool = True,
-    ) -> Dict:
+    ) -> dict:
         if metadata is None:
             metadata = {}
         for field in model._meta.sorted_fields:  # pylint: disable=protected-access
@@ -301,7 +301,7 @@ class ExportContainerFlowService:
                 continue
 
             if (
-                model in cls.columns_to_drop.keys()
+                model in cls.columns_to_drop
             ):  # if model has columns to drop in the first place...
                 if (
                     field.name in cls.columns_to_drop[model]
@@ -310,10 +310,10 @@ class ExportContainerFlowService:
 
             field_name = field.name
             if (
-                model in cls.columns_to_rename.keys()
+                model in cls.columns_to_rename
             ):  # if model has columns to rename in the first place...
                 if (
-                    field_name in cls.columns_to_rename[model].keys()
+                    field_name in cls.columns_to_rename[model]
                 ):  # ...and the column name is to be renamed...
                     field_name = cls.columns_to_rename[model][
                         field.name
@@ -334,7 +334,7 @@ class ExportContainerFlowService:
         return metadata
 
     @classmethod
-    def _get_metadata(cls) -> Dict[str, dict]:
+    def _get_metadata(cls) -> dict[str, dict]:
         metadata = {
             "general": cls._get_metadata_of_model(
                 ContainerFlowGenerationProperties, single=True
@@ -353,7 +353,7 @@ class ExportContainerFlowService:
     def export(
         self,
         folder_name: str,
-        path_to_export_folder: Optional[str],
+        path_to_export_folder: str | None,
         file_format: ExportFileFormat,
         overwrite: bool,
     ) -> str:

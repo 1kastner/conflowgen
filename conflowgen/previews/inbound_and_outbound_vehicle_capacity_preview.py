@@ -61,7 +61,7 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
 
     @DataSummariesCache.cache_result
     def _get_truck_capacity_for_export_containers(
-        self, inbound_capacity_of_vehicles: Dict[ModeOfTransport, float]
+        self, inbound_capacity_of_vehicles: dict[ModeOfTransport, float]
     ) -> float:
         """
         Get the capacity in TEU which is transported by truck. Currently, during the generation process each import
@@ -76,8 +76,8 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         validate_distribution_with_one_dependent_variable(

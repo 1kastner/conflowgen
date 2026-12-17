@@ -49,7 +49,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
         Returns:
             The report in human-readable text format
         """
-        plain_table, vehicle_types = self._get_analysis(kwargs)
+        plain_table, _vehicle_types = self._get_analysis(kwargs)
 
         if len(plain_table) > 0:
             df = self._get_dataframe_from_plain_table(plain_table)
@@ -85,7 +85,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
         plain_table = []
 
         for mode_of_transport in vehicle_types:
-            for vehicle_identifier in container_flow[mode_of_transport].keys():
+            for vehicle_identifier in container_flow[mode_of_transport]:
                 for flow_direction in container_flow[mode_of_transport][
                     vehicle_identifier
                 ]:

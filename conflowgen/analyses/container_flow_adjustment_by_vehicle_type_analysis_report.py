@@ -99,7 +99,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
 
         vehicle_types = [
             str(vehicle_type).replace("_", " ")
-            for vehicle_type in initial_to_adjusted_outbound_flow_in_teu.keys()
+            for vehicle_type in initial_to_adjusted_outbound_flow_in_teu
         ]
         source_ids = list(range(len(vehicle_types)))
         target_ids = list(range(len(vehicle_types), 2 * len(vehicle_types)))
@@ -110,10 +110,10 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
             initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][
                 vehicle_type_adjusted
             ]
-            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu.keys()
+            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu
             for vehicle_type_adjusted in initial_to_adjusted_outbound_flow_in_teu[
                 vehicle_type_initial
-            ].keys()
+            ]
         ]
 
         if sum(value) == 0:
@@ -134,15 +134,12 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
             )
             + " "
             + unit
-            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu.keys()
+            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu
         ]
         to_adjusted_flow = [
             0 for _ in range(len(initial_to_adjusted_outbound_flow_in_teu.keys()))
         ]
-        for (
-            vehicle_type_initial,
-            capacity,
-        ) in initial_to_adjusted_outbound_flow_in_teu.items():
+        for capacity in initial_to_adjusted_outbound_flow_in_teu.values():
             for i, vehicle_type_adjusted in enumerate(
                 capacity
             ):

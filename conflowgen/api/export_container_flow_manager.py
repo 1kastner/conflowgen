@@ -21,8 +21,8 @@ class ExportContainerFlowManager:
     def export(
         self,
         folder_name: str,
-        path_to_export_folder: typing.Optional[str] = None,
-        file_format: typing.Optional[ExportFileFormat] = None,
+        path_to_export_folder: str | None = None,
+        file_format: ExportFileFormat | None = None,
         overwrite: bool = False,
     ) -> str:
         """

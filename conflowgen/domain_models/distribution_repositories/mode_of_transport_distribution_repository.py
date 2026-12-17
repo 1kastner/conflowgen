@@ -25,7 +25,7 @@ class ModeOfTransportDistributionRepository:
         return fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[ModeOfTransport, Dict[ModeOfTransport, float]]:
+    def get_distribution(cls) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
         """Loads a distribution for which all fractions are normalized to sum up to 1 for each mode of transportation."""
         fractions = {
             mode_of_transport_i: {
@@ -50,7 +50,7 @@ class ModeOfTransportDistributionRepository:
 
     @staticmethod
     def set_mode_of_transport_distributions(
-        distributions: Dict[ModeOfTransport, Dict[ModeOfTransport, float]],
+        distributions: dict[ModeOfTransport, dict[ModeOfTransport, float]],
     ) -> None:
         validate_distribution_with_one_dependent_variable(
             distributions, ModeOfTransport, ModeOfTransport, values_are_frequencies=True

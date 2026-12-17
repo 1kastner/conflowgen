@@ -20,7 +20,7 @@ class StorageRequirementDistributionManager(AbstractDistributionManager):
 
     def get_storage_requirement_distribution(
         self,
-    ) -> typing.Dict[ContainerLength, typing.Dict[StorageRequirement, float]]:
+    ) -> dict[ContainerLength, dict[StorageRequirement, float]]:
         """
         Returns:
             The distribution of storage requirements based on the length of the container.
@@ -29,8 +29,8 @@ class StorageRequirementDistributionManager(AbstractDistributionManager):
 
     def set_storage_requirement_distribution(
         self,
-        storage_requirements: typing.Dict[
-            ContainerLength, typing.Dict[StorageRequirement, float]
+        storage_requirements: dict[
+            ContainerLength, dict[StorageRequirement, float]
         ],
     ) -> None:
         """

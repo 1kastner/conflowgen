@@ -112,7 +112,7 @@ class AbstractReport(abc.ABC):
 
     @staticmethod
     def _get_enum_or_enum_set_representation(
-        enum_or_enum_set: typing.Any, enum_type: typing.Type[enum.Enum]
+        enum_or_enum_set: typing.Any, enum_type: type[enum.Enum]
     ) -> str:
         if enum_or_enum_set is None or enum_or_enum_set == "all":
             return "all"

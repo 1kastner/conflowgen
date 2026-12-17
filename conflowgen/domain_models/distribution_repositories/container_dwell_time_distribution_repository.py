@@ -23,7 +23,7 @@ class ContainerDwellTimeDistributionRepository:
         delivered_by: ModeOfTransport,
         picked_up_by: ModeOfTransport,
         storage_requirement: StorageRequirement,
-    ) -> Type[ContinuousDistribution]:
+    ) -> type[ContinuousDistribution]:
         """Loads the distribution for the given transport direction and container type."""
 
         entry: ContainerDwellTimeDistribution = ContainerDwellTimeDistribution.get(
@@ -35,7 +35,7 @@ class ContainerDwellTimeDistributionRepository:
             )
         )
 
-        distribution_class: Type[ContinuousDistribution] | None = (
+        distribution_class: type[ContinuousDistribution] | None = (
             ContinuousDistribution.distribution_types.get(entry.distribution_name, None)
         )
         if distribution_class is None:
@@ -47,9 +47,9 @@ class ContainerDwellTimeDistributionRepository:
     @classmethod
     def get_distributions(
         cls,
-    ) -> Dict[
+    ) -> dict[
         ModeOfTransport,
-        Dict[ModeOfTransport, Dict[StorageRequirement, ContinuousDistribution]],
+        dict[ModeOfTransport, dict[StorageRequirement, ContinuousDistribution]],
     ]:
         distributions = {
             mode_of_transport_i: {
@@ -67,11 +67,11 @@ class ContainerDwellTimeDistributionRepository:
 
     @staticmethod
     def set_distributions(
-        distributions: Dict[
+        distributions: dict[
             ModeOfTransport,
-            Dict[
+            dict[
                 ModeOfTransport,
-                Dict[StorageRequirement, Dict[str, Any] | ContinuousDistribution],
+                dict[StorageRequirement, dict[str, Any] | ContinuousDistribution],
             ],
         ],
     ) -> None:

@@ -53,8 +53,8 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         validate_distribution_with_one_dependent_variable(
@@ -105,7 +105,7 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
     @DataSummariesCache.cache_result
     def get_weekly_truck_arrivals(
         self, inbound: bool = True, outbound: bool = True
-    ) -> typing.Dict[int, int]:
+    ) -> dict[int, int]:
 
         assert inbound or outbound, "At least one of inbound or outbound must be True"
 
@@ -119,12 +119,8 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
         for time, probability in truck_arrival_probability_distribution.items():
             truck_arrival_integer_distribution[time] = 0
             if inbound:
-                truck_arrival_integer_distribution[time] += int(
-                    round(probability * weekly_trucks.inbound)
-                )
+                truck_arrival_integer_distribution[time] += round(probability * weekly_trucks.inbound)
             if outbound:
-                truck_arrival_integer_distribution[time] += int(
-                    round(probability * weekly_trucks.outbound)
-                )
+                truck_arrival_integer_distribution[time] += round(probability * weekly_trucks.outbound)
 
         return truck_arrival_integer_distribution

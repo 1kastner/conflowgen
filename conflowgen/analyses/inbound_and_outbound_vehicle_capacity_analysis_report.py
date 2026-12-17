@@ -114,10 +114,10 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
 
     def _get_container_volumes_in_teu(
         self, kwargs
-    ) -> typing.Tuple[
-        typing.Dict[ModeOfTransport, float],
-        typing.Dict[ModeOfTransport, float],
-        typing.Dict[ModeOfTransport, float],
+    ) -> tuple[
+        dict[ModeOfTransport, float],
+        dict[ModeOfTransport, float],
+        dict[ModeOfTransport, float],
     ]:
 
         assert self.transportation_buffer is not None

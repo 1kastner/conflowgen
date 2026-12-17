@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import typing
@@ -20,11 +22,11 @@ class VehicleCapacityManager:
 
     def __init__(self):
         self.vehicle_container_volume_calculator = VehicleContainerVolumeCalculator()
-        self.occupied_capacity_for_outbound_journey_buffer: (Dict)[
-            Type[AbstractLargeScheduledVehicle], float
+        self.occupied_capacity_for_outbound_journey_buffer: (dict)[
+            type[AbstractLargeScheduledVehicle], float
         ] = {}
-        self.occupied_capacity_for_inbound_journey_buffer: (Dict)[
-            Type[AbstractLargeScheduledVehicle], float
+        self.occupied_capacity_for_inbound_journey_buffer: (dict)[
+            type[AbstractLargeScheduledVehicle], float
         ] = {}
         self.logger = logging.getLogger("conflowgen")
 
@@ -35,8 +37,8 @@ class VehicleCapacityManager:
 
     def set_ramp_up_and_down_times(
         self,
-        ramp_up_period_end: typing.Optional[datetime.datetime] = None,
-        ramp_down_period_start: typing.Optional[datetime.datetime] = None,
+        ramp_up_period_end: datetime.datetime | None = None,
+        ramp_down_period_start: datetime.datetime | None = None,
     ) -> None:
         self.vehicle_container_volume_calculator.set_ramp_up_and_down_times(
             ramp_up_period_end=ramp_up_period_end,
@@ -48,7 +50,7 @@ class VehicleCapacityManager:
         self.occupied_capacity_for_outbound_journey_buffer = {}
 
     def block_capacity_for_inbound_journey(
-        self, vehicle: Type[AbstractLargeScheduledVehicle], container: Container
+        self, vehicle: type[AbstractLargeScheduledVehicle], container: Container
     ) -> bool:
         assert vehicle in self.occupied_capacity_for_inbound_journey_buffer, (
             "First .get_free_capacity_for_inbound_journey(vehicle) must be invoked"
@@ -82,7 +84,7 @@ class VehicleCapacityManager:
         return vehicle_capacity_is_exhausted
 
     def block_capacity_for_outbound_journey(
-        self, vehicle: Type[AbstractLargeScheduledVehicle], container: Container
+        self, vehicle: type[AbstractLargeScheduledVehicle], container: Container
     ) -> bool:
         assert vehicle in self.occupied_capacity_for_outbound_journey_buffer, (
             "First .get_free_capacity_for_outbound_journey(vehicle) must be invoked"
@@ -128,7 +130,7 @@ class VehicleCapacityManager:
         return space_is_exhausted
 
     def get_free_capacity_for_inbound_journey(
-        self, vehicle: Type[AbstractLargeScheduledVehicle]
+        self, vehicle: type[AbstractLargeScheduledVehicle]
     ) -> float:
         """
         Get the free capacity for the inbound journey on a vehicle that moves according to a schedule in TEU.
@@ -156,7 +158,7 @@ class VehicleCapacityManager:
 
     def get_free_capacity_for_outbound_journey(
         self,
-        vehicle: Type[AbstractLargeScheduledVehicle],
+        vehicle: type[AbstractLargeScheduledVehicle],
         flow_direction: FlowDirection,
     ) -> float:
         """
@@ -199,9 +201,9 @@ class VehicleCapacityManager:
 
     @staticmethod
     def _get_occupied_capacity_in_teu(
-        vehicle: Type[AbstractLargeScheduledVehicle],
+        vehicle: type[AbstractLargeScheduledVehicle],
         container_counter: Callable[
-            [Type[AbstractLargeScheduledVehicle], ContainerLength], int
+            [type[AbstractLargeScheduledVehicle], ContainerLength], int
         ],
     ) -> (float, float):
         loaded_20_foot_containers = container_counter(
@@ -229,7 +231,7 @@ class VehicleCapacityManager:
     @classmethod
     def _get_number_containers_for_outbound_journey(
         cls,
-        vehicle: Type[AbstractLargeScheduledVehicle],
+        vehicle: type[AbstractLargeScheduledVehicle],
         container_length: ContainerLength,
     ) -> int:
         """Returns the number of containers on a specific vehicle of a specific container length that are picked up by
@@ -252,7 +254,7 @@ class VehicleCapacityManager:
     @classmethod
     def _get_number_containers_for_inbound_journey(
         cls,
-        vehicle: Type[AbstractLargeScheduledVehicle],
+        vehicle: type[AbstractLargeScheduledVehicle],
         container_length: ContainerLength,
     ) -> int:
         """Returns the number of containers on a specific vehicle of a specific container length that are delivered by

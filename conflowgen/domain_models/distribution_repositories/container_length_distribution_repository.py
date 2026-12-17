@@ -26,7 +26,7 @@ class ContainerLengthProportionsUnequalOneException(Exception):
 
 class ContainerLengthDistributionRepository:
     @staticmethod
-    def _verify_container_lengths(container_lengths: Dict[ContainerLength, float]):
+    def _verify_container_lengths(container_lengths: dict[ContainerLength, float]):
         for container_length in ContainerLength:
             if container_length not in container_lengths:
                 raise ContainerLengthMissing(container_length)
@@ -40,7 +40,7 @@ class ContainerLengthDistributionRepository:
             raise ContainerLengthProportionsUnequalOneException(sum_of_all_proportions)
 
     @classmethod
-    def get_distribution(cls) -> Dict[ContainerLength, float]:
+    def get_distribution(cls) -> dict[ContainerLength, float]:
         return {
             container_length_distribution_entry.container_length:  # pylint: disable=undefined-variable
             container_length_distribution_entry.fraction  # pylint: disable=undefined-variable
@@ -48,7 +48,7 @@ class ContainerLengthDistributionRepository:
         }
 
     @classmethod
-    def set_distribution(cls, container_lengths: Dict[ContainerLength, float]):
+    def set_distribution(cls, container_lengths: dict[ContainerLength, float]):
         cls._verify_container_lengths(container_lengths)
         ContainerLengthDistribution.delete().execute()
         for container_length, fraction in container_lengths.items():

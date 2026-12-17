@@ -28,8 +28,8 @@ class VehicleContainerVolumeCalculator:
 
     def set_ramp_up_and_down_times(
         self,
-        ramp_up_period_end: typing.Optional[datetime.datetime] = None,
-        ramp_down_period_start: typing.Optional[datetime.datetime] = None,
+        ramp_up_period_end: datetime.datetime | None = None,
+        ramp_down_period_start: datetime.datetime | None = None,
     ) -> None:
         self.ramp_up_period_end = ramp_up_period_end
         self.ramp_down_period_start = ramp_down_period_start
@@ -37,7 +37,7 @@ class VehicleContainerVolumeCalculator:
     def get_transported_container_volume_on_inbound_journey(
         self,
         large_scheduled_vehicle: LargeScheduledVehicle
-        | typing.Type[AbstractLargeScheduledVehicle],
+        | type[AbstractLargeScheduledVehicle],
     ) -> float:
         """
 
@@ -68,7 +68,7 @@ class VehicleContainerVolumeCalculator:
     def get_maximum_transported_container_volume_on_outbound_journey(
         self,
         large_scheduled_vehicle: LargeScheduledVehicle
-        | typing.Type[AbstractLargeScheduledVehicle],
+        | type[AbstractLargeScheduledVehicle],
         flow_direction: FlowDirection,
     ) -> (float, float):
         """

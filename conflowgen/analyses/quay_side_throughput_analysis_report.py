@@ -87,7 +87,7 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
         )
 
         if len(quay_side_throughput) == 0:
-            fig, ax = no_data_graph()
+            _fig, ax = no_data_graph()
         else:
             series = pd.Series(quay_side_throughput)
             ax = series.plot()

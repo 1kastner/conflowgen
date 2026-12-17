@@ -96,7 +96,7 @@ class TestContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(unittest.TestCase
 
         no_adjustment = self.analysis.get_vehicle_type_adjustments_per_vehicle()
         self.assertListEqual(list(no_adjustment.values()), [0])
-        vehicle_identifier = list(no_adjustment.keys())[0]
+        vehicle_identifier = next(iter(no_adjustment.keys()))
         self.assertEqual(
             vehicle_identifier,
             VehicleIdentifier(
@@ -247,7 +247,7 @@ class TestContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(unittest.TestCase
 
         no_adjustment = self.analysis.get_vehicle_type_adjustments_per_vehicle()
         self.assertListEqual(list(no_adjustment.values()), [0])
-        vehicle_identifier = list(no_adjustment.keys())[0]
+        vehicle_identifier = next(iter(no_adjustment.keys()))
 
         self.assertEqual(
             vehicle_identifier,

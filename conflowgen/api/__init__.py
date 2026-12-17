@@ -22,10 +22,10 @@ class AbstractDistributionManager(abc.ABC):
 
     @staticmethod
     def _normalize_and_validate_distribution_without_dependent_variables(
-        distribution: typing.Dict[typing.Any, float],
-        key_type: typing.Type[KeyEnumFirstLevel],
+        distribution: dict[typing.Any, float],
+        key_type: type[KeyEnumFirstLevel],
         values_are_frequencies: bool,
-    ) -> typing.Dict[KeyEnumFirstLevel, float]:
+    ) -> dict[KeyEnumFirstLevel, float]:
         normalized_distribution = normalize_distribution_with_no_dependent_variable(
             distribution, values_are_frequencies=values_are_frequencies
         )
@@ -36,11 +36,11 @@ class AbstractDistributionManager(abc.ABC):
 
     @staticmethod
     def _normalize_and_validate_distribution_with_one_dependent_variable(
-        distribution: typing.Dict[typing.Any, typing.Dict[typing.Any, typing.Any]],
-        key_type_first_level: typing.Type[KeyEnumFirstLevel],
-        key_type_second_level: typing.Type[KeyEnumSecondLevel],
+        distribution: dict[typing.Any, dict[typing.Any, typing.Any]],
+        key_type_first_level: type[KeyEnumFirstLevel],
+        key_type_second_level: type[KeyEnumSecondLevel],
         values_are_frequencies: bool,
-    ) -> typing.Dict[KeyEnumFirstLevel, typing.Dict[KeyEnumSecondLevel, float]]:
+    ) -> dict[KeyEnumFirstLevel, dict[KeyEnumSecondLevel, float]]:
         normalized_distribution = normalize_distribution_with_one_dependent_variable(
             distribution, values_are_frequencies=values_are_frequencies
         )
@@ -54,16 +54,16 @@ class AbstractDistributionManager(abc.ABC):
 
     @staticmethod
     def _normalize_and_validate_distribution_with_two_dependent_variables(
-        distribution: typing.Dict[
-            typing.Any, typing.Dict[typing.Any, typing.Dict[typing.Any, typing.Any]]
+        distribution: dict[
+            typing.Any, dict[typing.Any, dict[typing.Any, typing.Any]]
         ],
-        key_type_first_level: typing.Type[KeyEnumFirstLevel],
-        key_type_second_level: typing.Type[KeyEnumSecondLevel],
-        key_type_third_level: typing.Type[KeyEnumThirdLevel],
+        key_type_first_level: type[KeyEnumFirstLevel],
+        key_type_second_level: type[KeyEnumSecondLevel],
+        key_type_third_level: type[KeyEnumThirdLevel],
         values_are_frequencies: bool,
-    ) -> typing.Dict[
+    ) -> dict[
         KeyEnumFirstLevel,
-        typing.Dict[KeyEnumSecondLevel, typing.Dict[KeyEnumThirdLevel, typing.Any]],
+        dict[KeyEnumSecondLevel, dict[KeyEnumThirdLevel, typing.Any]],
     ]:
         normalized_distribution = normalize_distribution_with_two_dependent_variables(
             distribution, values_are_frequencies=False

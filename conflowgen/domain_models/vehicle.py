@@ -145,7 +145,7 @@ class AbstractLargeScheduledVehicle(BaseModel):
     @staticmethod
     def map_mode_of_transport_to_class(
         mode_of_transport: ModeOfTransport,
-    ) -> Type[DeepSeaVessel | Feeder | Train | Barge]:
+    ) -> type[DeepSeaVessel | Feeder | Train | Barge]:
         return {
             ModeOfTransport.deep_sea_vessel: DeepSeaVessel,
             ModeOfTransport.feeder: Feeder,

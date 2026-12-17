@@ -62,8 +62,8 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         validate_distribution_with_one_dependent_variable(
@@ -77,7 +77,7 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
     @DataSummariesCache.cache_result
     def get_inbound_to_outbound_flow(
         self,
-    ) -> Dict[ModeOfTransport, Dict[ModeOfTransport, float]]:
+    ) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
         """
         The estimated flow of containers from vehicles on their inbound journey to vehicles on their outbound journey
         based on the mode of transport distribution.
@@ -85,8 +85,8 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
         Returns:
             A flow from vehicle type A to vehicle type B estimated in TEU.
         """
-        inbound_to_outbound_flow: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        inbound_to_outbound_flow: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ] = {
             vehicle_type_inbound: {
                 vehicle_type_outbound: 0 for vehicle_type_outbound in ModeOfTransport
@@ -95,7 +95,7 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
         }
         inbound_capacity_per_vehicle_type = self.inbound_and_outbound_vehicle_capacity_preview.get_inbound_capacity_of_vehicles().teu
 
-        for inbound_vehicle_type in inbound_capacity_per_vehicle_type.keys():
+        for inbound_vehicle_type in inbound_capacity_per_vehicle_type:
             inbound_capacity_of_vehicle_type = inbound_capacity_per_vehicle_type[
                 inbound_vehicle_type
             ]

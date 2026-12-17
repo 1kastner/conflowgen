@@ -30,8 +30,8 @@ class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysis):
     @staticmethod
     @DataSummariesCache.cache_result
     def get_inbound_container_volumes_by_vehicle_type(
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> ContainerVolumeByVehicleType:
         """
         This is the used capacity of all vehicles separated by vehicle type on their inbound journey in TEU.
@@ -42,7 +42,7 @@ class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysis):
             end_date:
                 Only include containers that depart before the given end time.
         """
-        inbound_container_volume_in_teu: typing.Dict[ModeOfTransport, float] = {
+        inbound_container_volume_in_teu: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
         inbound_container_volume_in_containers = copy.deepcopy(
@@ -69,8 +69,8 @@ class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysis):
     @DataSummariesCache.cache_result
     def get_outbound_container_volume_by_vehicle_type(
         self,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> OutboundUsedAndMaximumCapacity:
         """
         This is the used and the maximum capacity of all vehicles separated by vehicle type on their outbound journey
@@ -89,7 +89,7 @@ class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysis):
         """
         assert self.transportation_buffer is not None
 
-        outbound_actually_moved_container_volume_in_teu: typing.Dict[
+        outbound_actually_moved_container_volume_in_teu: dict[
             ModeOfTransport, float
         ] = {vehicle_type: 0 for vehicle_type in ModeOfTransport}
         outbound_actually_moved_container_volume_in_containers = copy.deepcopy(

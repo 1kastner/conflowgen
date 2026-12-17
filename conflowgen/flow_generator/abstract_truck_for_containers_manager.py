@@ -44,11 +44,11 @@ class AbstractTruckForContainersManager(abc.ABC):
             ContainerDwellTimeDistributionRepository()
         )
         self.container_dwell_time_distributions: (
-            typing.Dict[
+            dict[
                 ModeOfTransport,
-                typing.Dict[
+                dict[
                     ModeOfTransport,
-                    typing.Dict[StorageRequirement, ContinuousDistribution],
+                    dict[StorageRequirement, ContinuousDistribution],
                 ],
             ]
             | None
@@ -58,8 +58,8 @@ class AbstractTruckForContainersManager(abc.ABC):
             TruckArrivalDistributionRepository()
         )
 
-        self.truck_arrival_distributions: typing.Dict[
-            ModeOfTransport, typing.Dict[StorageRequirement, WeeklyDistribution | None]
+        self.truck_arrival_distributions: dict[
+            ModeOfTransport, dict[StorageRequirement, WeeklyDistribution | None]
         ] = {
             vehicle: {
                 storage_requirement: None for storage_requirement in StorageRequirement
@@ -68,7 +68,7 @@ class AbstractTruckForContainersManager(abc.ABC):
         }
 
         self.vehicle_factory = VehicleFactory()
-        self.time_window_length_in_hours: typing.Optional[int] = None
+        self.time_window_length_in_hours: int | None = None
 
     @abc.abstractmethod
     def _get_container_dwell_time_distribution(
@@ -83,8 +83,8 @@ class AbstractTruckForContainersManager(abc.ABC):
 
     def reload_distributions(self) -> None:
         # noinspection PyTypeChecker
-        hour_of_the_week_fraction_pairs: typing.List[
-            typing.Union[typing.Tuple[int, float], typing.Tuple[int, int]]
+        hour_of_the_week_fraction_pairs: list[
+            tuple[int, float] | tuple[int, int]
         ] = list(self.truck_arrival_distribution_repository.get_distribution().items())
         self.time_window_length_in_hours = (
             hour_of_the_week_fraction_pairs[1][0]
@@ -100,8 +100,8 @@ class AbstractTruckForContainersManager(abc.ABC):
 
     def _update_truck_arrival_and_container_dwell_time_distributions(
         self,
-        hour_of_the_week_fraction_pairs: typing.List[
-            typing.Union[typing.Tuple[int, float], typing.Tuple[int, int]]
+        hour_of_the_week_fraction_pairs: list[
+            tuple[int, float] | tuple[int, int]
         ],
     ) -> None:
         for vehicle_type in ModeOfTransport:
@@ -114,12 +114,8 @@ class AbstractTruckForContainersManager(abc.ABC):
 
                 # Adjust the minimum and maximum to harmonize with the truck slot units. While rounding, always take a
                 # conservative approach. The minimum and maximum values should not be exceeded!
-                container_dwell_time_distribution.minimum = int(
-                    math.ceil(container_dwell_time_distribution.minimum)
-                )
-                container_dwell_time_distribution.maximum = int(
-                    math.floor(container_dwell_time_distribution.maximum)
-                )
+                container_dwell_time_distribution.minimum = math.ceil(container_dwell_time_distribution.minimum)
+                container_dwell_time_distribution.maximum = math.floor(container_dwell_time_distribution.maximum)
 
                 self.logger.info(
                     f"For vehicle type {vehicle_type} and storage requirement {storage_requirement}, "
@@ -152,14 +148,14 @@ class AbstractTruckForContainersManager(abc.ABC):
     @abc.abstractmethod
     def _get_truck_arrival_distributions(
         self, container: Container
-    ) -> typing.Dict[StorageRequirement, WeeklyDistribution]:
+    ) -> dict[StorageRequirement, WeeklyDistribution]:
         pass
 
     def _get_time_window_of_truck_arrival(
         self,
         container_dwell_time_distribution: ContinuousDistribution,
-        truck_arrival_distribution_slice: typing.Dict[int, float],
-        _debug_check_distribution_property: typing.Optional[str] = None,
+        truck_arrival_distribution_slice: dict[int, float],
+        _debug_check_distribution_property: str | None = None,
     ) -> int:
         """
         Returns:
@@ -192,9 +188,7 @@ class AbstractTruckForContainersManager(abc.ABC):
             elif _debug_check_distribution_property == "maximum":
                 selected_time_window = max(hours_with_arrivals)
             elif _debug_check_distribution_property == "average":
-                selected_time_window = int(
-                    round(container_dwell_time_distribution.average)
-                )
+                selected_time_window = round(container_dwell_time_distribution.average)
             else:
                 raise UnknownDistributionPropertyException(
                     _debug_check_distribution_property

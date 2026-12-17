@@ -20,8 +20,8 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
     @staticmethod
     @DataSummariesCache.cache_result
     def get_initial_to_adjusted_outbound_flow(
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> ContainerVolumeFromOriginToDestination:
         """
         When containers are generated, in order to obey the maximum dwell time, the vehicle type that is used for
@@ -41,16 +41,16 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
         """
 
         # Initialize empty data structures
-        initial_to_adjusted_outbound_flow_in_containers: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        initial_to_adjusted_outbound_flow_in_containers: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ] = {
             vehicle_type_initial: {
                 vehicle_type_adjusted: 0 for vehicle_type_adjusted in ModeOfTransport
             }
             for vehicle_type_initial in ModeOfTransport
         }
-        initial_to_adjusted_outbound_flow_in_teu: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        initial_to_adjusted_outbound_flow_in_teu: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ] = {
             vehicle_type_initial: {
                 vehicle_type_adjusted: 0 for vehicle_type_adjusted in ModeOfTransport

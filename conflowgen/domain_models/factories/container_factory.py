@@ -58,8 +58,8 @@ class ContainerFactory:
 
     def set_ramp_up_and_down_times(
         self,
-        ramp_up_period_end: typing.Optional[datetime.datetime],
-        ramp_down_period_start: typing.Optional[datetime.datetime],
+        ramp_up_period_end: datetime.datetime | None,
+        ramp_down_period_start: datetime.datetime | None,
     ) -> None:
         self.vehicle_capacity_manager.set_ramp_up_and_down_times(
             ramp_up_period_end=ramp_up_period_end,
@@ -82,7 +82,7 @@ class ContainerFactory:
         )
 
     def create_containers_for_large_scheduled_vehicle(
-        self, large_scheduled_vehicle_as_subtype: Type[AbstractLargeScheduledVehicle]
+        self, large_scheduled_vehicle_as_subtype: type[AbstractLargeScheduledVehicle]
     ) -> Sequence[Container]:
         """
         Creates all containers a large vehicle delivers to a terminal.
@@ -106,7 +106,7 @@ class ContainerFactory:
         )
 
         # this is based on the assumption that the smallest container is a 20' container
-        maximum_number_of_containers = int(math.ceil(free_capacity_in_teu))
+        maximum_number_of_containers = math.ceil(free_capacity_in_teu)
         self._load_distribution_approximators(
             maximum_number_of_containers, delivered_by
         )
@@ -152,7 +152,7 @@ class ContainerFactory:
     def _load_distribution_approximators(
         self, number_of_containers: int, delivered_by: ModeOfTransport
     ) -> None:
-        self.distribution_approximators: Dict[str, DistributionApproximator] = {
+        self.distribution_approximators: dict[str, DistributionApproximator] = {
             "length": DistributionApproximator.from_distribution(
                 self.container_length_distribution, number_of_containers
             ),
@@ -178,7 +178,7 @@ class ContainerFactory:
 
     def _create_single_container_for_large_scheduled_vehicle(
         self,
-        delivered_by_large_scheduled_vehicle_as_subtype: Type[
+        delivered_by_large_scheduled_vehicle_as_subtype: type[
             AbstractLargeScheduledVehicle
         ],
     ) -> Container:
@@ -240,7 +240,7 @@ class ContainerFactory:
 
     def create_container_for_delivering_truck(
         self,
-        picked_up_by_large_scheduled_vehicle_subtype: Type[
+        picked_up_by_large_scheduled_vehicle_subtype: type[
             AbstractLargeScheduledVehicle
         ],
     ) -> Container:

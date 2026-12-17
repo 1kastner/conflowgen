@@ -36,8 +36,8 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
 
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         self.preview.hypothesize_with_mode_of_transport_distribution(
@@ -57,8 +57,8 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
         report += "loaded (in containers)"
         report += "\n"
 
-        report += f"{int(round(quay_side_throughput.inbound.containers)):>26} "
-        report += f"{int(round(quay_side_throughput.outbound.containers)):>22}"
+        report += f"{round(quay_side_throughput.inbound.containers):>26} "
+        report += f"{round(quay_side_throughput.outbound.containers):>22}"
         report += "\n"
 
         report += "(rounding errors might exist)\n"

@@ -93,7 +93,7 @@ class TestVehicleContainerVolumeCalculator(unittest.TestCase):
         deep_sea_vessel_calc = self.calculator.get_maximum_transported_container_volume_on_outbound_journey(
             self.deep_sea_vessel, flow_direction
         )
-        scaled_moved_container_volume, unscaled_moved_container_volume = (
+        scaled_moved_container_volume, _unscaled_moved_container_volume = (
             deep_sea_vessel_calc
         )
         self.assertEqual(scaled_moved_container_volume, 3000)
@@ -125,7 +125,7 @@ class TestVehicleContainerVolumeCalculator(unittest.TestCase):
         volume_deep_sea_vessel = self.calculator.get_maximum_transported_container_volume_on_outbound_journey(
             self.deep_sea_vessel, flow_direction
         )
-        scaled_moved_container_volume, unscaled_moved_container_volume = (
+        scaled_moved_container_volume, _unscaled_moved_container_volume = (
             volume_deep_sea_vessel
         )
         self.assertEqual(scaled_moved_container_volume, deep_sea_volume)
@@ -159,7 +159,7 @@ class TestVehicleContainerVolumeCalculator(unittest.TestCase):
         deep_sea_volume_calc = self.calculator.get_maximum_transported_container_volume_on_outbound_journey(
             self.deep_sea_vessel, flow_direction
         )
-        scaled_moved_container_volume, unscaled_moved_container_volume = (
+        scaled_moved_container_volume, _unscaled_moved_container_volume = (
             deep_sea_volume_calc
         )
         self.assertEqual(scaled_moved_container_volume, deep_sea_volume)

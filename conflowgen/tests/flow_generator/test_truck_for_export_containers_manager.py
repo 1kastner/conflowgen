@@ -130,7 +130,7 @@ class TestTruckForExportContainersManager(unittest.TestCase):
 
     def _get_distributions(
         self, container: Container
-    ) -> Tuple[ContinuousDistribution, WeeklyDistribution | None]:
+    ) -> tuple[ContinuousDistribution, WeeklyDistribution | None]:
 
         # pylint: disable=protected-access
         container_dwell_time_distribution, truck_arrival_distribution = (
@@ -354,7 +354,7 @@ class TestTruckForExportContainersManager(unittest.TestCase):
         ][StorageRequirement.standard]
         self.assertEqual(
             truck_arrival_distribution.size_of_time_window_in_hours,
-            int(math.floor(dwell_time_distribution.maximum)),
+            math.floor(dwell_time_distribution.maximum),
         )
 
     def test_nothing_to_do(self):

@@ -20,7 +20,7 @@ class InvalidHourInTheWeekValue(Exception):
 
 class TruckArrivalDistributionRepository:
     @staticmethod
-    def _verify_truck_arrival_distribution(truck_arrivals: Dict[int, float]):
+    def _verify_truck_arrival_distribution(truck_arrivals: dict[int, float]):
         hour_in_the_week_values = truck_arrivals.keys()
         if min(hour_in_the_week_values) < 0:
             raise InvalidHourInTheWeekValue(
@@ -35,7 +35,7 @@ class TruckArrivalDistributionRepository:
             raise TruckArrivalFractionsUnequalOneException(sum_of_all_fractions)
 
     @classmethod
-    def get_distribution(cls) -> Dict[int, float]:
+    def get_distribution(cls) -> dict[int, float]:
         return {
             truck_arrival_entry.hour_in_the_week:  # pylint: disable=undefined-variable
             truck_arrival_entry.fraction  # pylint: disable=undefined-variable
@@ -43,7 +43,7 @@ class TruckArrivalDistributionRepository:
         }
 
     @classmethod
-    def set_distribution(cls, truck_arrivals: Dict[int, float]):
+    def set_distribution(cls, truck_arrivals: dict[int, float]):
         cls._verify_truck_arrival_distribution(truck_arrivals)
         TruckArrivalDistribution.delete().execute()
         for hour_in_the_week, fraction in truck_arrivals.items():

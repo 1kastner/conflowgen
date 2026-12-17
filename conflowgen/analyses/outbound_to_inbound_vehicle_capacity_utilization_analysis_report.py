@@ -104,8 +104,8 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
 
     def _get_analysis(
         self, kwargs
-    ) -> typing.Tuple[
-        typing.Dict[VehicleIdentifier, typing.Tuple[float, float]],
+    ) -> tuple[
+        dict[VehicleIdentifier, tuple[float, float]],
         str,
         datetime.datetime,
         datetime.datetime,
@@ -201,7 +201,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         return fig
 
     def _plot_absolute_values(
-        self, ax: typing.Optional[matplotlib.pyplot.axis] = None
+        self, ax: matplotlib.pyplot.axis | None = None
     ) -> matplotlib.pyplot.axis:
         ax = self._df.plot.scatter(
             x="inbound volume (in TEU)", y="outbound volume (in TEU)", ax=ax
@@ -245,7 +245,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         return filter_values
 
     def _plot_relative_values(
-        self, ax: typing.Optional[matplotlib.pyplot.axis] = None
+        self, ax: matplotlib.pyplot.axis | None = None
     ) -> matplotlib.pyplot.axis:
         ax = self._df.plot.scatter(x="inbound volume (in TEU)", y="ratio", ax=ax)
         ax.axline(
@@ -266,7 +266,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         return ax
 
     def _plot_relative_values_over_time(
-        self, ax: typing.Optional[matplotlib.pyplot.axis] = None
+        self, ax: matplotlib.pyplot.axis | None = None
     ) -> matplotlib.pyplot.axis:
         ax = self._df.plot.scatter(x="arrival time", y="ratio", ax=ax)
         df_arrival_time = self._df.set_index("arrival time")
@@ -286,7 +286,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         return ax
 
     def _convert_analysis_to_df(
-        self, capacities: typing.Dict[VehicleIdentifier, typing.Tuple[float, float]]
+        self, capacities: dict[VehicleIdentifier, tuple[float, float]]
     ) -> pd.DataFrame:
         rows = []
         for vehicle_identifier, (

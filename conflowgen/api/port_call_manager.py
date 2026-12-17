@@ -32,9 +32,7 @@ class PortCallManager:
         vehicle_arrives_at_time: datetime.time,
         average_vehicle_capacity: int,
         average_inbound_container_volume: int,
-        next_destinations: typing.Optional[
-            typing.List[typing.Tuple[str, float]]
-        ] = None,
+        next_destinations: list[tuple[str, float]] | None = None,
         vehicle_arrives_every_k_days: int = 7,
     ) -> None:
         r"""
@@ -119,10 +117,8 @@ class PortCallManager:
         vehicle_arrives_at_time: datetime.time,
         vehicle_capacity: int,
         inbound_container_volume: int,
-        next_destinations: typing.Optional[
-            typing.List[typing.Tuple[str, float]]
-        ] = None,
-        service_name: typing.Optional[str] = None,
+        next_destinations: list[tuple[str, float]] | None = None,
+        service_name: str | None = None,
     ) -> None:
         r"""
         Add a service that frequently calls the terminal, both on the seaside and landside.

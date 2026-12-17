@@ -25,7 +25,7 @@ class ContainerWeightProportionOutOfRangeException(Exception):
 class ContainerWeightDistributionRepository:
     @staticmethod
     def _verify_container_weights(
-        container_weights: Dict[ContainerLength, Dict[int, float]],
+        container_weights: dict[ContainerLength, dict[int, float]],
     ):
         for container_length in ContainerLength:
             if container_length not in container_weights:
@@ -71,7 +71,7 @@ class ContainerWeightDistributionRepository:
         return entry.fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[ContainerLength, Dict[int, float]]:
+    def get_distribution(cls) -> dict[ContainerLength, dict[int, float]]:
         """Loads a distribution for which all fractions are normalized to sum up to 1 for each container type."""
         container_weight_categories = [
             category_entry.weight_category
@@ -110,7 +110,7 @@ class ContainerWeightDistributionRepository:
         return distributions
 
     def set_distribution(
-        self, distributions: Dict[ContainerLength, Dict[int, float]]
+        self, distributions: dict[ContainerLength, dict[int, float]]
     ) -> None:
         self._verify_container_weights(distributions)
         ContainerWeightDistribution.delete().execute()

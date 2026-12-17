@@ -75,7 +75,7 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
 
     def _get_analysis_and_unit(
         self, kwargs: dict
-    ) -> typing.Tuple[ContainerVolumeFromOriginToDestination, str]:
+    ) -> tuple[ContainerVolumeFromOriginToDestination, str]:
         unit = kwargs.pop("unit", "both")
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
@@ -87,8 +87,8 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
 
     def _generate_report_for_unit(
         self,
-        inbound_to_outbound_flow: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        inbound_to_outbound_flow: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
         unit: str,
     ):
@@ -154,8 +154,8 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
 
     def _plot_inbound_to_outbound_flow(
         self,
-        inbound_to_outbound_flow: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        inbound_to_outbound_flow: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
         unit: str,
     ) -> plotly.graph_objects.Figure:
@@ -174,7 +174,7 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
             for inbound_vehicle_type in inbound_to_outbound_flow
             for outbound_vehicle_type in inbound_to_outbound_flow[
                 inbound_vehicle_type
-            ].keys()
+            ]
         ]
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")
@@ -189,7 +189,7 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
             for inbound_vehicle_type in inbound_to_outbound_flow
         ]
         to_outbound_flow = [0 for _ in range(len(inbound_to_outbound_flow.keys()))]
-        for inbound_vehicle_type, inbound_capacity in inbound_to_outbound_flow.items():
+        for inbound_capacity in inbound_to_outbound_flow.values():
             for i, outbound_vehicle_type in enumerate(
                 inbound_capacity.keys()
             ):

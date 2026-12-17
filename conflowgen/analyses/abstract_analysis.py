@@ -28,7 +28,7 @@ def get_week_based_time_window(point_in_time: datetime.datetime) -> datetime.dat
 
 def get_hour_based_range(
     start: datetime.datetime, end: datetime.datetime, include_end: bool
-) -> typing.List[datetime.datetime]:
+) -> list[datetime.datetime]:
     result = [
         start + datetime.timedelta(hours=hours)
         for hours in range(int((end - start).total_seconds() // 3600))
@@ -43,7 +43,7 @@ SECONDS_IN_WEEK = 604800
 
 def get_week_based_range(
     start: datetime.date, end: datetime.date
-) -> typing.List[datetime.date]:
+) -> list[datetime.date]:
     return [
         start + datetime.timedelta(weeks=weeks)
         for weeks in range(int((end - start).total_seconds() // SECONDS_IN_WEEK))
@@ -51,7 +51,7 @@ def get_week_based_range(
 
 
 class AbstractAnalysis(abc.ABC):
-    def __init__(self, transportation_buffer: typing.Optional[float] = None):
+    def __init__(self, transportation_buffer: float | None = None):
         """
 
         Args:
@@ -60,10 +60,10 @@ class AbstractAnalysis(abc.ABC):
                 compared to the amount of containers it had on its inbound journey - as long as the total vehicle
                 capacity would not be exceeded.
         """
-        self.transportation_buffer: typing.Optional[float] = None
+        self.transportation_buffer: float | None = None
         self.update(transportation_buffer=transportation_buffer)
 
-    def update(self, transportation_buffer: typing.Optional[float]):
+    def update(self, transportation_buffer: float | None):
         """
         For some analyses, the transportation buffer needs to be provided.
 

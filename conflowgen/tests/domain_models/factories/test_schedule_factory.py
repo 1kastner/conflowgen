@@ -38,9 +38,7 @@ class TestScheduleFactory(unittest.TestCase):
         )
         next_destinations = list(next_destinations)
         self.assertEqual(len(next_destinations), 2)
-        next_destination_names = map(
-            lambda destination: destination.destination_name, next_destinations
-        )
+        next_destination_names = (destination.destination_name for destination in next_destinations)
         self.assertSetEqual(set(next_destination_names), {"DEBRV", "CNSHG"})
 
     def test_repeated_add_schedule(self) -> None:
@@ -89,7 +87,5 @@ class TestScheduleFactory(unittest.TestCase):
         )
         next_destinations = list(next_destinations)
         self.assertEqual(len(next_destinations), 2)
-        next_destination_names = map(
-            lambda destination: destination.destination_name, next_destinations
-        )
+        next_destination_names = (destination.destination_name for destination in next_destinations)
         self.assertSetEqual(set(next_destination_names), {"DEBRV", "CNSHG"})

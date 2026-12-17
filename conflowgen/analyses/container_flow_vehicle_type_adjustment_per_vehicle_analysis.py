@@ -27,9 +27,9 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(AbstractAnalysis):
         adjusted_vehicle_type: ModeOfTransport
         | str
         | typing.Collection = "scheduled vehicles",
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
-    ) -> typing.Dict[VehicleIdentifier, int]:
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
+    ) -> dict[VehicleIdentifier, int]:
         """
         When containers are generated, in order to obey the maximum dwell time, the vehicle type that is used for
         onward transportation might change. The initial outbound vehicle type is the vehicle type that is drawn
@@ -55,10 +55,10 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(AbstractAnalysis):
         """
 
         # Initialize empty data structures
-        number_of_non_adjusted_containers_per_vehicle: typing.Dict[
+        number_of_non_adjusted_containers_per_vehicle: dict[
             VehicleIdentifier, int
         ] = collections.Counter()
-        number_of_adjusted_containers_per_vehicle: typing.Dict[
+        number_of_adjusted_containers_per_vehicle: dict[
             VehicleIdentifier, int
         ] = collections.Counter()
 
@@ -72,13 +72,13 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(AbstractAnalysis):
             )
 
         if adjusted_vehicle_type is not None and adjusted_vehicle_type != "all":
-            selected_containers, list_of_vehicle_types = (
+            selected_containers, _list_of_vehicle_types = (
                 self._restrict_container_picked_up_by_vehicle_type(
                     selected_containers, adjusted_vehicle_type
                 )
             )
 
-        vehicle_identifiers: typing.List[VehicleIdentifier] = []
+        vehicle_identifiers: list[VehicleIdentifier] = []
 
         container: Container
         for container in selected_containers:

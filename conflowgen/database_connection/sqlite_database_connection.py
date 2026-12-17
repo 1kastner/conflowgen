@@ -54,7 +54,7 @@ class SqliteDatabaseConnection:
         )
     )
 
-    def __init__(self, sqlite_databases_directory: Optional[str] = None):
+    def __init__(self, sqlite_databases_directory: str | None = None):
         self.seeded_random = None
 
         if sqlite_databases_directory is None:
@@ -73,7 +73,7 @@ class SqliteDatabaseConnection:
 
         self.sqlite_db_connection = None
 
-    def list_all_sqlite_databases(self) -> List[str]:
+    def list_all_sqlite_databases(self) -> list[str]:
         sqlite_databases = [
             _file
             for _file in os.listdir(self.sqlite_databases_directory)
@@ -159,7 +159,7 @@ class SqliteDatabaseConnection:
 
     def _load_or_create_sqlite_file_on_hard_drive(
         self, database_name: str, create: bool, reset: bool
-    ) -> Tuple[str, bool]:
+    ) -> tuple[str, bool]:
         path_to_sqlite_database = self._get_path_to_database(database_name)
         sqlite_database_existed_before = os.path.isfile(path_to_sqlite_database)
         if sqlite_database_existed_before:

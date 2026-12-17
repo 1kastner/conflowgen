@@ -20,8 +20,8 @@ class ScheduleFactory:
         vehicle_arrives_at_time: datetime.time,
         average_vehicle_capacity: int,
         average_inbound_container_volume: int,
-        next_destinations: Optional[List[Tuple[str, float]]],
-        vehicle_arrives_every_k_days: Optional[int] = None,
+        next_destinations: list[tuple[str, float]] | None,
+        vehicle_arrives_every_k_days: int | None = None,
     ) -> None:
         """
 
@@ -82,7 +82,7 @@ class ScheduleFactory:
     @staticmethod
     def get_schedule(
         service_name: str, vehicle_type: ModeOfTransport
-    ) -> Union[Schedule, None]:
+    ) -> Schedule | None:
         return Schedule.get_or_none(
             (Schedule.service_name == service_name)
             & (Schedule.vehicle_type == vehicle_type)

@@ -57,8 +57,8 @@ class AbstractPreview(abc.ABC):
     @abc.abstractmethod
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ) -> None:
         """

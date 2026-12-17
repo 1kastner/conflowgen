@@ -39,7 +39,7 @@ class TestWeeklyDistribution(unittest.TestCase):
         distribution_slice = weekly_distribution.get_distribution_slice(_datetime)
         assumed_slice = {0: 0, 24: 0.5, 48: 0.2, 72: 0.2, 96: 0.1, 120: 0, 144: 0}
         self.assertEqual(assumed_slice.keys(), distribution_slice.keys())
-        for key in distribution_slice.keys():
+        for key in distribution_slice:
             self.assertAlmostEqual(
                 assumed_slice[key],
                 distribution_slice[key],

@@ -59,9 +59,9 @@ class LargeScheduledVehicleForOnwardTransportationManager:
             ContainerDwellTimeDistributionRepository()
         )
         self.container_dwell_time_distributions: (
-            Dict[
+            dict[
                 ModeOfTransport,
-                Dict[ModeOfTransport, Dict[StorageRequirement, ContinuousDistribution]],
+                dict[ModeOfTransport, dict[StorageRequirement, ContinuousDistribution]],
             ]
             | None
         ) = None
@@ -69,8 +69,8 @@ class LargeScheduledVehicleForOnwardTransportationManager:
     def reload_properties(
         self,
         transportation_buffer: float,
-        ramp_up_period_end: Optional[datetime.datetime | datetime.date] = None,
-        ramp_down_period_start: Optional[datetime.datetime | datetime.date] = None,
+        ramp_up_period_end: datetime.datetime | datetime.date | None = None,
+        ramp_down_period_start: datetime.datetime | datetime.date | None = None,
     ):
         assert -1 < transportation_buffer
         self.schedule_repository.set_transportation_buffer(transportation_buffer)
@@ -237,9 +237,9 @@ class LargeScheduledVehicleForOnwardTransportationManager:
 
     def _pick_vehicle_for_container(
         self,
-        available_vehicles: List[Type[AbstractLargeScheduledVehicle]],
+        available_vehicles: list[type[AbstractLargeScheduledVehicle]],
         container: Container,
-    ) -> Type[AbstractLargeScheduledVehicle] | None:
+    ) -> type[AbstractLargeScheduledVehicle] | None:
         """It is ensured that at least one vehicle is available"""
         vehicle = self._draw_vehicle(available_vehicles, container)
         if vehicle is not None:
@@ -247,7 +247,7 @@ class LargeScheduledVehicleForOnwardTransportationManager:
         return vehicle
 
     def _save_chosen_vehicle(
-        self, container: Container, vehicle: Type[AbstractLargeScheduledVehicle]
+        self, container: Container, vehicle: type[AbstractLargeScheduledVehicle]
     ):
 
         # noinspection PyTypeChecker
@@ -268,9 +268,9 @@ class LargeScheduledVehicleForOnwardTransportationManager:
 
     def _draw_vehicle(
         self,
-        available_vehicles: Sequence[Type[LargeScheduledVehicle]],
+        available_vehicles: Sequence[type[LargeScheduledVehicle]],
         container: Container,
-    ) -> Type[AbstractLargeScheduledVehicle] | None:
+    ) -> type[AbstractLargeScheduledVehicle] | None:
         assert len(available_vehicles) > 0, (
             "Some vehicle is available to take the container on its outbound journey "
             "within the assumed container dwell time (min < x < max)."
@@ -333,22 +333,22 @@ class LargeScheduledVehicleForOnwardTransportationManager:
             if probability > 0
         }
         if len(vehicles_and_their_respective_probability):
-            vehicle: Type[AbstractLargeScheduledVehicle] = self.seeded_random.choices(
+            vehicle: type[AbstractLargeScheduledVehicle] = self.seeded_random.choices(
                 population=list(vehicles_and_their_respective_probability.keys()),
                 weights=list(vehicles_and_their_respective_probability.values()),
             )[0]
             return vehicle
         return None  # No suitable vehicle could be found
 
-    def _get_dwell_times(self, container: Container) -> Tuple[int, int]:
+    def _get_dwell_times(self, container: Container) -> tuple[int, int]:
         """get correct dwell time depending on transportation mode."""
 
         distribution = self.container_dwell_time_distributions[container.delivered_by][
             container.picked_up_by
         ][container.storage_requirement]
 
-        minimum_dwell_time_in_hours = int(math.ceil(distribution.minimum))
-        maximum_dwell_time_in_hours = int(math.floor(distribution.maximum))
+        minimum_dwell_time_in_hours = math.ceil(distribution.minimum)
+        maximum_dwell_time_in_hours = math.floor(distribution.maximum)
 
         return minimum_dwell_time_in_hours, maximum_dwell_time_in_hours
 

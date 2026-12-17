@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import random
 import time
@@ -53,7 +55,7 @@ class RandomSeedStoreRepository:
     def fix_random_seed(
         self,
         seed_name: str,
-        random_seed: typing.Optional[int],
+        random_seed: int | None,
         log_loading_process: bool = False,
     ) -> None:
         if random_seed is None:

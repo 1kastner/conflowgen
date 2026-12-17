@@ -39,8 +39,8 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
 
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         self.preview.hypothesize_with_mode_of_transport_distribution(
@@ -78,7 +78,7 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
 
     def _get_inbound_to_outbound_flow(
         self,
-    ) -> Dict[ModeOfTransport, Dict[ModeOfTransport, float]]:
+    ) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
         assert self.start_date is not None
         assert self.end_date is not None
         assert self.transportation_buffer is not None
@@ -120,7 +120,7 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
 
         vehicle_types = [
             str(vehicle_type).replace("_", " ")
-            for vehicle_type in inbound_to_outbound_flow.keys()
+            for vehicle_type in inbound_to_outbound_flow
         ]
         source_ids = list(range(len(vehicle_types)))
         target_ids = list(range(len(vehicle_types), 2 * len(vehicle_types)))
@@ -129,10 +129,10 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
         target_ids_with_duplication = [target_id for (_, target_id) in value_ids]
         value = [
             inbound_to_outbound_flow[inbound_vehicle_type][outbound_vehicle_type]
-            for inbound_vehicle_type in inbound_to_outbound_flow.keys()
+            for inbound_vehicle_type in inbound_to_outbound_flow
             for outbound_vehicle_type in inbound_to_outbound_flow[
                 inbound_vehicle_type
-            ].keys()
+            ]
         ]
 
         if sum(value) == 0:
@@ -146,10 +146,10 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
             )
             + " "
             + unit
-            for inbound_vehicle_type in inbound_to_outbound_flow.keys()
+            for inbound_vehicle_type in inbound_to_outbound_flow
         ]
         to_outbound_flow = [0 for _ in range(len(inbound_to_outbound_flow.keys()))]
-        for inbound_vehicle_type, inbound_capacity in inbound_to_outbound_flow.items():
+        for inbound_capacity in inbound_to_outbound_flow.values():
             for i, outbound_vehicle_type in enumerate(
                 inbound_capacity.keys()
             ):

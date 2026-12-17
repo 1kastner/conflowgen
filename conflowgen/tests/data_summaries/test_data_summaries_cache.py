@@ -126,7 +126,7 @@ class TestDataSummariesCache(unittest.TestCase):
             "There should be one cached result",
         )
         self.assertEqual(
-            list(DataSummariesCache.cached_results.values())[0],
+            next(iter(DataSummariesCache.cached_results.values())),
             25,
             "Cached result should be 25",
         )
@@ -147,7 +147,7 @@ class TestDataSummariesCache(unittest.TestCase):
             "There should be one cached result",
         )
         self.assertEqual(
-            list(DataSummariesCache.cached_results.values())[0],
+            next(iter(DataSummariesCache.cached_results.values())),
             25,
             "Cached result should be 25",
         )
@@ -659,7 +659,7 @@ class TestDataSummariesCache(unittest.TestCase):
             len(DataSummariesCache.cached_results), 1, "Cache should have one result"
         )
         self.assertIsInstance(
-            list(DataSummariesCache.cached_results.values())[0],
+            next(iter(DataSummariesCache.cached_results.values())),
             CustomObject,
             "Function should return an instance of CustomObject",
         )

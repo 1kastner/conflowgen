@@ -24,9 +24,7 @@ class YardCapacityAnalysis(AbstractAnalysis):
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(
         self,
-        storage_requirement: typing.Union[
-            str, typing.Collection, StorageRequirement
-        ] = "all",
+        storage_requirement: str | typing.Collection | StorageRequirement = "all",
         smoothen_peaks: bool = True,
     ) -> UsedYardCapacityOverTime:
         """
@@ -66,8 +64,8 @@ class YardCapacityAnalysis(AbstractAnalysis):
                 selected_containers, storage_requirement
             )
 
-        container_stays: typing.List[
-            typing.Tuple[datetime.datetime, datetime.datetime, float]
+        container_stays: list[
+            tuple[datetime.datetime, datetime.datetime, float]
         ] = []
 
         container: Container
@@ -93,14 +91,14 @@ class YardCapacityAnalysis(AbstractAnalysis):
             hours=1
         )
 
-        used_yard_capacity_teu: typing.Dict[datetime.datetime, float] = {
+        used_yard_capacity_teu: dict[datetime.datetime, float] = {
             time_window: 0
             for time_window in get_hour_based_range(
                 first_time_window, last_time_window, include_end=(not smoothen_peaks)
             )
         }
 
-        used_yard_capacity_boxes: typing.Dict[datetime.datetime, int] = {
+        used_yard_capacity_boxes: dict[datetime.datetime, int] = {
             time_window: 0
             for time_window in get_hour_based_range(
                 first_time_window, last_time_window, include_end=(not smoothen_peaks)

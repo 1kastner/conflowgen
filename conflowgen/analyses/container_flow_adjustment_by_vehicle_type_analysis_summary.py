@@ -50,8 +50,8 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisSummary(
     @DataSummariesCache.cache_result
     def get_summary(
         self,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> ContainerFlowAdjustedToVehicleType:
         """
         Under certain circumstances (as explained in

@@ -34,8 +34,8 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
 
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         self.preview.hypothesize_with_mode_of_transport_distribution(
@@ -140,7 +140,7 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         hour_in_week, value = zip(*sorted(truck_distribution.items()))
         weekday_in_week = [x / 24 + 1 for x in hour_in_week]
 
-        fig, ax = plt.subplots(figsize=(15, 3))
+        _fig, ax = plt.subplots(figsize=(15, 3))
         plt.plot(weekday_in_week, value)
         plt.xlim([1, 7])  # plot from Monday to Sunday
         ax.xaxis.grid(True, which="minor", color="lightgray")  # every hour

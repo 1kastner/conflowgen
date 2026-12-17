@@ -33,8 +33,8 @@ class LargeScheduledVehicleCreationService:
         self,
         container_flow_start_date: datetime.date,
         container_flow_end_date: datetime.date,
-        ramp_up_period_end: typing.Optional[datetime.datetime | datetime.date],
-        ramp_down_period_start: typing.Optional[datetime.datetime | datetime.date],
+        ramp_up_period_end: datetime.datetime | datetime.date | None,
+        ramp_down_period_start: datetime.datetime | datetime.date | None,
     ):
         assert container_flow_start_date < container_flow_end_date
         self.container_flow_start_date = container_flow_start_date
@@ -59,7 +59,7 @@ class LargeScheduledVehicleCreationService:
             )
 
             # noinspection PyArgumentList,PyTypeChecker
-            vehicles: List[Type[AbstractLargeScheduledVehicle]] = self.fleet_creator[
+            vehicles: list[type[AbstractLargeScheduledVehicle]] = self.fleet_creator[
                 schedule.vehicle_type
             ](
                 schedule=schedule,

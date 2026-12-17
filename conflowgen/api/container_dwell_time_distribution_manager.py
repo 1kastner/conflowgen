@@ -27,10 +27,10 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
 
     def get_container_dwell_time_distribution(
         self,
-    ) -> typing.Dict[
+    ) -> dict[
         ModeOfTransport,
-        typing.Dict[
-            ModeOfTransport, typing.Dict[StorageRequirement, ContinuousDistribution]
+        dict[
+            ModeOfTransport, dict[StorageRequirement, ContinuousDistribution]
         ],
     ]:
         """
@@ -43,11 +43,11 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
 
     def set_container_dwell_time_distribution(
         self,
-        distribution: typing.Dict[
+        distribution: dict[
             ModeOfTransport,
-            typing.Dict[
+            dict[
                 ModeOfTransport,
-                typing.Dict[StorageRequirement, typing.Dict[str, typing.Any]],
+                dict[StorageRequirement, dict[str, typing.Any]],
             ],
         ],
     ) -> None:

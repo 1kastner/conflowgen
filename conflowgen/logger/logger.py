@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import os
@@ -18,7 +20,7 @@ DEFAULT_LOGGING_FORMAT_STRING: str = (
 
 @docstring_parameter(DEFAULT_LOGGING_FORMAT_STRING=DEFAULT_LOGGING_FORMAT_STRING)
 def setup_logger(
-    logging_directory: Optional[str] = None, format_string: Optional[str] = None
+    logging_directory: str | None = None, format_string: str | None = None
 ) -> logging.Logger:
     """
     This sets up the default logger with the name 'conflowgen'.

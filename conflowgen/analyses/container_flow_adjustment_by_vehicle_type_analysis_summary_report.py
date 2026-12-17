@@ -103,7 +103,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisSummaryReport(
         plot_title = "Adjusted vehicle type (summary)"
 
         if sum(adjusted_to) == 0:
-            fig, ax = no_data_graph()
+            _fig, ax = no_data_graph()
             ax.set_title(plot_title)
         else:
             data_series = pd.Series(

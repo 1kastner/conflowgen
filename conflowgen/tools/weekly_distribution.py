@@ -13,7 +13,7 @@ class WeeklyDistribution:
 
     def __init__(
         self,
-        hour_fraction_pairs: List[Union[Tuple[int, float], Tuple[int, int]]],
+        hour_fraction_pairs: list[tuple[int, float] | tuple[int, int]],
         size_of_time_window_in_hours: int,
     ):
         self.size_of_time_window_in_hours = size_of_time_window_in_hours
@@ -52,7 +52,7 @@ class WeeklyDistribution:
 
     def get_distribution_slice(
         self, start_as_datetime: datetime.datetime
-    ) -> Dict[int, float]:
+    ) -> dict[int, float]:
 
         # Convert the datetime into the week hour. Hour 36 corresponds to a Tuesday at 12:00 noon.
         start_hour = self._get_hour_of_the_week_from_datetime(start_as_datetime)

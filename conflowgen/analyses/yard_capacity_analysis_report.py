@@ -99,7 +99,7 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
         )
 
         if len(yard_capacity_over_time) == 0:
-            fig, ax = no_data_graph()
+            _fig, ax = no_data_graph()
         else:
             self._series = pd.Series(yard_capacity_over_time)
             ax = self._series.plot()
@@ -118,7 +118,7 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
 
     def _get_used_yard_capacity_based_on_storage_requirement(
         self, kwargs
-    ) -> typing.Tuple[typing.Any, typing.Dict[datetime.datetime, float]]:
+    ) -> tuple[typing.Any, dict[datetime.datetime, float]]:
         internal_none = object()
         start_date = kwargs.pop("start_date", internal_none)
         end_date = kwargs.pop("end_date", internal_none)

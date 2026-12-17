@@ -37,9 +37,9 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
     def get_inbound_and_outbound_capacity_of_each_vehicle(
         self,
         vehicle_type: typing.Any = "scheduled vehicles",
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
-    ) -> typing.Dict[VehicleIdentifier, typing.Tuple[float, float]]:
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
+    ) -> dict[VehicleIdentifier, tuple[float, float]]:
         """
         Args:
             vehicle_type: Either ``"scheduled vehicles"``, a single vehicle of type :class:`.ModeOfTransport` or a whole
@@ -52,7 +52,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
         Returns:
             The transported containers of each vehicle on their inbound and outbound journey in TEU.
         """
-        capacities: typing.Dict[VehicleIdentifier, InboundAndOutboundCapacity] = {}
+        capacities: dict[VehicleIdentifier, InboundAndOutboundCapacity] = {}
 
         selected_vehicles = LargeScheduledVehicle.select().join(Schedule)
         if vehicle_type is not None and vehicle_type not in (

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import typing
@@ -30,8 +32,8 @@ class ScheduleRepository:
 
     def set_ramp_up_and_down_times(
         self,
-        ramp_up_period_end: typing.Optional[datetime.datetime] = None,
-        ramp_down_period_start: typing.Optional[datetime.datetime] = None,
+        ramp_up_period_end: datetime.datetime | None = None,
+        ramp_down_period_start: datetime.datetime | None = None,
     ):
         self.vehicle_capacity_manager.set_ramp_up_and_down_times(
             ramp_up_period_end=ramp_up_period_end,
@@ -45,7 +47,7 @@ class ScheduleRepository:
         vehicle_type: ModeOfTransport,
         required_capacity: ContainerLength,
         flow_direction: FlowDirection,
-    ) -> List[Type[AbstractLargeScheduledVehicle]]:
+    ) -> list[type[AbstractLargeScheduledVehicle]]:
         """Gets the available vehicles for the required capacity of the required type and within the time range."""
         assert start <= end
 
@@ -73,7 +75,7 @@ class ScheduleRepository:
         # Check for each of the vehicles how much it has already loaded
         required_capacity_in_teu = ContainerLength.get_teu_factor(required_capacity)
         vehicles_with_sufficient_capacity = []
-        vehicle: Type[AbstractLargeScheduledVehicle]
+        vehicle: type[AbstractLargeScheduledVehicle]
         for vehicle in vehicles:
             free_capacity_in_teu = (
                 self.vehicle_capacity_manager.get_free_capacity_for_outbound_journey(
@@ -94,7 +96,7 @@ class ScheduleRepository:
 
     def block_capacity_for_outbound_journey(
         self,
-        vehicle: Type[AbstractLargeScheduledVehicle],
+        vehicle: type[AbstractLargeScheduledVehicle],
         container: Container,
     ) -> bool:
         """Updates the cache for faster execution"""

@@ -22,7 +22,7 @@ class SumOfProbabilitiesUnequalOneException(Exception):
 
 class StorageRequirementDistributionRepository:
     @staticmethod
-    def _validate(distribution: Dict[ContainerLength, Dict[StorageRequirement, float]]):
+    def _validate(distribution: dict[ContainerLength, dict[StorageRequirement, float]]):
         if not set(ContainerLength) == set(distribution.keys()):
             raise ContainerLengthMissingException(
                 set(ContainerLength) - set(distribution.keys())
@@ -54,7 +54,7 @@ class StorageRequirementDistributionRepository:
         return fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[ContainerLength, Dict[StorageRequirement, float]]:
+    def get_distribution(cls) -> dict[ContainerLength, dict[StorageRequirement, float]]:
         distribution = {
             container_length: {
                 storage_requirement: cls._get_fraction(
@@ -69,7 +69,7 @@ class StorageRequirementDistributionRepository:
         return distribution
 
     def set_distribution(
-        self, distributions: Dict[ContainerLength, Dict[StorageRequirement, float]]
+        self, distributions: dict[ContainerLength, dict[StorageRequirement, float]]
     ) -> None:
         self._validate(distributions)
         StorageRequirementDistribution.delete().execute()

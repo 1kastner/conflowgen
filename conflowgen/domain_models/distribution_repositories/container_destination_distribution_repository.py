@@ -16,7 +16,7 @@ class InvalidFractionException(Exception):
 
 class ContainerDestinationDistributionRepository:
     @staticmethod
-    def _validate(distributions: Dict[Schedule, Dict[str, float]]) -> None:
+    def _validate(distributions: dict[Schedule, dict[str, float]]) -> None:
         for schedule, distribution in distributions.items():
             fractions = list(distribution.values())
             for fraction in fractions:
@@ -44,7 +44,7 @@ class ContainerDestinationDistributionRepository:
         return fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[Schedule, Dict[Destination, float]]:
+    def get_distribution(cls) -> dict[Schedule, dict[Destination, float]]:
         """Loads a distribution for all schedules that have destinations associated with them"""
         distributions = {
             schedule: {
@@ -67,11 +67,11 @@ class ContainerDestinationDistributionRepository:
         return distributions
 
     def set_distribution(
-        self, distribution: Dict[Schedule, Dict[Destination, float]]
+        self, distribution: dict[Schedule, dict[Destination, float]]
     ) -> None:
         """Sets the distribution for all schedules that have destinations associated with them"""
         self._validate(distribution)
-        for schedule, destination_distribution in distribution.items():
+        for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():
                 destination.fraction = fraction
                 destination.save()

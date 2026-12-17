@@ -21,7 +21,7 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
 
     def get_container_weight_distribution(
         self,
-    ) -> typing.Dict[ContainerLength, typing.Dict[int, float]]:
+    ) -> dict[ContainerLength, dict[int, float]]:
         """
         Returns:
             The distribution of container weights. Each length is assigned its frequency of showing up.
@@ -29,7 +29,7 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
         return self.container_weight_repository.get_distribution()
 
     def set_container_weight_distribution(
-        self, container_weights: typing.Dict[ContainerLength, typing.Dict[int, float]]
+        self, container_weights: dict[ContainerLength, dict[int, float]]
     ) -> None:
         """
         Set the assumed global distribution of container weights.

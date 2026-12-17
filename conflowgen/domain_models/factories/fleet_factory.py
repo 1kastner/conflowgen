@@ -13,7 +13,7 @@ def create_arrivals_within_time_range(
     range_ends_at: datetime.date,
     vehicle_arrives_every_k_days: int,
     vehicle_arrives_at_time: datetime.time,
-) -> List[datetime.datetime]:
+) -> list[datetime.datetime]:
     """Returns a list of dates"""
 
     if range_ends_at <= range_starts_at:
@@ -59,7 +59,7 @@ class FleetFactory:
 
     def create_feeder_fleet(
         self, schedule: Schedule, first_at: datetime.date, latest_at: datetime.date
-    ) -> List[Feeder]:
+    ) -> list[Feeder]:
         """Creates a collection of feeder vessels.
         This factory creates a new vessel for each port call to reduce interdependence.
         Here, randomness might kick in later.
@@ -93,7 +93,7 @@ class FleetFactory:
 
     def create_deep_sea_vessel_fleet(
         self, schedule: Schedule, first_at: datetime.date, latest_at: datetime.date
-    ) -> List[DeepSeaVessel]:
+    ) -> list[DeepSeaVessel]:
         """Creates a collection of feeder vessels.
         This factory creates a new vessel for each port call to reduce interdependence.
         Here, randomness might kick in later.
@@ -128,7 +128,7 @@ class FleetFactory:
 
     def create_train_fleet(
         self, schedule: Schedule, first_at: datetime.date, latest_at: datetime.date
-    ) -> List[Train]:
+    ) -> list[Train]:
         """Creates a collection of trains."""
 
         trains = []
@@ -160,7 +160,7 @@ class FleetFactory:
 
     def create_barge_fleet(
         self, schedule: Schedule, first_at: datetime.date, latest_at: datetime.date
-    ) -> List[Barge]:
+    ) -> list[Barge]:
         """Creates a collection of barges."""
 
         barges = []

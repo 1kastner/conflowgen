@@ -66,8 +66,8 @@ class ModalSplitPreview(AbstractPreview):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         self.container_flow_by_vehicle_type_preview.hypothesize_with_mode_of_transport_distribution(
@@ -88,7 +88,7 @@ class ModalSplitPreview(AbstractPreview):
         transshipment_capacity = 0
         hinterland_capacity = 0
 
-        for inbound_vehicle_type in inbound_to_outbound_flow.keys():
+        for inbound_vehicle_type in inbound_to_outbound_flow:
             for outbound_vehicle_type, capacity in inbound_to_outbound_flow[
                 inbound_vehicle_type
             ].items():
@@ -127,7 +127,7 @@ class ModalSplitPreview(AbstractPreview):
             self.container_flow_by_vehicle_type_preview.get_inbound_to_outbound_flow()
         )
 
-        transported_capacity: Dict[ModeOfTransport, float] = {
+        transported_capacity: dict[ModeOfTransport, float] = {
             ModeOfTransport.truck: 0,
             ModeOfTransport.train: 0,
             ModeOfTransport.barge: 0,

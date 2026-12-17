@@ -25,7 +25,7 @@ class ModeOfTransport(enum.Enum):
     barge = "barge"  # doc: A barge is sent by an inland shipping operator
 
     @classmethod
-    def get_scheduled_vehicles(cls) -> List[ModeOfTransport]:
+    def get_scheduled_vehicles(cls) -> list[ModeOfTransport]:
         """
         Returns:
             A list of vehicles that follow a schedule
@@ -33,7 +33,7 @@ class ModeOfTransport(enum.Enum):
         return [cls.train, cls.feeder, cls.deep_sea_vessel, cls.barge]
 
     @classmethod
-    def get_unscheduled_vehicles(cls) -> List[ModeOfTransport]:
+    def get_unscheduled_vehicles(cls) -> list[ModeOfTransport]:
         """
         Returns:
              A list of vehicles that are created as they are needed to transport a container

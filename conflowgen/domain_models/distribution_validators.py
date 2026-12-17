@@ -50,7 +50,7 @@ def _format_entries(values: Any) -> str:
     return str([_format_entry(value) for value in values])
 
 
-def _format_distribution(distribution: Dict[enum.Enum, Any]) -> str:
+def _format_distribution(distribution: dict[enum.Enum, Any]) -> str:
     entries = []
     for enum_type_key, value in distribution.items():
         entry = repr(str(enum_type_key)) + ": " + _format_entry(value)
@@ -62,7 +62,7 @@ def _format_distribution(distribution: Dict[enum.Enum, Any]) -> str:
 
 
 def _cast_element_type(
-    actual_element: Any, desired_element_type: Type[enum.Enum]
+    actual_element: Any, desired_element_type: type[enum.Enum]
 ) -> enum.Enum | None:
     """
     Args:
@@ -90,9 +90,9 @@ def _cast_element_type(
 
 
 def _check_all_required_keys_of_enum_are_set_in_distribution(
-    distribution: Dict[enum.Enum, Any],
-    desired_element_type: Type[enum.Enum],
-    context: Optional[str] = None,
+    distribution: dict[enum.Enum, Any],
+    desired_element_type: type[enum.Enum],
+    context: str | None = None,
 ):
     sanitized_distribution = copy.deepcopy(distribution)
     provided_elements_in_distribution = list(distribution.keys())
@@ -109,7 +109,7 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
     theoretically_available_elements = [
         desired_element_type(el) for el in desired_element_type.__members__.values()
     ]
-    if not set(sanitized_distribution.keys()) == set(theoretically_available_elements):
+    if set(sanitized_distribution.keys()) != set(theoretically_available_elements):
         msg = (
             f"The distribution {_format_distribution(distribution)} was expected to have the following elements: "
             f"{_format_entries(theoretically_available_elements)} but it provided the following elements: "
@@ -122,7 +122,7 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
 
 
 def _check_all_keys_are_of_intended_primitive_type(
-    distribution: Dict[enum.Enum, Any], desired_element_type: Any
+    distribution: dict[enum.Enum, Any], desired_element_type: Any
 ):
     sanitized_distribution = copy.deepcopy(distribution)
     provided_elements_in_distribution = list(distribution.keys())
@@ -144,10 +144,10 @@ SUPPORTED_PRIMITIVE_KEY_TYPES = (int, float)
 
 
 def _check_all_required_keys_are_set_in_distribution(
-    distribution: Dict[enum.Enum, Any],
-    desired_element_type: Type[enum.Enum] | int,
-    context: Optional[str] = None,
-) -> Dict[enum.Enum | int, Any]:
+    distribution: dict[enum.Enum, Any],
+    desired_element_type: type[enum.Enum] | int,
+    context: str | None = None,
+) -> dict[enum.Enum | int, Any]:
 
     if len(distribution) == 0:
         msg = "The distribution does not have any elements to draw from."
@@ -171,7 +171,7 @@ def _check_all_required_keys_are_set_in_distribution(
 
 
 def _check_value_range_of_frequencies_in_distribution(
-    distribution: Dict[enum.Enum, Any], context: Optional[str] = None
+    distribution: dict[enum.Enum, Any], context: str | None = None
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
@@ -196,10 +196,10 @@ def _check_value_range_of_frequencies_in_distribution(
 
 
 def validate_distribution_with_no_dependent_variables(
-    distribution: Dict[enum.Enum | int, Any],
-    key_type: Type[enum.Enum] | Type[float],
+    distribution: dict[enum.Enum | int, Any],
+    key_type: type[enum.Enum | float],
     values_are_frequencies: bool,
-) -> Dict[enum.Enum | int, float]:
+) -> dict[enum.Enum | int, float]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type
     )
@@ -209,11 +209,11 @@ def validate_distribution_with_no_dependent_variables(
 
 
 def validate_distribution_with_one_dependent_variable(
-    distribution: Dict[enum.Enum, Dict[enum.Enum | int, Any]],
-    key_type_of_independent_variable: Type[enum.Enum],
-    key_type_of_dependent_variable: Type[enum.Enum] | Type[int],
+    distribution: dict[enum.Enum, dict[enum.Enum | int, Any]],
+    key_type_of_independent_variable: type[enum.Enum],
+    key_type_of_dependent_variable: type[enum.Enum | int],
     values_are_frequencies: bool,
-) -> Dict[enum.Enum, Dict[enum.Enum | int, Any]]:
+) -> dict[enum.Enum, dict[enum.Enum | int, Any]]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type_of_independent_variable
     )
@@ -240,12 +240,12 @@ def validate_distribution_with_one_dependent_variable(
 
 
 def validate_distribution_with_two_dependent_variables(
-    distribution: Dict[enum.Enum, Dict[enum.Enum, Dict[enum.Enum | int, Any]]],
-    key_type_of_independent_variable: Type[enum.Enum],
-    key_type_of_first_dependent_variable: Type[enum.Enum] | Type[int],
-    key_type_of_second_dependent_variable: Type[enum.Enum] | Type[int],
+    distribution: dict[enum.Enum, dict[enum.Enum, dict[enum.Enum | int, Any]]],
+    key_type_of_independent_variable: type[enum.Enum],
+    key_type_of_first_dependent_variable: type[enum.Enum | int],
+    key_type_of_second_dependent_variable: type[enum.Enum | int],
     values_are_frequencies: bool,
-) -> Dict[enum.Enum, Dict[enum.Enum, Dict[enum.Enum | int, Any]]]:
+) -> dict[enum.Enum, dict[enum.Enum, dict[enum.Enum | int, Any]]]:
     sanitized_top_level_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type_of_independent_variable
     )

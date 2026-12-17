@@ -34,7 +34,7 @@ class AllocateSpaceForContainersDeliveredByTruckService:
             ModeOfTransportDistributionRepository()
         )
         self.mode_of_transport_distribution: (
-            Dict[ModeOfTransport, Dict[ModeOfTransport, float]] | None
+            dict[ModeOfTransport, dict[ModeOfTransport, float]] | None
         ) = None
         self.large_scheduled_vehicle_repository = LargeScheduledVehicleRepository()
         self.vehicle_capacity_manager = VehicleCapacityManager()
@@ -78,7 +78,7 @@ class AllocateSpaceForContainersDeliveredByTruckService:
     def allocate(self) -> None:
         """Allocates space for containers on vehicles that are delivered by trucks."""
         self.container_factory.reload_distributions()
-        truck_to_other_vehicle_distribution: Dict[ModeOfTransport, float] = (
+        truck_to_other_vehicle_distribution: dict[ModeOfTransport, float] = (
             self.mode_of_transport_distribution[ModeOfTransport.truck].copy()
         )
         if truck_to_other_vehicle_distribution[ModeOfTransport.truck] > 0:
@@ -89,7 +89,7 @@ class AllocateSpaceForContainersDeliveredByTruckService:
         number_containers_to_allocate = self._get_number_containers_to_allocate()
 
         # A list of vehicles that have free capacity for further containers. The entries are removed in a lazy fashion.
-        vehicles: Dict[ModeOfTransport, List[Type[AbstractLargeScheduledVehicle]]] = (
+        vehicles: dict[ModeOfTransport, list[type[AbstractLargeScheduledVehicle]]] = (
             self.large_scheduled_vehicle_repository.load_all_vehicles()
         )
 
@@ -220,12 +220,12 @@ class AllocateSpaceForContainersDeliveredByTruckService:
         return vehicle_type
 
     def _pick_vehicle(
-        self, vehicles_of_type: List[Type[AbstractLargeScheduledVehicle]]
-    ) -> Type[AbstractLargeScheduledVehicle] | None:
+        self, vehicles_of_type: list[type[AbstractLargeScheduledVehicle]]
+    ) -> type[AbstractLargeScheduledVehicle] | None:
 
         # Make it more likely that a container ends up on a large vessel than on a smaller one
-        vehicle: Type[AbstractLargeScheduledVehicle]
-        vehicle_distribution: Dict[Type[AbstractLargeScheduledVehicle], float] = {
+        vehicle: type[AbstractLargeScheduledVehicle]
+        vehicle_distribution: dict[type[AbstractLargeScheduledVehicle], float] = {
             vehicle: self.vehicle_capacity_manager.get_free_capacity_for_outbound_journey(
                 vehicle, FlowDirection.export_flow
             )
@@ -241,7 +241,7 @@ class AllocateSpaceForContainersDeliveredByTruckService:
             )
             return None
 
-        vehicle: Type[AbstractLargeScheduledVehicle] = self.seeded_random.choices(
+        vehicle: type[AbstractLargeScheduledVehicle] = self.seeded_random.choices(
             population=list(vehicle_distribution.keys()),
             weights=list(vehicle_distribution.values()),
         )[0]

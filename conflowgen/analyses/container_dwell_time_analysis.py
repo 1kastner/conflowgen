@@ -20,17 +20,11 @@ class ContainerDwellTimeAnalysis(AbstractAnalysis):
     @DataSummariesCache.cache_result
     def get_container_dwell_times(
         self,
-        container_delivered_by_vehicle_type: typing.Union[
-            str, typing.Collection[ModeOfTransport], ModeOfTransport
-        ] = "all",
-        container_picked_up_by_vehicle_type: typing.Union[
-            str, typing.Collection[ModeOfTransport], ModeOfTransport
-        ] = "all",
-        storage_requirement: typing.Union[
-            str, typing.Collection[StorageRequirement], StorageRequirement
-        ] = "all",
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        container_delivered_by_vehicle_type: str | typing.Collection[ModeOfTransport] | ModeOfTransport = "all",
+        container_picked_up_by_vehicle_type: str | typing.Collection[ModeOfTransport] | ModeOfTransport = "all",
+        storage_requirement: str | typing.Collection[StorageRequirement] | StorageRequirement = "all",
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> set[datetime.timedelta]:
         """
         The containers are filtered according to the provided criteria.
@@ -75,7 +69,7 @@ class ContainerDwellTimeAnalysis(AbstractAnalysis):
             )
 
         if container_picked_up_by_vehicle_type != "all":
-            selected_containers, vehicle_types = (
+            selected_containers, _vehicle_types = (
                 self._restrict_container_picked_up_by_vehicle_type(
                     selected_containers, container_picked_up_by_vehicle_type
                 )

@@ -39,14 +39,14 @@ class TruckForExportContainersManager(AbstractTruckForContainersManager):
 
     def _get_truck_arrival_distributions(
         self, container: Container
-    ) -> Dict[StorageRequirement, WeeklyDistribution]:
+    ) -> dict[StorageRequirement, WeeklyDistribution]:
         return self.truck_arrival_distributions[container.picked_up_by]
 
     def _get_container_delivery_time(
         self,
         container: Container,
         container_departure_time: datetime.datetime,
-        _debug_check_distribution_property: Optional[str] = None,
+        _debug_check_distribution_property: str | None = None,
     ) -> datetime.datetime:
         """
         When was the container delivered to the terminal, given its departure time?

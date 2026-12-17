@@ -39,7 +39,7 @@ def plot_modal_splits(
     modal_split_in_hinterland_inbound_traffic: HinterlandModalSplit,
     modal_split_in_hinterland_outbound_traffic: HinterlandModalSplit,
 ) -> plt.Axes:
-    fig, axes = plt.subplots(2, 2)
+    _fig, axes = plt.subplots(2, 2)
 
     series_hinterland_and_transshipment = pd.Series(
         {

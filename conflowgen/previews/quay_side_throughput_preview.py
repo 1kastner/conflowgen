@@ -50,8 +50,8 @@ class QuaySideThroughputPreview(AbstractPreview, ABC):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         validate_distribution_with_one_dependent_variable(

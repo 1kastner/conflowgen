@@ -21,8 +21,8 @@ class ContainerFlowByVehicleTypeAnalysis(AbstractAnalysis):
     @staticmethod
     @DataSummariesCache.cache_result
     def get_inbound_to_outbound_flow(
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> ContainerVolumeFromOriginToDestination:
         """
         This is the overview of the generated inbound to outbound container flow by vehicle type.
@@ -33,8 +33,8 @@ class ContainerFlowByVehicleTypeAnalysis(AbstractAnalysis):
             end_date:
                 The latest departing container that is included. Consider all containers if :obj:`None`.
         """
-        inbound_to_outbound_flow_in_containers: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        inbound_to_outbound_flow_in_containers: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ] = {
             vehicle_type_inbound: {
                 vehicle_type_outbound: 0 for vehicle_type_outbound in ModeOfTransport

@@ -24,7 +24,7 @@ class AssignDestinationToContainerService:
 
         self.repository = ContainerDestinationDistributionRepository()
         self.distribution: (
-            typing.Dict[Schedule, typing.Dict[Destination, float]] | None
+            dict[Schedule, dict[Destination, float]] | None
         ) = None
         self.reload_distributions()
 

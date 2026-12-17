@@ -85,8 +85,8 @@ class VehicleCapacityExceededPreview(AbstractPreview):
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: Dict[
-            ModeOfTransport, Dict[ModeOfTransport, float]
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
         ],
     ):
         validate_distribution_with_one_dependent_variable(
@@ -103,7 +103,7 @@ class VehicleCapacityExceededPreview(AbstractPreview):
         )
 
     @DataSummariesCache.cache_result
-    def compare(self) -> Dict[ModeOfTransport, RequiredAndMaximumCapacityComparison]:
+    def compare(self) -> dict[ModeOfTransport, RequiredAndMaximumCapacityComparison]:
         """
         Compare the required capacity of vehicles on their outbound journey to transport all containers and the maximum
         capacity of the vehicles on their outbound journey. If the maximum capacity of the vehicles is exceeded, this
@@ -123,10 +123,7 @@ class VehicleCapacityExceededPreview(AbstractPreview):
             maximum_capacity,
         ) in outbound_maximum_capacities.items():
             container_capacity_to_pick_up = 0
-            for (
-                incoming_vehicle_type,
-                delivered_capacity,
-            ) in inbound_vehicle_capacities.items():
+            for incoming_vehicle_type in inbound_vehicle_capacities:
                 container_capacity_destined_for_outgoing_vehicle_type = flow[
                     incoming_vehicle_type
                 ][outgoing_vehicle_type]

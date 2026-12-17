@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 import math
 from typing import Any, Dict, Optional
@@ -6,8 +8,8 @@ logger = logging.getLogger("conflowgen")
 
 
 def ensure_all_frequencies_sum_up_to_one(
-    distribution: Dict[Any, float], context: Optional[Any] = None
-) -> Dict[Any, float]:
+    distribution: dict[Any, float], context: Any | None = None
+) -> dict[Any, float]:
     keys, fractions = zip(*distribution.items())
     sum_of_fractions = sum(fractions)
     if not math.isclose(sum_of_fractions, 1):
@@ -23,20 +25,20 @@ def ensure_all_frequencies_sum_up_to_one(
 
 
 def normalize_distribution_with_no_dependent_variable(
-    distribution: Dict[Any, float],
+    distribution: dict[Any, float],
     values_are_frequencies: bool,
-    context: Optional[Any] = None,
-) -> Dict[Any, Any]:
+    context: Any | None = None,
+) -> dict[Any, Any]:
     if values_are_frequencies:
         return ensure_all_frequencies_sum_up_to_one(distribution, context)
     return distribution
 
 
 def normalize_distribution_with_one_dependent_variable(
-    distributions: Dict[Any, Dict[Any, float]],
+    distributions: dict[Any, dict[Any, float]],
     values_are_frequencies: bool,
-    context: Optional[Any] = None,
-) -> Dict[Any, Dict[Any, float]]:
+    context: Any | None = None,
+) -> dict[Any, dict[Any, float]]:
     normalized_distributions = {}
     for first_level_key, second_level_distribution in distributions.items():
         adapted_context = str(first_level_key)
@@ -54,8 +56,8 @@ def normalize_distribution_with_one_dependent_variable(
 
 
 def normalize_distribution_with_two_dependent_variables(
-    distributions: Dict[Any, Dict[Any, Dict[Any, float]]], values_are_frequencies: bool
-) -> Dict[Any, Dict[Any, Dict[Any, float]]]:
+    distributions: dict[Any, dict[Any, dict[Any, float]]], values_are_frequencies: bool
+) -> dict[Any, dict[Any, dict[Any, float]]]:
     normalized_distributions = {}
     for first_level_key, second_level_distribution in distributions.items():
         normalized_second_level_distribution = (

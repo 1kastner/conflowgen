@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import typing
@@ -33,10 +35,10 @@ class ContainerFlowGenerationManager:
         self,
         start_date: datetime.date,
         end_date: datetime.date,
-        name: typing.Optional[str] = None,
-        transportation_buffer: typing.Optional[float] = None,
-        ramp_up_period: typing.Optional[datetime.timedelta] = None,
-        ramp_down_period: typing.Optional[datetime.timedelta] = None,
+        name: str | None = None,
+        transportation_buffer: float | None = None,
+        ramp_up_period: datetime.timedelta | None = None,
+        ramp_down_period: datetime.timedelta | None = None,
     ) -> None:
         """
         Args:
@@ -88,7 +90,7 @@ class ContainerFlowGenerationManager:
 
     def get_properties(
         self,
-    ) -> typing.Dict[str, typing.Union[str, datetime.date, float, int]]:
+    ) -> dict[str, str | datetime.date | float | int]:
         """
         Returns:
             The properties of the container flow.

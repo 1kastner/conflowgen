@@ -24,7 +24,7 @@ class TestStorageRequirementDistributionRepository(unittest.TestCase):
     def test_validity(self):
         distribution = self.repository.get_distribution()
         self.assertSetEqual(set(ContainerLength), set(distribution.keys()))
-        for container_length in distribution.keys():
+        for container_length in distribution:
             distribution_for_length = distribution[container_length]
             self.assertSetEqual(
                 set(StorageRequirement), set(distribution_for_length.keys())

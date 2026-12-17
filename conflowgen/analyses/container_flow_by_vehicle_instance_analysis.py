@@ -28,11 +28,11 @@ class ContainerFlowByVehicleInstanceAnalysis(AbstractAnalysis):
             ModeOfTransport.deep_sea_vessel,
             ModeOfTransport.barge,
         ),
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> [
         ModeOfTransport,
-        typing.Dict[VehicleIdentifier, typing.Dict[FlowDirection, (int, int)]],
+        dict[VehicleIdentifier, dict[FlowDirection, (int, int)]],
     ]:
         """
         Args:
@@ -48,10 +48,10 @@ class ContainerFlowByVehicleInstanceAnalysis(AbstractAnalysis):
             unloaded and loaded (measured in TEU).
         """
 
-        container_flow_by_vehicle: typing.Dict[
+        container_flow_by_vehicle: dict[
             ModeOfTransport,
-            typing.Dict[
-                VehicleIdentifier, typing.Dict[FlowDirection, typing.Dict[str, int]]
+            dict[
+                VehicleIdentifier, dict[FlowDirection, dict[str, int]]
             ],
         ] = {vehicle_type: {} for vehicle_type in ModeOfTransport}
 

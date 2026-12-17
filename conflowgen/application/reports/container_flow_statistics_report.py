@@ -49,8 +49,8 @@ class ContainerFlowStatisticsReport:
         free_capacities_inbound = {}
         free_capacities_outbound = {}
         vehicle_type: ModeOfTransport
-        vehicles: List[Type[AbstractLargeScheduledVehicle]]
-        for vehicle_type, vehicles in vehicles_of_types.items():
+        vehicles: list[type[AbstractLargeScheduledVehicle]]
+        for vehicles in vehicles_of_types.values():
             for vehicle in vehicles:
                 # noinspection PyTypeChecker
                 large_scheduled_vehicle: LargeScheduledVehicle = (
@@ -108,7 +108,7 @@ class ContainerFlowStatisticsReport:
         )
 
     @staticmethod
-    def _get_descriptive_statistics(list_of_values) -> Dict | None:
+    def _get_descriptive_statistics(list_of_values) -> dict | None:
         """
         Args:
             list_of_values: The values to calculate the descriptive statistics for.

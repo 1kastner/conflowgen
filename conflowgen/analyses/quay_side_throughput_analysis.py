@@ -33,9 +33,9 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         cls,
         inbound: bool = True,
         outbound: bool = True,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
-    ) -> typing.Dict[datetime.date, float]:
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
+    ) -> dict[datetime.date, float]:
         """
         For each week, the containers crossing the quay are checked. Based on this, the required quay capacity in boxes
         can be deduced - it is the maximum of these values (based on all the assumptions, in reality an additional
@@ -55,7 +55,7 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
 
         assert inbound or outbound, "At least one of the two must be checked for"
 
-        containers_that_pass_quay_side: typing.List[datetime.datetime] = []
+        containers_that_pass_quay_side: list[datetime.datetime] = []
 
         container: Container
         for container in Container.select():
@@ -103,7 +103,7 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
             weeks=1
         )
 
-        quay_side_throughput: typing.Dict[datetime.date, float] = {
+        quay_side_throughput: dict[datetime.date, float] = {
             time_window: 0
             for time_window in get_week_based_range(first_time_window, last_time_window)
         }

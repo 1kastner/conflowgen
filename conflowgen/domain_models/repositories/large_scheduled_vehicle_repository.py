@@ -9,8 +9,8 @@ from conflowgen.domain_models.vehicle import (
 
 class LargeScheduledVehicleRepository:
     @staticmethod
-    def load_all_vehicles() -> Dict[
-        ModeOfTransport, List[Type[AbstractLargeScheduledVehicle]]
+    def load_all_vehicles() -> dict[
+        ModeOfTransport, list[type[AbstractLargeScheduledVehicle]]
     ]:
         result = {}
         for vehicle_type in ModeOfTransport.get_scheduled_vehicles():

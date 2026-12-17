@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from collections.abc import Iterable
 from typing import Callable, Optional, Type, Union
 
@@ -17,7 +19,7 @@ from .vehicle_capacity_exceeded_preview_report import (
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
 )
 
-reports: Iterable[Type[AbstractReport]] = [
+reports: Iterable[type[AbstractReport]] = [
     InboundAndOutboundVehicleCapacityPreviewReport,
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
     ContainerFlowByVehicleTypePreviewReport,
@@ -30,8 +32,8 @@ reports: Iterable[Type[AbstractReport]] = [
 def run_all_previews(
     as_text: bool = True,
     as_graph: bool = False,
-    display_text_func: Optional[Callable] = None,
-    display_in_markup_language: Union[DisplayAsMarkupLanguage, str, None] = None,
+    display_text_func: Callable | None = None,
+    display_in_markup_language: DisplayAsMarkupLanguage | str | None = None,
     static_graphs: bool = False,
     display_as_ipython_svg: bool = False,
 ) -> None:

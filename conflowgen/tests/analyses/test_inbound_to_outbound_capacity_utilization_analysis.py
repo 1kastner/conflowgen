@@ -94,14 +94,14 @@ class TestInboundToOutboundCapacityUtilizationAnalysis(unittest.TestCase):
             len(capacities_with_one_feeder), 1, "There is only one vehicle"
         )
 
-        key_of_entry: VehicleIdentifier = list(capacities_with_one_feeder.keys())[0]
+        key_of_entry: VehicleIdentifier = next(iter(capacities_with_one_feeder.keys()))
         self.assertEqual(len(key_of_entry), 5, "Key consists of five components")
         self.assertEqual(key_of_entry.mode_of_transport, ModeOfTransport.feeder)
         self.assertEqual(key_of_entry.service_name, "TestFeederService")
         self.assertEqual(key_of_entry.vehicle_name, "TestFeeder1")
         self.assertEqual(key_of_entry.vehicle_arrival_time, now)
 
-        value_of_entry = list(capacities_with_one_feeder.values())[0]
+        value_of_entry = next(iter(capacities_with_one_feeder.values()))
         self.assertEqual(len(value_of_entry), 2, "Value consists of two components")
         (used_capacity_on_inbound_journey, used_capacity_on_outbound_journey) = (
             value_of_entry

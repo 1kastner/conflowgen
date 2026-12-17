@@ -20,7 +20,7 @@ class DistributionApproximator:
     class_level_seeded_random: None | random.Random = None
 
     def __init__(
-        self, number_instances_per_category: Dict[any, int], context_of_usage: str = ""
+        self, number_instances_per_category: dict[any, int], context_of_usage: str = ""
     ) -> None:
         self.seeded_random = get_initialised_random_object(
             self.__class__.__name__ + "__" + context_of_usage, log_loading_process=False
@@ -35,7 +35,7 @@ class DistributionApproximator:
     @classmethod
     def from_distribution(
         cls,
-        distribution: Dict[any, float],
+        distribution: dict[any, float],
         number_items: int,
         context_of_usage: str = "",
     ) -> DistributionApproximator:
@@ -51,7 +51,7 @@ class DistributionApproximator:
 
         # Approach the distribution by estimating the number of instances per category
         probability_based_instance_estimation = {
-            category: int(round(probability * number_items))
+            category: round(probability * number_items)
             for (category, probability) in distribution.items()
         }
 

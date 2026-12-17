@@ -21,7 +21,7 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
             TruckArrivalDistributionRepository()
         )
 
-    def get_truck_arrival_distribution(self) -> typing.Dict[int, float]:
+    def get_truck_arrival_distribution(self) -> dict[int, float]:
         """
         Each key represents the hour in the week and each value represents the
         probability of a truck to arrive between that hour and the start of the next time slot (the successor
@@ -33,7 +33,7 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
         return self.truck_arrival_distribution_repository.get_distribution()
 
     def set_truck_arrival_distribution(
-        self, distribution: typing.Dict[float, float]
+        self, distribution: dict[float, float]
     ) -> None:
         """
 

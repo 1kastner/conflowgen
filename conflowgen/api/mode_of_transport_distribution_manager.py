@@ -21,7 +21,7 @@ class ModeOfTransportDistributionManager(AbstractDistributionManager):
 
     def get_mode_of_transport_distribution(
         self,
-    ) -> typing.Dict[ModeOfTransport, typing.Dict[ModeOfTransport, float]]:
+    ) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
         """
         Returns:
             The distribution of mode of transports dependent on the vehicle the container is delivered by.
@@ -32,7 +32,7 @@ class ModeOfTransportDistributionManager(AbstractDistributionManager):
 
     def set_mode_of_transport_distribution(
         self,
-        distribution: typing.Dict[ModeOfTransport, typing.Dict[ModeOfTransport, float]],
+        distribution: dict[ModeOfTransport, dict[ModeOfTransport, float]],
     ) -> None:
         """
 

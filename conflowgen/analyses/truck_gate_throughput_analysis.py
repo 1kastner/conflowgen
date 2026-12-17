@@ -26,9 +26,9 @@ class TruckGateThroughputAnalysis(AbstractAnalysis):
         cls,
         inbound: bool = True,
         outbound: bool = True,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
-    ) -> typing.Dict[datetime.datetime, float]:
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
+    ) -> dict[datetime.datetime, float]:
         """
         For each hour, the trucks entering through the truck gate are checked. Based on this, the required truck gate
         capacity in boxes can be deduced.
@@ -41,7 +41,7 @@ class TruckGateThroughputAnalysis(AbstractAnalysis):
         """
         assert inbound or outbound, "At least one of the two must be checked for"
 
-        containers_that_pass_truck_gate: typing.List[datetime.datetime] = []
+        containers_that_pass_truck_gate: list[datetime.datetime] = []
 
         selected_containers = Container.select()
 
@@ -91,7 +91,7 @@ class TruckGateThroughputAnalysis(AbstractAnalysis):
             hours=1
         )
 
-        truck_gate_throughput: typing.Dict[datetime.datetime, float] = {
+        truck_gate_throughput: dict[datetime.datetime, float] = {
             time_window: 0
             for time_window in get_hour_based_range(
                 first_time_window, last_time_window, True

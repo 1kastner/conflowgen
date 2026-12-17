@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import typing
@@ -34,7 +36,7 @@ from .yard_capacity_analysis_report import YardCapacityAnalysisReport
 
 logger = logging.getLogger("conflowgen")
 
-reports: typing.Iterable[typing.Type[AbstractReport]] = [
+reports: typing.Iterable[type[AbstractReport]] = [
     InboundAndOutboundVehicleCapacityAnalysisReport,
     ContainerFlowByVehicleTypeAnalysisReport,
     ContainerFlowByVehicleInstanceAnalysisReport,
@@ -53,12 +55,12 @@ reports: typing.Iterable[typing.Type[AbstractReport]] = [
 def run_all_analyses(
     as_text: bool = True,
     as_graph: bool = False,
-    display_text_func: typing.Optional[typing.Callable] = None,
-    display_in_markup_language: typing.Union[DisplayAsMarkupLanguage, str, None] = None,
+    display_text_func: typing.Callable | None = None,
+    display_in_markup_language: DisplayAsMarkupLanguage | str | None = None,
     static_graphs: bool = False,
     display_as_ipython_svg: bool = False,
-    start_date: typing.Optional[datetime.datetime] = None,
-    end_date: typing.Optional[datetime.datetime] = None,
+    start_date: datetime.datetime | None = None,
+    end_date: datetime.datetime | None = None,
 ) -> None:
     """
     Runs all post-hoc analyses in sequence.

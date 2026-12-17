@@ -18,14 +18,14 @@ class ContinuousDistribution(abc.ABC):
     minimum: float
     maximum: float
 
-    distribution_types: typing.Dict[str, typing.Type[ContinuousDistribution]] = {}
+    distribution_types: dict[str, type[ContinuousDistribution]] = {}
 
     def __init__(
         self,
-        average: typing.Optional[float],
+        average: float | None,
         minimum: float,
         maximum: float,
-        unit: typing.Optional[str] = None,
+        unit: str | None = None,
     ):
         """
         Args:
@@ -69,7 +69,7 @@ class ContinuousDistribution(abc.ABC):
     @abc.abstractmethod
     def from_database_entry(
         cls, entry: ContainerDwellTimeDistributionInterface
-    ) -> typing.Type[ContinuousDistribution]:
+    ) -> type[ContinuousDistribution]:
         """
         Args:
             entry: The database entry describing a continuous distribution.
@@ -78,7 +78,7 @@ class ContinuousDistribution(abc.ABC):
             The loaded distribution instance.
         """
 
-    def to_dict(self) -> typing.Dict:
+    def to_dict(self) -> dict:
         return {
             "distribution_name": self.short_name,
             "average_number_of_hours": self.average,
@@ -119,7 +119,7 @@ class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
         variance: float,
         minimum: float,
         maximum: float,
-        unit: typing.Optional[str] = None,
+        unit: str | None = None,
     ):
         super().__init__(average=average, minimum=minimum, maximum=maximum, unit=unit)
         self.variance = variance
@@ -175,7 +175,7 @@ class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
 
 class Uniform(ContinuousDistribution, short_name="uniform"):
     def __init__(
-        self, minimum: float, maximum: float, unit: typing.Optional[str] = None
+        self, minimum: float, maximum: float, unit: str | None = None
     ):
         super().__init__(average=None, minimum=minimum, maximum=maximum, unit=unit)
 

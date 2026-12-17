@@ -1,6 +1,7 @@
 """
 The VehicleFactory including its exceptions.
 """
+from __future__ import annotations
 
 import datetime
 import uuid
@@ -97,7 +98,7 @@ class VehicleFactory:
         scheduled_arrival: datetime.datetime,
         realized_arrival: datetime.datetime,
         schedule: Schedule,
-        vehicle_name: Union[str, None],
+        vehicle_name: str | None,
     ) -> LargeScheduledVehicle:
         """
         Checks all parameters for logical consistency and only then creates the new large vehicle.
@@ -138,7 +139,7 @@ class VehicleFactory:
         inbound_container_volume: int,
         scheduled_arrival: datetime.datetime,
         schedule: Schedule,
-        vehicle_name: Optional[str] = None,
+        vehicle_name: str | None = None,
     ) -> Feeder:
         """Checks all parameters for logical consistency and only then creates the new feeder."""
 
@@ -159,7 +160,7 @@ class VehicleFactory:
         inbound_container_volume: int,
         scheduled_arrival: datetime.datetime,
         schedule: Schedule,
-        vehicle_name: Optional[str] = None,
+        vehicle_name: str | None = None,
     ) -> DeepSeaVessel:
         """Checks all parameters for logical consistency and only then creates the new deep sea vessel."""
 
@@ -180,7 +181,7 @@ class VehicleFactory:
         inbound_container_volume: int,
         scheduled_arrival: datetime.datetime,
         schedule: Schedule,
-        vehicle_name: Optional[str] = None,
+        vehicle_name: str | None = None,
     ) -> Train:
         """Checks all parameters for logical consistency and only then creates the new train."""
 
@@ -201,7 +202,7 @@ class VehicleFactory:
         inbound_container_volume: int,
         scheduled_arrival: datetime.datetime,
         schedule: Schedule,
-        vehicle_name: Optional[str] = None,
+        vehicle_name: str | None = None,
     ) -> Barge:
         """Checks all parameters for logical consistency and only then creates the new barge."""
 

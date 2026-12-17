@@ -25,7 +25,7 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
     @staticmethod
     @DataSummariesCache.cache_result
     def get_truck_capacity_for_export_containers(
-        inbound_capacity_of_vehicles: Dict[ModeOfTransport, float],
+        inbound_capacity_of_vehicles: dict[ModeOfTransport, float],
     ) -> float:
         """
         Get the capacity in TEU which is transported by truck. Currently, during the generation process each import
@@ -62,10 +62,10 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
         depending on the outbound distribution, are created based on the assumptions of the further container flow
         generation process.
         """
-        inbound_container_volume_in_containers: Dict[ModeOfTransport, float] = {
+        inbound_container_volume_in_containers: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
-        inbound_container_volume_in_teu: Dict[ModeOfTransport, float] = {
+        inbound_container_volume_in_teu: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
 
@@ -120,16 +120,16 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
         redistributed to other vehicle types due to a lack of capacity. The capacities are only calculated in TEU, not
         in containers.
         """
-        outbound_used_containers: Dict[ModeOfTransport, float] = {
+        outbound_used_containers: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
-        outbound_maximum_containers: Dict[ModeOfTransport, float] = {
+        outbound_maximum_containers: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
-        outbound_used_capacity_in_teu: Dict[ModeOfTransport, float] = {
+        outbound_used_capacity_in_teu: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
-        outbound_maximum_capacity_in_teu: Dict[ModeOfTransport, float] = {
+        outbound_maximum_capacity_in_teu: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
         }
 

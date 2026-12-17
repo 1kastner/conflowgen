@@ -68,7 +68,7 @@ class ContainerDwellTimeAnalysisReport(AbstractReportWithMatplotlib):
         ) = self._get_container_dwell_times(kwargs)
 
         container_dwell_times_in_hours = [
-            int(round(dwell_time.total_seconds() / 3600))
+            round(dwell_time.total_seconds() / 3600)
             for dwell_time in container_dwell_times
         ]
 
@@ -153,10 +153,10 @@ class ContainerDwellTimeAnalysisReport(AbstractReportWithMatplotlib):
         ) = self._get_container_dwell_times(kwargs)
 
         if len(container_dwell_times) == 0:
-            fig, ax = no_data_graph()
+            _fig, ax = no_data_graph()
         else:
             container_dwell_times_in_hours = [
-                int(round(dwell_time.total_seconds() / 3600))
+                round(dwell_time.total_seconds() / 3600)
                 for dwell_time in container_dwell_times
             ]
             series = pd.Series(list(container_dwell_times_in_hours))

@@ -130,12 +130,12 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
 
     def _get_analysis(
         self, kwargs: dict
-    ) -> typing.Tuple[
+    ) -> tuple[
         typing.Any,
         typing.Any,
         datetime.datetime,
         datetime.datetime,
-        typing.Dict[VehicleIdentifier, float],
+        dict[VehicleIdentifier, float],
     ]:
 
         initial_vehicle_type = kwargs.pop("initial_vehicle_type", "scheduled vehicles")
@@ -191,7 +191,7 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
         )
 
         if len(fraction_per_vehicle) == 0:
-            fig, ax = no_data_graph()
+            _fig, ax = no_data_graph()
             ax.set_title(self.plot_title)
             return ax
 
@@ -213,7 +213,7 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
         return ax
 
     def _convert_analysis_result_to_df(
-        self, analysis_result: typing.Dict[VehicleIdentifier, float]
+        self, analysis_result: dict[VehicleIdentifier, float]
     ) -> pd.DataFrame:
         rows = []
         for vehicle_identifier, fraction in analysis_result.items():

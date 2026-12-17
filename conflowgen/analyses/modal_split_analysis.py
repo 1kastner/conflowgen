@@ -43,8 +43,8 @@ class ModalSplitAnalysis(AbstractAnalysis):
     @DataSummariesCache.cache_result
     def get_transshipment_and_hinterland_split(
         self,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> TransshipmentAndHinterlandSplit:
         """
         Args:
@@ -67,7 +67,7 @@ class ModalSplitAnalysis(AbstractAnalysis):
         transshipment_capacity = 0
         hinterland_capacity = 0
 
-        for inbound_vehicle_type in inbound_to_outbound_flow.keys():
+        for inbound_vehicle_type in inbound_to_outbound_flow:
             for outbound_vehicle_type, capacity in inbound_to_outbound_flow[
                 inbound_vehicle_type
             ].items():
@@ -90,8 +90,8 @@ class ModalSplitAnalysis(AbstractAnalysis):
         self,
         inbound: bool,
         outbound: bool,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None,
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> HinterlandModalSplit:
         """
         Args:
@@ -112,7 +112,7 @@ class ModalSplitAnalysis(AbstractAnalysis):
         )
         inbound_to_outbound_flow_in_teu = inbound_to_outbound_flows.teu
 
-        transported_capacity: typing.Dict[ModeOfTransport, float] = {
+        transported_capacity: dict[ModeOfTransport, float] = {
             ModeOfTransport.truck: 0,
             ModeOfTransport.train: 0,
             ModeOfTransport.barge: 0,

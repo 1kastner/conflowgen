@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import typing
@@ -17,12 +19,12 @@ class AutoReporter:
         self,
         as_text: bool,
         as_graph: bool,
-        display_text_func: typing.Optional[typing.Callable],
-        display_in_markup_language: typing.Union[DisplayAsMarkupLanguage, str, None],
+        display_text_func: typing.Callable | None,
+        display_in_markup_language: DisplayAsMarkupLanguage | str | None,
         static_graphs: bool,
         display_as_ipython_svg: bool,
-        start_date: typing.Optional[datetime.datetime],
-        end_date: typing.Optional[datetime.datetime],
+        start_date: datetime.datetime | None,
+        end_date: datetime.datetime | None,
     ):
         assert as_text or as_graph, "At least one of the two modes should be chosen"
 
@@ -48,11 +50,11 @@ class AutoReporter:
     def _get_report_name(report_instance: object) -> str:
         class_name: str = report_instance.__class__.__name__
         class_name_with_spaces = "".join(
-            map(lambda x: x if x.islower() else " " + x, class_name)
+            x if x.islower() else " " + x for x in class_name
         )
         return class_name_with_spaces.strip()
 
-    def present_reports(self, reports: typing.Iterable[typing.Type[AbstractReport]]):
+    def present_reports(self, reports: typing.Iterable[type[AbstractReport]]):
         for report in reports:
             report_instance = report()
             name_of_report = self._get_report_name(report_instance)
