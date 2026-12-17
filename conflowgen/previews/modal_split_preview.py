@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import datetime
-from typing import Dict
+from typing import ClassVar
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
@@ -28,12 +28,12 @@ class ModalSplitPreview(AbstractPreview):
     into consideration, thus later deviations might exist.
     """
 
-    vessels_considered_for_transshipment = {
+    vessels_considered_for_transshipment: ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
     }
 
-    vehicles_considered_for_hinterland = {
+    vehicles_considered_for_hinterland: ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.truck,
         ModeOfTransport.barge,
         ModeOfTransport.train,

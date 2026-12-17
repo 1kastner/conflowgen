@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from typing import Dict
 
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 

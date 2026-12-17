@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Dict
-
 import pandas as pd
 
 from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume

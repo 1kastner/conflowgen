@@ -8,7 +8,6 @@ from __future__ import annotations
 import datetime
 import uuid
 from abc import abstractmethod
-from typing import Type
 
 from peewee import (
     AutoField,

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 import statistics
-import typing
 
 import matplotlib.axis
 import pandas as pd

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Dict
-
 import matplotlib
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport

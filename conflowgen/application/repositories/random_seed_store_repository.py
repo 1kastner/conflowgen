@@ -3,7 +3,6 @@ from __future__ import annotations
 import logging
 import random
 import time
-import typing
 
 from conflowgen.application.models.random_seed_store import RandomSeedStore
 

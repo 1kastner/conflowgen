@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 import logging
-import typing
 
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,

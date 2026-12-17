@@ -1,5 +1,6 @@
 import unittest
 import unittest.mock
+from typing import ClassVar
 
 from conflowgen.api.container_weight_distribution_manager import (
     ContainerWeightDistributionManager,
@@ -8,7 +9,9 @@ from conflowgen.domain_models.data_types.container_length import ContainerLength
 
 
 class TestContainerWeightDistributionManager(unittest.TestCase):
-    CONTAINER_SAMPLE_DISTRIBUTION = {
+    CONTAINER_SAMPLE_DISTRIBUTION: ClassVar[
+        dict[ContainerLength, dict[int, float]]
+    ] = {
         ContainerLength.twenty_feet: {10: 0.5, 20: 0.4, 30: 0.1},
         ContainerLength.forty_feet: {10: 0.25, 20: 0.45, 30: 0.3},
         ContainerLength.forty_five_feet: {20: 1},

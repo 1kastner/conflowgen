@@ -21,7 +21,7 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
     as it is the case with :class:`.QuaySideThroughputAnalysisReport`.
     """
 
-    QUAY_SIDE_VEHICLES = {
+    QUAY_SIDE_VEHICLES: typing.ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
         # barges are counted as hinterland here

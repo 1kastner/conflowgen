@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import itertools
 import logging
-from typing import Dict
 
 import plotly.graph_objects
 

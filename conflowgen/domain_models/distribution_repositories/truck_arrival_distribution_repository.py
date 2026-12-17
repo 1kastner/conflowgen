@@ -1,5 +1,4 @@
 import math
-from typing import Dict
 
 from conflowgen.domain_models.distribution_models.truck_arrival_distribution import (
     TruckArrivalDistribution,

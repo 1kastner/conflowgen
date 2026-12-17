@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import List, Optional, Tuple
+from typing import ClassVar, Optional
 
 from peewee import SqliteDatabase
 
@@ -38,7 +38,7 @@ class SqliteDatabaseConnection:
     See :class:`.DatabaseChooser` for more information.
     """
 
-    SQLITE_DEFAULT_SETTINGS = {
+    SQLITE_DEFAULT_SETTINGS: ClassVar[dict[str, object]] = {
         # compare with recommended settings from
         # https://docs.peewee-orm.com/en/latest/peewee/database.html
         "journal_mode": "wal",

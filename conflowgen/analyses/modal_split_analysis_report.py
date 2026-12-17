@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import typing
-
 import matplotlib.axes
 
 from conflowgen.analyses.modal_split_analysis import ModalSplitAnalysis

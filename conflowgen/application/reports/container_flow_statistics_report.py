@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import statistics
-from typing import Dict, List, Type
 
 from conflowgen.application.services.vehicle_capacity_manager import (
     VehicleCapacityManager,

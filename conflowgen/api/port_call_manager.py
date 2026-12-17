@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import datetime
-import typing
 import uuid
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache

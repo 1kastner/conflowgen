@@ -1,5 +1,4 @@
 import math
-from typing import Dict
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength

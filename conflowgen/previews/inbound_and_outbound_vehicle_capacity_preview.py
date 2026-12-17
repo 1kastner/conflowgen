@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import datetime
-from typing import Dict
 
 from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
     InboundAndOutboundVehicleCapacityCalculatorService,

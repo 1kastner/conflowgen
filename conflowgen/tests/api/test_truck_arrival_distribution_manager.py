@@ -1,11 +1,12 @@
 import unittest
 import unittest.mock
+from typing import ClassVar
 
 from conflowgen import TruckArrivalDistributionManager
 
 
 class TestTruckArrivalDistributionManager(unittest.TestCase):
-    ARRIVAL_DISTRIBUTION = {3: 0.2, 4: 0.8}
+    ARRIVAL_DISTRIBUTION: ClassVar[dict[float, float]] = {3: 0.2, 4: 0.8}
 
     def setUp(self) -> None:
         self.truck_arrival_distribution_manager = TruckArrivalDistributionManager()

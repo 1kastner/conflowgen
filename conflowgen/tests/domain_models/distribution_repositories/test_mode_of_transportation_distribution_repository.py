@@ -1,4 +1,5 @@
 import unittest
+from typing import ClassVar
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
@@ -14,7 +15,9 @@ from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_d
 
 
 class TestModeOfTransportationDistributionRepository(unittest.TestCase):
-    default_data = {
+    default_data: ClassVar[
+        dict[ModeOfTransport, dict[ModeOfTransport, float]]
+    ] = {
         ModeOfTransport.feeder: {
             ModeOfTransport.train: 0.2,
             ModeOfTransport.truck: 0.2,

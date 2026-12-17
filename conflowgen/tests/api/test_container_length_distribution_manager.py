@@ -1,12 +1,13 @@
 import unittest
 import unittest.mock
+from typing import ClassVar
 
 from conflowgen import ContainerLengthDistributionManager
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 
 
 class TestContainerLengthDistributionManager(unittest.TestCase):
-    SAMPLE_LENGTH_DISTRIBUTION = {
+    SAMPLE_LENGTH_DISTRIBUTION: ClassVar[dict[ContainerLength, float]] = {
         ContainerLength.twenty_feet: 0.5,
         ContainerLength.forty_feet: 0.5,
         ContainerLength.forty_five_feet: 0,

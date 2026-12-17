@@ -254,7 +254,7 @@ def setup(app: Sphinx) -> None:
     app.connect("missing-reference", fix_reference)
 
 
-if os.environ.get("IS_RTD", False):
+if os.environ.get("IS_RTD", None):
     os.system(
         "echo 'We are currently on the Read-the-Docs server (or somebody just set IS_RTD to true)'"
     )

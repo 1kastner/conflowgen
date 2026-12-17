@@ -9,7 +9,7 @@ metadata = {}
 with open(
     os.path.join(this_directory, "conflowgen", "metadata.py"), encoding="utf-8"
 ) as fp:
-    exec(fp.read(), metadata)
+    exec(fp.read(), metadata)  # noqa: S102
 
 # Load long description
 with open(os.path.join(this_directory, "Readme.md"), encoding="utf-8") as f:

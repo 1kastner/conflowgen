@@ -1,6 +1,6 @@
-import typing
 from abc import ABC
 from datetime import datetime
+from typing import ClassVar
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
@@ -28,7 +28,7 @@ class QuaySideThroughputPreview(AbstractPreview, ABC):
     preview is intended to provide an estimate of the quayside throughput for the given inputs.
     """
 
-    QUAY_SIDE_VEHICLES = {
+    QUAY_SIDE_VEHICLES: ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
         # barges are counted as hinterland here

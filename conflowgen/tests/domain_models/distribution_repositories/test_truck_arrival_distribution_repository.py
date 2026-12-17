@@ -1,4 +1,5 @@
 import unittest
+from typing import ClassVar
 
 from conflowgen.domain_models.distribution_models.truck_arrival_distribution import (
     TruckArrivalDistribution,
@@ -13,7 +14,7 @@ from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_d
 
 
 class TestTruckArrivalDistributionRepository(unittest.TestCase):
-    default_data = {
+    default_data: ClassVar[dict[int, float]] = {
         0: 0.006944444444444444,
         1: 0.006944444444444444,
         2: 0.006944444444444444,
@@ -184,7 +185,7 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         167: 0.0,
     }
 
-    half_hourly_data = {
+    half_hourly_data: ClassVar[dict[float, float]] = {
         0.0: 0.0,
         0.5: 0.0,
         1.0: 0.0,

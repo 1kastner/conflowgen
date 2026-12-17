@@ -22,12 +22,12 @@ class ModalSplitAnalysis(AbstractAnalysis):
     as it is the case with :class:`.ModalSplitAnalysisReport`.
     """
 
-    vessels_considered_for_transshipment = {
+    vessels_considered_for_transshipment: typing.ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
     }
 
-    vehicles_considered_for_hinterland = {
+    vehicles_considered_for_hinterland: typing.ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.truck,
         ModeOfTransport.barge,
         ModeOfTransport.train,

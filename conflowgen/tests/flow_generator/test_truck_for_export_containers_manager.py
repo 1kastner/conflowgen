@@ -6,7 +6,6 @@ import random
 import unittest
 import unittest.mock
 from collections import Counter
-from typing import Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np

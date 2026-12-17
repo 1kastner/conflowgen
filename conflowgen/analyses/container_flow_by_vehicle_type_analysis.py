@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import copy
 import datetime
-import typing
 
 from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache

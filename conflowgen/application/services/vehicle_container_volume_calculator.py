@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 import logging
-import typing
 
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.domain_models.vehicle import (

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import abc
 import datetime
-from typing import Dict
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 

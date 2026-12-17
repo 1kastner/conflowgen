@@ -4,7 +4,7 @@ import enum
 import logging
 import os
 from functools import lru_cache
-from typing import Dict, Optional, Type
+from typing import Any, ClassVar, Optional
 
 import numpy as np
 import pandas as pd
@@ -78,7 +78,9 @@ class ExportContainerFlowService:
     enums_to_convert = (ContainerLength, StorageRequirement, ModeOfTransport)
 
     # For a row, this foreign key is resolved and leads to a flat representation.
-    foreign_keys_to_resolve = {
+    foreign_keys_to_resolve: ClassVar[
+        dict[type[peewee.Model], dict[str, Any]]
+    ] = {
         # Each of barge, feeder, deep sea vessel, and train are treated equally
         **{
             AbstractLargeScheduledVehicle.map_mode_of_transport_to_class(
@@ -95,7 +97,7 @@ class ExportContainerFlowService:
 
     # For each row, these column names are dropped, e.g., because the information is irrelevant for further processing,
     # e.g., because it is a foreign key that is already resolved.
-    columns_to_drop = {
+    columns_to_drop: ClassVar[dict[type[peewee.Model], list[str]]] = {
         Truck: [
             "truck_arrival_information_for_delivery",  # it is already joined, so only the key would remain
             "truck_arrival_information_for_pickup",  # it is already joined, so only the key would remain
@@ -121,7 +123,7 @@ class ExportContainerFlowService:
         ],
     }
 
-    columns_to_rename = {
+    columns_to_rename: ClassVar[dict[type[peewee.Model], dict[str, str]]] = {
         Container: {
             "sequence_id": "destination_sequence_id",  # it is already joined, so only the key would remain
             "delivered_by_large_scheduled_vehicle": "delivered_by_vehicle",
@@ -135,7 +137,7 @@ class ExportContainerFlowService:
         },
     }
 
-    large_schedule_vehicles_as_subtype = {
+    large_schedule_vehicles_as_subtype: ClassVar[dict[str, type[BaseModel]]] = {
         "deep_sea_vessels": DeepSeaVessel,
         "feeders": Feeder,
         "barges": Barge,

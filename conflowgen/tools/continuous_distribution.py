@@ -18,7 +18,9 @@ class ContinuousDistribution(abc.ABC):
     minimum: float
     maximum: float
 
-    distribution_types: dict[str, type[ContinuousDistribution]] = {}
+    distribution_types: typing.ClassVar[
+        dict[str, type[ContinuousDistribution]]
+    ] = {}
 
     def __init__(
         self,

@@ -1,4 +1,3 @@
-import typing
 
 from conflowgen.api import AbstractDistributionManager
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import typing
-
 from conflowgen.application.data_types.export_file_format import ExportFileFormat
 from conflowgen.application.services.export_container_flow_service import (
     ExportContainerFlowService,

@@ -1,5 +1,4 @@
 import datetime
-from typing import List
 
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train

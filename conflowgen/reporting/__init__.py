@@ -28,7 +28,7 @@ class AbstractReport(abc.ABC):
     maximum_length_for_readable_name = 50
 
     #: The default order in which vehicle types are reported. If desired, this can be altered.
-    order_of_vehicle_types_in_report = [
+    order_of_vehicle_types_in_report: typing.ClassVar[list[ModeOfTransport]] = [
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
         ModeOfTransport.barge,
@@ -37,7 +37,7 @@ class AbstractReport(abc.ABC):
     ]
 
     #: The days of the week
-    days_of_the_week = [
+    days_of_the_week: typing.ClassVar[list[str]] = [
         "Monday",
         "Tuesday",
         "Wednesday",

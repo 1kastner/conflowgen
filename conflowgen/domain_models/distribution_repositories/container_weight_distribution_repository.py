@@ -1,5 +1,4 @@
 import math
-from typing import Dict
 
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
