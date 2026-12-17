@@ -26,8 +26,7 @@ class StorageRequirementDistributionRepository:
             raise ContainerLengthMissingException(
                 set(ContainerLength) - set(distribution.keys())
             )
-        for container_length in distribution:
-            distribution_for_length = distribution[container_length]
+        for distribution_for_length in distribution.values():
             if not set(StorageRequirement) == set(distribution_for_length.keys()):
                 raise StorageRequirementMissingException(
                     set(StorageRequirement) - set(distribution_for_length.keys())
