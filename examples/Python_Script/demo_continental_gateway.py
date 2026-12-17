@@ -18,18 +18,17 @@ try:
     print(
         f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-except ImportError as exc:
+except ImportError:
     print("Please first install ConFlowGen, e.g. with conda or pip")
-    raise exc
+    raise
 
 # The seed of x=1 guarantees that the same traffic data is generated as input data in this script. However, it does not
 # affect the container generation or the assignment of containers to vehicles.
 seeded_random = random.Random(x=1)
 
 with_visuals = False
-if len(sys.argv) > 2:
-    if sys.argv[2] == "--with-visuals":
-        with_visuals = True
+if len(sys.argv) > 2 and sys.argv[2] == "--with-visuals":
+    with_visuals = True
 
 this_dir = os.path.dirname(__file__)
 
@@ -152,14 +151,12 @@ for i, row in df_feeders.iterrows():
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
-    moved_capacity = int(
-        round(capacity * seeded_random.triangular(0.3, 0.8) / 2)
-    )  # this is only the inbound journey
+    moved_capacity = round(capacity * seeded_random.triangular(0.3, 0.8) / 2)  # this is only the inbound journey
 
     # The actual name of the port is not important as it is only used to group containers that are destined for the same
     # vessel in the yard for faster loading (less reshuffling). The assumption that the same amount of containers is
     # destined for each of the following ports is a simplification.
-    number_ports = int(round(seeded_random.triangular(low=2, high=4)))
+    number_ports = round(seeded_random.triangular(low=2, high=4))
     next_ports = [
         (port_name, 1 / number_ports)
         for port_name in [
@@ -208,7 +205,7 @@ try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])
 except subprocess.CalledProcessError as e:
-    logger.error(e, exc_info=True)
+    logger.exception(e)
     logger.debug(
         "The last git commit of this repository could not be retrieved, no further version specification."
     )

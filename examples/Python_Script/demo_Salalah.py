@@ -12,14 +12,13 @@ try:
     print(
         f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-except ImportError as exc:
+except ImportError:
     print("Please first install ConFlowGen, e.g. with conda or pip")
-    raise exc
+    raise
 
 with_visuals = False
-if len(sys.argv) > 2:
-    if sys.argv[2] == "--with-visuals":
-        with_visuals = True
+if len(sys.argv) > 2 and sys.argv[2] == "--with-visuals":
+    with_visuals = True
 # The seed of x=1 guarantees that the same traffic data is generated as input data in this script. However, it does not
 # affect the container generation or the assignment of containers to vehicles.
 seeded_random = random.Random(x=1)

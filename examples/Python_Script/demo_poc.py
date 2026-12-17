@@ -23,17 +23,16 @@ try:
     print(
         f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-except ImportError as exc:
+except ImportError:
     print("Please first install ConFlowGen, e.g. with conda or pip")
-    raise exc
+    raise
 
 
 this_dir = os.path.dirname(__file__)
 
 with_visuals = False
-if len(sys.argv) > 2:
-    if sys.argv[2] == "--with-visuals":
-        with_visuals = True
+if len(sys.argv) > 2 and sys.argv[2] == "--with-visuals":
+    with_visuals = True
 
 # Start logging
 logger = conflowgen.setup_logger()
@@ -147,7 +146,7 @@ try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])
 except subprocess.CalledProcessError as e:
-    logger.error(e, exc_info=True)
+    logger.exception(e)
     logger.debug(
         "The last git commit of this repository could not be retrieved, skip this."
     )
