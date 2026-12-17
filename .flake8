@@ -2,6 +2,7 @@
 exclude =
     .git,
     .venv,
+    .venv-*,
     venv,
     __pycache__,
     build,
