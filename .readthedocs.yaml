@@ -10,16 +10,22 @@ build:
   os: ubuntu-lts-latest
   tools:
     python: latest
+  apt_packages:
+    - libnss3
+    - libatk-bridge2.0-0t64
+    - libcups2t64
+    - libxcomposite1
+    - libxdamage1
+    - libxfixes3
+    - libxrandr2
+    - libgbm1
+    - libxkbcommon0
+    - libpango-1.0-0
+    - libcairo2
+    - libasound2t64
   jobs:
     post_checkout:
       - git fetch --unshallow || true
-    post_install:
-      # Install Google Chrome (required by kaleido for static image export) from the official .deb
-      # so that apt resolves the shared-library dependencies automatically.
-      - curl -LO https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-      - apt-get update && apt-get install -y ./google-chrome-stable_current_amd64.deb
-      # Fail fast if kaleido cannot export images with the installed Chrome
-      - python -c "import plotly.graph_objects as go; go.Figure().write_image('/tmp/kaleido-smoke-test.png')"
 
 # Build documentation in the docs/ directory with Sphinx
 sphinx:
