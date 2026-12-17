@@ -1,9 +1,10 @@
 import typing
 
-from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.api import AbstractDistributionManager
-from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import \
-    TruckArrivalDistributionRepository
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import (
+    TruckArrivalDistributionRepository,
+)
 
 
 class TruckArrivalDistributionManager(AbstractDistributionManager):
@@ -16,7 +17,9 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
     """
 
     def __init__(self):
-        self.truck_arrival_distribution_repository = TruckArrivalDistributionRepository()
+        self.truck_arrival_distribution_repository = (
+            TruckArrivalDistributionRepository()
+        )
 
     def get_truck_arrival_distribution(self) -> typing.Dict[int, float]:
         """
@@ -29,7 +32,9 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
         """
         return self.truck_arrival_distribution_repository.get_distribution()
 
-    def set_truck_arrival_distribution(self, distribution: typing.Dict[float, float]) -> None:
+    def set_truck_arrival_distribution(
+        self, distribution: typing.Dict[float, float]
+    ) -> None:
         """
 
         Args:
@@ -38,10 +43,12 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
                 probability of a truck to arrive between that hour and the start of the next time slot (the successor is
                 the nearest key larger than the current key).
         """
-        sanitized_distribution = self._normalize_and_validate_distribution_without_dependent_variables(
-            distribution,
-            float,
-            values_are_frequencies=True
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_without_dependent_variables(
+                distribution, float, values_are_frequencies=True
+            )
         )
-        self.truck_arrival_distribution_repository.set_distribution(sanitized_distribution)
+        self.truck_arrival_distribution_repository.set_distribution(
+            sanitized_distribution
+        )
         DataSummariesCache.reset_cache()

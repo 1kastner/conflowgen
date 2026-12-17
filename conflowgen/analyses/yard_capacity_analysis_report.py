@@ -3,11 +3,12 @@ from __future__ import annotations
 import datetime
 import statistics
 import typing
-import pandas as pd
-import matplotlib.axis
 
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+import matplotlib.axis
+import pandas as pd
+
 from conflowgen.analyses.yard_capacity_analysis import YardCapacityAnalysis
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_graph
 
@@ -52,8 +53,9 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
              The report in text format (possibly spanning over several lines).
         """
 
-        storage_requirement, used_yard_capacity_over_time = \
+        storage_requirement, used_yard_capacity_over_time = (
             self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
+        )
 
         if used_yard_capacity_over_time:
             used_yard_capacity_sequence = list(used_yard_capacity_over_time.values())
@@ -66,7 +68,11 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
 
         # create string representation
         report = "\n"
-        report += "storage requirement = " + self._get_storage_requirement_representation(storage_requirement) + "\n"
+        report += (
+            "storage requirement = "
+            + self._get_storage_requirement_representation(storage_requirement)
+            + "\n"
+        )
         report += "                                     (reported in TEU)\n"
         report += f"maximum used yard capacity:                 {maximum_used_yard_capacity:>10.1f}\n"
         report += f"average used yard capacity:                 {average_used_yard_capacity:>10.1f}\n"
@@ -88,7 +94,9 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
              The matplotlib axis of the plot over time.
         """
 
-        storage_requirement, yard_capacity_over_time = self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
+        storage_requirement, yard_capacity_over_time = (
+            self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
+        )
 
         if len(yard_capacity_over_time) == 0:
             fig, ax = no_data_graph()
@@ -101,18 +109,24 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
         ax.set_title("Yard capacity analysis")
         return ax
 
-    def _get_storage_requirement_representation(self, storage_requirement: typing.Any) -> str:
-        return self._get_enum_or_enum_set_representation(storage_requirement, StorageRequirement)
+    def _get_storage_requirement_representation(
+        self, storage_requirement: typing.Any
+    ) -> str:
+        return self._get_enum_or_enum_set_representation(
+            storage_requirement, StorageRequirement
+        )
 
     def _get_used_yard_capacity_based_on_storage_requirement(
-            self, kwargs
+        self, kwargs
     ) -> typing.Tuple[typing.Any, typing.Dict[datetime.datetime, float]]:
         internal_none = object()
         start_date = kwargs.pop("start_date", internal_none)
         end_date = kwargs.pop("end_date", internal_none)
         if start_date is not internal_none or end_date is not internal_none:
-            self.logger.debug(f"{self.__class__.__name__} does not support start or end date, always the whole time "
-                              f"range is shown.")
+            self.logger.debug(
+                f"{self.__class__.__name__} does not support start or end date, always the whole time "
+                f"range is shown."
+            )
 
         storage_requirement = kwargs.pop("storage_requirement", None)
         yard_capacity_over_time = self.analysis.get_used_yard_capacity_over_time(

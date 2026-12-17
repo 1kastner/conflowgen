@@ -26,6 +26,7 @@ class DataSummariesCache:
         Decorator function to accept function as argument, and return cached result if available or compute and cache
         result.
         """
+
         @wraps(func)
         def wrapper(*args, **kwargs):
             # Create key from function id, name and arguments

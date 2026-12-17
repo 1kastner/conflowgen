@@ -1,16 +1,24 @@
 from __future__ import annotations
+
 import datetime
 from typing import Dict
 
+from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
+    InboundAndOutboundVehicleCapacityCalculatorService,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.descriptive_datatypes import OutboundUsedAndMaximumCapacity, ContainerVolumeByVehicleType
-from conflowgen.domain_models.distribution_validators import validate_distribution_with_one_dependent_variable
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.descriptive_datatypes import (
+    ContainerVolumeByVehicleType,
+    OutboundUsedAndMaximumCapacity,
+)
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import \
-    ModeOfTransportDistributionRepository
-from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import \
-    InboundAndOutboundVehicleCapacityCalculatorService
+from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
+    ModeOfTransportDistributionRepository,
+)
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
+from conflowgen.previews.abstract_preview import AbstractPreview
 
 
 class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
@@ -29,10 +37,10 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
     """
 
     def __init__(
-            self,
-            start_date: datetime.date,
-            end_date: datetime.date,
-            transportation_buffer: float
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        transportation_buffer: float,
     ):
         """
         Args:
@@ -44,15 +52,16 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
         super().__init__(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer
+            transportation_buffer=transportation_buffer,
         )
 
-        self.mode_of_transport_distribution = ModeOfTransportDistributionRepository().get_distribution()
+        self.mode_of_transport_distribution = (
+            ModeOfTransportDistributionRepository().get_distribution()
+        )
 
     @DataSummariesCache.cache_result
     def _get_truck_capacity_for_export_containers(
-            self,
-            inbound_capacity_of_vehicles: Dict[ModeOfTransport, float]
+        self, inbound_capacity_of_vehicles: Dict[ModeOfTransport, float]
     ) -> float:
         """
         Get the capacity in TEU which is transported by truck. Currently, during the generation process each import
@@ -60,16 +69,22 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
         created.
         Thus, this method accounts for both import and export.
         """
-        return InboundAndOutboundVehicleCapacityCalculatorService.\
-            get_truck_capacity_for_export_containers(inbound_capacity_of_vehicles)
+        return InboundAndOutboundVehicleCapacityCalculatorService.get_truck_capacity_for_export_containers(
+            inbound_capacity_of_vehicles
+        )
 
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: Dict[ModeOfTransport, Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: Dict[
+            ModeOfTransport, Dict[ModeOfTransport, float]
+        ],
     ):
         validate_distribution_with_one_dependent_variable(
-            mode_of_transport_distribution, ModeOfTransport, ModeOfTransport, values_are_frequencies=True
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
         )
         self.mode_of_transport_distribution = mode_of_transport_distribution
 
@@ -80,8 +95,9 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
         depending on the outbound distribution, are created based on the assumptions of the further container flow
         generation process.
         """
-        return InboundAndOutboundVehicleCapacityCalculatorService.\
-            get_inbound_capacity_of_vehicles(self.start_date, self.end_date)
+        return InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
+            self.start_date, self.end_date
+        )
 
     @DataSummariesCache.cache_result
     def get_outbound_capacity_of_vehicles(self) -> OutboundUsedAndMaximumCapacity:
@@ -91,5 +107,6 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
         redistributed to other vehicle types due to a lack of capacity. The capacities are only calculated in TEU, not
         in containers.
         """
-        return InboundAndOutboundVehicleCapacityCalculatorService.\
-            get_outbound_capacity_of_vehicles(self.start_date, self.end_date, self.transportation_buffer)
+        return InboundAndOutboundVehicleCapacityCalculatorService.get_outbound_capacity_of_vehicles(
+            self.start_date, self.end_date, self.transportation_buffer
+        )

@@ -7,12 +7,12 @@ import typing
 import numpy as np
 import scipy.stats
 
-from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import \
-    ContainerDwellTimeDistributionInterface
+from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
+    ContainerDwellTimeDistributionInterface,
+)
 
 
 class ContinuousDistribution(abc.ABC):
-
     average: float
     variance: float
     minimum: float
@@ -21,11 +21,11 @@ class ContinuousDistribution(abc.ABC):
     distribution_types: typing.Dict[str, typing.Type[ContinuousDistribution]] = {}
 
     def __init__(
-            self,
-            average: typing.Optional[float],
-            minimum: float,
-            maximum: float,
-            unit: typing.Optional[str] = None,
+        self,
+        average: typing.Optional[float],
+        minimum: float,
+        maximum: float,
+        unit: typing.Optional[str] = None,
     ):
         """
         Args:
@@ -36,7 +36,9 @@ class ContinuousDistribution(abc.ABC):
         """
         assert minimum < maximum, f"The assertion {minimum} < {maximum} failed."
         if average is not None:
-            assert minimum < average < maximum, f"The assertion {minimum} < {average} < {maximum} failed."
+            assert minimum < average < maximum, (
+                f"The assertion {minimum} < {average} < {maximum} failed."
+            )
         self.average = average
         self.minimum = minimum
         self.maximum = maximum
@@ -58,12 +60,16 @@ class ContinuousDistribution(abc.ABC):
         cls.short_name = short_name
 
     @abc.abstractmethod
-    def _get_probabilities_based_on_distribution(self, xs: typing.Sequence[float]) -> np.ndarray:
+    def _get_probabilities_based_on_distribution(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
         pass
 
     @classmethod
     @abc.abstractmethod
-    def from_database_entry(cls, entry: ContainerDwellTimeDistributionInterface) -> typing.Type[ContinuousDistribution]:
+    def from_database_entry(
+        cls, entry: ContainerDwellTimeDistributionInterface
+    ) -> typing.Type[ContinuousDistribution]:
         """
         Args:
             entry: The database entry describing a continuous distribution.
@@ -71,7 +77,6 @@ class ContinuousDistribution(abc.ABC):
         Returns:
             The loaded distribution instance.
         """
-        pass
 
     def to_dict(self) -> typing.Dict:
         return {
@@ -79,13 +84,11 @@ class ContinuousDistribution(abc.ABC):
             "average_number_of_hours": self.average,
             "variance": self.variance,
             "maximum_number_of_hours": self.maximum,
-            "minimum_number_of_hours": self.minimum
+            "minimum_number_of_hours": self.minimum,
         }
 
     def get_probabilities(
-            self,
-            xs: typing.Sequence[float],
-            reversed_distribution: bool = False
+        self, xs: typing.Sequence[float], reversed_distribution: bool = False
     ) -> np.ndarray:
         """
         Args:
@@ -110,21 +113,15 @@ class ContinuousDistribution(abc.ABC):
 
 
 class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
-
     def __init__(
-            self,
-            average: float,
-            variance: float,
-            minimum: float,
-            maximum: float,
-            unit: typing.Optional[str] = None
+        self,
+        average: float,
+        variance: float,
+        minimum: float,
+        maximum: float,
+        unit: typing.Optional[str] = None,
     ):
-        super().__init__(
-            average=average,
-            minimum=minimum,
-            maximum=maximum,
-            unit=unit
-        )
+        super().__init__(average=average, minimum=minimum, maximum=maximum, unit=unit)
         self.variance = variance
         self._lognorm = self._get_scipy_lognorm()
 
@@ -135,27 +132,33 @@ class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
         """
         shifted_average = self.average - self.minimum
 
-        sigma2 = math.log(self.variance / shifted_average ** 2 + 1)
+        sigma2 = math.log(self.variance / shifted_average**2 + 1)
         mu = math.log(shifted_average) - sigma2 / 2
 
-        scipy_shape = sigma2 ** 0.5
+        scipy_shape = sigma2**0.5
         scipy_scale = math.exp(mu)
 
-        frozen_lognorm = scipy.stats.lognorm(s=scipy_shape, scale=scipy_scale, loc=self.minimum)
+        frozen_lognorm = scipy.stats.lognorm(
+            s=scipy_shape, scale=scipy_scale, loc=self.minimum
+        )
 
         return frozen_lognorm
 
-    def _get_probabilities_based_on_distribution(self, xs: typing.Sequence[float]) -> np.ndarray:
+    def _get_probabilities_based_on_distribution(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
         return self._lognorm.pdf(xs)
 
     @classmethod
-    def from_database_entry(cls, entry: ContainerDwellTimeDistributionInterface) -> ClippedLogNormal:
+    def from_database_entry(
+        cls, entry: ContainerDwellTimeDistributionInterface
+    ) -> ClippedLogNormal:
         return cls(
             average=entry.average_number_of_hours,
             variance=entry.variance,
             minimum=entry.minimum_number_of_hours,
             maximum=entry.maximum_number_of_hours,
-            unit="h"
+            unit="h",
         )
 
     def __repr__(self) -> str:
@@ -165,35 +168,30 @@ class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
             f"min={self.minimum:.1f}{self.unit_repr}, "
             f"max={self.maximum:.1f}{self.unit_repr}, "
             f"var={self.variance:.1f}{self.unit_repr_square}, "
-            f"sd={self.variance ** .5:.1f}{self.unit_repr}"
+            f"sd={self.variance**0.5:.1f}{self.unit_repr}"
             f">"
         )
 
 
 class Uniform(ContinuousDistribution, short_name="uniform"):
-
     def __init__(
-            self,
-            minimum: float,
-            maximum: float,
-            unit: typing.Optional[str] = None
+        self, minimum: float, maximum: float, unit: typing.Optional[str] = None
     ):
-        super().__init__(
-            average=None,
-            minimum=minimum,
-            maximum=maximum,
-            unit=unit
-        )
+        super().__init__(average=None, minimum=minimum, maximum=maximum, unit=unit)
 
-    def _get_probabilities_based_on_distribution(self, xs: typing.Sequence[float]) -> np.ndarray:
+    def _get_probabilities_based_on_distribution(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
         return np.ones_like(xs)
 
     @classmethod
-    def from_database_entry(cls, entry: ContainerDwellTimeDistributionInterface) -> Uniform:
+    def from_database_entry(
+        cls, entry: ContainerDwellTimeDistributionInterface
+    ) -> Uniform:
         return cls(
             minimum=entry.minimum_number_of_hours,
             maximum=entry.maximum_number_of_hours,
-            unit="h"
+            unit="h",
         )
 
     def __repr__(self) -> str:
@@ -205,12 +203,17 @@ class Uniform(ContinuousDistribution, short_name="uniform"):
         )
 
 
-def multiply_discretized_probability_densities(*probabilities: typing.Collection[float]) -> typing.Sequence[float]:
-    assert len({len(p) for p in probabilities}) == 1, "All probability vectors have the same length, but found these:" \
-                                                      f"'{[len(p) for p in probabilities]}"
+def multiply_discretized_probability_densities(
+    *probabilities: typing.Collection[float],
+) -> typing.Sequence[float]:
+    assert len({len(p) for p in probabilities}) == 1, (
+        "All probability vectors have the same length, but found these:"
+        f"'{[len(p) for p in probabilities]}"
+    )
     for i, probability_vector in enumerate(probabilities):
-        assert not np.isnan(probability_vector).any(), \
+        assert not np.isnan(probability_vector).any(), (
             f"All probability vector should contain only numbers, but found a NaN in vector {i}: {probability_vector}"
+        )
 
     np_probs = [np.array(probs, dtype=np.double) for probs in probabilities]
     multiplied_probabilities = np.multiply(*np_probs)

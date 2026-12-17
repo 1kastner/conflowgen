@@ -7,9 +7,9 @@ import typing
 # noinspection PyProtectedMember
 from peewee import ModelSelect
 
+from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle
 from conflowgen.tools import hashable
 
@@ -20,18 +20,18 @@ def get_hour_based_time_window(point_in_time: datetime.datetime) -> datetime.dat
 
 def get_week_based_time_window(point_in_time: datetime.datetime) -> datetime.date:
     point_in_time = get_hour_based_time_window(point_in_time)
-    monday_of_its_week = (point_in_time - datetime.timedelta(days=point_in_time.weekday())).date()
+    monday_of_its_week = (
+        point_in_time - datetime.timedelta(days=point_in_time.weekday())
+    ).date()
     return monday_of_its_week
 
 
 def get_hour_based_range(
-        start: datetime.datetime,
-        end: datetime.datetime,
-        include_end: bool
+    start: datetime.datetime, end: datetime.datetime, include_end: bool
 ) -> typing.List[datetime.datetime]:
     result = [
         start + datetime.timedelta(hours=hours)
-        for hours in range(0, int((end - start).total_seconds() // 3600))
+        for hours in range(int((end - start).total_seconds() // 3600))
     ]
     if include_end:
         result += [end]
@@ -41,19 +41,17 @@ def get_hour_based_range(
 SECONDS_IN_WEEK = 604800
 
 
-def get_week_based_range(start: datetime.date, end: datetime.date) -> typing.List[datetime.date]:
+def get_week_based_range(
+    start: datetime.date, end: datetime.date
+) -> typing.List[datetime.date]:
     return [
         start + datetime.timedelta(weeks=weeks)
-        for weeks in range(0, int((end - start).total_seconds() // SECONDS_IN_WEEK))
+        for weeks in range(int((end - start).total_seconds() // SECONDS_IN_WEEK))
     ] + [end]
 
 
 class AbstractAnalysis(abc.ABC):
-
-    def __init__(
-            self,
-            transportation_buffer: typing.Optional[float] = None
-    ):
+    def __init__(self, transportation_buffer: typing.Optional[float] = None):
         """
 
         Args:
@@ -63,14 +61,9 @@ class AbstractAnalysis(abc.ABC):
                 capacity would not be exceeded.
         """
         self.transportation_buffer: typing.Optional[float] = None
-        self.update(
-            transportation_buffer=transportation_buffer
-        )
+        self.update(transportation_buffer=transportation_buffer)
 
-    def update(
-            self,
-            transportation_buffer: typing.Optional[float]
-    ):
+    def update(self, transportation_buffer: typing.Optional[float]):
         """
         For some analyses, the transportation buffer needs to be provided.
 
@@ -84,8 +77,12 @@ class AbstractAnalysis(abc.ABC):
             self.transportation_buffer = transportation_buffer
 
     @staticmethod
-    def _restrict_storage_requirement(selected_containers: ModelSelect, storage_requirement: typing.Any) -> ModelSelect:
-        if hashable(storage_requirement) and storage_requirement in set(StorageRequirement):
+    def _restrict_storage_requirement(
+        selected_containers: ModelSelect, storage_requirement: typing.Any
+    ) -> ModelSelect:
+        if hashable(storage_requirement) and storage_requirement in set(
+            StorageRequirement
+        ):
             selected_containers = selected_containers.where(
                 Container.storage_requirement == storage_requirement
             )
@@ -97,10 +94,12 @@ class AbstractAnalysis(abc.ABC):
 
     @staticmethod
     def _restrict_container_delivered_by_vehicle_type(
-            selected_containers: ModelSelect, container_delivered_by_vehicle_type: typing.Any
+        selected_containers: ModelSelect,
+        container_delivered_by_vehicle_type: typing.Any,
     ) -> (ModelSelect, list[ModeOfTransport]):
-        if hashable(container_delivered_by_vehicle_type) \
-                and container_delivered_by_vehicle_type in set(ModeOfTransport):
+        if hashable(
+            container_delivered_by_vehicle_type
+        ) and container_delivered_by_vehicle_type in set(ModeOfTransport):
             selected_containers = selected_containers.where(
                 Container.delivered_by == container_delivered_by_vehicle_type
             )
@@ -114,13 +113,17 @@ class AbstractAnalysis(abc.ABC):
 
     @staticmethod
     def _restrict_container_picked_up_by_vehicle_type(
-            selected_containers: ModelSelect, container_picked_up_by_vehicle_type: typing.Any
+        selected_containers: ModelSelect,
+        container_picked_up_by_vehicle_type: typing.Any,
     ) -> (ModelSelect, list[ModeOfTransport]):
         if container_picked_up_by_vehicle_type == "scheduled vehicles":
-            container_picked_up_by_vehicle_type = ModeOfTransport.get_scheduled_vehicles()
+            container_picked_up_by_vehicle_type = (
+                ModeOfTransport.get_scheduled_vehicles()
+            )
             list_of_vehicle_types = container_picked_up_by_vehicle_type
-        elif hashable(container_picked_up_by_vehicle_type) \
-                and container_picked_up_by_vehicle_type in set(ModeOfTransport):
+        elif hashable(
+            container_picked_up_by_vehicle_type
+        ) and container_picked_up_by_vehicle_type in set(ModeOfTransport):
             selected_containers = selected_containers.where(
                 Container.picked_up_by == container_picked_up_by_vehicle_type
             )
@@ -134,30 +137,38 @@ class AbstractAnalysis(abc.ABC):
 
     @staticmethod
     def _restrict_container_picked_up_by_initial_vehicle_type(
-            selected_containers: ModelSelect, container_picked_up_by_initial_vehicle_type: typing.Any
+        selected_containers: ModelSelect,
+        container_picked_up_by_initial_vehicle_type: typing.Any,
     ) -> ModelSelect:
 
         if container_picked_up_by_initial_vehicle_type == "scheduled vehicles":
-            container_picked_up_by_initial_vehicle_type = ModeOfTransport.get_scheduled_vehicles()
+            container_picked_up_by_initial_vehicle_type = (
+                ModeOfTransport.get_scheduled_vehicles()
+            )
 
-        if hashable(container_picked_up_by_initial_vehicle_type) \
-                and container_picked_up_by_initial_vehicle_type in set(ModeOfTransport):
+        if hashable(
+            container_picked_up_by_initial_vehicle_type
+        ) and container_picked_up_by_initial_vehicle_type in set(ModeOfTransport):
             selected_containers = selected_containers.where(
-                Container.picked_up_by_initial == container_picked_up_by_initial_vehicle_type
+                Container.picked_up_by_initial
+                == container_picked_up_by_initial_vehicle_type
             )
         else:  # assume it is some kind of collection (list, set, ...)
             selected_containers = selected_containers.where(
-                Container.picked_up_by_initial << container_picked_up_by_initial_vehicle_type
+                Container.picked_up_by_initial
+                << container_picked_up_by_initial_vehicle_type
             )
         return selected_containers
 
     @staticmethod
     def _restrict_vehicle_type(
-            selected_vehicles: ModelSelect, vehicle_type: typing.Any
+        selected_vehicles: ModelSelect, vehicle_type: typing.Any
     ) -> ModelSelect:
         if hashable(vehicle_type) and vehicle_type in set(ModeOfTransport):
             if vehicle_type in ModeOfTransport.get_unscheduled_vehicles():
-                raise ValueError(f"Vehicle type {vehicle_type} not supported because it adheres to no schedule.")
+                raise ValueError(
+                    f"Vehicle type {vehicle_type} not supported because it adheres to no schedule."
+                )
             selected_vehicles = selected_vehicles.where(
                 LargeScheduledVehicle.schedule.vehicle_type == vehicle_type
             )

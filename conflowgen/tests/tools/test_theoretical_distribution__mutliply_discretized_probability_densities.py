@@ -2,11 +2,12 @@ import unittest
 
 import numpy as np
 
-from conflowgen.tools.continuous_distribution import multiply_discretized_probability_densities
+from conflowgen.tools.continuous_distribution import (
+    multiply_discretized_probability_densities,
+)
 
 
 class TestMultiplyDiscretizedProbabilityDensities(unittest.TestCase):
-
     def test_default(self):
         vector_a = [0.5, 0.25, 0.25]
         vector_b = [0.3, 0.3, 0.4]

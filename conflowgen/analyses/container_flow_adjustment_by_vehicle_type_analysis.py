@@ -3,11 +3,11 @@ from __future__ import annotations
 import datetime
 import typing
 
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.descriptive_datatypes import ContainerVolumeFromOriginToDestination
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.analyses.abstract_analysis import AbstractAnalysis
-from conflowgen.descriptive_datatypes import ContainerVolumeFromOriginToDestination
 
 
 class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
@@ -20,8 +20,8 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
     @staticmethod
     @DataSummariesCache.cache_result
     def get_initial_to_adjusted_outbound_flow(
-            start_date: typing.Optional[datetime.datetime] = None,
-            end_date: typing.Optional[datetime.datetime] = None
+        start_date: typing.Optional[datetime.datetime] = None,
+        end_date: typing.Optional[datetime.datetime] = None,
     ) -> ContainerVolumeFromOriginToDestination:
         """
         When containers are generated, in order to obey the maximum dwell time, the vehicle type that is used for
@@ -42,20 +42,19 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
 
         # Initialize empty data structures
         initial_to_adjusted_outbound_flow_in_containers: typing.Dict[
-            ModeOfTransport, typing.Dict[ModeOfTransport, float]] = {
-            vehicle_type_initial:
-                {
-                    vehicle_type_adjusted: 0
-                    for vehicle_type_adjusted in ModeOfTransport
-                }
+            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        ] = {
+            vehicle_type_initial: {
+                vehicle_type_adjusted: 0 for vehicle_type_adjusted in ModeOfTransport
+            }
             for vehicle_type_initial in ModeOfTransport
         }
-        initial_to_adjusted_outbound_flow_in_teu: typing.Dict[ModeOfTransport, typing.Dict[ModeOfTransport, float]] = {
-            vehicle_type_initial:
-                {
-                    vehicle_type_adjusted: 0
-                    for vehicle_type_adjusted in ModeOfTransport
-                }
+        initial_to_adjusted_outbound_flow_in_teu: typing.Dict[
+            ModeOfTransport, typing.Dict[ModeOfTransport, float]
+        ] = {
+            vehicle_type_initial: {
+                vehicle_type_adjusted: 0 for vehicle_type_adjusted in ModeOfTransport
+            }
             for vehicle_type_initial in ModeOfTransport
         }
 
@@ -68,11 +67,14 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysis(AbstractAnalysis):
                 continue
             vehicle_type_initial = container.picked_up_by_initial
             vehicle_type_adjusted = container.picked_up_by
-            initial_to_adjusted_outbound_flow_in_containers[vehicle_type_initial][vehicle_type_adjusted] += 1
-            initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][vehicle_type_adjusted] += \
-                container.occupied_teu
+            initial_to_adjusted_outbound_flow_in_containers[vehicle_type_initial][
+                vehicle_type_adjusted
+            ] += 1
+            initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][
+                vehicle_type_adjusted
+            ] += container.occupied_teu
 
         return ContainerVolumeFromOriginToDestination(
             containers=initial_to_adjusted_outbound_flow_in_containers,
-            teu=initial_to_adjusted_outbound_flow_in_teu
+            teu=initial_to_adjusted_outbound_flow_in_teu,
         )

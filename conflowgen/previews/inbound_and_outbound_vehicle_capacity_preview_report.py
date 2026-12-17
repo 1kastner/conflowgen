@@ -6,9 +6,10 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
-from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import \
-    InboundAndOutboundVehicleCapacityPreview
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
+    InboundAndOutboundVehicleCapacityPreview,
+)
 from conflowgen.reporting import AbstractReportWithMatplotlib
 
 
@@ -32,21 +33,27 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
         super().__init__()
         self._df = None
         self.preview = InboundAndOutboundVehicleCapacityPreview(
-            self.start_date,
-            self.end_date,
-            self.transportation_buffer
+            self.start_date, self.end_date, self.transportation_buffer
         )
 
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: Dict[ModeOfTransport, Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: Dict[
+            ModeOfTransport, Dict[ModeOfTransport, float]
+        ],
     ):
-        self.preview.hypothesize_with_mode_of_transport_distribution(mode_of_transport_distribution)
+        self.preview.hypothesize_with_mode_of_transport_distribution(
+            mode_of_transport_distribution
+        )
 
     def get_report_as_text(self, **kwargs) -> str:
-        assert len(kwargs) == 0, f"No keyword arguments supported for {self.__class__.__name__}"
+        assert len(kwargs) == 0, (
+            f"No keyword arguments supported for {self.__class__.__name__}"
+        )
 
-        inbound_capacities, outbound_average_capacities, outbound_maximum_capacities = self._get_capacities()
+        inbound_capacities, outbound_average_capacities, outbound_maximum_capacities = (
+            self._get_capacities()
+        )
 
         # create string representation
         report = "\n"
@@ -57,8 +64,11 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
         report += "\n"
         for vehicle_type in self.order_of_vehicle_types_in_report:
             vehicle_type_as_text = str(vehicle_type).replace("_", " ")
-            max_capacities_repr = -1 if np.isnan(outbound_maximum_capacities[vehicle_type]) \
+            max_capacities_repr = (
+                -1
+                if np.isnan(outbound_maximum_capacities[vehicle_type])
                 else outbound_maximum_capacities[vehicle_type]
+            )
 
             report += f"{vehicle_type_as_text:<15} "
             report += f"{inbound_capacities[vehicle_type]:>25.1f} "
@@ -75,15 +85,21 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
         Returns:
              The matplotlib axis of the bar chart.
         """
-        assert len(kwargs) == 0, f"No keyword arguments supported for {self.__class__.__name__}"
+        assert len(kwargs) == 0, (
+            f"No keyword arguments supported for {self.__class__.__name__}"
+        )
 
-        inbound_capacities, outbound_average_capacities, outbound_maximum_capacities = self._get_capacities()
+        inbound_capacities, outbound_average_capacities, outbound_maximum_capacities = (
+            self._get_capacities()
+        )
 
-        self._df = pd.DataFrame({
-            "inbound volume": inbound_capacities,
-            "outbound average volume": outbound_average_capacities,
-            "outbound maximum capacity": outbound_maximum_capacities
-        })
+        self._df = pd.DataFrame(
+            {
+                "inbound volume": inbound_capacities,
+                "outbound average volume": outbound_average_capacities,
+                "outbound maximum capacity": outbound_maximum_capacities,
+            }
+        )
         self._df.index = [str(i).replace("_", " ") for i in self._df.index]
         ax = self._df.plot.barh()
         ax.set_xlabel("Container volume (in TEU)")
@@ -91,8 +107,12 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
         return ax
 
     def _get_capacities(
-            self
-    ) -> Tuple[dict[ModeOfTransport, float], dict[ModeOfTransport, float], dict[ModeOfTransport, float]]:
+        self,
+    ) -> Tuple[
+        dict[ModeOfTransport, float],
+        dict[ModeOfTransport, float],
+        dict[ModeOfTransport, float],
+    ]:
 
         assert self.start_date is not None
         assert self.end_date is not None
@@ -100,11 +120,18 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
         self.preview.update(
             start_date=self.start_date,
             end_date=self.end_date,
-            transportation_buffer=self.transportation_buffer
+            transportation_buffer=self.transportation_buffer,
         )
         # gather data
         inbound_capacities = self.preview.get_inbound_capacity_of_vehicles().teu
         capacities = self.preview.get_outbound_capacity_of_vehicles()
-        outbound_average_capacities, outbound_maximum_capacities = capacities.used.teu, capacities.maximum.teu
+        outbound_average_capacities, outbound_maximum_capacities = (
+            capacities.used.teu,
+            capacities.maximum.teu,
+        )
 
-        return inbound_capacities, outbound_average_capacities, outbound_maximum_capacities
+        return (
+            inbound_capacities,
+            outbound_average_capacities,
+            outbound_maximum_capacities,
+        )

@@ -1,17 +1,24 @@
 import datetime
 import unittest
 
-from conflowgen.analyses.container_flow_adjustment_by_vehicle_type_analysis_report import \
-    ContainerFlowAdjustmentByVehicleTypeAnalysisReport
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
+from conflowgen.analyses.container_flow_adjustment_by_vehicle_type_analysis_report import (
+    ContainerFlowAdjustmentByVehicleTypeAnalysisReport,
+)
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import ModeOfTransportDistribution
-from conflowgen.domain_models.distribution_seeders import mode_of_transport_distribution_seeder
-from conflowgen.domain_models.large_vehicle_schedule import Schedule, Destination
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Truck, Feeder
+from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
+    ModeOfTransportDistribution,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    mode_of_transport_distribution_seeder,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
+from conflowgen.domain_models.vehicle import Feeder, LargeScheduledVehicle, Truck
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -23,7 +30,7 @@ def setup_feeder_data():
         delivered_by=ModeOfTransport.feeder,
         delivered_by_large_scheduled_vehicle=None,
         picked_up_by=ModeOfTransport.truck,
-        picked_up_by_initial=ModeOfTransport.truck
+        picked_up_by_initial=ModeOfTransport.truck,
     )
     Container.create(
         weight=20,
@@ -32,7 +39,7 @@ def setup_feeder_data():
         delivered_by=ModeOfTransport.feeder,
         delivered_by_large_scheduled_vehicle=None,
         picked_up_by=ModeOfTransport.truck,
-        picked_up_by_initial=ModeOfTransport.feeder
+        picked_up_by_initial=ModeOfTransport.feeder,
     )
 
 
@@ -40,20 +47,22 @@ class TestContainerFlowAdjustmentByVehicleTypeAnalysisReport(unittest.TestCase):
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
-        self.sqlite_db.create_tables([
-            Schedule,
-            Container,
-            LargeScheduledVehicle,
-            Truck,
-            Feeder,
-            ModeOfTransportDistribution,
-            Destination,
-            ContainerFlowGenerationProperties
-        ])
+        self.sqlite_db.create_tables(
+            [
+                Schedule,
+                Container,
+                LargeScheduledVehicle,
+                Truck,
+                Feeder,
+                ModeOfTransportDistribution,
+                Destination,
+                ContainerFlowGenerationProperties,
+            ]
+        )
         mode_of_transport_distribution_seeder.seed()
         ContainerFlowGenerationProperties.create(
             start_date=datetime.datetime(2021, 12, 1),
-            end_date=datetime.datetime(2021, 12, 6)
+            end_date=datetime.datetime(2021, 12, 6),
         )
         self.analysis = ContainerFlowAdjustmentByVehicleTypeAnalysisReport()
 

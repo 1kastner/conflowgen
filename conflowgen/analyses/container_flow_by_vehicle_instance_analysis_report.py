@@ -7,7 +7,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from conflowgen.analyses.container_flow_by_vehicle_instance_analysis import ContainerFlowByVehicleInstanceAnalysis
+from conflowgen.analyses.container_flow_by_vehicle_instance_analysis import (
+    ContainerFlowByVehicleInstanceAnalysis,
+)
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_graph
@@ -33,10 +35,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
         self._df = None
         self.analysis = ContainerFlowByVehicleInstanceAnalysis()
 
-    def get_report_as_text(
-            self,
-            **kwargs
-    ) -> str:
+    def get_report_as_text(self, **kwargs) -> str:
         """
         Keyword Args:
             vehicle_types (typing.Collection[ModeOfTransport]): A collection of vehicle types, e.g., passed as a
@@ -63,12 +62,15 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
     def _get_analysis(self, kwargs: dict) -> (list, list):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
-        vehicle_types = kwargs.pop("vehicle_types", (
+        vehicle_types = kwargs.pop(
+            "vehicle_types",
+            (
                 ModeOfTransport.train,
                 ModeOfTransport.feeder,
                 ModeOfTransport.deep_sea_vessel,
-                ModeOfTransport.barge
-            ))
+                ModeOfTransport.barge,
+            ),
+        )
 
         assert len(kwargs) == 0, f"Keyword(s) {kwargs.keys()} have not been processed"
 
@@ -84,23 +86,32 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
 
         for mode_of_transport in vehicle_types:
             for vehicle_identifier in container_flow[mode_of_transport].keys():
-                for flow_direction in container_flow[mode_of_transport][vehicle_identifier]:
-                    for journey_direction in container_flow[mode_of_transport][vehicle_identifier][flow_direction]:
-                        handled_volume = container_flow[
-                            mode_of_transport][vehicle_identifier][flow_direction][journey_direction]
+                for flow_direction in container_flow[mode_of_transport][
+                    vehicle_identifier
+                ]:
+                    for journey_direction in container_flow[mode_of_transport][
+                        vehicle_identifier
+                    ][flow_direction]:
+                        handled_volume = container_flow[mode_of_transport][
+                            vehicle_identifier
+                        ][flow_direction][journey_direction]
 
                         plain_table.append(
-                            (mode_of_transport, vehicle_identifier.id, vehicle_identifier.vehicle_name,
-                             vehicle_identifier.service_name, vehicle_identifier.vehicle_arrival_time,
-                             str(flow_direction), journey_direction, handled_volume)
+                            (
+                                mode_of_transport,
+                                vehicle_identifier.id,
+                                vehicle_identifier.vehicle_name,
+                                vehicle_identifier.service_name,
+                                vehicle_identifier.vehicle_arrival_time,
+                                str(flow_direction),
+                                journey_direction,
+                                handled_volume,
+                            )
                         )
 
         return plain_table, vehicle_types
 
-    def get_report_as_graph(
-            self,
-            **kwargs
-    ) -> matplotlib.figure.Figure:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.figure.Figure:
         """
         Keyword Args:
             vehicle_types (typing.Collection[ModeOfTransport]): A collection of vehicle types, e.g., passed as a
@@ -127,27 +138,42 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
         df = self._get_dataframe_from_plain_table(plain_table)
 
         number_subplots = 2 * len(vehicle_types)
-        fig, axes = plt.subplots(nrows=number_subplots, figsize=(7, 4 * number_subplots))
+        fig, axes = plt.subplots(
+            nrows=number_subplots, figsize=(7, 4 * number_subplots)
+        )
         i = 0
         for mode_of_transport in vehicle_types:
             for journey_direction in ["inbound", "outbound"]:
                 ax = axes[i]
                 i += 1
-                ax.set_title(f"{str(mode_of_transport).replace('_', ' ').capitalize()} - {journey_direction}")
-                df[(df["mode_of_transport"] == mode_of_transport)
-                   & (df["journey_direction"] == journey_direction)
-                   ].groupby("flow_direction")["handled_volume"].plot(ax=ax, linestyle=":", marker=".")
+                ax.set_title(
+                    f"{str(mode_of_transport).replace('_', ' ').capitalize()} - {journey_direction}"
+                )
+                df[
+                    (df["mode_of_transport"] == mode_of_transport)
+                    & (df["journey_direction"] == journey_direction)
+                ].groupby("flow_direction")["handled_volume"].plot(
+                    ax=ax, linestyle=":", marker="."
+                )
                 ax.set_ylabel("")
 
-        plt.legend(loc='center left', bbox_to_anchor=(1, 0.5))
+        plt.legend(loc="center left", bbox_to_anchor=(1, 0.5))
 
         plt.tight_layout()
 
         return fig
 
     def _get_dataframe_from_plain_table(self, plain_table):
-        column_names = ("mode_of_transport", "vehicle_id", "vehicle_name", "service_name", "vehicle_arrival_time",
-                        "flow_direction", "journey_direction", "handled_volume")
+        column_names = (
+            "mode_of_transport",
+            "vehicle_id",
+            "vehicle_name",
+            "service_name",
+            "vehicle_arrival_time",
+            "flow_direction",
+            "journey_direction",
+            "handled_volume",
+        )
         df = pd.DataFrame(plain_table)
         df.columns = column_names
         df.set_index("vehicle_arrival_time", inplace=True)

@@ -3,12 +3,15 @@ from __future__ import annotations
 import datetime
 import typing
 
+from conflowgen.analyses.abstract_analysis import (
+    AbstractAnalysis,
+    get_week_based_range,
+    get_week_based_time_window,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle
-from conflowgen.analyses.abstract_analysis import AbstractAnalysis, get_week_based_time_window, \
-    get_week_based_range
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.vehicle import LargeScheduledVehicle
 
 
 class QuaySideThroughputAnalysis(AbstractAnalysis):
@@ -27,11 +30,11 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
     @classmethod
     @DataSummariesCache.cache_result
     def get_throughput_over_time(
-            cls,
-            inbound: bool = True,
-            outbound: bool = True,
-            start_date: typing.Optional[datetime.datetime] = None,
-            end_date: typing.Optional[datetime.datetime] = None
+        cls,
+        inbound: bool = True,
+        outbound: bool = True,
+        start_date: typing.Optional[datetime.datetime] = None,
+        end_date: typing.Optional[datetime.datetime] = None,
     ) -> typing.Dict[datetime.date, float]:
         """
         For each week, the containers crossing the quay are checked. Based on this, the required quay capacity in boxes
@@ -50,7 +53,7 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
 
         """
 
-        assert (inbound or outbound), "At least one of the two must be checked for"
+        assert inbound or outbound, "At least one of the two must be checked for"
 
         containers_that_pass_quay_side: typing.List[datetime.datetime] = []
 
@@ -62,18 +65,30 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
                 continue
 
             if inbound:
-                mode_of_transport_at_container_arrival: ModeOfTransport = container.delivered_by
+                mode_of_transport_at_container_arrival: ModeOfTransport = (
+                    container.delivered_by
+                )
                 if mode_of_transport_at_container_arrival in cls.QUAY_SIDE_VEHICLES:
-                    vehicle: LargeScheduledVehicle = container.delivered_by_large_scheduled_vehicle
+                    vehicle: LargeScheduledVehicle = (
+                        container.delivered_by_large_scheduled_vehicle
+                    )
                     time_of_container_crossing_quay_side = vehicle.scheduled_arrival
-                    containers_that_pass_quay_side.append(time_of_container_crossing_quay_side)
+                    containers_that_pass_quay_side.append(
+                        time_of_container_crossing_quay_side
+                    )
 
             if outbound:
-                mode_of_transport_at_container_departure: ModeOfTransport = container.picked_up_by
+                mode_of_transport_at_container_departure: ModeOfTransport = (
+                    container.picked_up_by
+                )
                 if mode_of_transport_at_container_departure in cls.QUAY_SIDE_VEHICLES:
-                    vehicle: LargeScheduledVehicle = container.picked_up_by_large_scheduled_vehicle
+                    vehicle: LargeScheduledVehicle = (
+                        container.picked_up_by_large_scheduled_vehicle
+                    )
                     time_of_container_crossing_quay_side = vehicle.scheduled_arrival
-                    containers_that_pass_quay_side.append(time_of_container_crossing_quay_side)
+                    containers_that_pass_quay_side.append(
+                        time_of_container_crossing_quay_side
+                    )
 
         if len(containers_that_pass_quay_side) == 0:
             return {}
@@ -81,8 +96,12 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         first_arrival = min(containers_that_pass_quay_side)
         last_pickup = max(containers_that_pass_quay_side)
 
-        first_time_window = get_week_based_time_window(first_arrival) - datetime.timedelta(weeks=1)
-        last_time_window = get_week_based_time_window(last_pickup) + datetime.timedelta(weeks=1)
+        first_time_window = get_week_based_time_window(
+            first_arrival
+        ) - datetime.timedelta(weeks=1)
+        last_time_window = get_week_based_time_window(last_pickup) + datetime.timedelta(
+            weeks=1
+        )
 
         quay_side_throughput: typing.Dict[datetime.date, float] = {
             time_window: 0
@@ -90,7 +109,9 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         }
 
         for time_of_container_crossing_quay_side in containers_that_pass_quay_side:
-            time_window_of_container = get_week_based_time_window(time_of_container_crossing_quay_side)
+            time_window_of_container = get_week_based_time_window(
+                time_of_container_crossing_quay_side
+            )
             quay_side_throughput[time_window_of_container] += 1  # counted in boxes
 
         return quay_side_throughput

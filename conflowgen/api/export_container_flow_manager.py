@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import typing
 
-from conflowgen.application.services.export_container_flow_service import \
-    ExportContainerFlowService
 from conflowgen.application.data_types.export_file_format import ExportFileFormat
+from conflowgen.application.services.export_container_flow_service import (
+    ExportContainerFlowService,
+)
 
 
 class ExportContainerFlowManager:
@@ -18,11 +19,11 @@ class ExportContainerFlowManager:
         self.service = ExportContainerFlowService()
 
     def export(
-            self,
-            folder_name: str,
-            path_to_export_folder: typing.Optional[str] = None,
-            file_format: typing.Optional[ExportFileFormat] = None,
-            overwrite: bool = False
+        self,
+        folder_name: str,
+        path_to_export_folder: typing.Optional[str] = None,
+        file_format: typing.Optional[ExportFileFormat] = None,
+        overwrite: bool = False,
     ) -> str:
         """
         This extracts the container movement data from the SQL database to a folder of choice in a tabular data format.
@@ -46,6 +47,6 @@ class ExportContainerFlowManager:
             folder_name=folder_name,
             path_to_export_folder=path_to_export_folder,
             file_format=file_format,
-            overwrite=overwrite
+            overwrite=overwrite,
         )
         return path_to_target_folder

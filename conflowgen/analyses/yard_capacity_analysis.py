@@ -3,11 +3,15 @@ from __future__ import annotations
 import datetime
 import typing
 
+from conflowgen.analyses.abstract_analysis import (
+    AbstractAnalysis,
+    get_hour_based_range,
+    get_hour_based_time_window,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
 from conflowgen.domain_models.container import Container
-from conflowgen.analyses.abstract_analysis import AbstractAnalysis, get_hour_based_time_window, get_hour_based_range
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 
 
 class YardCapacityAnalysis(AbstractAnalysis):
@@ -19,9 +23,11 @@ class YardCapacityAnalysis(AbstractAnalysis):
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(
-            self,
-            storage_requirement: typing.Union[str, typing.Collection, StorageRequirement] = "all",
-            smoothen_peaks: bool = True,
+        self,
+        storage_requirement: typing.Union[
+            str, typing.Collection, StorageRequirement
+        ] = "all",
+        smoothen_peaks: bool = True,
     ) -> UsedYardCapacityOverTime:
         """
         For each hour, the containers entering and leaving the yard are checked. Based on this, the required yard
@@ -56,9 +62,13 @@ class YardCapacityAnalysis(AbstractAnalysis):
         selected_containers = Container.select()
 
         if storage_requirement is not None and storage_requirement != "all":
-            selected_containers = self._restrict_storage_requirement(selected_containers, storage_requirement)
+            selected_containers = self._restrict_storage_requirement(
+                selected_containers, storage_requirement
+            )
 
-        container_stays: typing.List[typing.Tuple[datetime.datetime, datetime.datetime, float]] = []
+        container_stays: typing.List[
+            typing.Tuple[datetime.datetime, datetime.datetime, float]
+        ] = []
 
         container: Container
         for container in selected_containers:
@@ -66,7 +76,7 @@ class YardCapacityAnalysis(AbstractAnalysis):
                 (
                     container.get_arrival_time(),
                     container.get_departure_time(),
-                    container.occupied_teu
+                    container.occupied_teu,
                 )
             )
 
@@ -76,8 +86,12 @@ class YardCapacityAnalysis(AbstractAnalysis):
         first_arrival, _, _ = min(container_stays, key=lambda x: x[0])
         _, last_pickup, _ = max(container_stays, key=lambda x: x[1])
 
-        first_time_window = get_hour_based_time_window(first_arrival) - datetime.timedelta(hours=1)
-        last_time_window = get_hour_based_time_window(last_pickup) + datetime.timedelta(hours=1)
+        first_time_window = get_hour_based_time_window(
+            first_arrival
+        ) - datetime.timedelta(hours=1)
+        last_time_window = get_hour_based_time_window(last_pickup) + datetime.timedelta(
+            hours=1
+        )
 
         used_yard_capacity_teu: typing.Dict[datetime.datetime, float] = {
             time_window: 0
@@ -93,13 +107,21 @@ class YardCapacityAnalysis(AbstractAnalysis):
             )
         }
 
-        for (container_enters_yard, container_leaves_yard, teu_factor_of_container) in container_stays:
+        for (
+            container_enters_yard,
+            container_leaves_yard,
+            teu_factor_of_container,
+        ) in container_stays:
             time_window_at_entering = get_hour_based_time_window(container_enters_yard)
             time_window_at_leaving = get_hour_based_time_window(container_leaves_yard)
             for time_window in get_hour_based_range(
-                    time_window_at_entering, time_window_at_leaving, include_end=(not smoothen_peaks)
+                time_window_at_entering,
+                time_window_at_leaving,
+                include_end=(not smoothen_peaks),
             ):
                 used_yard_capacity_teu[time_window] += teu_factor_of_container
                 used_yard_capacity_boxes[time_window] += 1
 
-        return UsedYardCapacityOverTime(teu=used_yard_capacity_teu, containers=used_yard_capacity_boxes)
+        return UsedYardCapacityOverTime(
+            teu=used_yard_capacity_teu, containers=used_yard_capacity_boxes
+        )

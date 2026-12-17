@@ -1,29 +1,39 @@
 """
 The VehicleFactory including its exceptions.
 """
+
 import datetime
 import uuid
-from typing import Union, Optional
+from typing import Optional, Union
 
-from conflowgen.domain_models.arrival_information import \
-    TruckArrivalInformationForDelivery, TruckArrivalInformationForPickup
+from conflowgen.domain_models.arrival_information import (
+    TruckArrivalInformationForDelivery,
+    TruckArrivalInformationForPickup,
+)
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
-from conflowgen.domain_models.vehicle import DeepSeaVessel, Feeder, LargeScheduledVehicle, Train, Truck, Barge
+from conflowgen.domain_models.vehicle import (
+    Barge,
+    DeepSeaVessel,
+    Feeder,
+    LargeScheduledVehicle,
+    Train,
+    Truck,
+)
 
 
 class UnnecessaryVehicleException(Exception):
     """The vehicle with its properties cannot transport anything"""
-    pass
+
 
 
 class MissingInformationException(Exception):
     """Some information should have been provided but is missing, e.g., is `None`"""
-    pass
+
 
 
 class UnrealisticValuesException(Exception):
     """Some values are completely out of range. Please adjust if over time it changes over time."""
-    pass
+
 
 
 class VehicleFactory:
@@ -52,47 +62,56 @@ class VehicleFactory:
 
     @staticmethod
     def create_truck(
-            delivers_container: bool,
-            picks_up_container: bool,
-            truck_arrival_information_for_delivery: TruckArrivalInformationForDelivery = None,
-            truck_arrival_information_for_pickup: TruckArrivalInformationForPickup = None
+        delivers_container: bool,
+        picks_up_container: bool,
+        truck_arrival_information_for_delivery: TruckArrivalInformationForDelivery = None,
+        truck_arrival_information_for_pickup: TruckArrivalInformationForPickup = None,
     ) -> Truck:
         """Checks all parameters for logical consistency and only then creates the new truck."""
 
         if (not delivers_container) and (not picks_up_container):
             raise UnnecessaryVehicleException(
-                "This truck neither delivers nor picks up a container, thus it doesn't need to be generated")
+                "This truck neither delivers nor picks up a container, thus it doesn't need to be generated"
+            )
         if delivers_container and not truck_arrival_information_for_delivery:
-            raise MissingInformationException("Information regarding the truck arrival for delivery is missing.")
+            raise MissingInformationException(
+                "Information regarding the truck arrival for delivery is missing."
+            )
         if picks_up_container and not truck_arrival_information_for_pickup:
-            raise MissingInformationException("Information regarding the truck arrival for pickup is missing.")
+            raise MissingInformationException(
+                "Information regarding the truck arrival for pickup is missing."
+            )
 
         truck = Truck.create(
             delivers_container=delivers_container,
             picks_up_container=picks_up_container,
             truck_arrival_information_for_delivery=truck_arrival_information_for_delivery,
-            truck_arrival_information_for_pickup=truck_arrival_information_for_pickup
+            truck_arrival_information_for_pickup=truck_arrival_information_for_pickup,
         )
         return truck
 
     def _create_large_vehicle(
-            self,
-            capacity_in_teu: int,
-            inbound_container_volume: int,
-            scheduled_arrival: datetime.datetime,
-            realized_arrival: datetime.datetime,
-            schedule: Schedule,
-            vehicle_name: Union[str, None]
+        self,
+        capacity_in_teu: int,
+        inbound_container_volume: int,
+        scheduled_arrival: datetime.datetime,
+        realized_arrival: datetime.datetime,
+        schedule: Schedule,
+        vehicle_name: Union[str, None],
     ) -> LargeScheduledVehicle:
         """
         Checks all parameters for logical consistency and only then creates the new large vehicle.
         """
 
         if capacity_in_teu < 0:
-            raise UnrealisticValuesException(f"Vehicle capacity must be positive but it was {capacity_in_teu}")
+            raise UnrealisticValuesException(
+                f"Vehicle capacity must be positive but it was {capacity_in_teu}"
+            )
 
         if inbound_container_volume < 0:
-            raise UnrealisticValuesException(f"Vehicle must move positive amount but it was {inbound_container_volume}")
+            raise UnrealisticValuesException(
+                f"Vehicle must move positive amount but it was {inbound_container_volume}"
+            )
 
         if inbound_container_volume > capacity_in_teu:
             raise UnrealisticValuesException(
@@ -109,17 +128,17 @@ class VehicleFactory:
             inbound_container_volume=inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
             realized_arrival=realized_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
         return lsv
 
     def create_feeder(
-            self,
-            capacity_in_teu: int,
-            inbound_container_volume: int,
-            scheduled_arrival: datetime.datetime,
-            schedule: Schedule,
-            vehicle_name: Optional[str] = None
+        self,
+        capacity_in_teu: int,
+        inbound_container_volume: int,
+        scheduled_arrival: datetime.datetime,
+        schedule: Schedule,
+        vehicle_name: Optional[str] = None,
     ) -> Feeder:
         """Checks all parameters for logical consistency and only then creates the new feeder."""
 
@@ -129,20 +148,18 @@ class VehicleFactory:
             inbound_container_volume=inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
             realized_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        feeder = Feeder.create(
-            large_scheduled_vehicle=lsv
-        )
+        feeder = Feeder.create(large_scheduled_vehicle=lsv)
         return feeder
 
     def create_deep_sea_vessel(
-            self,
-            capacity_in_teu: int,
-            inbound_container_volume: int,
-            scheduled_arrival: datetime.datetime,
-            schedule: Schedule,
-            vehicle_name: Optional[str] = None
+        self,
+        capacity_in_teu: int,
+        inbound_container_volume: int,
+        scheduled_arrival: datetime.datetime,
+        schedule: Schedule,
+        vehicle_name: Optional[str] = None,
     ) -> DeepSeaVessel:
         """Checks all parameters for logical consistency and only then creates the new deep sea vessel."""
 
@@ -152,20 +169,18 @@ class VehicleFactory:
             inbound_container_volume=inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
             realized_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        deep_sea_vessel = DeepSeaVessel.create(
-            large_scheduled_vehicle=lsv
-        )
+        deep_sea_vessel = DeepSeaVessel.create(large_scheduled_vehicle=lsv)
         return deep_sea_vessel
 
     def create_train(
-            self,
-            capacity_in_teu: int,
-            inbound_container_volume: int,
-            scheduled_arrival: datetime.datetime,
-            schedule: Schedule,
-            vehicle_name: Optional[str] = None
+        self,
+        capacity_in_teu: int,
+        inbound_container_volume: int,
+        scheduled_arrival: datetime.datetime,
+        schedule: Schedule,
+        vehicle_name: Optional[str] = None,
     ) -> Train:
         """Checks all parameters for logical consistency and only then creates the new train."""
 
@@ -175,20 +190,18 @@ class VehicleFactory:
             inbound_container_volume=inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
             realized_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        train = Train.create(
-            large_scheduled_vehicle=lsv
-        )
+        train = Train.create(large_scheduled_vehicle=lsv)
         return train
 
     def create_barge(
-            self,
-            capacity_in_teu: int,
-            inbound_container_volume: int,
-            scheduled_arrival: datetime.datetime,
-            schedule: Schedule,
-            vehicle_name: Optional[str] = None
+        self,
+        capacity_in_teu: int,
+        inbound_container_volume: int,
+        scheduled_arrival: datetime.datetime,
+        schedule: Schedule,
+        vehicle_name: Optional[str] = None,
     ) -> Barge:
         """Checks all parameters for logical consistency and only then creates the new barge."""
 
@@ -198,9 +211,7 @@ class VehicleFactory:
             inbound_container_volume=inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
             realized_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        barge = Barge.create(
-            large_scheduled_vehicle=lsv
-        )
+        barge = Barge.create(large_scheduled_vehicle=lsv)
         return barge

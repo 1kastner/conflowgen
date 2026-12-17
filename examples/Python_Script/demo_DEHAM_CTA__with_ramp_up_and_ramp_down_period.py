@@ -23,16 +23,18 @@ vol. 26, 171–192 (2004). doi: 10.1007/s00291-003-0150-6
 import datetime
 import os.path
 import random
-import sys
 import subprocess
+import sys
+
 import pandas as pd
 
 try:
     import conflowgen
-    install_dir = os.path.abspath(
-        os.path.join(conflowgen.__file__, os.path.pardir)
+
+    install_dir = os.path.abspath(os.path.join(conflowgen.__file__, os.path.pardir))
+    print(
+        f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-    print(f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}.")
 except ImportError as exc:
     print("Please first install ConFlowGen, e.g. with conda or pip")
     raise exc
@@ -48,39 +50,18 @@ if len(sys.argv) > 2:
 
 this_dir = os.path.dirname(__file__)
 
-import_deham_dir = os.path.join(
-    this_dir,
-    "data",
-    "DEHAM",
-    "CT Altenwerder"
-)
+import_deham_dir = os.path.join(this_dir, "data", "DEHAM", "CT Altenwerder")
 df_deep_sea_vessels = pd.read_csv(
-    os.path.join(
-        import_deham_dir,
-        "deep_sea_vessel_input.csv"
-    ),
-    index_col=[0]
+    os.path.join(import_deham_dir, "deep_sea_vessel_input.csv"), index_col=[0]
 )
 df_feeders = pd.read_csv(
-    os.path.join(
-        import_deham_dir,
-        "feeder_input.csv"
-    ),
-    index_col=[0]
+    os.path.join(import_deham_dir, "feeder_input.csv"), index_col=[0]
 )
 df_barges = pd.read_csv(
-    os.path.join(
-        import_deham_dir,
-        "barge_input.csv"
-    ),
-    index_col=[0]
+    os.path.join(import_deham_dir, "barge_input.csv"), index_col=[0]
 )
 df_trains = pd.read_csv(
-    os.path.join(
-        import_deham_dir,
-        "train_input.csv"
-    ),
-    index_col=[0]
+    os.path.join(import_deham_dir, "train_input.csv"), index_col=[0]
 )
 
 # Start logging
@@ -93,9 +74,7 @@ database_chooser = conflowgen.DatabaseChooser(
 )
 demo_file_name = "demo_deham_cta__with_ramp_up_and_ramp_down_period.sqlite"
 database_chooser.create_new_sqlite_database(
-    demo_file_name,
-    assume_tas=True,
-    overwrite=True
+    demo_file_name, assume_tas=True, overwrite=True
 )
 
 # Set settings
@@ -116,12 +95,14 @@ container_flow_generation_manager.set_properties(
 
 # Set some general assumptions regarding the container properties
 container_length_distribution_manager = conflowgen.ContainerLengthDistributionManager()
-container_length_distribution_manager.set_container_length_distribution({
-    conflowgen.ContainerLength.twenty_feet: 0.33,
-    conflowgen.ContainerLength.forty_feet: 0.67,
-    conflowgen.ContainerLength.forty_five_feet: 0,
-    conflowgen.ContainerLength.other: 0
-})
+container_length_distribution_manager.set_container_length_distribution(
+    {
+        conflowgen.ContainerLength.twenty_feet: 0.33,
+        conflowgen.ContainerLength.forty_feet: 0.67,
+        conflowgen.ContainerLength.forty_five_feet: 0,
+        conflowgen.ContainerLength.other: 0,
+    }
+)
 
 # Add vehicles that frequently visit the terminal.
 port_call_manager = conflowgen.PortCallManager()
@@ -131,35 +112,46 @@ for i, row in df_feeders.iterrows():
     feeder_vehicle_name = row["vehicle_name"]
     capacity = row["capacity"]
     vessel_arrives_at_as_pandas_type = row["arrival (planned)"]
-    vessel_arrives_at_as_datetime_type = pd.to_datetime(vessel_arrives_at_as_pandas_type)
+    vessel_arrives_at_as_datetime_type = pd.to_datetime(
+        vessel_arrives_at_as_pandas_type
+    )
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
-        logger.info(f"Skipping feeder '{feeder_vehicle_name}' because it arrives before the start")
+        logger.info(
+            f"Skipping feeder '{feeder_vehicle_name}' because it arrives before the start"
+        )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
-        logger.info(f"Skipping feeder '{feeder_vehicle_name}' because it arrives after the end")
+        logger.info(
+            f"Skipping feeder '{feeder_vehicle_name}' because it arrives after the end"
+        )
         continue
 
-    if port_call_manager.has_schedule(feeder_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.feeder):
-        logger.info(f"Skipping feeder '{feeder_vehicle_name}' because it already exists")
+    if port_call_manager.has_schedule(
+        feeder_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.feeder
+    ):
+        logger.info(
+            f"Skipping feeder '{feeder_vehicle_name}' because it already exists"
+        )
         continue
 
     logger.info(f"Add feeder '{feeder_vehicle_name}' to database")
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
-    moved_capacity = int(round(capacity * seeded_random.triangular(0.3, 0.8) / 2))  # this is only the inbound journey
+    moved_capacity = int(
+        round(capacity * seeded_random.triangular(0.3, 0.8) / 2)
+    )  # this is only the inbound journey
 
     # The actual name of the port is not important as it is only used to group containers that are destined for the same
     # vessel in the yard for faster loading (less reshuffling). The assumption that the same amount of containers is
     # destined for each of the following ports is a simplification.
     number_ports = int(round(seeded_random.triangular(low=2, high=4)))
     next_ports = [
-        (port_name, 1/number_ports)
+        (port_name, 1 / number_ports)
         for port_name in [
-            f"port {i + 1} of {feeder_vehicle_name}"
-            for i in range(number_ports)
+            f"port {i + 1} of {feeder_vehicle_name}" for i in range(number_ports)
         ]
     ]
 
@@ -170,7 +162,7 @@ for i, row in df_feeders.iterrows():
         vehicle_arrives_at_time=vessel_arrives_at_as_datetime_type.time(),
         vehicle_capacity=capacity,
         inbound_container_volume=moved_capacity,
-        next_destinations=next_ports
+        next_destinations=next_ports,
     )
 logger.info("Feeder vessels are imported")
 
@@ -179,33 +171,45 @@ for i, row in df_deep_sea_vessels.iterrows():
     deep_sea_vessel_vehicle_name = row["vehicle_name"]
     capacity = row["capacity"]
     vessel_arrives_at_as_pandas_type = row["arrival (planned)"]
-    vessel_arrives_at_as_datetime_type = pd.to_datetime(vessel_arrives_at_as_pandas_type)
+    vessel_arrives_at_as_datetime_type = pd.to_datetime(
+        vessel_arrives_at_as_pandas_type
+    )
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
-        logger.info(f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives before the start")
+        logger.info(
+            f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives before the start"
+        )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
-        logger.info(f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives after the end")
+        logger.info(
+            f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives after the end"
+        )
         continue
 
-    if port_call_manager.has_schedule(deep_sea_vessel_vehicle_name,
-                                      vehicle_type=conflowgen.ModeOfTransport.deep_sea_vessel):
-        logger.info(f"Skipping deep sea service '{deep_sea_vessel_vehicle_name}' because it already exists")
+    if port_call_manager.has_schedule(
+        deep_sea_vessel_vehicle_name,
+        vehicle_type=conflowgen.ModeOfTransport.deep_sea_vessel,
+    ):
+        logger.info(
+            f"Skipping deep sea service '{deep_sea_vessel_vehicle_name}' because it already exists"
+        )
         continue
 
     logger.info(f"Add deep sea vessel '{deep_sea_vessel_vehicle_name}' to database")
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
-    moved_capacity = int(round(capacity * seeded_random.triangular(0.3, 0.6) / 2))  # this is only the inbound journey
+    moved_capacity = int(
+        round(capacity * seeded_random.triangular(0.3, 0.6) / 2)
+    )  # this is only the inbound journey
 
     # The actual name of the port is not important as it is only used to group containers that are destined for the same
     # vessel in the yard for faster loading (less reshuffling). The assumption that the same amount of containers is
     # destined for each of the following ports is a simplification
     number_ports = int(round(seeded_random.triangular(low=3, high=15, mode=7)))
     next_ports = [
-        (port_name, 1/number_ports)
+        (port_name, 1 / number_ports)
         for port_name in [
             f"port {i + 1} of {deep_sea_vessel_vehicle_name}"
             for i in range(number_ports)
@@ -219,7 +223,7 @@ for i, row in df_deep_sea_vessels.iterrows():
         vehicle_arrives_at_time=vessel_arrives_at_as_datetime_type.time(),
         vehicle_capacity=capacity,
         inbound_container_volume=moved_capacity,
-        next_destinations=next_ports
+        next_destinations=next_ports,
     )
 logger.info("Deep sea vessels are imported")
 
@@ -228,17 +232,25 @@ for i, row in df_barges.iterrows():
     barge_vehicle_name = row["vehicle_name"]
     capacity = row["capacity"]
     vessel_arrives_at_as_pandas_type = row["arrival (planned)"]
-    vessel_arrives_at_as_datetime_type = pd.to_datetime(vessel_arrives_at_as_pandas_type)
+    vessel_arrives_at_as_datetime_type = pd.to_datetime(
+        vessel_arrives_at_as_pandas_type
+    )
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
-        logger.info(f"Skipping barge '{barge_vehicle_name}' because it arrives before the start")
+        logger.info(
+            f"Skipping barge '{barge_vehicle_name}' because it arrives before the start"
+        )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
-        logger.info(f"Skipping barge '{barge_vehicle_name}' because it arrives after the end")
+        logger.info(
+            f"Skipping barge '{barge_vehicle_name}' because it arrives after the end"
+        )
         continue
 
-    if port_call_manager.has_schedule(barge_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.barge):
+    if port_call_manager.has_schedule(
+        barge_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.barge
+    ):
         logger.info(f"Skipping barge '{barge_vehicle_name}' because it already exists")
         continue
 
@@ -259,22 +271,36 @@ logger.info("Start importing trains...")
 for i, row in df_trains.iterrows():
     train_vehicle_name = row["vehicle_name"]
     vessel_arrives_at_as_pandas_type = row["arrival_day"]
-    vessel_arrives_at_as_datetime_type = pd.to_datetime(vessel_arrives_at_as_pandas_type)
+    vessel_arrives_at_as_datetime_type = pd.to_datetime(
+        vessel_arrives_at_as_pandas_type
+    )
 
-    if port_call_manager.has_schedule(train_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.train):
+    if port_call_manager.has_schedule(
+        train_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.train
+    ):
         logger.info(f"Train service '{train_vehicle_name}' already exists")
         continue
 
     capacity = 96  # in TEU, see https://www.intermodal-info.com/verkehrstraeger/
     earliest_time = datetime.time(hour=1, minute=0)
-    earliest_time_as_delta = datetime.timedelta(hours=earliest_time.hour, minutes=earliest_time.minute)
+    earliest_time_as_delta = datetime.timedelta(
+        hours=earliest_time.hour, minutes=earliest_time.minute
+    )
     latest_time = datetime.time(hour=5, minute=30)
-    latest_time_as_delta = datetime.timedelta(hours=latest_time.hour, minutes=latest_time.minute)
-    number_slots_minus_one = int((latest_time_as_delta - earliest_time_as_delta) / datetime.timedelta(minutes=30))
+    latest_time_as_delta = datetime.timedelta(
+        hours=latest_time.hour, minutes=latest_time.minute
+    )
+    number_slots_minus_one = int(
+        (latest_time_as_delta - earliest_time_as_delta) / datetime.timedelta(minutes=30)
+    )
 
     drawn_slot = seeded_random.randint(0, number_slots_minus_one)
-    vehicle_arrives_at_time_as_delta = earliest_time_as_delta + datetime.timedelta(hours=0.5 * drawn_slot)
-    vehicle_arrives_at_time = (datetime.datetime.min + vehicle_arrives_at_time_as_delta).time()
+    vehicle_arrives_at_time_as_delta = earliest_time_as_delta + datetime.timedelta(
+        hours=0.5 * drawn_slot
+    )
+    vehicle_arrives_at_time = (
+        datetime.datetime.min + vehicle_arrives_at_time_as_delta
+    ).time()
     logger.info(f"Add train '{train_vehicle_name}' to database")
     port_call_manager.add_service_that_calls_terminal(
         vehicle_type=conflowgen.ModeOfTransport.train,
@@ -295,21 +321,21 @@ logger.info("All vehicles have been imported")
 
 logger.info("Preview the results with some light-weight approaches.")
 
-conflowgen.run_all_previews(
-    as_graph=with_visuals
-)
+conflowgen.run_all_previews(as_graph=with_visuals)
 
-logger.info("Generate all fleets with all vehicles. This is the core of the whole project.")
+logger.info(
+    "Generate all fleets with all vehicles. This is the core of the whole project."
+)
 container_flow_generation_manager.generate()
 
 logger.info("The container flow data have been generated, run analyses on them.")
 
-conflowgen.run_all_analyses(
-    as_graph=with_visuals
-)
+conflowgen.run_all_analyses(as_graph=with_visuals)
 
-logger.info("For a better understanding of the data, it is advised to study the logs and compare the preview with the "
-            "analysis results.")
+logger.info(
+    "For a better understanding of the data, it is advised to study the logs and compare the preview with the "
+    "analysis results."
+)
 
 logger.info("Start data export...")
 
@@ -317,11 +343,14 @@ logger.info("Start data export...")
 export_container_flow_manager = conflowgen.ExportContainerFlowManager()
 export_container_flow_manager.export(
     folder_name=(
-            "demo-DEHAM-inc-ramp-up-and-down-of-day--"
-            + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[0]
+        "demo-DEHAM-inc-ramp-up-and-down-of-day--"
+        + str(datetime.datetime.now())
+        .replace(":", "-")
+        .replace(" ", "--")
+        .split(".")[0]
     ),
     path_to_export_folder=os.path.join(this_dir, "export"),
-    file_format=conflowgen.ExportFileFormat.csv
+    file_format=conflowgen.ExportFileFormat.csv,
 )
 
 # Gracefully close everything
@@ -332,5 +361,7 @@ try:
     logger.info("Used git commit: " + last_git_commit[2:-1])
 except subprocess.CalledProcessError as e:
     logger.error(e, exc_info=True)
-    logger.debug("The last git commit of this repository could not be retrieved, no further version specification.")
+    logger.debug(
+        "The last git commit of this repository could not be retrieved, no further version specification."
+    )
 logger.info("Demo 'demo_DEHAM_CTA_with_ramp_up_and_down_period' finished successfully.")

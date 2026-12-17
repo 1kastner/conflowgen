@@ -1,15 +1,20 @@
 from __future__ import annotations
+
 import datetime
 from typing import Dict
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.domain_models.distribution_validators import validate_distribution_with_one_dependent_variable
-from conflowgen.previews.abstract_preview import AbstractPreview
-from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import \
-    InboundAndOutboundVehicleCapacityPreview
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import \
-    ModeOfTransportDistributionRepository
+from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
+    ModeOfTransportDistributionRepository,
+)
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
+from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
+    InboundAndOutboundVehicleCapacityPreview,
+)
 
 
 class ContainerFlowByVehicleTypePreview(AbstractPreview):
@@ -25,10 +30,10 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
     """
 
     def __init__(
-            self,
-            start_date: datetime.date,
-            end_date: datetime.date,
-            transportation_buffer: float
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        transportation_buffer: float,
     ):
         """
         Args:
@@ -40,29 +45,38 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
         super().__init__(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer
+            transportation_buffer=transportation_buffer,
         )
 
-        self.mode_of_transport_distribution = ModeOfTransportDistributionRepository().get_distribution()
-        self.inbound_and_outbound_vehicle_capacity_preview = InboundAndOutboundVehicleCapacityPreview(
-            start_date=start_date,
-            end_date=end_date,
-            transportation_buffer=transportation_buffer
+        self.mode_of_transport_distribution = (
+            ModeOfTransportDistributionRepository().get_distribution()
+        )
+        self.inbound_and_outbound_vehicle_capacity_preview = (
+            InboundAndOutboundVehicleCapacityPreview(
+                start_date=start_date,
+                end_date=end_date,
+                transportation_buffer=transportation_buffer,
+            )
         )
 
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: Dict[ModeOfTransport, Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: Dict[
+            ModeOfTransport, Dict[ModeOfTransport, float]
+        ],
     ):
         validate_distribution_with_one_dependent_variable(
-            mode_of_transport_distribution, ModeOfTransport, ModeOfTransport, values_are_frequencies=True
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
         )
         self.mode_of_transport_distribution = mode_of_transport_distribution
 
     @DataSummariesCache.cache_result
     def get_inbound_to_outbound_flow(
-            self
+        self,
     ) -> Dict[ModeOfTransport, Dict[ModeOfTransport, float]]:
         """
         The estimated flow of containers from vehicles on their inbound journey to vehicles on their outbound journey
@@ -71,23 +85,32 @@ class ContainerFlowByVehicleTypePreview(AbstractPreview):
         Returns:
             A flow from vehicle type A to vehicle type B estimated in TEU.
         """
-        inbound_to_outbound_flow: Dict[ModeOfTransport, Dict[ModeOfTransport, float]] = {
-            vehicle_type_inbound:
-                {
-                    vehicle_type_outbound: 0
-                    for vehicle_type_outbound in ModeOfTransport
-                }
+        inbound_to_outbound_flow: Dict[
+            ModeOfTransport, Dict[ModeOfTransport, float]
+        ] = {
+            vehicle_type_inbound: {
+                vehicle_type_outbound: 0 for vehicle_type_outbound in ModeOfTransport
+            }
             for vehicle_type_inbound in ModeOfTransport
         }
-        inbound_capacity_per_vehicle_type = self.inbound_and_outbound_vehicle_capacity_preview.\
-            get_inbound_capacity_of_vehicles().teu
+        inbound_capacity_per_vehicle_type = self.inbound_and_outbound_vehicle_capacity_preview.get_inbound_capacity_of_vehicles().teu
 
         for inbound_vehicle_type in inbound_capacity_per_vehicle_type.keys():
-            inbound_capacity_of_vehicle_type = inbound_capacity_per_vehicle_type[inbound_vehicle_type]
-            distribution_for_vehicle_type = self.mode_of_transport_distribution[inbound_vehicle_type]
-            for outbound_vehicle_type, frequency in distribution_for_vehicle_type.items():
-                outbound_capacity_from_inbound_to_outbound = inbound_capacity_of_vehicle_type * frequency
-                inbound_to_outbound_flow[inbound_vehicle_type][outbound_vehicle_type] = \
-                    outbound_capacity_from_inbound_to_outbound
+            inbound_capacity_of_vehicle_type = inbound_capacity_per_vehicle_type[
+                inbound_vehicle_type
+            ]
+            distribution_for_vehicle_type = self.mode_of_transport_distribution[
+                inbound_vehicle_type
+            ]
+            for (
+                outbound_vehicle_type,
+                frequency,
+            ) in distribution_for_vehicle_type.items():
+                outbound_capacity_from_inbound_to_outbound = (
+                    inbound_capacity_of_vehicle_type * frequency
+                )
+                inbound_to_outbound_flow[inbound_vehicle_type][
+                    outbound_vehicle_type
+                ] = outbound_capacity_from_inbound_to_outbound
 
         return inbound_to_outbound_flow

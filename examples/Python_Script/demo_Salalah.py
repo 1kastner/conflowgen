@@ -2,15 +2,16 @@ import datetime
 import os
 import random
 import sys
+
 import pandas as pd
 
 try:
     import conflowgen
 
-    install_dir = os.path.abspath(
-        os.path.join(conflowgen.__file__, os.path.pardir)
+    install_dir = os.path.abspath(os.path.join(conflowgen.__file__, os.path.pardir))
+    print(
+        f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-    print(f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}.")
 except ImportError as exc:
     print("Please first install ConFlowGen, e.g. with conda or pip")
     raise exc
@@ -32,14 +33,11 @@ import_salalah_dir = os.path.join(
     "Salalah",
 )
 
-df = pd.read_csv(
-    os.path.join(
-        import_salalah_dir,
-        "Salalah_portcall1.csv"
-    )
-)
+df = pd.read_csv(os.path.join(import_salalah_dir, "Salalah_portcall1.csv"))
 # Classify vessels based on capacity and add a new column "Vessel Type"
-df['Vessel Type'] = df['Capacity - Teu'].apply(lambda x: 'feeder' if x <= 3000 else 'deep_sea_vessel')
+df["Vessel Type"] = df["Capacity - Teu"].apply(
+    lambda x: "feeder" if x <= 3000 else "deep_sea_vessel"
+)
 
 # Start logging
 logger = conflowgen.setup_logger()
@@ -52,9 +50,7 @@ database_chooser = conflowgen.DatabaseChooser(
 
 demo_file_name = "demo_Salalah_with_transshipment.sqlite"
 database_chooser.create_new_sqlite_database(
-    demo_file_name,
-    assume_tas=True,
-    overwrite=True
+    demo_file_name, assume_tas=True, overwrite=True
 )
 # Set settings
 container_flow_generation_manager = conflowgen.ContainerFlowGenerationManager()
@@ -68,14 +64,18 @@ container_flow_generation_manager.set_properties(
 
 # Set some general assumptions regarding the container properties
 container_length_distribution_manager = conflowgen.ContainerLengthDistributionManager()
-container_length_distribution_manager.set_container_length_distribution({
-    conflowgen.ContainerLength.twenty_feet: 0.40,
-    conflowgen.ContainerLength.forty_feet: 0.60,
-    conflowgen.ContainerLength.forty_five_feet: 0,
-    conflowgen.ContainerLength.other: 0
-})
+container_length_distribution_manager.set_container_length_distribution(
+    {
+        conflowgen.ContainerLength.twenty_feet: 0.40,
+        conflowgen.ContainerLength.forty_feet: 0.60,
+        conflowgen.ContainerLength.forty_five_feet: 0,
+        conflowgen.ContainerLength.other: 0,
+    }
+)
 mode_of_transport_distribution_manager = conflowgen.ModeOfTransportDistributionManager()
-mode_of_transport_distribution = mode_of_transport_distribution_manager.get_mode_of_transport_distribution()
+mode_of_transport_distribution = (
+    mode_of_transport_distribution_manager.get_mode_of_transport_distribution()
+)
 
 # Modify the distribution
 
@@ -84,7 +84,7 @@ mode_of_transport_distribution[conflowgen.ModeOfTransport.feeder] = {
     conflowgen.ModeOfTransport.train: 0,
     conflowgen.ModeOfTransport.barge: 0,
     conflowgen.ModeOfTransport.feeder: 0,
-    conflowgen.ModeOfTransport.deep_sea_vessel: 87.0
+    conflowgen.ModeOfTransport.deep_sea_vessel: 87.0,
 }
 
 mode_of_transport_distribution[conflowgen.ModeOfTransport.deep_sea_vessel] = {
@@ -92,7 +92,7 @@ mode_of_transport_distribution[conflowgen.ModeOfTransport.deep_sea_vessel] = {
     conflowgen.ModeOfTransport.train: 0,
     conflowgen.ModeOfTransport.barge: 0,
     conflowgen.ModeOfTransport.feeder: 34.8,
-    conflowgen.ModeOfTransport.deep_sea_vessel: 52.2
+    conflowgen.ModeOfTransport.deep_sea_vessel: 52.2,
 }
 
 mode_of_transport_distribution[conflowgen.ModeOfTransport.truck] = {
@@ -100,7 +100,7 @@ mode_of_transport_distribution[conflowgen.ModeOfTransport.truck] = {
     conflowgen.ModeOfTransport.train: 0,
     conflowgen.ModeOfTransport.barge: 0,
     conflowgen.ModeOfTransport.feeder: 25,
-    conflowgen.ModeOfTransport.deep_sea_vessel: 75
+    conflowgen.ModeOfTransport.deep_sea_vessel: 75,
 }
 
 storage_manager = conflowgen.StorageRequirementDistributionManager()
@@ -139,7 +139,7 @@ moved_inbound_volume_by_deep_sea_vessel = 0
 
 name_counter = {
     conflowgen.ModeOfTransport.deep_sea_vessel: {},
-    conflowgen.ModeOfTransport.feeder: {}
+    conflowgen.ModeOfTransport.feeder: {},
 }
 port_call_manager = conflowgen.PortCallManager()
 for index, row in df.iterrows():
@@ -151,10 +151,12 @@ for index, row in df.iterrows():
 
     casted_vessel_type = {
         "deep_sea_vessel": conflowgen.ModeOfTransport.deep_sea_vessel,
-        "feeder": conflowgen.ModeOfTransport.feeder
+        "feeder": conflowgen.ModeOfTransport.feeder,
     }[vessel_type]
 
-    name_counter[casted_vessel_type][vessel_name] = name_counter[casted_vessel_type].get(vessel_name, 0) + 1
+    name_counter[casted_vessel_type][vessel_name] = (
+        name_counter[casted_vessel_type].get(vessel_name, 0) + 1
+    )
 
     if name_counter[casted_vessel_type][vessel_name] > 1:
         vessel_name += "_" + str(name_counter[casted_vessel_type][vessel_name])
@@ -174,23 +176,24 @@ for index, row in df.iterrows():
         vehicle_arrives_at_time=planned_arrival.time(),
         vehicle_capacity=capacity,
         inbound_container_volume=containers_moved_on_journey,
-
     )
 
-estimated_total_moved_capacity_on_seaside = (moved_inbound_volume_by_feeder + moved_inbound_volume_by_deep_sea_vessel)*2
+estimated_total_moved_capacity_on_seaside = (
+    moved_inbound_volume_by_feeder + moved_inbound_volume_by_deep_sea_vessel
+) * 2
 print(estimated_total_moved_capacity_on_seaside)
 
-container_flow_generation_manager.generate(
-    overwrite=False
-)
+container_flow_generation_manager.generate(overwrite=False)
 
 # Export important entries from SQL to CSV so that it can be further processed, e.g., by a simulation software
 export_container_flow_manager = conflowgen.ExportContainerFlowManager()
 export_container_flow_manager.export(
-    folder_name="Salalah" + "_" + "__" + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[
-        0],
+    folder_name="Salalah"
+    + "_"
+    + "__"
+    + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[0],
     path_to_export_folder=os.path.join("ConFlowGen_data", "LogMS2024_csv", "Salalah"),
-    file_format=conflowgen.ExportFileFormat.csv
+    file_format=conflowgen.ExportFileFormat.csv,
 )
 
 # Gracefully close everything

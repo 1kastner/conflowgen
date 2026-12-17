@@ -18,11 +18,17 @@ class TestModeOfTransportation(unittest.TestCase):
         truck_application_value = ModeOfTransport.truck
         truck_database_value = "truck"
         mode_of_transport_field = ModeOfTransportField()
-        self.assertEqual(mode_of_transport_field.db_value(truck_application_value), truck_database_value)
+        self.assertEqual(
+            mode_of_transport_field.db_value(truck_application_value),
+            truck_database_value,
+        )
 
     def test_conversion_to_application_value(self):
         """When reading from the database, the number is converted to the enum"""
         truck_application_value = ModeOfTransport.truck
         truck_database_value = "truck"
         mode_of_transport_field = ModeOfTransportField()
-        self.assertEqual(mode_of_transport_field.python_value(truck_database_value), truck_application_value)
+        self.assertEqual(
+            mode_of_transport_field.python_value(truck_database_value),
+            truck_application_value,
+        )

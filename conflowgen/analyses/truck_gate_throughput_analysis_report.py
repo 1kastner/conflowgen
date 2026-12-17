@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import statistics
-import typing  # noqa: F401, pylint: disable=unused-import  # lgtm [py/unused-import]  # used in the docstring
+import typing
 
-import pandas as pd
-import matplotlib.pyplot as plt
 import matplotlib.axis
+import matplotlib.pyplot as plt
+import pandas as pd
 
-from conflowgen.analyses.truck_gate_throughput_analysis import TruckGateThroughputAnalysis
+from conflowgen.analyses.truck_gate_throughput_analysis import (
+    TruckGateThroughputAnalysis,
+)
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_text
 
@@ -53,20 +55,23 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         outbound = kwargs.pop("outbound", True)
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
-        assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
+        assert len(kwargs) == 0, (
+            f"The following keys have not been processed: {list(kwargs.keys())}"
+        )
 
         truck_gate_throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound,
-            outbound=outbound,
-            start_date=start_date,
-            end_date=end_date
+            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
         )
 
         if truck_gate_throughput:
             truck_gate_throughput_sequence = list(truck_gate_throughput.values())
             maximum_truck_gate_throughput = max(truck_gate_throughput_sequence)
-            average_truck_gate_throughput = statistics.mean(truck_gate_throughput_sequence)
-            stddev_truck_gate_throughput = statistics.stdev(truck_gate_throughput_sequence)
+            average_truck_gate_throughput = statistics.mean(
+                truck_gate_throughput_sequence
+            )
+            stddev_truck_gate_throughput = statistics.stdev(
+                truck_gate_throughput_sequence
+            )
         else:
             maximum_truck_gate_throughput = average_truck_gate_throughput = 0
             stddev_truck_gate_throughput = -1
@@ -105,13 +110,12 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         ax = kwargs.pop("ax", None)
-        assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
+        assert len(kwargs) == 0, (
+            f"The following keys have not been processed: {list(kwargs.keys())}"
+        )
 
         truck_gate_throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound,
-            outbound=outbound,
-            start_date=start_date,
-            end_date=end_date
+            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
         )
 
         if len(truck_gate_throughput) == 0:
@@ -127,9 +131,7 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
             ax.set_ylabel("Number of boxes (hourly count)")
 
         current_plot_title = self.plot_tile
-        if inbound and not outbound:
-            current_plot_title += " (inbound)"
-        elif outbound and not inbound:
+        if inbound and not outbound or outbound and not inbound:
             current_plot_title += " (inbound)"
         else:
             current_plot_title += " (inbound and outbound)"

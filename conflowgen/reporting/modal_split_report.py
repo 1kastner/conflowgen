@@ -2,72 +2,79 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from conflowgen.descriptive_datatypes import TransshipmentAndHinterlandSplit, HinterlandModalSplit
+from conflowgen.descriptive_datatypes import (
+    HinterlandModalSplit,
+    TransshipmentAndHinterlandSplit,
+)
 from conflowgen.reporting.no_data_plot import no_data_text
 
 
 def _plt_modal_split_instance(
-        modal_split: HinterlandModalSplit,
-        name: str,
-        ax: plt.axis
+    modal_split: HinterlandModalSplit, name: str, ax: plt.axis
 ) -> None:
-    series_modal_split = pd.Series({
-        "train": modal_split.train_capacity,
-        "truck": modal_split.truck_capacity,
-        "barge": modal_split.barge_capacity
-    }, name=name)
+    series_modal_split = pd.Series(
+        {
+            "train": modal_split.train_capacity,
+            "truck": modal_split.truck_capacity,
+            "barge": modal_split.barge_capacity,
+        },
+        name=name,
+    )
     series_modal_split.replace(0, np.nan).dropna(inplace=True)
     if sum(series_modal_split) == 0:
         no_data_text(ax)
     else:
         series_modal_split.plot.pie(
             legend=False,
-            autopct=lambda p: f'{p:.1f}%' if p > 0 else '',
+            autopct=lambda p: f"{p:.1f}%" if p > 0 else "",
             label="",
             title=name,
-            ax=ax
+            ax=ax,
         )
 
 
 def plot_modal_splits(
-        transshipment_and_hinterland_split: TransshipmentAndHinterlandSplit,
-        modal_split_in_hinterland_both_directions: HinterlandModalSplit,
-        modal_split_in_hinterland_inbound_traffic: HinterlandModalSplit,
-        modal_split_in_hinterland_outbound_traffic: HinterlandModalSplit
+    transshipment_and_hinterland_split: TransshipmentAndHinterlandSplit,
+    modal_split_in_hinterland_both_directions: HinterlandModalSplit,
+    modal_split_in_hinterland_inbound_traffic: HinterlandModalSplit,
+    modal_split_in_hinterland_outbound_traffic: HinterlandModalSplit,
 ) -> plt.Axes:
     fig, axes = plt.subplots(2, 2)
 
-    series_hinterland_and_transshipment = pd.Series({
-        "Inland\n gateway traffic": transshipment_and_hinterland_split.hinterland_capacity,
-        "Transshipment traffic": transshipment_and_hinterland_split.transshipment_capacity
-    }, name="Role in network")
+    series_hinterland_and_transshipment = pd.Series(
+        {
+            "Inland\n gateway traffic": transshipment_and_hinterland_split.hinterland_capacity,
+            "Transshipment traffic": transshipment_and_hinterland_split.transshipment_capacity,
+        },
+        name="Role in network",
+    )
 
     if series_hinterland_and_transshipment.sum() == 0:
         no_data_text(axes[0, 0])
     else:
         series_hinterland_and_transshipment.plot.pie(
             legend=False,
-            autopct=lambda p: f'{p:.1f}%' if p > 0 else '',
+            autopct=lambda p: f"{p:.1f}%" if p > 0 else "",
             label="",
             title=series_hinterland_and_transshipment.name,
-            ax=axes[0, 0]
+            ax=axes[0, 0],
         )
 
     modal_splits = [
         {
             "modal_split": modal_split_in_hinterland_both_directions,
             "name": "Modal split in hinterland traffic\n(both inbound and outbound traffic)",
-            "ax": axes[1, 0]
+            "ax": axes[1, 0],
         },
         {
             "modal_split": modal_split_in_hinterland_inbound_traffic,
             "name": "Modal split in hinterland traffic\n(only inbound traffic)",
-            "ax": axes[0, 1]
+            "ax": axes[0, 1],
         },
         {
             "modal_split": modal_split_in_hinterland_outbound_traffic,
             "name": "Modal split in hinterland traffic\n(only outbound traffic)",
-            "ax": axes[1, 1]
+            "ax": axes[1, 1],
         },
     ]
 
@@ -80,18 +87,20 @@ def plot_modal_splits(
 
 
 def insert_values_in_template(
-        transshipment_and_hinterland_split: TransshipmentAndHinterlandSplit,
-        modal_split_in_hinterland_inbound_traffic: HinterlandModalSplit,
-        modal_split_in_hinterland_outbound_traffic: HinterlandModalSplit,
-        modal_split_in_hinterland_traffic_both_directions: HinterlandModalSplit,
+    transshipment_and_hinterland_split: TransshipmentAndHinterlandSplit,
+    modal_split_in_hinterland_inbound_traffic: HinterlandModalSplit,
+    modal_split_in_hinterland_outbound_traffic: HinterlandModalSplit,
+    modal_split_in_hinterland_traffic_both_directions: HinterlandModalSplit,
 ) -> str:
 
     transshipment_as_fraction = np.nan
     if sum(transshipment_and_hinterland_split) > 0:
         transshipment_as_fraction = (
-                transshipment_and_hinterland_split.transshipment_capacity /
-                (transshipment_and_hinterland_split.transshipment_capacity
-                 + transshipment_and_hinterland_split.hinterland_capacity)
+            transshipment_and_hinterland_split.transshipment_capacity
+            / (
+                transshipment_and_hinterland_split.transshipment_capacity
+                + transshipment_and_hinterland_split.hinterland_capacity
+            )
         )
 
     inbound_total = sum(modal_split_in_hinterland_inbound_traffic)
@@ -133,11 +142,17 @@ def insert_values_in_template(
 
     report += "Modal split in hinterland traffic (both inbound and outbound traffic)\n"
     report += f"trucks (in TEU): {modal_split_both.truck_capacity:>10.1f} "
-    report += f"({modal_split_both.truck_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    report += (
+        f"({modal_split_both.truck_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    )
     report += f"barges (in TEU): {modal_split_both.barge_capacity:>10.1f} "
-    report += f"({modal_split_both.barge_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    report += (
+        f"({modal_split_both.barge_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    )
     report += f"trains (in TEU): {modal_split_both.train_capacity:>10.1f} "
-    report += f"({modal_split_both.train_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    report += (
+        f"({modal_split_both.train_capacity / inbound_and_outbound_total * 100:.2f}%)\n"
+    )
 
     report = report.replace("(nan%)", "(-%)")
     report += "(rounding errors might exist)\n"

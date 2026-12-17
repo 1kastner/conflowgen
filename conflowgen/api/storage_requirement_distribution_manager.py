@@ -1,11 +1,12 @@
 import typing
 
-from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.api import AbstractDistributionManager
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import \
-    StorageRequirementDistributionRepository
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
+    StorageRequirementDistributionRepository,
+)
 
 
 class StorageRequirementDistributionManager(AbstractDistributionManager):
@@ -18,7 +19,7 @@ class StorageRequirementDistributionManager(AbstractDistributionManager):
         self.storage_requirement_repository = StorageRequirementDistributionRepository()
 
     def get_storage_requirement_distribution(
-            self
+        self,
     ) -> typing.Dict[ContainerLength, typing.Dict[StorageRequirement, float]]:
         """
         Returns:
@@ -27,8 +28,10 @@ class StorageRequirementDistributionManager(AbstractDistributionManager):
         return self.storage_requirement_repository.get_distribution()
 
     def set_storage_requirement_distribution(
-            self,
-            storage_requirements: typing.Dict[ContainerLength, typing.Dict[StorageRequirement, float]]
+        self,
+        storage_requirements: typing.Dict[
+            ContainerLength, typing.Dict[StorageRequirement, float]
+        ],
     ) -> None:
         """
         Set the assumed global distribution of container storage requirements.
@@ -37,11 +40,13 @@ class StorageRequirementDistributionManager(AbstractDistributionManager):
         Args:
             storage_requirements: The distribution of storage requirements depending on the container length.
         """
-        sanitized_distribution = self._normalize_and_validate_distribution_with_one_dependent_variable(
-            storage_requirements,
-            ContainerLength,
-            StorageRequirement,
-            values_are_frequencies=True
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_with_one_dependent_variable(
+                storage_requirements,
+                ContainerLength,
+                StorageRequirement,
+                values_are_frequencies=True,
+            )
         )
         self.storage_requirement_repository.set_distribution(sanitized_distribution)
         DataSummariesCache.reset_cache()

@@ -1,15 +1,20 @@
 from __future__ import annotations
+
 import datetime
 from typing import Dict, NamedTuple
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.domain_models.distribution_validators import validate_distribution_with_one_dependent_variable
-from conflowgen.previews.abstract_preview import AbstractPreview
-from conflowgen.previews.container_flow_by_vehicle_type_preview import \
-    ContainerFlowByVehicleTypePreview
-from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import \
-    InboundAndOutboundVehicleCapacityPreview
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
+from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.container_flow_by_vehicle_type_preview import (
+    ContainerFlowByVehicleTypePreview,
+)
+from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
+    InboundAndOutboundVehicleCapacityPreview,
+)
 
 
 class RequiredAndMaximumCapacityComparison(NamedTuple):
@@ -46,10 +51,10 @@ class VehicleCapacityExceededPreview(AbstractPreview):
     """
 
     def __init__(
-            self,
-            start_date: datetime.date,
-            end_date: datetime.date,
-            transportation_buffer: float
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        transportation_buffer: float,
     ):
         """
         Args:
@@ -61,27 +66,34 @@ class VehicleCapacityExceededPreview(AbstractPreview):
         super().__init__(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer
+            transportation_buffer=transportation_buffer,
         )
 
-        self.inbound_and_outbound_vehicle_capacity_preview = InboundAndOutboundVehicleCapacityPreview(
-            start_date=start_date,
-            end_date=end_date,
-            transportation_buffer=transportation_buffer
+        self.inbound_and_outbound_vehicle_capacity_preview = (
+            InboundAndOutboundVehicleCapacityPreview(
+                start_date=start_date,
+                end_date=end_date,
+                transportation_buffer=transportation_buffer,
+            )
         )
         self.container_flow_by_vehicle_type_preview = ContainerFlowByVehicleTypePreview(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer
+            transportation_buffer=transportation_buffer,
         )
 
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: Dict[ModeOfTransport, Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: Dict[
+            ModeOfTransport, Dict[ModeOfTransport, float]
+        ],
     ):
         validate_distribution_with_one_dependent_variable(
-            mode_of_transport_distribution, ModeOfTransport, ModeOfTransport, values_are_frequencies=True
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
         )
         self.inbound_and_outbound_vehicle_capacity_preview.hypothesize_with_mode_of_transport_distribution(
             mode_of_transport_distribution
@@ -91,32 +103,40 @@ class VehicleCapacityExceededPreview(AbstractPreview):
         )
 
     @DataSummariesCache.cache_result
-    def compare(
-            self
-    ) -> Dict[ModeOfTransport, RequiredAndMaximumCapacityComparison]:
+    def compare(self) -> Dict[ModeOfTransport, RequiredAndMaximumCapacityComparison]:
         """
         Compare the required capacity of vehicles on their outbound journey to transport all containers and the maximum
         capacity of the vehicles on their outbound journey. If the maximum capacity of the vehicles is exceeded, this
         mismatch is indicated (per vehicle type, in TEU).
         """
         comparison = {
-            mode_of_transport: (0, 0, False)
-            for mode_of_transport in ModeOfTransport
+            mode_of_transport: (0, 0, False) for mode_of_transport in ModeOfTransport
         }
 
-        inbound_vehicle_capacities = self.inbound_and_outbound_vehicle_capacity_preview.\
-            get_inbound_capacity_of_vehicles().teu
-        outbound_maximum_capacities = self.inbound_and_outbound_vehicle_capacity_preview.\
-            get_outbound_capacity_of_vehicles().maximum.teu
-        flow = self.container_flow_by_vehicle_type_preview.get_inbound_to_outbound_flow()
-        for outgoing_vehicle_type, maximum_capacity in outbound_maximum_capacities.items():
+        inbound_vehicle_capacities = self.inbound_and_outbound_vehicle_capacity_preview.get_inbound_capacity_of_vehicles().teu
+        outbound_maximum_capacities = self.inbound_and_outbound_vehicle_capacity_preview.get_outbound_capacity_of_vehicles().maximum.teu
+        flow = (
+            self.container_flow_by_vehicle_type_preview.get_inbound_to_outbound_flow()
+        )
+        for (
+            outgoing_vehicle_type,
+            maximum_capacity,
+        ) in outbound_maximum_capacities.items():
             container_capacity_to_pick_up = 0
-            for incoming_vehicle_type, delivered_capacity in inbound_vehicle_capacities.items():
-                container_capacity_destined_for_outgoing_vehicle_type = \
-                    flow[incoming_vehicle_type][outgoing_vehicle_type]
-                container_capacity_to_pick_up += container_capacity_destined_for_outgoing_vehicle_type
+            for (
+                incoming_vehicle_type,
+                delivered_capacity,
+            ) in inbound_vehicle_capacities.items():
+                container_capacity_destined_for_outgoing_vehicle_type = flow[
+                    incoming_vehicle_type
+                ][outgoing_vehicle_type]
+                container_capacity_to_pick_up += (
+                    container_capacity_destined_for_outgoing_vehicle_type
+                )
 
-            vehicle_type_capacity_is_exceeded = container_capacity_to_pick_up > maximum_capacity
+            vehicle_type_capacity_is_exceeded = (
+                container_capacity_to_pick_up > maximum_capacity
+            )
             if maximum_capacity == -1:
                 # Special case: if a vehicle type has no maximum capacity, there cannot be any mismatch
                 vehicle_type_capacity_is_exceeded = False
@@ -124,7 +144,7 @@ class VehicleCapacityExceededPreview(AbstractPreview):
             comparison[outgoing_vehicle_type] = RequiredAndMaximumCapacityComparison(
                 currently_planned=container_capacity_to_pick_up,
                 maximum=maximum_capacity,
-                exceeded=vehicle_type_capacity_is_exceeded
+                exceeded=vehicle_type_capacity_is_exceeded,
             )
 
         return comparison

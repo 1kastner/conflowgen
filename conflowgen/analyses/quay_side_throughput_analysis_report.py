@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import statistics
-import pandas as pd
-import matplotlib.pyplot as plt
+
 import matplotlib.axis
+import matplotlib.pyplot as plt
+import pandas as pd
 
 from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
 from conflowgen.reporting import AbstractReportWithMatplotlib
@@ -36,13 +37,19 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
     def get_report_as_text(self, **kwargs) -> str:
         quay_side_throughput = self._get_analysis_result(kwargs)
-        assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        assert len(kwargs) == 0, (
+            f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        )
 
         if quay_side_throughput:
             quay_side_throughput_sequence = list(quay_side_throughput.values())
             maximum_quay_side_throughput = max(quay_side_throughput_sequence)
-            average_quay_side_throughput = statistics.mean(quay_side_throughput_sequence)
-            stddev_quay_side_throughput = statistics.stdev(quay_side_throughput_sequence)
+            average_quay_side_throughput = statistics.mean(
+                quay_side_throughput_sequence
+            )
+            stddev_quay_side_throughput = statistics.stdev(
+                quay_side_throughput_sequence
+            )
         else:
             maximum_quay_side_throughput = average_quay_side_throughput = 0
             stddev_quay_side_throughput = -1
@@ -75,7 +82,9 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
              The matplotlib axis of the line chart over time.
         """
         quay_side_throughput = self._get_analysis_result(kwargs)
-        assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        assert len(kwargs) == 0, (
+            f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        )
 
         if len(quay_side_throughput) == 0:
             fig, ax = no_data_graph()
@@ -92,7 +101,6 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         quay_side_throughput = self.analysis.get_throughput_over_time(
-            start_date=start_date,
-            end_date=end_date
+            start_date=start_date, end_date=end_date
         )
         return quay_side_throughput

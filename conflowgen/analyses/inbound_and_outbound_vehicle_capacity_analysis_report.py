@@ -6,9 +6,10 @@ import matplotlib.axis
 import numpy as np
 import pandas as pd
 
+from conflowgen.analyses.inbound_and_outbound_vehicle_capacity_analysis import (
+    InboundAndOutboundVehicleCapacityAnalysis,
+)
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.analyses.inbound_and_outbound_vehicle_capacity_analysis import \
-    InboundAndOutboundVehicleCapacityAnalysis
 from conflowgen.reporting import AbstractReportWithMatplotlib
 
 
@@ -47,10 +48,13 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
         Returns:
              The report in text format spanning over several lines.
         """
-        inbound_capacities, outbound_actual_capacities, outbound_maximum_capacities = \
+        inbound_capacities, outbound_actual_capacities, outbound_maximum_capacities = (
             self._get_container_volumes_in_teu(kwargs)
+        )
 
-        assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        assert len(kwargs) == 0, (
+            f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        )
 
         # create string representation
         report = "\n(all numbers are reported in TEU)\n"
@@ -61,8 +65,11 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
         report += "\n"
         for vehicle_type in self.order_of_vehicle_types_in_report:
             vehicle_type_as_text = str(vehicle_type).replace("_", " ")
-            max_capacities_repr = -1 if np.isnan(outbound_maximum_capacities[vehicle_type]) \
+            max_capacities_repr = (
+                -1
+                if np.isnan(outbound_maximum_capacities[vehicle_type])
                 else outbound_maximum_capacities[vehicle_type]
+            )
             report += f"{vehicle_type_as_text:<15} "
             report += f"{inbound_capacities[vehicle_type]:>16.1f} "
             report += f"{outbound_actual_capacities[vehicle_type]:>20.1f} "
@@ -84,16 +91,21 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
         Returns:
              The matplotlib axis of the bar chart.
         """
-        inbound_capacities, outbound_actual_capacities, outbound_maximum_capacities = \
+        inbound_capacities, outbound_actual_capacities, outbound_maximum_capacities = (
             self._get_container_volumes_in_teu(kwargs)
+        )
 
-        assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        assert len(kwargs) == 0, (
+            f"Keyword(s) {list(kwargs.keys())} have not been processed."
+        )
 
-        self._df = pd.DataFrame({
-            "inbound volume (in TEU)": inbound_capacities,
-            "outbound volume (in TEU)": outbound_actual_capacities,
-            "outbound maximum capacity": outbound_maximum_capacities
-        })
+        self._df = pd.DataFrame(
+            {
+                "inbound volume (in TEU)": inbound_capacities,
+                "outbound volume (in TEU)": outbound_actual_capacities,
+                "outbound maximum capacity": outbound_maximum_capacities,
+            }
+        )
         self._df.index = [str(i).replace("_", " ") for i in self._df.index]
         ax = self._df.plot.barh()
         ax.set_xlabel("Capacity (in TEU)")
@@ -101,27 +113,32 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
         return ax
 
     def _get_container_volumes_in_teu(
-            self,
-            kwargs
-    ) -> typing.Tuple[typing.Dict[ModeOfTransport, float], typing.Dict[
-         ModeOfTransport, float], typing.Dict[ModeOfTransport, float]]:
+        self, kwargs
+    ) -> typing.Tuple[
+        typing.Dict[ModeOfTransport, float],
+        typing.Dict[ModeOfTransport, float],
+        typing.Dict[ModeOfTransport, float],
+    ]:
 
         assert self.transportation_buffer is not None
-        self.analysis.update(
-            transportation_buffer=self.transportation_buffer
-        )
+        self.analysis.update(transportation_buffer=self.transportation_buffer)
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
 
         # gather data
-        inbound_container_volume = self.analysis.get_inbound_container_volumes_by_vehicle_type(
-            start_date=start_date,
-            end_date=end_date
-        )
-        outbound_container_volume, outbound_maximum_container_volume = \
-            self.analysis.get_outbound_container_volume_by_vehicle_type(
-                start_date=start_date,
-                end_date=end_date
+        inbound_container_volume = (
+            self.analysis.get_inbound_container_volumes_by_vehicle_type(
+                start_date=start_date, end_date=end_date
             )
+        )
+        outbound_container_volume, outbound_maximum_container_volume = (
+            self.analysis.get_outbound_container_volume_by_vehicle_type(
+                start_date=start_date, end_date=end_date
+            )
+        )
 
-        return inbound_container_volume.teu, outbound_container_volume.teu, outbound_maximum_container_volume.teu
+        return (
+            inbound_container_volume.teu,
+            outbound_container_volume.teu,
+            outbound_maximum_container_volume.teu,
+        )

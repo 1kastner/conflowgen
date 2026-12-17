@@ -7,28 +7,36 @@ from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.large_vehicle_schedule import Schedule, Destination
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 from conflowgen.domain_models.repositories.schedule_repository import ScheduleRepository
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Train, Barge, Feeder, DeepSeaVessel, Truck
+from conflowgen.domain_models.vehicle import (
+    Barge,
+    DeepSeaVessel,
+    Feeder,
+    LargeScheduledVehicle,
+    Train,
+    Truck,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestScheduleRepository(unittest.TestCase):
-
     def setUp(self) -> None:
         """Create container database in memory"""
         sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([
-            Schedule,
-            LargeScheduledVehicle,
-            Train,
-            Barge,
-            Feeder,
-            DeepSeaVessel,
-            Container,
-            Truck,
-            Destination
-        ])
+        sqlite_db.create_tables(
+            [
+                Schedule,
+                LargeScheduledVehicle,
+                Train,
+                Barge,
+                Feeder,
+                DeepSeaVessel,
+                Container,
+                Truck,
+                Destination,
+            ]
+        )
         self.schedule_repository = ScheduleRepository()
         self.schedule_repository.set_transportation_buffer(transportation_buffer=0)
 
@@ -38,7 +46,7 @@ class TestScheduleRepository(unittest.TestCase):
             datetime.datetime.now() + datetime.timedelta(days=21),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=FlowDirection.undefined
+            flow_direction=FlowDirection.undefined,
         )
 
         self.assertEqual(len(vehicles_and_frequency), 0)
@@ -57,19 +65,19 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        Train.create(large_scheduled_vehicle=train_lsv)
 
         vehicles = self.schedule_repository.get_departing_vehicles(
             start=datetime.datetime(year=2021, month=8, day=5, hour=0, minute=0),
             end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=FlowDirection.undefined
+            flow_direction=FlowDirection.undefined,
         )
 
         self.assertEqual(len(vehicles), 1)
@@ -90,19 +98,19 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        Train.create(large_scheduled_vehicle=train_lsv)
 
         vehicles = self.schedule_repository.get_departing_vehicles(
             start=datetime.datetime(year=2021, month=8, day=5, hour=0, minute=0),
             end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=FlowDirection.undefined
+            flow_direction=FlowDirection.undefined,
         )
         self.assertEqual(len(vehicles), 1)
 
@@ -122,19 +130,19 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=8,
             inbound_container_volume=train_moves_this_capacity,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        Train.create(large_scheduled_vehicle=train_lsv)
 
         vehicles = self.schedule_repository.get_departing_vehicles(
             start=datetime.datetime(year=2021, month=8, day=5, hour=0, minute=0),
             end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=FlowDirection.undefined
+            flow_direction=FlowDirection.undefined,
         )
 
         self.assertEqual(len(vehicles), 1)
@@ -153,8 +161,10 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
 
         vehicles_and_frequency = self.schedule_repository.get_departing_vehicles(
@@ -162,7 +172,7 @@ class TestScheduleRepository(unittest.TestCase):
             end=datetime.datetime(year=2021, month=8, day=15, hour=13, minute=15),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.forty_feet,
-            flow_direction=FlowDirection.undefined
+            flow_direction=FlowDirection.undefined,
         )
 
         self.assertEqual(len(vehicles_and_frequency), 0)
@@ -181,12 +191,12 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity_in_teu,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        train = Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        train = Train.create(large_scheduled_vehicle=train_lsv)
 
         # This container is already loaded on the train
         container = Container.create(
@@ -203,7 +213,7 @@ class TestScheduleRepository(unittest.TestCase):
             end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=container.flow_direction
+            flow_direction=container.flow_direction,
         )
 
         self.assertEqual(len(available_vehicles), 1)
@@ -223,12 +233,12 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity_in_teu,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        Train.create(large_scheduled_vehicle=train_lsv)
 
         # This container is already loaded on the train
         container = Container.create(
@@ -238,14 +248,14 @@ class TestScheduleRepository(unittest.TestCase):
             delivered_by=ModeOfTransport.truck,
             picked_up_by=ModeOfTransport.train,
             picked_up_by_initial=ModeOfTransport.train,
-            picked_up_by_large_scheduled_vehicle=train_lsv
+            picked_up_by_large_scheduled_vehicle=train_lsv,
         )
         vehicles = self.schedule_repository.get_departing_vehicles(
             start=datetime.datetime(year=2021, month=8, day=5, hour=0, minute=0),
             end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
             vehicle_type=ModeOfTransport.train,
             required_capacity=ContainerLength.twenty_feet,
-            flow_direction=container.flow_direction
+            flow_direction=container.flow_direction,
         )
 
         self.assertEqual(len(vehicles), 1)
@@ -264,12 +274,12 @@ class TestScheduleRepository(unittest.TestCase):
             vehicle_name="TestTrain1",
             capacity_in_teu=90,
             inbound_container_volume=train_moves_this_capacity_in_teu,
-            scheduled_arrival=datetime.datetime(year=2021, month=8, day=7, hour=13, minute=15),
-            schedule=schedule
+            scheduled_arrival=datetime.datetime(
+                year=2021, month=8, day=7, hour=13, minute=15
+            ),
+            schedule=schedule,
         )
-        train = Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        train = Train.create(large_scheduled_vehicle=train_lsv)
 
         # This container is already loaded on the train
         container = Container.create(
@@ -283,27 +293,29 @@ class TestScheduleRepository(unittest.TestCase):
         )
 
         with unittest.mock.patch.object(
-                self.schedule_repository.vehicle_capacity_manager,
-                'get_free_capacity_for_outbound_journey',
-                return_value=1) as mock_method:
+            self.schedule_repository.vehicle_capacity_manager,
+            "get_free_capacity_for_outbound_journey",
+            return_value=1,
+        ) as mock_method:
             self.schedule_repository.get_departing_vehicles(
                 start=datetime.datetime(year=2021, month=8, day=5, hour=0, minute=0),
                 end=datetime.datetime(year=2021, month=8, day=10, hour=23, minute=59),
                 vehicle_type=ModeOfTransport.train,
                 required_capacity=ContainerLength.twenty_feet,
-                flow_direction=container.flow_direction
+                flow_direction=container.flow_direction,
             )
         mock_method.assert_called_once_with(train, FlowDirection.undefined)
 
     def test_set_ramp_up_and_down_period(self):
         with unittest.mock.patch.object(
             self.schedule_repository.vehicle_capacity_manager,
-                'set_ramp_up_and_down_times',
-                return_value=None) as mock_method:
+            "set_ramp_up_and_down_times",
+            return_value=None,
+        ) as mock_method:
             self.schedule_repository.set_ramp_up_and_down_times(
                 datetime.datetime(2023, 1, 1), datetime.datetime(2024, 1, 1)
             )
         mock_method.assert_called_once_with(
             ramp_up_period_end=datetime.datetime(2023, 1, 1),
-            ramp_down_period_start=datetime.datetime(2024, 1, 1)
+            ramp_down_period_start=datetime.datetime(2024, 1, 1),
         )

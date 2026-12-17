@@ -1,10 +1,11 @@
 import typing
 
-from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.api import AbstractDistributionManager
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import \
-    ContainerLengthDistributionRepository
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
+    ContainerLengthDistributionRepository,
+)
 
 
 class ContainerLengthDistributionManager(AbstractDistributionManager):
@@ -26,8 +27,7 @@ class ContainerLengthDistributionManager(AbstractDistributionManager):
         return self.container_length_repository.get_distribution()
 
     def set_container_length_distribution(
-            self,
-            container_lengths: typing.Dict[ContainerLength, float]
+        self, container_lengths: typing.Dict[ContainerLength, float]
     ) -> None:
         """
         Set the assumed global distribution of container lengths.
@@ -36,10 +36,10 @@ class ContainerLengthDistributionManager(AbstractDistributionManager):
         Args:
             container_lengths: The distribution of container lengths and their corresponding frequency.
         """
-        sanitized_distribution = self._normalize_and_validate_distribution_without_dependent_variables(
-            container_lengths,
-            ContainerLength,
-            values_are_frequencies=True
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_without_dependent_variables(
+                container_lengths, ContainerLength, values_are_frequencies=True
+            )
         )
         self.container_length_repository.set_distribution(sanitized_distribution)
         DataSummariesCache.reset_cache()

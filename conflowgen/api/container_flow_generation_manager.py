@@ -2,12 +2,16 @@ import datetime
 import logging
 import typing
 
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
+from conflowgen.application.repositories.container_flow_generation_properties_repository import (
+    ContainerFlowGenerationPropertiesRepository,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.application.repositories.container_flow_generation_properties_repository import \
-    ContainerFlowGenerationPropertiesRepository
-from conflowgen.flow_generator.container_flow_generation_service import \
-    ContainerFlowGenerationService
+from conflowgen.flow_generator.container_flow_generation_service import (
+    ContainerFlowGenerationService,
+)
 from conflowgen.metadata import __version__
 
 
@@ -20,17 +24,19 @@ class ContainerFlowGenerationManager:
 
     def __init__(self):
         self.container_flow_generation_service = ContainerFlowGenerationService()
-        self.container_flow_generation_properties_repository = ContainerFlowGenerationPropertiesRepository()
+        self.container_flow_generation_properties_repository = (
+            ContainerFlowGenerationPropertiesRepository()
+        )
         self.logger = logging.getLogger("conflowgen")
 
     def set_properties(
-            self,
-            start_date: datetime.date,
-            end_date: datetime.date,
-            name: typing.Optional[str] = None,
-            transportation_buffer: typing.Optional[float] = None,
-            ramp_up_period: typing.Optional[datetime.timedelta] = None,
-            ramp_down_period: typing.Optional[datetime.timedelta] = None,
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        name: typing.Optional[str] = None,
+        transportation_buffer: typing.Optional[float] = None,
+        ramp_up_period: typing.Optional[datetime.timedelta] = None,
+        ramp_down_period: typing.Optional[datetime.timedelta] = None,
     ) -> None:
         """
         Args:
@@ -57,12 +63,16 @@ class ContainerFlowGenerationManager:
         properties.end_date = end_date
 
         if ramp_up_period:
-            properties.ramp_up_period = ramp_up_period.total_seconds() / 86400  # in days as float
+            properties.ramp_up_period = (
+                ramp_up_period.total_seconds() / 86400
+            )  # in days as float
         else:
             properties.ramp_up_period = 0
 
         if ramp_down_period:
-            properties.ramp_down_period = ramp_down_period.total_seconds() / 86400  # in days as float
+            properties.ramp_down_period = (
+                ramp_down_period.total_seconds() / 86400
+            )  # in days as float
         else:
             properties.ramp_down_period = 0
 
@@ -76,21 +86,22 @@ class ContainerFlowGenerationManager:
         )
         DataSummariesCache.reset_cache()
 
-    def get_properties(self) -> typing.Dict[str, typing.Union[str, datetime.date, float, int]]:
+    def get_properties(
+        self,
+    ) -> typing.Dict[str, typing.Union[str, datetime.date, float, int]]:
         """
         Returns:
             The properties of the container flow.
         """
-        properties: ContainerFlowGenerationProperties = (self.container_flow_generation_properties_repository.
-                                                         get_container_flow_generation_properties())
+        properties: ContainerFlowGenerationProperties = self.container_flow_generation_properties_repository.get_container_flow_generation_properties()
         return {
-            'name': properties.name,
-            'start_date': properties.start_date,
-            'end_date': properties.end_date,
-            'transportation_buffer': properties.transportation_buffer,
-            'ramp_up_period': properties.ramp_up_period,
-            'ramp_down_period': properties.ramp_down_period,
-            'conflowgen_version': properties.conflowgen_version
+            "name": properties.name,
+            "start_date": properties.start_date,
+            "end_date": properties.end_date,
+            "transportation_buffer": properties.transportation_buffer,
+            "ramp_up_period": properties.ramp_up_period,
+            "ramp_down_period": properties.ramp_down_period,
+            "conflowgen_version": properties.conflowgen_version,
         }
 
     def container_flow_data_exists(self) -> bool:
@@ -122,6 +133,8 @@ class ContainerFlowGenerationManager:
                 Defaults to :py:obj:`True`.
         """
         if not overwrite and self.container_flow_data_exists():
-            self.logger.debug("Data already exists and it was not asked to overwrite existent data, skip this.")
+            self.logger.debug(
+                "Data already exists and it was not asked to overwrite existent data, skip this."
+            )
             return
         self.container_flow_generation_service.generate()

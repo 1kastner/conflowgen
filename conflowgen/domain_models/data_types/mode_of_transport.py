@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import enum
 from typing import List
+
 import enum_tools.documentation
 
 
@@ -28,12 +30,7 @@ class ModeOfTransport(enum.Enum):
         Returns:
             A list of vehicles that follow a schedule
         """
-        return [
-            cls.train,
-            cls.feeder,
-            cls.deep_sea_vessel,
-            cls.barge
-        ]
+        return [cls.train, cls.feeder, cls.deep_sea_vessel, cls.barge]
 
     @classmethod
     def get_unscheduled_vehicles(cls) -> List[ModeOfTransport]:
@@ -41,9 +38,7 @@ class ModeOfTransport(enum.Enum):
         Returns:
              A list of vehicles that are created as they are needed to transport a container
         """
-        return [
-            cls.truck
-        ]
+        return [cls.truck]
 
     def __str__(self):
         """

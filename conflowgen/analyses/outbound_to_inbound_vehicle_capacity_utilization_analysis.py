@@ -3,12 +3,12 @@ from __future__ import annotations
 import datetime
 import typing
 
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import VehicleIdentifier
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle
-from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 
 
 class InboundAndOutboundCapacity(typing.NamedTuple):
@@ -31,16 +31,14 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
     """
 
     def __init__(self, transportation_buffer: float):
-        super().__init__(
-            transportation_buffer=transportation_buffer
-        )
+        super().__init__(transportation_buffer=transportation_buffer)
 
     @DataSummariesCache.cache_result
     def get_inbound_and_outbound_capacity_of_each_vehicle(
-            self,
-            vehicle_type: typing.Any = "scheduled vehicles",
-            start_date: typing.Optional[datetime.datetime] = None,
-            end_date: typing.Optional[datetime.datetime] = None
+        self,
+        vehicle_type: typing.Any = "scheduled vehicles",
+        start_date: typing.Optional[datetime.datetime] = None,
+        end_date: typing.Optional[datetime.datetime] = None,
     ) -> typing.Dict[VehicleIdentifier, typing.Tuple[float, float]]:
         """
         Args:
@@ -57,12 +55,16 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
         capacities: typing.Dict[VehicleIdentifier, InboundAndOutboundCapacity] = {}
 
         selected_vehicles = LargeScheduledVehicle.select().join(Schedule)
-        if vehicle_type is not None and vehicle_type not in ("scheduled vehicles", "all"):
-            selected_vehicles = self._restrict_vehicle_type(selected_vehicles, vehicle_type)
+        if vehicle_type is not None and vehicle_type not in (
+            "scheduled vehicles",
+            "all",
+        ):
+            selected_vehicles = self._restrict_vehicle_type(
+                selected_vehicles, vehicle_type
+            )
 
         vehicle: LargeScheduledVehicle
         for vehicle in selected_vehicles:
-
             # vehicle properties
             vehicle_name = vehicle.vehicle_name
             vehicle_arrival_time = vehicle.get_arrival_time()
@@ -91,12 +93,12 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
                 mode_of_transport=mode_of_transport,
                 service_name=service_name,
                 vehicle_name=vehicle_name,
-                vehicle_arrival_time=vehicle_arrival_time
+                vehicle_arrival_time=vehicle_arrival_time,
             )
 
             capacities[vehicle_id] = InboundAndOutboundCapacity(
                 inbound_capacity=used_capacity_on_inbound_journey,
-                outbound_capacity=used_capacity_on_outbound_journey
+                outbound_capacity=used_capacity_on_outbound_journey,
             )
 
         return capacities

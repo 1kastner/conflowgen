@@ -2,25 +2,35 @@ import datetime
 import logging
 import typing
 
-from .container_dwell_time_analysis_report import ContainerDwellTimeAnalysisReport
-from .container_flow_adjustment_by_vehicle_type_analysis_report import \
-    ContainerFlowAdjustmentByVehicleTypeAnalysisReport
-from .container_flow_adjustment_by_vehicle_type_analysis_summary_report import \
-    ContainerFlowAdjustmentByVehicleTypeAnalysisSummaryReport
-from .container_flow_by_vehicle_instance_analysis_report import ContainerFlowByVehicleInstanceAnalysisReport
-from .container_flow_by_vehicle_type_analysis_report import ContainerFlowByVehicleTypeAnalysisReport
-from .container_flow_vehicle_type_adjustment_per_vehicle_analysis_report import \
-    ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport
-from .inbound_and_outbound_vehicle_capacity_analysis_report import InboundAndOutboundVehicleCapacityAnalysisReport
-from .outbound_to_inbound_vehicle_capacity_utilization_analysis_report import \
-    OutboundToInboundVehicleCapacityUtilizationAnalysisReport
-from .modal_split_analysis_report import ModalSplitAnalysisReport
-from .quay_side_throughput_analysis_report import QuaySideThroughputAnalysisReport
-from .truck_gate_throughput_analysis_report import TruckGateThroughputAnalysisReport
-from .yard_capacity_analysis_report import YardCapacityAnalysisReport
 from ..reporting import AbstractReport
 from ..reporting.auto_reporter import AutoReporter
 from ..reporting.output_style import DisplayAsMarkupLanguage
+from .container_dwell_time_analysis_report import ContainerDwellTimeAnalysisReport
+from .container_flow_adjustment_by_vehicle_type_analysis_report import (
+    ContainerFlowAdjustmentByVehicleTypeAnalysisReport,
+)
+from .container_flow_adjustment_by_vehicle_type_analysis_summary_report import (
+    ContainerFlowAdjustmentByVehicleTypeAnalysisSummaryReport,
+)
+from .container_flow_by_vehicle_instance_analysis_report import (
+    ContainerFlowByVehicleInstanceAnalysisReport,
+)
+from .container_flow_by_vehicle_type_analysis_report import (
+    ContainerFlowByVehicleTypeAnalysisReport,
+)
+from .container_flow_vehicle_type_adjustment_per_vehicle_analysis_report import (
+    ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport,
+)
+from .inbound_and_outbound_vehicle_capacity_analysis_report import (
+    InboundAndOutboundVehicleCapacityAnalysisReport,
+)
+from .modal_split_analysis_report import ModalSplitAnalysisReport
+from .outbound_to_inbound_vehicle_capacity_utilization_analysis_report import (
+    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
+)
+from .quay_side_throughput_analysis_report import QuaySideThroughputAnalysisReport
+from .truck_gate_throughput_analysis_report import TruckGateThroughputAnalysisReport
+from .yard_capacity_analysis_report import YardCapacityAnalysisReport
 
 logger = logging.getLogger("conflowgen")
 
@@ -36,19 +46,19 @@ reports: typing.Iterable[typing.Type[AbstractReport]] = [
     QuaySideThroughputAnalysisReport,
     TruckGateThroughputAnalysisReport,
     YardCapacityAnalysisReport,
-    OutboundToInboundVehicleCapacityUtilizationAnalysisReport
+    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
 ]
 
 
 def run_all_analyses(
-        as_text: bool = True,
-        as_graph: bool = False,
-        display_text_func: typing.Optional[typing.Callable] = None,
-        display_in_markup_language: typing.Union[DisplayAsMarkupLanguage, str, None] = None,
-        static_graphs: bool = False,
-        display_as_ipython_svg: bool = False,
-        start_date: typing.Optional[datetime.datetime] = None,
-        end_date: typing.Optional[datetime.datetime] = None
+    as_text: bool = True,
+    as_graph: bool = False,
+    display_text_func: typing.Optional[typing.Callable] = None,
+    display_in_markup_language: typing.Union[DisplayAsMarkupLanguage, str, None] = None,
+    static_graphs: bool = False,
+    display_as_ipython_svg: bool = False,
+    start_date: typing.Optional[datetime.datetime] = None,
+    end_date: typing.Optional[datetime.datetime] = None,
 ) -> None:
     """
     Runs all post-hoc analyses in sequence.
@@ -86,7 +96,7 @@ def run_all_analyses(
         static_graphs=static_graphs,
         display_as_ipython_svg=display_as_ipython_svg,
         start_date=start_date,
-        end_date=end_date
+        end_date=end_date,
     )
 
     auto_reporter.output.display_explanation(

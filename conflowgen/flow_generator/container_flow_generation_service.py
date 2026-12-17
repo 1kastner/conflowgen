@@ -1,46 +1,65 @@
 import datetime
 import logging
 
-from conflowgen.application.reports.container_flow_statistics_report import ContainerFlowStatisticsReport
-from conflowgen.application.repositories.container_flow_generation_properties_repository import \
-    ContainerFlowGenerationPropertiesRepository
-from conflowgen.flow_generator.assign_destination_to_container_service import \
-    AssignDestinationToContainerService
-from conflowgen.flow_generator.large_scheduled_vehicle_creation_service import \
-    LargeScheduledVehicleCreationService
+from conflowgen.application.reports.container_flow_statistics_report import (
+    ContainerFlowStatisticsReport,
+)
+from conflowgen.application.repositories.container_flow_generation_properties_repository import (
+    ContainerFlowGenerationPropertiesRepository,
+)
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Truck
-from conflowgen.flow_generator.allocate_space_for_containers_delivered_by_truck_service import \
-    AllocateSpaceForContainersDeliveredByTruckService
-from conflowgen.flow_generator.large_scheduled_vehicle_for_onward_transportation_manager \
-    import LargeScheduledVehicleForOnwardTransportationManager
-from conflowgen.flow_generator.truck_for_export_containers_manager import \
-    TruckForExportContainersManager
-from conflowgen.flow_generator.truck_for_import_containers_manager import \
-    TruckForImportContainersManager
-from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.flow_generator.allocate_space_for_containers_delivered_by_truck_service import (
+    AllocateSpaceForContainersDeliveredByTruckService,
+)
+from conflowgen.flow_generator.assign_destination_to_container_service import (
+    AssignDestinationToContainerService,
+)
+from conflowgen.flow_generator.large_scheduled_vehicle_creation_service import (
+    LargeScheduledVehicleCreationService,
+)
+from conflowgen.flow_generator.large_scheduled_vehicle_for_onward_transportation_manager import (
+    LargeScheduledVehicleForOnwardTransportationManager,
+)
+from conflowgen.flow_generator.truck_for_export_containers_manager import (
+    TruckForExportContainersManager,
+)
+from conflowgen.flow_generator.truck_for_import_containers_manager import (
+    TruckForImportContainersManager,
+)
 
 
 class ContainerFlowGenerationService:
-
     def __init__(self):
         self.logger = logging.getLogger("conflowgen")
         self.truck_for_import_containers_manager = TruckForImportContainersManager()
         self.truck_for_export_containers_manager = TruckForExportContainersManager()
-        self.large_scheduled_vehicle_creation_service = LargeScheduledVehicleCreationService()
-        self.large_scheduled_vehicle_for_onward_transportation_manager = \
+        self.large_scheduled_vehicle_creation_service = (
+            LargeScheduledVehicleCreationService()
+        )
+        self.large_scheduled_vehicle_for_onward_transportation_manager = (
             LargeScheduledVehicleForOnwardTransportationManager()
-        self.allocate_space_for_containers_delivered_by_truck_service = \
+        )
+        self.allocate_space_for_containers_delivered_by_truck_service = (
             AllocateSpaceForContainersDeliveredByTruckService()
-        self.assign_destination_to_container_service = AssignDestinationToContainerService()
+        )
+        self.assign_destination_to_container_service = (
+            AssignDestinationToContainerService()
+        )
 
     def _update_generation_properties_and_distributions(self):
-        self.container_flow_generation_properties_manager = ContainerFlowGenerationPropertiesRepository()
-        container_flow_generation_properties = self.container_flow_generation_properties_manager.\
-            get_container_flow_generation_properties()
+        self.container_flow_generation_properties_manager = (
+            ContainerFlowGenerationPropertiesRepository()
+        )
+        container_flow_generation_properties = self.container_flow_generation_properties_manager.get_container_flow_generation_properties()
 
-        self.container_flow_start_date: datetime.date = container_flow_generation_properties.start_date
-        self.container_flow_end_date: datetime.date = container_flow_generation_properties.end_date
+        self.container_flow_start_date: datetime.date = (
+            container_flow_generation_properties.start_date
+        )
+        self.container_flow_end_date: datetime.date = (
+            container_flow_generation_properties.end_date
+        )
         assert self.container_flow_start_date < self.container_flow_end_date
 
         ramp_up_period = container_flow_generation_properties.ramp_up_period
@@ -53,7 +72,9 @@ class ContainerFlowGenerationService:
         ) - datetime.timedelta(days=ramp_down_period)
         assert self.ramp_up_period_end <= self.ramp_down_period_start
 
-        self.transportation_buffer: float = container_flow_generation_properties.transportation_buffer
+        self.transportation_buffer: float = (
+            container_flow_generation_properties.transportation_buffer
+        )
         assert -1 < self.transportation_buffer
 
         self.large_scheduled_vehicle_for_onward_transportation_manager.reload_properties(
@@ -98,20 +119,28 @@ class ContainerFlowGenerationService:
         self.logger.info("Reloading properties and distributions...")
         self._update_generation_properties_and_distributions()
 
-        self.logger.info("Create fleet including their delivered containers for given time range for each schedule...")
+        self.logger.info(
+            "Create fleet including their delivered containers for given time range for each schedule..."
+        )
         self.large_scheduled_vehicle_creation_service.create()
 
         self.logger.info("Loading status of vehicles adhering to a schedule:")
-        report = ContainerFlowStatisticsReport(transportation_buffer=self.transportation_buffer)
+        report = ContainerFlowStatisticsReport(
+            transportation_buffer=self.transportation_buffer
+        )
         report.generate()
         self.logger.info(report.get_text_representation())
 
-        self.logger.info("Assign containers that are picked up from the terminal by a vehicle adhering a schedule to "
-                         "their specific vehicle instance...")
+        self.logger.info(
+            "Assign containers that are picked up from the terminal by a vehicle adhering a schedule to "
+            "their specific vehicle instance..."
+        )
         self.large_scheduled_vehicle_for_onward_transportation_manager.choose_departing_vehicle_for_containers()
 
         self.logger.info("Loading status of vehicles adhering to a schedule:")
-        report = ContainerFlowStatisticsReport(transportation_buffer=self.transportation_buffer)
+        report = ContainerFlowStatisticsReport(
+            transportation_buffer=self.transportation_buffer
+        )
         report.generate()
         self.logger.info(report.get_text_representation())
 
@@ -122,7 +151,9 @@ class ContainerFlowGenerationService:
         self.allocate_space_for_containers_delivered_by_truck_service.allocate()
 
         self.logger.info("Loading status of vehicles adhering to a schedule:")
-        report = ContainerFlowStatisticsReport(transportation_buffer=self.transportation_buffer)
+        report = ContainerFlowStatisticsReport(
+            transportation_buffer=self.transportation_buffer
+        )
         report.generate()
         self.logger.info(report.get_text_representation())
 
@@ -135,6 +166,8 @@ class ContainerFlowGenerationService:
         self.logger.info("Container flow generation finished")
 
         self.logger.info("Final capacity status of vehicles adhering to a schedule:")
-        report = ContainerFlowStatisticsReport(transportation_buffer=self.transportation_buffer)
+        report = ContainerFlowStatisticsReport(
+            transportation_buffer=self.transportation_buffer
+        )
         report.generate()
         self.logger.info(report.get_text_representation())

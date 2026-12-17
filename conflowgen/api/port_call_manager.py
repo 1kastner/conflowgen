@@ -1,11 +1,12 @@
 from __future__ import annotations
+
 import datetime
 import typing
 import uuid
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.domain_models.factories.schedule_factory import ScheduleFactory
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.factories.schedule_factory import ScheduleFactory
 
 
 class ScheduleIsNotUniqueException(Exception):
@@ -24,15 +25,17 @@ class PortCallManager:
         self.schedule_factory = ScheduleFactory()
 
     def add_service_that_calls_terminal(
-            self,
-            vehicle_type: ModeOfTransport,
-            service_name: str,
-            vehicle_arrives_at: datetime.date,
-            vehicle_arrives_at_time: datetime.time,
-            average_vehicle_capacity: int,
-            average_inbound_container_volume: int,
-            next_destinations: typing.Optional[typing.List[typing.Tuple[str, float]]] = None,
-            vehicle_arrives_every_k_days: int = 7
+        self,
+        vehicle_type: ModeOfTransport,
+        service_name: str,
+        vehicle_arrives_at: datetime.date,
+        vehicle_arrives_at_time: datetime.time,
+        average_vehicle_capacity: int,
+        average_inbound_container_volume: int,
+        next_destinations: typing.Optional[
+            typing.List[typing.Tuple[str, float]]
+        ] = None,
+        vehicle_arrives_every_k_days: int = 7,
     ) -> None:
         r"""
         Add a service that frequently calls the terminal, both on the seaside and landside.
@@ -87,8 +90,10 @@ class PortCallManager:
                 This arrival is only part of the generated container flow if that arrival lies between ``start_date``
                 and ``end_date``.
         """
-        assert vehicle_type in ModeOfTransport.get_scheduled_vehicles(), f"Vehicle of type {vehicle_type} is not " \
-                                                                         f"suitable as is does not periodically arrive."
+        assert vehicle_type in ModeOfTransport.get_scheduled_vehicles(), (
+            f"Vehicle of type {vehicle_type} is not "
+            f"suitable as is does not periodically arrive."
+        )
 
         if self.has_schedule(service_name=service_name, vehicle_type=vehicle_type):
             raise ScheduleIsNotUniqueException(
@@ -103,19 +108,21 @@ class PortCallManager:
             average_vehicle_capacity=average_vehicle_capacity,
             average_inbound_container_volume=average_inbound_container_volume,
             next_destinations=next_destinations,
-            vehicle_arrives_every_k_days=vehicle_arrives_every_k_days
+            vehicle_arrives_every_k_days=vehicle_arrives_every_k_days,
         )
         DataSummariesCache.reset_cache()
 
     def add_vehicle(
-            self,
-            vehicle_type: ModeOfTransport,
-            vehicle_arrives_at: datetime.date,
-            vehicle_arrives_at_time: datetime.time,
-            vehicle_capacity: int,
-            inbound_container_volume: int,
-            next_destinations: typing.Optional[typing.List[typing.Tuple[str, float]]] = None,
-            service_name: typing.Optional[str] = None,
+        self,
+        vehicle_type: ModeOfTransport,
+        vehicle_arrives_at: datetime.date,
+        vehicle_arrives_at_time: datetime.time,
+        vehicle_capacity: int,
+        inbound_container_volume: int,
+        next_destinations: typing.Optional[
+            typing.List[typing.Tuple[str, float]]
+        ] = None,
+        service_name: typing.Optional[str] = None,
     ) -> None:
         r"""
         Add a service that frequently calls the terminal, both on the seaside and landside.
@@ -167,20 +174,18 @@ class PortCallManager:
 
         return self.add_service_that_calls_terminal(
             vehicle_type=vehicle_type,
-            service_name=service_name if service_name is not None else str(uuid.uuid4()),
+            service_name=service_name
+            if service_name is not None
+            else str(uuid.uuid4()),
             vehicle_arrives_at=vehicle_arrives_at,
             vehicle_arrives_at_time=vehicle_arrives_at_time,
             average_vehicle_capacity=vehicle_capacity,
             average_inbound_container_volume=inbound_container_volume,
             next_destinations=next_destinations,
-            vehicle_arrives_every_k_days=-1
+            vehicle_arrives_every_k_days=-1,
         )
 
-    def has_schedule(
-            self,
-            service_name: str,
-            vehicle_type: ModeOfTransport
-    ) -> bool:
+    def has_schedule(self, service_name: str, vehicle_type: ModeOfTransport) -> bool:
         """
         Args:
             service_name: The name of the service which moves to a schedule that is sought for.
@@ -189,6 +194,9 @@ class PortCallManager:
         Returns:
             Whether the requested schedule already exist in the database.
         """
-        assert vehicle_type in ModeOfTransport.get_scheduled_vehicles(), f"Vehicle of type {vehicle_type} not " \
-                                                                         f"suitable for this method."
-        return self.schedule_factory.get_schedule(service_name, vehicle_type) is not None
+        assert vehicle_type in ModeOfTransport.get_scheduled_vehicles(), (
+            f"Vehicle of type {vehicle_type} not suitable for this method."
+        )
+        return (
+            self.schedule_factory.get_schedule(service_name, vehicle_type) is not None
+        )
