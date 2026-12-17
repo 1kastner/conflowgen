@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import Callable, Optional, Union
+from typing import Callable
 
 from ..reporting import AbstractReport
 from ..reporting.auto_reporter import AutoReporter

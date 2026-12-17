@@ -199,10 +199,10 @@ class TestLargeScheduledVehicleForExportContainersManager(unittest.TestCase):
         containers = [self._create_container_for_truck(truck) for _ in range(10)]
         self.assertEqual(Container.select().count(), 10)
         teu_generated = sum(
-            
+
                 ContainerLength.get_teu_factor(container.length)
                 for container in containers
-            
+
         )
         self.assertGreaterEqual(
             teu_generated,
@@ -250,10 +250,10 @@ class TestLargeScheduledVehicleForExportContainersManager(unittest.TestCase):
 
         self.assertEqual(Container.select().count(), 90)
         teu_generated = sum(
-            
+
                 ContainerLength.get_teu_factor(container.length)
                 for container in containers
-            
+
         )
         self.assertEqual(teu_generated, 90)
 
@@ -296,10 +296,10 @@ class TestLargeScheduledVehicleForExportContainersManager(unittest.TestCase):
 
         self.assertEqual(Container.select().count(), 90)
         teu_generated = sum(
-            
+
                 ContainerLength.get_teu_factor(container.length)
                 for container in containers
-            
+
         )
         self.assertEqual(teu_generated, 90)
 
@@ -341,10 +341,10 @@ class TestLargeScheduledVehicleForExportContainersManager(unittest.TestCase):
 
         self.assertEqual(Container.select().count(), 180)
         teu_generated = sum(
-            
+
                 ContainerLength.get_teu_factor(container.length)
                 for container in containers
-            
+
         )
         self.assertEqual(teu_generated, 180)
 
@@ -402,10 +402,10 @@ class TestLargeScheduledVehicleForExportContainersManager(unittest.TestCase):
 
         self.assertEqual(Container.select().count(), 180)
         teu_generated = sum(
-            
+
                 ContainerLength.get_teu_factor(container.length)
                 for container in containers
-            
+
         )
         self.assertEqual(teu_generated, 270)
 

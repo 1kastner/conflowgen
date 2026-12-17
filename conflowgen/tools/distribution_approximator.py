@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import typing
 import math
 import random
 
@@ -14,12 +15,11 @@ class SamplerExhaustedException(Exception):
     """No more samples can be sampled from the sampler"""
 
 
-
 class DistributionApproximator:
     class_level_seeded_random: None | random.Random = None
 
     def __init__(
-        self, number_instances_per_category: dict[any, int], context_of_usage: str = ""
+        self, number_instances_per_category: dict[typing.Any, int], context_of_usage: str = ""
     ) -> None:
         self.seeded_random = get_initialised_random_object(
             self.__class__.__name__ + "__" + context_of_usage, log_loading_process=False
@@ -34,7 +34,7 @@ class DistributionApproximator:
     @classmethod
     def from_distribution(
         cls,
-        distribution: dict[any, float],
+        distribution: dict[typing.Any, float],
         number_items: int,
         context_of_usage: str = "",
     ) -> DistributionApproximator:
@@ -73,7 +73,7 @@ class DistributionApproximator:
         )
         return distribution_approximator
 
-    def sample(self) -> any:
+    def sample(self) -> typing.Any:
         """
         Draws pseudo-random element so that the target distribution is approximated best
         """

@@ -25,15 +25,12 @@ class UnnecessaryVehicleException(Exception):
     """The vehicle with its properties cannot transport anything"""
 
 
-
 class MissingInformationException(Exception):
     """Some information should have been provided but is missing, e.g., is `None`"""
 
 
-
 class UnrealisticValuesException(Exception):
     """Some values are completely out of range. Please adjust if over time it changes over time."""
-
 
 
 class VehicleFactory:

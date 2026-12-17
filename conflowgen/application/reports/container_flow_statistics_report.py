@@ -7,7 +7,6 @@ from conflowgen.application.services.vehicle_capacity_manager import (
     VehicleCapacityManager,
 )
 from conflowgen.descriptive_datatypes import FlowDirection
-from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.repositories.large_scheduled_vehicle_repository import (
     LargeScheduledVehicleRepository,
 )
@@ -47,7 +46,6 @@ class ContainerFlowStatisticsReport:
         )
         free_capacities_inbound = {}
         free_capacities_outbound = {}
-        vehicle_type: ModeOfTransport
         vehicles: list[type[AbstractLargeScheduledVehicle]]
         for vehicles in vehicles_of_types.values():
             for vehicle in vehicles:
