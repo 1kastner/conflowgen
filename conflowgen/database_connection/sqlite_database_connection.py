@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import ClassVar, Optional
+from typing import ClassVar
 
 from peewee import SqliteDatabase
 

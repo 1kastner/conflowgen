@@ -4,7 +4,6 @@ import datetime
 import logging
 import math
 from collections.abc import Sequence
-from typing import Optional
 
 import numpy as np
 

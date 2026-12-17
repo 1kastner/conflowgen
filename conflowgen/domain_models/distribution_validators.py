@@ -3,7 +3,7 @@ from __future__ import annotations
 import copy
 import enum
 import math
-from typing import Any, Optional
+from typing import Any
 
 
 class DistributionHasNoElementsException(Exception):

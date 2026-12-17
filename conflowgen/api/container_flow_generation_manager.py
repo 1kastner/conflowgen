@@ -94,7 +94,8 @@ class ContainerFlowGenerationManager:
         Returns:
             The properties of the container flow.
         """
-        properties: ContainerFlowGenerationProperties = self.container_flow_generation_properties_repository.get_container_flow_generation_properties()
+        properties: ContainerFlowGenerationProperties = \
+            self.container_flow_generation_properties_repository.get_container_flow_generation_properties()
         return {
             "name": properties.name,
             "start_date": properties.start_date,

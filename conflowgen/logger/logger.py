@@ -4,7 +4,6 @@ import datetime
 import logging
 import os
 import sys
-from typing import Optional
 
 from conflowgen.tools import docstring_parameter
 

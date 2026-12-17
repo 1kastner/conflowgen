@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import datetime
 import logging
-from typing import Optional, Union
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule

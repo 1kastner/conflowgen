@@ -58,10 +58,8 @@ class ContainerFlowByVehicleInstanceAnalysis(AbstractAnalysis):
         vehicle_identifier_cache = {}
 
         selected_containers: ModelSelect = Container.select().where(
-            
                 Container.delivered_by.in_(vehicle_types)
                 | Container.picked_up_by.in_(vehicle_types)
-            
         )
 
         container: Container

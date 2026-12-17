@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
-
 import matplotlib.axes
 import matplotlib.figure
 from matplotlib import pyplot as plt

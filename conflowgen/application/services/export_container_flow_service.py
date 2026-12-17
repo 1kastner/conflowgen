@@ -4,7 +4,7 @@ import enum
 import logging
 import os
 from functools import lru_cache
-from typing import Any, ClassVar, Optional
+from typing import Any, ClassVar
 
 import numpy as np
 import pandas as pd

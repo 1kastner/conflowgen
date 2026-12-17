@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import datetime
 import uuid
-from typing import Optional, Union
 
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
