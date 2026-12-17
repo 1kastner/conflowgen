@@ -2,14 +2,25 @@
 
 Guidance for AI coding agents working on **ConFlowGen**. All code, comments, docstrings, documentation, and commit messages are written in **English**.
 
+## Quick Reference
+
+```bash
+pip install -e .[dev]                                    # Dev installation
+MPLBACKEND=agg python -m pytest -x --failed-first        # Full test suite
+flake8 && ruff check && pylint conflowgen                # Lint (all must pass)
+MPLBACKEND=agg python examples/Python_Script/demo_poc.py # End-to-end smoke test
+```
+
+Command examples use Git Bash syntax. In Windows PowerShell, replace `MPLBACKEND=agg <cmd>` with `$env:MPLBACKEND="agg"; <cmd>`, and build the docs with `.\make.bat html` instead of `make html`.
+
 ## Project Overview
 
 **ConFlowGen** (Python package `conflowgen`) is the **Con**tainer **Flow** **Gen**erator: a Python library that generates synthetic container flows typical for maritime seaport container terminals, with a focus on yard operations. It is developed at the Institute of Maritime Logistics, Hamburg University of Technology (TUHH), and published under the MIT license.
 
-- **Current version:** `3.0.1` (defined in `conflowgen/metadata.py` and mirrored in `CITATION.cff`).
+- **Current version:** Defined in `conflowgen/metadata.py` and mirrored in `CITATION.cff`; bump both together when releasing.
 - **Distribution:** PyPI (`pip install conflowgen`) and conda-forge (`conda install conda-forge::conflowgen`).
 - **Usage model:** ConFlowGen is a **stateful Python library**, not a CLI application or web service. There are no console entry points; users import `conflowgen`, open or create a SQLite database, configure schedules and statistical distributions, generate vehicle/container movements, inspect previews/analyses, and export tabular data (CSV/XLS/XLSX) for downstream simulation or optimization models (e.g., Siemens Plant Simulation).
-- **Supported Python:** `>=3.9` (`pyproject.toml`). CI runs tests, linting, docs, and demos on Python 3.12, 3.13, and 3.14.
+- **Supported Python:** `>=3.9` (`pyproject.toml`), while CI runs tests, linting, docs, and demos only on Python 3.12, 3.13, and 3.14. Write code compatible with 3.9+: no `match` statements, no PEP 604 (`X | Y`) unions at runtime, and use `from __future__ import annotations` for new-style type hints.
 
 ## Technology Stack
 
@@ -64,7 +75,7 @@ conflowgen/                  # Main Python package
 └── tests/                   # Test suite mirroring the package layout (unittest.TestCase classes run by pytest)
 docs/                        # Sphinx docs (conf.py, api.rst, background.rst, references.bib, notebooks/*.ipynb)
 examples/
-├── Python_Script/           # demo_poc.py (fast end-to-end smoke test), demo_DEHAM_CTA.py, demo_Salalah.py, etc.
+├── Python_Script/           # demo_poc.py (fast end-to-end smoke test), demo_DEHAM_CTA.py, demo_continental_gateway.py, demo_Salalah.py, etc.
 ├── Jupyter_Notebook/        # Example notebooks + conda environment.yml / Windows env scripts
 └── Plant_Simulation/        # Plant Simulation v16 .spp template model and sample Excel exports
 .working-library-versions/   # Snapshot of known-good dependency versions (requirements.txt)
@@ -99,7 +110,7 @@ Building the documentation (and some notebook tests) requires prepared SQLite da
 `demo_poc.sqlite`, `demo_deham_cta.sqlite`, and `demo_continental_gateway.sqlite`.
 
 - Download them with PowerShell: `docs/download_prepared_sqlite_databases.ps1` (fetches from `https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/`).
-- If you change the database schema, regenerate them with your updated code using the scripts in `examples/Python_Script/` and copy the resulting `.sqlite` files into `docs/notebooks/data/prepared_dbs/`.
+- If you change the database schema, regenerate them with your updated code using `examples/Python_Script/demo_poc.py`, `demo_DEHAM_CTA.py`, and `demo_continental_gateway.py`, and copy the resulting `.sqlite` files into `docs/notebooks/data/prepared_dbs/`.
 
 ### Running tests
 
@@ -113,7 +124,8 @@ python -m pytest -k test_happy_path_no_mocking
 ```
 
 - HTML coverage report: `htmlcov/index.html` (note: `htmlcov/` is not in `.gitignore`; `.coverage` is).
-- `pytest.ini` disables `pytest-xdist` by default (`addopts = -p no:xdist`) and filters known Jupyter/`zmq` event-loop warnings.
+- `pytest.ini` disables `pytest-xdist` by default (`addopts = -p no:xdist`) and filters known Jupyter/`zmq` event-loop warnings (benign on Windows).
+- The full suite includes slow notebook tests (600s timeout per notebook). For fast feedback, run only affected paths (e.g., `python -m pytest conflowgen/tests/api/`); to parallelize despite the disabled-by-default xdist, run `python -m pytest -o addopts="" -n auto`.
 
 ### Linting and code quality
 
@@ -127,7 +139,7 @@ pylint setup.py
 pylint conflowgen.tests
 ```
 
-Note: `.flake8` excludes `.venv` and `venv` but not other virtualenv names (e.g., `.venv-ubuntu`). If you keep an extra virtualenv in the project root, name it `.venv` or `venv`, or pass explicit paths (`flake8 conflowgen setup.py`).
+`.flake8` excludes `.venv`, `.venv-*`, `venv`, and `build` — keep extra virtualenvs outside these patterns or add them to the exclude list.
 
 ### Building documentation
 
@@ -149,6 +161,12 @@ MPLBACKEND=agg python examples/Python_Script/demo_poc.py
 ```
 
 Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On Windows, `run_ci_light.bat` executes installation, tests with coverage, all linters, docs build, linkcheck, and `demo_poc.py` in one step (it skips CodeQL and fresh conda installation).
+
+### Troubleshooting
+
+- **Docs build or notebook tests fail:** The prepared SQLite databases are missing — download them as described in "Prepared SQLite databases". Notebooks in `docs/notebooks/` are executed on every docs build.
+- **Plotly static image export fails:** Kaleido 1.x requires a local Chrome installation — run `plotly_get_chrome -y`.
+- **`zmq` event-loop / `setDaemon` warnings during tests:** Known benign noise on Windows, filtered in `pytest.ini`.
 
 ## Code Style Guidelines & Conventions
 
