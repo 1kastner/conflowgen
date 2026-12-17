@@ -1,0 +1,206 @@
+# AGENTS.md
+
+Guidance for AI coding agents working on **ConFlowGen**. All code, comments, docstrings, documentation, and commit messages are written in **English**.
+
+## Project Overview
+
+**ConFlowGen** (Python package `conflowgen`) is the **Con**tainer **Flow** **Gen**erator: a Python library that generates synthetic container flows typical for maritime seaport container terminals, with a focus on yard operations. It is developed at the Institute of Maritime Logistics, Hamburg University of Technology (TUHH), and published under the MIT license.
+
+- **Current version:** `3.0.1` (defined in `conflowgen/metadata.py` and mirrored in `CITATION.cff`).
+- **Distribution:** PyPI (`pip install conflowgen`) and conda-forge (`conda install conda-forge::conflowgen`).
+- **Usage model:** ConFlowGen is a **stateful Python library**, not a CLI application or web service. There are no console entry points; users import `conflowgen`, open or create a SQLite database, configure schedules and statistical distributions, generate vehicle/container movements, inspect previews/analyses, and export tabular data (CSV/XLS/XLSX) for downstream simulation or optimization models (e.g., Siemens Plant Simulation).
+- **Supported Python:** `>=3.9` (`pyproject.toml`). CI runs tests, linting, docs, and demos on Python 3.12, 3.13, and 3.14.
+
+## Technology Stack
+
+- **Packaging:** `setuptools` via `pyproject.toml` (dependencies and metadata) plus a thin `setup.py` that dynamically loads version/license/author/description from `conflowgen/metadata.py` and `Readme.md`. `requirements.txt` only contains `.` (installs the local package).
+- **Database / ORM:** `peewee >=3` with SQLite (`journal_mode=wal`, `foreign_keys=1`). Models share a `peewee.DatabaseProxy` (`conflowgen/domain_models/base_model.py`).
+- **Statistics & numerics:** `scipy >=1.10.0-rc1` (minimum pinned for CVE-2023-25399; continuous distributions), `numpy`.
+- **Export:** `pandas >=1`, `openpyxl` (Excel), `PyYAML` (column/scenario metadata export).
+- **Plotting:** `matplotlib` (static charts), `plotly` + `kaleido>=1.0` (interactive Sankey diagrams and static image export). Kaleido 1.x requires a local Chrome installation (`plotly_get_chrome -y`).
+- **In-source docs tooling:** `enum_tools >=0.7` (`@document_enum` decorators on enums are imported at runtime for Sphinx).
+- **Dev tooling (`pip install -e .[dev]`):** `pytest`, `pytest-cov`, `pytest-xdist`, `pytest-github-actions-annotate-failures`, `parameterized`, `seaborn`, `nbconvert`, `nbformat`, `sphinx >=6.2,<9`, `sphinx-rtd-theme`, `sphinx-toolbox`, `myst-parser`, `sphinxcontrib-bibtex`, `sphinx-last-updated-by-git`, `nbsphinx`, `ipython`, `ipykernel`, `pylint`, `flake8`, `ruff`, `build`, `twine`, `sphinx-tabs`.
+- **External tools:** `pandoc` (documentation/notebook builds), `git-lfs` (tracks `*.sqlite`, `*.xlsx`, `*.spp`), Google Chrome (static Plotly rendering in docs).
+
+## Repository & Module Organization
+
+```text
+conflowgen/                  # Main Python package
+├── __init__.py              # Public API facade: re-exports managers, previews, analyses, reports, enums, named tuples
+├── metadata.py              # Single source of truth for __version__, __license__, __author__, __description__
+├── api/                     # User-facing stateful managers (DatabaseChooser, ContainerFlowGenerationManager,
+│                            #   PortCallManager, ExportContainerFlowManager, *DistributionManager)
+├── application/             # Application layer
+│   ├── models/              #   Peewee models: ContainerFlowGenerationProperties, RandomSeedStore
+│   ├── repositories/        #   DB access & random seed persistence (RandomSeedStoreRepository)
+│   ├── services/            #   ExportContainerFlowService, VehicleCapacityManager, dwell-time/volume calculators
+│   ├── reports/             #   ContainerFlowStatisticsReport (logged during generation)
+│   └── data_types/          #   Application enums (ExportFileFormat)
+├── domain_models/           # Domain layer
+│   ├── base_model.py        #   BaseModel + database_proxy
+│   ├── container.py         #   Container entity (weight, length, storage requirement, inbound/outbound links)
+│   ├── vehicle.py           #   LargeScheduledVehicle, DeepSeaVessel, Feeder, Barge, Train, Truck
+│   ├── large_vehicle_schedule.py  # Schedule and Destination entities
+│   ├── arrival_information.py     # Truck delivery/pickup time windows
+│   ├── data_types/          #   Enums: ModeOfTransport, ContainerLength (TEU mapping), StorageRequirement
+│   ├── field_types/         #   Custom Peewee fields persisting enums as strings
+│   ├── distribution_models/       # Peewee tables storing input distributions
+│   ├── distribution_repositories/ # Normalization of discrete probability distributions
+│   ├── distribution_seeders/      # Default distribution values seeded into new databases
+│   ├── distribution_validators.py # Validation of user-supplied distributions
+│   ├── factories/           # VehicleFactory, ContainerFactory, FleetFactory, ScheduleFactory (domain invariants)
+│   └── repositories/        # ScheduleRepository, LargeScheduledVehicleRepository
+├── flow_generator/          # Core generation pipeline (ContainerFlowGenerationService and step managers/services)
+├── database_connection/     # SqliteDatabaseConnection (opens/seeds DB, registers SQL random function) & create_tables
+├── previews/                # Pre-generation KPI checks (from schedules + input distributions) + *_report.py classes
+├── analyses/                # Post-generation KPI analyses (from generated data) + *_report.py classes
+├── reporting/               # AbstractReport (Matplotlib/Plotly variants), AutoReporter, PlainText/Markdown formatters
+├── data_summaries/          # DataSummariesCache (in-memory query cache for previews/analyses)
+├── descriptive_datatypes/   # Public NamedTuple result types and FlowDirection enum
+├── tools/                   # ContinuousDistribution (ClippedLogNormal, Uniform), DistributionApproximator,
+│                            #   WeeklyDistribution, docstring_parameter, hashable
+├── logger/                  # setup_logger for the "conflowgen" logger
+├── data/                    # Default runtime folders: databases/, exports/, logs/, tools/ (gitignored contents)
+└── tests/                   # Test suite mirroring the package layout (unittest.TestCase classes run by pytest)
+docs/                        # Sphinx docs (conf.py, api.rst, background.rst, references.bib, notebooks/*.ipynb)
+examples/
+├── Python_Script/           # demo_poc.py (fast end-to-end smoke test), demo_DEHAM_CTA.py, demo_Salalah.py, etc.
+├── Jupyter_Notebook/        # Example notebooks + conda environment.yml / Windows env scripts
+└── Plant_Simulation/        # Plant Simulation v16 .spp template model and sample Excel exports
+.working-library-versions/   # Snapshot of known-good dependency versions (requirements.txt)
+.github/workflows/           # GitHub Actions CI pipelines
+```
+
+## Runtime Architecture & Data Flow
+
+1. **Database selection:** `DatabaseChooser` opens or creates a SQLite file (default directory: `conflowgen/data/databases/`) and initializes `database_proxy`. Creating a new database creates all tables (`database_connection/create_tables.py`) and seeds default input distributions (`domain_models/distribution_seeders/`). There are no schema migrations — schema changes require recreating databases.
+2. **Input configuration:** Users set distributions via `*DistributionManager` classes (normalized and validated in `api/__init__.py`), add vessel/train/barge services via `PortCallManager`, and set scenario dates, `transportation_buffer`, and ramp-up/ramp-down periods via `ContainerFlowGenerationManager.set_properties`. All inputs and random seeds are persisted in SQLite for reproducibility.
+3. **Previews (optional):** `run_all_previews()` evaluates expected terminal KPIs from the schedules and input distributions before any containers are generated.
+4. **Generation:** `ContainerFlowGenerationManager.generate()` runs `ContainerFlowGenerationService.generate()`, which clears prior flow data and executes the multi-step pipeline: create scheduled vehicle instances and their inbound containers, assign containers to outbound scheduled vehicles, generate trucks picking up import containers, allocate export containers delivered by trucks to outbound vehicles, generate trucks delivering export containers, and assign next destinations.
+5. **Analyses:** `run_all_analyses()` computes post-hoc KPIs on the generated data. Shared database aggregations are memoized with `@DataSummariesCache.cache_result`; the cache is automatically cleared on database switches or regeneration.
+6. **Export:** `ExportContainerFlowManager.export()` converts Peewee tables to flattened pandas DataFrames (resolving 1:1 foreign keys, dropping/renaming internal columns) and writes `containers`, `trucks`, `deep_sea_vessels`, `feeders`, `barges`, and `trains` files plus `metadata.yaml` (generated from Peewee field `help_text`).
+
+## Setup, Build, and Test Commands
+
+Run commands from the repository root unless noted otherwise.
+
+### Development installation
+
+```bash
+python -m venv .venv
+pip install -e .[dev]
+```
+
+Also install `pandoc` (for docs) and `git-lfs` (for `.sqlite`, `.xlsx`, `.spp` files).
+
+### Prepared SQLite databases
+
+Building the documentation (and some notebook tests) requires prepared SQLite databases in `docs/notebooks/data/prepared_dbs/`:
+`demo_poc.sqlite`, `demo_deham_cta.sqlite`, and `demo_continental_gateway.sqlite`.
+
+- Download them with PowerShell: `docs/download_prepared_sqlite_databases.ps1` (fetches from `https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/`).
+- If you change the database schema, regenerate them with your updated code using the scripts in `examples/Python_Script/` and copy the resulting `.sqlite` files into `docs/notebooks/data/prepared_dbs/`.
+
+### Running tests
+
+```bash
+# Full suite (headless matplotlib) as run in CI / run_ci_light.bat
+MPLBACKEND=agg python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html
+
+# Run a specific test file or test case
+python -m pytest conflowgen/tests/api/test_database_chooser.py
+python -m pytest -k test_happy_path_no_mocking
+```
+
+- HTML coverage report: `htmlcov/index.html` (note: `htmlcov/` is not in `.gitignore`; `.coverage` is).
+- `pytest.ini` disables `pytest-xdist` by default (`addopts = -p no:xdist`) and filters known Jupyter/`zmq` event-loop warnings.
+
+### Linting and code quality
+
+Matches `.github/workflows/linting.yml` and `run_ci_light.bat`:
+
+```bash
+flake8
+ruff check
+pylint conflowgen
+pylint setup.py
+pylint conflowgen.tests
+```
+
+Note: `.flake8` excludes `.venv` and `venv` but not other virtualenv names (e.g., `.venv-ubuntu`). If you keep an extra virtualenv in the project root, name it `.venv` or `venv`, or pass explicit paths (`flake8 conflowgen setup.py`).
+
+### Building documentation
+
+From `docs/` (requires the prepared SQLite databases):
+
+```bash
+cd docs
+make html SPHINXOPTS="-W --keep-going"        # Windows CMD/PowerShell: .\make.bat html
+cd ..
+python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck
+```
+
+Output landing page: `docs/_build/html/index.html`. Notebooks in `docs/notebooks/` are executed on every build (`nbsphinx_execute = "always"`).
+
+### End-to-end smoke test
+
+```bash
+MPLBACKEND=agg python examples/Python_Script/demo_poc.py
+```
+
+Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On Windows, `run_ci_light.bat` executes installation, tests with coverage, all linters, docs build, linkcheck, and `demo_poc.py` in one step (it skips CodeQL and fresh conda installation).
+
+## Code Style Guidelines & Conventions
+
+- **Formatting:** 4-space indentation. Maximum line length is `150` for flake8, `121` for pylint (bare URLs exempt), and unchecked (`E501` ignored) in ruff. Pylint caps modules at 1000 lines (`C0302`).
+- **Naming (enforced by `.pylintrc`):** `snake_case` for modules, functions, methods, variables, and arguments; `PascalCase` for classes; `UPPER_CASE` for constants. Allowed short names: `i`, `j`, `k`, `_`, `df`, `ax`, `gs`, `x`, `xs`, `mu`, `sd`. Placeholder/unused variables match `_*`, `dummy`, `ignored_*`, or `unused_*`.
+- **Docstrings:** Google style (rendered by Sphinx Napoleon with `napoleon_preprocess_types = True`). Only public API modules, classes, and functions are required to have docstrings (`C0114`/`C0115`/`C0116` are disabled globally). Use `@docstring_parameter` (`conflowgen.tools`) to inject shared values into docstrings. Document public enums with `@enum_tools.documentation.document_enum` and `# doc: ...` comments or attribute docstrings.
+- **Type hints:** Use standard Python type hints. Annotate Peewee model fields with their Python types (e.g., `weight: int = IntegerField(...)`) because Peewee descriptors otherwise hide types from static analysis. Newer modules use `from __future__ import annotations`.
+- **Assertions & exceptions:** Internal invariants and parameter sanity checks commonly use `assert` with descriptive messages. Domain errors use explicit `Exception` subclasses defined in the module where they are raised (e.g., `MissingInformationException` in `vehicle_factory.py`).
+- **Logging:** Always obtain `logging.getLogger("conflowgen")`. Library code must never call `setup_logger()` or add handlers; that is left to user scripts.
+- **Randomness & reproducibility:** Do not use the global `random` module for generation logic. Obtain a seeded generator via `get_initialised_random_object(self.__class__.__name__)` (`application/repositories/random_seed_store_repository.py`) or use `DistributionApproximator`, so seeds are recorded in `RandomSeedStore` and scenarios remain reproducible.
+- **Comments:** Keep comments minimal and focused on domain rationale, non-obvious workarounds, or external references. `# pylint: disable=...` and `# noinspection ...` are used sparingly for known false positives (e.g., Peewee internals).
+- **Dependencies:** Keep version constraints as loose as possible (`Contributing.md`); only pin upper/lower bounds for known breakages or CVEs. Record known-good environments in `.working-library-versions/requirements.txt`.
+
+### Common change recipes
+
+- **New public API symbol:** Re-export it in `conflowgen/__init__.py` and add it to `docs/api.rst`.
+- **New Peewee model/table:** Subclass `BaseModel`, register it in `conflowgen/database_connection/create_tables.py`, and regenerate the prepared SQLite databases in `docs/notebooks/data/prepared_dbs/`.
+- **New preview or analysis:** Implement the computation class and a paired `*_report.py` subclass of `AbstractReport` (use `AbstractReportWithMatplotlib` or `AbstractReportWithPlotly` for graphs), then add the report class to the `reports` list in `conflowgen/previews/__init__.py` or `conflowgen/analyses/__init__.py`.
+
+## Testing Instructions & Strategy
+
+- **Framework:** Standard-library `unittest.TestCase` classes discovered and run by `pytest`, using `unittest.mock` and `parameterized` where appropriate. There is no `conftest.py`.
+- **Placement:** Tests live in `conflowgen/tests/` and mirror the source tree (`tests/api/`, `tests/domain_models/`, `tests/flow_generator/`, `tests/analyses/`, `tests/previews/`, etc.). 
+- **Database isolation:** Use an in-memory SQLite database so tests have no filesystem side effects:
+  - Call `setup_sqlite_in_memory_db()` from `conflowgen/tests/substitute_peewee_database.py` in `setUp`, create only the required tables, and seed needed distributions.
+  - Always reset `DataSummariesCache` when swapping databases (the helper above does this).
+- **Plots:** Set `MPLBACKEND=agg` for headless runs. Test classes that create matplotlib figures can inherit from `UnitTestCaseWithMatplotlib` (`conflowgen/tests/autoclose_matplotlib.py`) to close all figures in `tearDown`.
+- **Notebooks:** `conflowgen/tests/notebooks/test_run_notebooks.py` executes selected `.ipynb` files via `nbconvert.ExecutePreprocessor` (600s timeout per notebook).
+- **Coverage:** `.coveragerc` omits `conflowgen/tests/*`, `demo/*`, `docs/conf.py`, `setup.py`, and `conflowgen/logging/logging.py`, and excludes `@abstract`, `@abc.abstract`, `raise NotImplementedError`, and `pragma: no cover`. Codecov project/patch checks are informational (`codecov.yml`). Every new feature should include tests (`Contributing.md`).
+
+## CI, Release, and Deployment Processes
+
+- **GitHub Actions (`.github/workflows/`):**
+  - `unittests.yaml`: Python 3.12 on Ubuntu; downloads `demo_poc.sqlite`, runs pytest with coverage and JUnit XML, uploads to Codecov.
+  - `linting.yml`: Python 3.12/3.13/3.14 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
+  - `docs.yaml`: Python 3.12/3.13/3.14; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
+  - `demo.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install; runs `demo_poc.py`.
+  - `installation-from-remote.yaml`: Weekly and on PRs; installs the published `conflowgen` package from conda-forge (Linux/Windows) and PyPI (Ubuntu/Windows) and runs `python -m pytest --pyargs conflowgen`.
+  - `conda-installation.yaml` / `conda-installation-not-in-path.yaml`: Verify Windows conda environment setup from `examples/Jupyter_Notebook/`.
+  - `citation.yml`: Validates `CITATION.cff` with `cffconvert`.
+  - `codeql-analysis.yml`: GitHub CodeQL analysis for Python.
+- **Read the Docs (`.readthedocs.yaml`):** Ubuntu with latest Python; installs `.[dev]` and builds `docs/conf.py`. When `IS_RTD` is set, `docs/conf.py` downloads all three prepared databases and installs Chrome via `plotly_get_chrome -y` for Kaleido.
+- **Publishing a release:**
+  1. Manually bump `__version__` in `conflowgen/metadata.py` and `version` in `CITATION.cff`.
+  2. Clean previous artifacts, build sdist/wheel, and validate with `prepare_publish.bat` (or `python -m build` and `python -m twine check dist/*`).
+  3. Upload to TestPyPI (`twine upload -r testpypi dist/*`) for verification, then to PyPI (`twine upload dist/*`).
+  4. Update the conda recipe separately in the `conda-forge/conflowgen-feedstock` repository.
+  5. Create a GitHub Release (GitHub and Zenodo archiving are triggered from git tags/releases).
+
+## Security Considerations
+
+- **Local-only execution:** ConFlowGen performs no networking. `.pylintrc` intentionally disables `W0122` (`exec-used`) because `setup.py` executes `conflowgen/metadata.py` locally to read package metadata.
+- **Vulnerable dependency floor:** Keep `scipy >=1.10.0-rc1` — the lower bound was introduced specifically to exclude CVE-2023-25399.
+- **Credentials:** `.pypirc` (PyPI upload tokens) is gitignored. Never commit credentials or `.env` files.
+- **Generated artifacts & large files:** Runtime databases (`conflowgen/data/databases/*.sqlite`), exports (`conflowgen/data/exports/`), logs (`*.log`), and example outputs are gitignored. Binary `.sqlite`, `.xlsx`, and `.spp` files are tracked via Git LFS (`.gitattributes`); do not commit large generated binaries outside LFS.
