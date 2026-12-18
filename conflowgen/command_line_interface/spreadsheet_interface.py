@@ -266,9 +266,9 @@ def _add_scheduled_vehicles(workbook: openpyxl.workbook.Workbook) -> None:
                 f"Destination fractions for '{service_name}' ({vehicle_type}) "
                 "must sum to 1"
             )
-        print(f"Add a {vehicle_type} service called '{service_name}' first arriving on {arrival_date} (" \
-        f"then calling again every {arrival_interval} days) with a TEU capacity of {capacity} " \
-        f"and an inbound container volume of {inbound_volume}.")
+        print(f"Add a {vehicle_type} service called '{service_name}' first arriving on {arrival_date} ("
+              f"then calling again every {arrival_interval} days) with a TEU capacity of {capacity} "
+              f"and an inbound container volume of {inbound_volume}.")
         port_call_manager.add_service_that_calls_terminal(
             vehicle_type=vehicle_type,
             service_name=service_name,

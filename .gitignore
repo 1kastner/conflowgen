@@ -65,4 +65,7 @@ examples/Python_Script/databases/
 conflowgen/data/tools/
 docs/notebooks/data/prepared_dbs/
 .tools/
+
+# Ignore output of spreadsheet interface
+examples/Spreadsheet_Interface/SpreadsheetInterface.sqlite
 examples/Spreadsheet_Interface/SpreadsheetInterface_CSV_Export/
