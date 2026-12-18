@@ -1,5 +1,6 @@
 # Decorator class for preview and analysis result caching
 from functools import wraps
+from typing import Any, ClassVar
 
 
 class DataSummariesCache:
@@ -15,8 +16,8 @@ class DataSummariesCache:
     by calling :meth:`.DataSummariesCache.reset_cache`.
     """
 
-    cached_results = {}
-    _hit_counter = {}  # For internal testing purposes
+    cached_results: ClassVar[dict[str, Any]] = {}
+    _hit_counter: ClassVar[dict[str, int]] = {}  # For internal testing purposes
 
     # Decorator function to accept function as argument, and return cached result if available or compute and cache
     # result
@@ -26,6 +27,7 @@ class DataSummariesCache:
         Decorator function to accept function as argument, and return cached result if available or compute and cache
         result.
         """
+
         @wraps(func)
         def wrapper(*args, **kwargs):
             # Create key from function id, name and arguments

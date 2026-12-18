@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import enum
 from collections.abc import Collection
 
@@ -32,8 +33,7 @@ class StorageRequirement(enum.Enum):
 
     @classmethod
     def get_full_containers(cls) -> Collection[StorageRequirement]:
-        """All containers that are not empty containers are also referred to as full containers.
-        """
+        """All containers that are not empty containers are also referred to as full containers."""
         return {cls.standard, cls.reefer, cls.dangerous_goods}
 
     def __str__(self) -> str:

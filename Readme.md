@@ -63,6 +63,7 @@ After you have installed the module, you are ready to define your own scenarios 
 
 ```python
 import conflowgen
+
 database_chooser = conflowgen.DatabaseChooser()
 database_chooser.create_new_sqlite_database("new_example.sqlite")
 ...

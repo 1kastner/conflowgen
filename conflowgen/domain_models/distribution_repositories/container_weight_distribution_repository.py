@@ -1,10 +1,12 @@
 import math
-from typing import Dict
 
-from conflowgen.domain_models.distribution_models.container_weight_distribution import ContainerWeightDistribution
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import \
-    ContainerLengthMissing
+from conflowgen.domain_models.distribution_models.container_weight_distribution import (
+    ContainerWeightDistribution,
+)
+from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
+    ContainerLengthMissing,
+)
 
 
 class MissingContainerWeightDistributionEntryException(Exception):
@@ -20,22 +22,30 @@ class ContainerWeightProportionOutOfRangeException(Exception):
 
 
 class ContainerWeightDistributionRepository:
-
     @staticmethod
-    def _verify_container_weights(container_weights: Dict[ContainerLength, Dict[int, float]]):
+    def _verify_container_weights(
+        container_weights: dict[ContainerLength, dict[int, float]],
+    ):
         for container_length in ContainerLength:
-            if container_length not in container_weights.keys():
+            if container_length not in container_weights:
                 raise ContainerLengthMissing(container_length)
 
-            container_weight_distribution_for_container_length = container_weights[container_length]
-            total_probability_for_container_length = sum(container_weight_distribution_for_container_length.values())
+            container_weight_distribution_for_container_length = container_weights[
+                container_length
+            ]
+            total_probability_for_container_length = sum(
+                container_weight_distribution_for_container_length.values()
+            )
             if not math.isclose(total_probability_for_container_length, 1):
                 raise ContainerWeightProbabilitiesUnequalOne(
                     f"Container length: {container_length}, "
                     f"sum of all probabilities: {total_probability_for_container_length}"
                 )
 
-            for key, proportion in container_weight_distribution_for_container_length.items():
+            for (
+                key,
+                proportion,
+            ) in container_weight_distribution_for_container_length.items():
                 if not (0 <= proportion <= 1):
                     raise ContainerWeightProportionOutOfRangeException(
                         f"Container length: {container_length}, "
@@ -44,8 +54,7 @@ class ContainerWeightDistributionRepository:
 
     @staticmethod
     def _get_fraction_for_container_type(
-            container_length: ContainerLength,
-            container_weight_category: int
+        container_length: ContainerLength, container_weight_category: int
     ) -> float:
         """Load fraction for container type. Currently, containers are only distinguished according to their lengths.
         All fractions do not necessarily sum up to 1."""
@@ -61,19 +70,22 @@ class ContainerWeightDistributionRepository:
         return entry.fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[ContainerLength, Dict[int, float]]:
-        """Loads a distribution for which all fractions are normalized to sum up to 1 for each container type.
-        """
+    def get_distribution(cls) -> dict[ContainerLength, dict[int, float]]:
+        """Loads a distribution for which all fractions are normalized to sum up to 1 for each container type."""
         container_weight_categories = [
             category_entry.weight_category
-            for category_entry in list(ContainerWeightDistribution.select(
-                ContainerWeightDistribution.weight_category
-            ).distinct())]
+            for category_entry in list(
+                ContainerWeightDistribution.select(
+                    ContainerWeightDistribution.weight_category
+                ).distinct()
+            )
+        ]
 
         fractions = {
             container_length: {
                 container_weight_category: cls._get_fraction_for_container_type(
-                    container_length, container_weight_category)
+                    container_length, container_weight_category
+                )
                 for container_weight_category in container_weight_categories
             }
             for container_length in ContainerLength
@@ -84,7 +96,8 @@ class ContainerWeightDistributionRepository:
             if sum_over_container_length > 0:  # This is the normal case
                 distributions[container_length] = {
                     container_weight_category: (
-                            fractions[container_length][container_weight_category] / sum_over_container_length
+                        fractions[container_length][container_weight_category]
+                        / sum_over_container_length
                     )
                     for container_weight_category in container_weight_categories
                 }
@@ -95,7 +108,9 @@ class ContainerWeightDistributionRepository:
                 }
         return distributions
 
-    def set_distribution(self, distributions: Dict[ContainerLength, Dict[int, float]]) -> None:
+    def set_distribution(
+        self, distributions: dict[ContainerLength, dict[int, float]]
+    ) -> None:
         self._verify_container_weights(distributions)
         ContainerWeightDistribution.delete().execute()
         for container_length, weight_distribution in distributions.items():
@@ -103,5 +118,5 @@ class ContainerWeightDistributionRepository:
                 ContainerWeightDistribution.create(
                     container_length=container_length,
                     weight_category=container_weight_category,
-                    fraction=fraction
+                    fraction=fraction,
                 ).save()

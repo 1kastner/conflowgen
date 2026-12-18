@@ -1,45 +1,60 @@
 """
 Check if container weights can be properly seeded.
 """
+
 import datetime
 import unittest
 
-from conflowgen.application.reports.container_flow_statistics_report import ContainerFlowStatisticsReport
-from conflowgen.domain_models.arrival_information import TruckArrivalInformationForPickup, \
-    TruckArrivalInformationForDelivery
+from conflowgen.application.reports.container_flow_statistics_report import (
+    ContainerFlowStatisticsReport,
+)
+from conflowgen.domain_models.arrival_information import (
+    TruckArrivalInformationForDelivery,
+    TruckArrivalInformationForPickup,
+)
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle, DeepSeaVessel, Feeder, Train, Barge, \
-    AbstractLargeScheduledVehicle, Truck
+from conflowgen.domain_models.vehicle import (
+    AbstractLargeScheduledVehicle,
+    Barge,
+    DeepSeaVessel,
+    Feeder,
+    LargeScheduledVehicle,
+    Train,
+    Truck,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestContainerFlowStatisticsReport(unittest.TestCase):
-
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
-        self.sqlite_db.create_tables([
-            LargeScheduledVehicle,
-            DeepSeaVessel,
-            Feeder,
-            Train,
-            Barge,
-            Schedule,
-            Destination,
-            Container,
-            Truck,
-            TruckArrivalInformationForDelivery,
-            TruckArrivalInformationForPickup
-        ])
+        self.sqlite_db.create_tables(
+            [
+                LargeScheduledVehicle,
+                DeepSeaVessel,
+                Feeder,
+                Train,
+                Barge,
+                Schedule,
+                Destination,
+                Container,
+                Truck,
+                TruckArrivalInformationForDelivery,
+                TruckArrivalInformationForPickup,
+            ]
+        )
         self.report = ContainerFlowStatisticsReport()
         self.report.set_transportation_buffer(0.2)
 
     @staticmethod
-    def _create_feeder(scheduled_arrival: datetime.datetime, service_name_suffix: str = "") -> Feeder:
+    def _create_feeder(
+        scheduled_arrival: datetime.datetime, service_name_suffix: str = ""
+    ) -> Feeder:
         schedule = Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
             service_name="TestFeederService" + service_name_suffix,
@@ -53,15 +68,15 @@ class TestContainerFlowStatisticsReport(unittest.TestCase):
             capacity_in_teu=schedule.average_vehicle_capacity,
             inbound_container_volume=schedule.average_inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        feeder = Feeder.create(
-            large_scheduled_vehicle=feeder_lsv
-        )
+        feeder = Feeder.create(large_scheduled_vehicle=feeder_lsv)
         return feeder
 
     @staticmethod
-    def _create_container_delivered_by_large_scheduled_vehicle(vehicle: AbstractLargeScheduledVehicle):
+    def _create_container_delivered_by_large_scheduled_vehicle(
+        vehicle: AbstractLargeScheduledVehicle,
+    ):
         large_scheduled_vehicle = vehicle.large_scheduled_vehicle
         vehicle_type = vehicle.get_mode_of_transport()
         container = Container.create(
@@ -71,7 +86,7 @@ class TestContainerFlowStatisticsReport(unittest.TestCase):
             delivered_by=vehicle_type,
             delivered_by_large_scheduled_vehicle=large_scheduled_vehicle,
             picked_up_by=ModeOfTransport.feeder,
-            picked_up_by_initial=ModeOfTransport.feeder
+            picked_up_by_initial=ModeOfTransport.feeder,
         )
         container.save()
         return container
@@ -90,7 +105,7 @@ class TestContainerFlowStatisticsReport(unittest.TestCase):
             truck_arrival_information_for_delivery=aid,
             truck_arrival_information_for_pickup=aip,
             delivers_container=True,
-            picks_up_container=True
+            picks_up_container=True,
         )
         truck.save()
         return truck
@@ -104,7 +119,7 @@ class TestContainerFlowStatisticsReport(unittest.TestCase):
             delivered_by=ModeOfTransport.truck,
             delivered_by_truck=truck,
             picked_up_by_initial=ModeOfTransport.truck,
-            picked_up_by=ModeOfTransport.truck
+            picked_up_by=ModeOfTransport.truck,
         )
         container.save()
         return container
@@ -116,7 +131,8 @@ class TestContainerFlowStatisticsReport(unittest.TestCase):
         self._create_container_delivered_by_truck(truck)
         self.report.generate()
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 300.00
 Maximum: 300.00
@@ -130,7 +146,10 @@ Maximum: 300.00
 Mean:    300.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text, "Container should not show up here")
+""",
+            text,
+            "Container should not show up here",
+        )
 
     def test_empty_ship_using_buffer_as_maximum(self):
         now = datetime.datetime.now()
@@ -141,7 +160,8 @@ Stddev:  0.00
         self._create_container_delivered_by_truck(truck)
         self.report.generate()
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 20.00
 Maximum: 20.00
@@ -155,7 +175,10 @@ Maximum: 24.00
 Mean:    24.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text, "Container should not show up here")
+""",
+            text,
+            "Container should not show up here",
+        )
 
     def test_inbound_loaded_ship_using_capacity_as_maximum(self):
         now = datetime.datetime.now()
@@ -165,7 +188,8 @@ Stddev:  0.00
         self._create_container_delivered_by_large_scheduled_vehicle(feeder)
         self.report.generate()
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 19.00
 Maximum: 19.00
@@ -179,7 +203,9 @@ Maximum: 24.00
 Mean:    24.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text)
+""",
+            text,
+        )
 
     def test_outbound_loaded_ship_using_buffer_as_maximum(self):
         now = datetime.datetime.now()
@@ -194,7 +220,8 @@ Stddev:  0.00
 
         self.report.generate()
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 20.00
 Maximum: 20.00
@@ -208,7 +235,9 @@ Maximum: 23.00
 Mean:    23.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text)
+""",
+            text,
+        )
 
     def test_outbound_loaded_ship_using_capacity_as_maximum(self):
         now = datetime.datetime.now()
@@ -224,7 +253,8 @@ Stddev:  0.00
 
         self.report.generate()
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 20.00
 Maximum: 20.00
@@ -238,7 +268,9 @@ Maximum: 19.00
 Mean:    19.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text)
+""",
+            text,
+        )
 
     def test_two_ships_one_with_inbound_traffic(self):
         now = datetime.datetime.now()
@@ -256,7 +288,8 @@ Stddev:  0.00
         self.report.generate()
 
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 19.00
 Maximum: 20.00
@@ -270,7 +303,9 @@ Maximum: 20.00
 Mean:    20.00
 Stddev:  0.00
 (rounding errors might exist)
-""", text)
+""",
+            text,
+        )
 
     def test_two_loaded_ships_one_with_outbound_traffic(self):
         now = datetime.datetime.now()
@@ -292,7 +327,8 @@ Stddev:  0.00
         self.report.generate()
 
         text = self.report.get_text_representation()
-        self.assertEqual("""
+        self.assertEqual(
+            """
 Free Inbound Capacity Statistics
 Minimum: 20.00
 Maximum: 20.00
@@ -306,4 +342,6 @@ Maximum: 20.00
 Mean:    19.50
 Stddev:  0.71
 (rounding errors might exist)
-""", text)
+""",
+            text,
+        )

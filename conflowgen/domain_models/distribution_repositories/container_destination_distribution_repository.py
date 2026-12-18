@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import math
-from typing import Dict
 
-from conflowgen.domain_models.large_vehicle_schedule import Schedule, Destination
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 
 
 class ContainerDestinationFractionsUnequalOneException(Exception):
@@ -15,11 +14,8 @@ class InvalidFractionException(Exception):
 
 
 class ContainerDestinationDistributionRepository:
-
     @staticmethod
-    def _validate(
-            distributions: Dict[Schedule, Dict[str, float]]
-    ) -> None:
+    def _validate(distributions: dict[Schedule, dict[str, float]]) -> None:
         for schedule, distribution in distributions.items():
             fractions = list(distribution.values())
             for fraction in fractions:
@@ -32,10 +28,7 @@ class ContainerDestinationDistributionRepository:
                 raise ContainerDestinationFractionsUnequalOneException(schedule)
 
     @staticmethod
-    def _get_fraction(
-            belongs_to_schedule: Schedule,
-            destination_name: str
-    ) -> float:
+    def _get_fraction(belongs_to_schedule: Schedule, destination_name: str) -> float:
         """Loads the fraction of the destination for the given destination if one is associated with the schedule."""
 
         assert belongs_to_schedule is not None
@@ -50,13 +43,13 @@ class ContainerDestinationDistributionRepository:
         return fraction
 
     @classmethod
-    def get_distribution(cls) -> Dict[Schedule, Dict[Destination, float]]:
+    def get_distribution(cls) -> dict[Schedule, dict[Destination, float]]:
         """Loads a distribution for all schedules that have destinations associated with them"""
         distributions = {
             schedule: {
                 destination: cls._get_fraction(
                     schedule,  # pylint: disable=undefined-variable
-                    destination.destination_name  # pylint: disable=undefined-variable
+                    destination.destination_name,  # pylint: disable=undefined-variable
                 )
                 for destination in Destination.select().where(  # pylint: disable=not-an-iterable
                     Destination.belongs_to_schedule == schedule
@@ -73,12 +66,11 @@ class ContainerDestinationDistributionRepository:
         return distributions
 
     def set_distribution(
-            self,
-            distribution: Dict[Schedule, Dict[Destination, float]]
+        self, distribution: dict[Schedule, dict[Destination, float]]
     ) -> None:
         """Sets the distribution for all schedules that have destinations associated with them"""
         self._validate(distribution)
-        for schedule, destination_distribution in distribution.items():
+        for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():
                 destination.fraction = fraction
                 destination.save()

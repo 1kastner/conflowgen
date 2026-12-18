@@ -1,24 +1,30 @@
 import unittest
 
-from conflowgen import ModeOfTransportDistributionManager, ContainerLength
+from conflowgen import ContainerLength, ModeOfTransportDistributionManager
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import ModeOfTransportDistribution
-from conflowgen.domain_models.distribution_seeders import mode_of_transport_distribution_seeder
-from conflowgen.domain_models.distribution_validators import DistributionElementIsMissingException, \
-    DistributionElementIsInvalidException, validate_distribution_with_one_dependent_variable
+from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
+    ModeOfTransportDistribution,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    mode_of_transport_distribution_seeder,
+)
+from conflowgen.domain_models.distribution_validators import (
+    DistributionElementIsInvalidException,
+    DistributionElementIsMissingException,
+    validate_distribution_with_one_dependent_variable,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestModeOfTransportDistributionManager(unittest.TestCase):
-
     def setUp(self) -> None:
         """Create container database in memory"""
         sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([
-            ModeOfTransportDistribution
-        ])
+        sqlite_db.create_tables([ModeOfTransportDistribution])
         mode_of_transport_distribution_seeder.seed()
-        self.mode_of_transport_distribution_manager = ModeOfTransportDistributionManager()
+        self.mode_of_transport_distribution_manager = (
+            ModeOfTransportDistributionManager()
+        )
 
     def test_get(self):
         distribution = self.mode_of_transport_distribution_manager.get_mode_of_transport_distribution()
@@ -41,7 +47,7 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
+                        ModeOfTransport.deep_sea_vessel: 0.2,
                     }
                     # other entries missing
                 }
@@ -50,7 +56,8 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
         expected_message = (
             "The distribution {'feeder': {...}} was expected to have the following "
             "elements: ['truck', 'train', 'feeder', 'deep_sea_vessel', 'barge'] but it "
-            "provided the following elements: ['feeder'].")
+            "provided the following elements: ['feeder']."
+        )
         self.assertEqual(expected_message, str(context.exception))
 
     def test_set_with_missing_keys_second_level(self) -> None:
@@ -95,36 +102,36 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
                     ModeOfTransport.truck: 0.2,
                     ModeOfTransport.barge: 0.2,
                     ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2
+                    ModeOfTransport.deep_sea_vessel: 0.2,
                 },
                 ModeOfTransport.truck: {
                     ModeOfTransport.train: 0.2,
                     ModeOfTransport.truck: 0.2,
                     ModeOfTransport.barge: 0.2,
                     ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2
+                    ModeOfTransport.deep_sea_vessel: 0.2,
                 },
                 ModeOfTransport.barge: {
                     ModeOfTransport.train: 0.2,
                     ModeOfTransport.truck: 0.2,
                     ModeOfTransport.barge: 0.2,
                     ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2
+                    ModeOfTransport.deep_sea_vessel: 0.2,
                 },
                 ModeOfTransport.deep_sea_vessel: {
                     ModeOfTransport.train: 0.2,
                     ModeOfTransport.truck: 0.2,
                     ModeOfTransport.barge: 0.2,
                     ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2
+                    ModeOfTransport.deep_sea_vessel: 0.2,
                 },
                 ModeOfTransport.train: {
                     ModeOfTransport.train: 0.2,
                     ModeOfTransport.truck: 0.2,
                     ModeOfTransport.barge: 0.2,
                     ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2
-                }
+                    ModeOfTransport.deep_sea_vessel: 0.2,
+                },
             }
         )
 
@@ -137,38 +144,41 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
+                        ModeOfTransport.deep_sea_vessel: 0.2,
                     },
                     ModeOfTransport.truck: {
                         ModeOfTransport.train: 0.2,
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
+                        ModeOfTransport.deep_sea_vessel: 0.2,
                     },
                     ModeOfTransport.barge: {
                         ModeOfTransport.train: 0.2,
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
+                        ModeOfTransport.deep_sea_vessel: 0.2,
                     },
                     ModeOfTransport.deep_sea_vessel: {
                         ModeOfTransport.train: 0.2,
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
+                        ModeOfTransport.deep_sea_vessel: 0.2,
                     },
                     ModeOfTransport.train: {
                         ModeOfTransport.train: 0.2,
                         ModeOfTransport.truck: 0.2,
                         ModeOfTransport.barge: 0.2,
                         ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2
-                    }
-                })
-        expected_message = "Element '20 feet' could not be casted to type '<enum 'ModeOfTransport'>'"
+                        ModeOfTransport.deep_sea_vessel: 0.2,
+                    },
+                }
+            )
+        expected_message = (
+            "Element '20 feet' could not be casted to type '<enum 'ModeOfTransport'>'"
+        )
         self.assertEqual(expected_message, str(context.exception))
 
     def test_set_distribution_with_dirty_distribution(self) -> None:
@@ -178,36 +188,36 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.truck: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.barge: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.deep_sea_vessel: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.train: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
-            }
+                ModeOfTransport.deep_sea_vessel: 0.2,
+            },
         }
 
         dirty_distribution = {
@@ -216,38 +226,41 @@ class TestModeOfTransportDistributionManager(unittest.TestCase):
                 ModeOfTransport.truck: 0.2,
                 "barge": 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.truck: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.barge: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.deep_sea_vessel: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
+                ModeOfTransport.deep_sea_vessel: 0.2,
             },
             ModeOfTransport.train: {
                 ModeOfTransport.train: 0.2,
                 ModeOfTransport.truck: 0.2,
                 ModeOfTransport.barge: 0.2,
                 ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2
-            }
+                ModeOfTransport.deep_sea_vessel: 0.2,
+            },
         }
         sanitized_distribution = validate_distribution_with_one_dependent_variable(
-            dirty_distribution, ModeOfTransport, ModeOfTransport, values_are_frequencies=True
+            dirty_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
         )
         self.assertDictEqual(sanitized_distribution, clean_distribution)

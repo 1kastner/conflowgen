@@ -9,7 +9,7 @@ class TestHelpers(unittest.TestCase):
         _range = get_hour_based_range(
             start=datetime.datetime(2022, 8, 15, 21),
             end=datetime.datetime(2022, 8, 16, 9),
-            include_end=True
+            include_end=True,
         )
         self.assertListEqual(
             [
@@ -27,13 +27,13 @@ class TestHelpers(unittest.TestCase):
                 datetime.datetime(2022, 8, 16, 8),
                 datetime.datetime(2022, 8, 16, 9),
             ],
-            _range
+            _range,
         )
 
         _range = get_hour_based_range(
             start=datetime.datetime(2022, 8, 15, 21),
             end=datetime.datetime(2022, 8, 16, 9),
-            include_end=False
+            include_end=False,
         )
         self.assertListEqual(
             [
@@ -50,24 +50,24 @@ class TestHelpers(unittest.TestCase):
                 datetime.datetime(2022, 8, 16, 7),
                 datetime.datetime(2022, 8, 16, 8),
             ],
-            _range
+            _range,
         )
 
     def test_get_hour_based_range_for_same_hour(self):
         _range = get_hour_based_range(
             start=datetime.datetime(2022, 8, 15, 21),
             end=datetime.datetime(2022, 8, 15, 21),
-            include_end=True
+            include_end=True,
         )
         self.assertListEqual(
             [
                 datetime.datetime(2022, 8, 15, 21),
             ],
-            _range
+            _range,
         )
         _range = get_hour_based_range(
             start=datetime.datetime(2022, 8, 15, 21),
             end=datetime.datetime(2022, 8, 15, 21),
-            include_end=False
+            include_end=False,
         )
         self.assertEqual(0, len(_range))

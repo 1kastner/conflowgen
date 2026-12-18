@@ -10,4 +10,8 @@ ignore = [
     "E231",  # Ignore missing white space after ':' because it also affects f-string expressions which in fact haven't changed, see https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals
 
     "F401",  # No tedious re-export, also wrong flags on typing that is used in the doc strings
+    "RUF059",  # I prefer properly named variables when unpacking tuples
+    "F842",  # False positive - the variable is used in the for loop later
+    "SIM102",  # Let me decide!
+    "SIM117",  # Let me decide!
 ]

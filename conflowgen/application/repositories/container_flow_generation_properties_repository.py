@@ -1,4 +1,6 @@
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
 
 
 class DuplicatedContainerFlowGenerationPropertiesEntryException(Exception):
@@ -14,7 +16,6 @@ class MinimumNotStrictlySmallerThanMaximumException(Exception):
 
 
 class ContainerFlowGenerationPropertiesRepository:
-
     @staticmethod
     def get_container_flow_generation_properties() -> ContainerFlowGenerationProperties:
         all_properties = ContainerFlowGenerationProperties.select().execute()
@@ -29,11 +30,15 @@ class ContainerFlowGenerationPropertiesRepository:
         return ContainerFlowGenerationProperties.create()
 
     @classmethod
-    def set_container_flow_generation_properties(cls, properties: ContainerFlowGenerationProperties) -> None:
+    def set_container_flow_generation_properties(
+        cls, properties: ContainerFlowGenerationProperties
+    ) -> None:
         if properties.start_date >= properties.end_date:
             raise InvalidTimeRangeException()
         properties.save()
-        number_properties_entries: int = ContainerFlowGenerationProperties().select().count()
+        number_properties_entries: int = (
+            ContainerFlowGenerationProperties().select().count()
+        )
         if number_properties_entries > 1:
             raise DuplicatedContainerFlowGenerationPropertiesEntryException(
                 f"Number of updated rows were {number_properties_entries} but expected only one entry"

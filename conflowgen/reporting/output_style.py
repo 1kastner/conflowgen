@@ -1,6 +1,6 @@
 import abc
-from typing import Callable
 from textwrap import dedent, fill
+from typing import Callable
 
 
 def _remove_unnecessary_spaces(text):
@@ -11,6 +11,7 @@ class DisplayAsMarkupLanguage(abc.ABC):
     """
     This is the abstract class new markup language definitions can derive from.
     """
+
     def __init__(self, display_func: Callable):
         """
         Args:
@@ -26,7 +27,6 @@ class DisplayAsMarkupLanguage(abc.ABC):
             level: The level of the headline, 1 being the upmost headline. The number of levels depends on the markup
                 language.
         """
-        pass
 
     @abc.abstractmethod
     def display_verbatim(self, text: str) -> None:
@@ -34,7 +34,6 @@ class DisplayAsMarkupLanguage(abc.ABC):
         Args:
             text: The text of the verbatim block (shown as-is)
         """
-        pass
 
     @abc.abstractmethod
     def display_explanation(self, text: str) -> None:
@@ -43,7 +42,6 @@ class DisplayAsMarkupLanguage(abc.ABC):
             text: The text of an explanatory text (shown in normal font, wrapped if required).
                   Different paragraphs are separated by repeated invocations of this method.
         """
-        pass
 
 
 class DisplayAsPlainText(DisplayAsMarkupLanguage):

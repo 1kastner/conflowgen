@@ -2,8 +2,7 @@
 Stores the database connection
 """
 
-from peewee import DatabaseProxy
-from peewee import Model
+from peewee import DatabaseProxy, Model
 
 database_proxy = DatabaseProxy()
 

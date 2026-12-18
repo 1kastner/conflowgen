@@ -1,6 +1,7 @@
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import \
-    ModeOfTransportDistributionRepository
+from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
+    ModeOfTransportDistributionRepository,
+)
 
 #: This mode of transport distribution is based on the report
 #: :cite:p:`isl2015umschlagpotenzial`.
@@ -17,39 +18,41 @@ DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION = {
         ModeOfTransport.train: 0,
         ModeOfTransport.barge: 0,
         ModeOfTransport.feeder: 0.8 / (0.8 + 4.6) + 0.15,
-        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6) - 0.15
+        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6) - 0.15,
     },
     ModeOfTransport.train: {
         ModeOfTransport.truck: 0,
         ModeOfTransport.train: 0,
         ModeOfTransport.barge: 0,
         ModeOfTransport.feeder: 0.8 / (0.8 + 4.6) + 0.15,
-        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6) - 0.15
+        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6) - 0.15,
     },
     ModeOfTransport.barge: {
         ModeOfTransport.truck: 0,
         ModeOfTransport.train: 0,
         ModeOfTransport.barge: 0,
         ModeOfTransport.feeder: 0.8 / (0.8 + 4.6),
-        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6)
+        ModeOfTransport.deep_sea_vessel: 4.6 / (0.8 + 4.6),
     },
     ModeOfTransport.feeder: {
         ModeOfTransport.truck: 0.8 / (0.8 + 1.9) * 0.502,
         ModeOfTransport.train: 0.8 / (0.8 + 1.9) * 0.47,
         ModeOfTransport.barge: 0.8 / (0.8 + 1.9) * 0.0028,
         ModeOfTransport.feeder: 0,
-        ModeOfTransport.deep_sea_vessel: 1.9 / (0.8 + 1.9)
+        ModeOfTransport.deep_sea_vessel: 1.9 / (0.8 + 1.9),
     },
     ModeOfTransport.deep_sea_vessel: {
         ModeOfTransport.truck: 4.6 / (4.6 + 1.9) * 0.502,
         ModeOfTransport.train: 4.6 / (4.6 + 1.9) * 0.47,
         ModeOfTransport.barge: 4.6 / (4.6 + 1.9) * 0.0028,
         ModeOfTransport.feeder: 1.9 / (4.6 + 1.9),
-        ModeOfTransport.deep_sea_vessel: 0
-    }
+        ModeOfTransport.deep_sea_vessel: 0,
+    },
 }
 
 
 def seed():
     repository = ModeOfTransportDistributionRepository()
-    repository.set_mode_of_transport_distributions(DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION)
+    repository.set_mode_of_transport_distributions(
+        DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION
+    )

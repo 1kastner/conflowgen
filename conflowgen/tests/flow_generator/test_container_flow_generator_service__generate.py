@@ -2,47 +2,66 @@ import datetime
 import unittest
 
 from conflowgen import PortCallManager
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
 from conflowgen.application.models.random_seed_store import RandomSeedStore
-from conflowgen.application.repositories.container_flow_generation_properties_repository import \
-    ContainerFlowGenerationPropertiesRepository
+from conflowgen.application.repositories.container_flow_generation_properties_repository import (
+    ContainerFlowGenerationPropertiesRepository,
+)
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.container import Container
-from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import \
-    ContainerDwellTimeDistribution
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import ModeOfTransportDistribution
-from conflowgen.domain_models.distribution_models.storage_requirement_distribution import StorageRequirementDistribution
-from conflowgen.domain_models.distribution_seeders import mode_of_transport_distribution_seeder, \
-    seed_all_distributions, container_dwell_time_distribution_seeder
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.flow_generator.container_flow_generation_service import \
-    ContainerFlowGenerationService
+from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
+    ContainerDwellTimeDistribution,
+)
+from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
+    ModeOfTransportDistribution,
+)
+from conflowgen.domain_models.distribution_models.storage_requirement_distribution import (
+    StorageRequirementDistribution,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    container_dwell_time_distribution_seeder,
+    mode_of_transport_distribution_seeder,
+    seed_all_distributions,
+)
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
+from conflowgen.flow_generator.container_flow_generation_service import (
+    ContainerFlowGenerationService,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint: disable=invalid-name
-
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
-        self.sqlite_db.create_tables([
-            ContainerFlowGenerationProperties,
-            ModeOfTransportDistribution,
-            Schedule,
-            StorageRequirementDistribution,
-            ContainerDwellTimeDistribution,
-            RandomSeedStore,
-        ])
+        self.sqlite_db.create_tables(
+            [
+                ContainerFlowGenerationProperties,
+                ModeOfTransportDistribution,
+                Schedule,
+                StorageRequirementDistribution,
+                ContainerDwellTimeDistribution,
+                RandomSeedStore,
+            ]
+        )
         mode_of_transport_distribution_seeder.seed()
         container_dwell_time_distribution_seeder.seed()
 
-        container_flow_generation_properties_manager = ContainerFlowGenerationPropertiesRepository()
+        container_flow_generation_properties_manager = (
+            ContainerFlowGenerationPropertiesRepository()
+        )
         properties = container_flow_generation_properties_manager.get_container_flow_generation_properties()
         properties.name = "Demo file"
         properties.start_date = datetime.datetime.now().date()
-        properties.end_date = datetime.datetime.now().date() + datetime.timedelta(days=21)
-        container_flow_generation_properties_manager.set_container_flow_generation_properties(properties)
+        properties.end_date = datetime.datetime.now().date() + datetime.timedelta(
+            days=21
+        )
+        container_flow_generation_properties_manager.set_container_flow_generation_properties(
+            properties
+        )
 
         self.container_flow_generator_service = ContainerFlowGenerationService()
 
@@ -57,7 +76,7 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             vehicle_arrives_at_time=datetime.time(11),
             average_vehicle_capacity=800,
             average_inbound_container_volume=100,
-            next_destinations=None
+            next_destinations=None,
         )
         port_call_manager.add_service_that_calls_terminal(
             vehicle_type=ModeOfTransport.deep_sea_vessel,
@@ -66,7 +85,7 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             vehicle_arrives_at_time=datetime.time(11),
             average_vehicle_capacity=800,
             average_inbound_container_volume=100,
-            next_destinations=None
+            next_destinations=None,
         )
         self.container_flow_generator_service.generate()
 
@@ -79,12 +98,15 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
         create_tables(self.sqlite_db)
         seed_all_distributions()
 
-        container_flow_generation_properties_manager = ContainerFlowGenerationPropertiesRepository()
-        properties: ContainerFlowGenerationProperties = (container_flow_generation_properties_manager
-                                                         .get_container_flow_generation_properties())
+        container_flow_generation_properties_manager = (
+            ContainerFlowGenerationPropertiesRepository()
+        )
+        properties: ContainerFlowGenerationProperties = container_flow_generation_properties_manager.get_container_flow_generation_properties()
         properties.ramp_up_period = 5
         properties.ramp_down_period = 5
-        container_flow_generation_properties_manager.set_container_flow_generation_properties(properties)
+        container_flow_generation_properties_manager.set_container_flow_generation_properties(
+            properties
+        )
 
         port_call_manager = PortCallManager()
         port_call_manager.add_service_that_calls_terminal(
@@ -94,7 +116,7 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             vehicle_arrives_at_time=datetime.time(11),
             average_vehicle_capacity=800,
             average_inbound_container_volume=50,
-            next_destinations=None
+            next_destinations=None,
         )
         port_call_manager.add_service_that_calls_terminal(
             vehicle_type=ModeOfTransport.deep_sea_vessel,
@@ -103,32 +125,24 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             vehicle_arrives_at_time=datetime.time(11),
             average_vehicle_capacity=12000,
             average_inbound_container_volume=100,
-            next_destinations=None
+            next_destinations=None,
         )
         self.container_flow_generator_service.generate()
 
         # Vehicle 1 - inbound during ramp-up untouched
-        number_containers_during_ramp_up = Container.select().where(
-            Container.delivered_by == ModeOfTransport.feeder
-        ).count()
-        self.assertLess(
-            number_containers_during_ramp_up,
-            100
+        number_containers_during_ramp_up = (
+            Container.select()
+            .where(Container.delivered_by == ModeOfTransport.feeder)
+            .count()
         )
-        self.assertGreater(
-            number_containers_during_ramp_up,
-            50
-        )
+        self.assertLess(number_containers_during_ramp_up, 100)
+        self.assertGreater(number_containers_during_ramp_up, 50)
 
         # Vehicle 2 - inbound volume during ramp-down throttled
-        number_containers_during_ramp_down = Container.select().where(
-            Container.delivered_by == ModeOfTransport.deep_sea_vessel
-        ).count()
-        self.assertLess(
-            number_containers_during_ramp_down,
-            150
+        number_containers_during_ramp_down = (
+            Container.select()
+            .where(Container.delivered_by == ModeOfTransport.deep_sea_vessel)
+            .count()
         )
-        self.assertGreater(
-            number_containers_during_ramp_down,
-            50
-        )
+        self.assertLess(number_containers_during_ramp_down, 150)
+        self.assertGreater(number_containers_during_ramp_down, 50)

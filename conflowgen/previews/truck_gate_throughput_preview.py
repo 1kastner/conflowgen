@@ -3,14 +3,19 @@ from abc import ABC
 from builtins import bool
 from datetime import datetime
 
+from conflowgen.api.truck_arrival_distribution_manager import (
+    TruckArrivalDistributionManager,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import \
-    InboundAndOutboundVehicleCapacityPreview
-from conflowgen.api.truck_arrival_distribution_manager import TruckArrivalDistributionManager
-from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_validators import validate_distribution_with_one_dependent_variable
-from conflowgen.previews.abstract_preview import AbstractPreview
 from conflowgen.descriptive_datatypes import ContainersTransportedByTruck
+from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
+from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
+    InboundAndOutboundVehicleCapacityPreview,
+)
 
 
 class NumberTrucksPerWeek(typing.NamedTuple):
@@ -30,7 +35,12 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
     consider all factors that may impact the actual truck gate throughput.
     """
 
-    def __init__(self, start_date: datetime.date, end_date: datetime.date, transportation_buffer: float):
+    def __init__(
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        transportation_buffer: float,
+    ):
         super().__init__(start_date, end_date, transportation_buffer)
         self.inbound_and_outbound_vehicle_capacity_preview = (
             InboundAndOutboundVehicleCapacityPreview(
@@ -42,31 +52,38 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
 
     @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: typing.Dict[ModeOfTransport, typing.Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ],
     ):
         validate_distribution_with_one_dependent_variable(
-            mode_of_transport_distribution, ModeOfTransport, ModeOfTransport, values_are_frequencies=True
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
         )
         self.inbound_and_outbound_vehicle_capacity_preview.hypothesize_with_mode_of_transport_distribution(
-            mode_of_transport_distribution)
+            mode_of_transport_distribution
+        )
 
     @DataSummariesCache.cache_result
     def _get_total_trucks(self) -> ContainersTransportedByTruck:
         # Calculate the truck capacity for export containers using the inbound container capacities
-        inbound_used_and_maximum_capacity = self.inbound_and_outbound_vehicle_capacity_preview.\
-            get_inbound_capacity_of_vehicles()
-        outbound_used_and_maximum_capacity = self.inbound_and_outbound_vehicle_capacity_preview.\
-            get_outbound_capacity_of_vehicles()
+        inbound_used_and_maximum_capacity = self.inbound_and_outbound_vehicle_capacity_preview.get_inbound_capacity_of_vehicles()
+        outbound_used_and_maximum_capacity = self.inbound_and_outbound_vehicle_capacity_preview.get_outbound_capacity_of_vehicles()
 
         # Get the total truck capacity in TEU
-        inbound_containers_transported_by_truck = inbound_used_and_maximum_capacity.containers[ModeOfTransport.truck]
-        outbound_containers_transported_by_truck = outbound_used_and_maximum_capacity.used.containers[
-            ModeOfTransport.truck]
+        inbound_containers_transported_by_truck = (
+            inbound_used_and_maximum_capacity.containers[ModeOfTransport.truck]
+        )
+        outbound_containers_transported_by_truck = (
+            outbound_used_and_maximum_capacity.used.containers[ModeOfTransport.truck]
+        )
 
         total_containers_transported_by_truck = ContainersTransportedByTruck(
             inbound=inbound_containers_transported_by_truck,
-            outbound=outbound_containers_transported_by_truck
+            outbound=outbound_containers_transported_by_truck,
         )
 
         return total_containers_transported_by_truck
@@ -80,28 +97,30 @@ class TruckGateThroughputPreview(AbstractPreview, ABC):
         outbound_trucks_per_week = total_trucks.outbound / num_weeks
 
         total_weekly_trucks = NumberTrucksPerWeek(
-            inbound=inbound_trucks_per_week,
-            outbound=outbound_trucks_per_week
+            inbound=inbound_trucks_per_week, outbound=outbound_trucks_per_week
         )
 
         return total_weekly_trucks
 
     @DataSummariesCache.cache_result
-    def get_weekly_truck_arrivals(self, inbound: bool = True, outbound: bool = True) -> typing.Dict[int, int]:
+    def get_weekly_truck_arrivals(
+        self, inbound: bool = True, outbound: bool = True
+    ) -> dict[int, int]:
 
         assert inbound or outbound, "At least one of inbound or outbound must be True"
 
         # Get truck arrival distribution
-        truck_arrival_probability_distribution = TruckArrivalDistributionManager().\
-            get_truck_arrival_distribution()
+        truck_arrival_probability_distribution = (
+            TruckArrivalDistributionManager().get_truck_arrival_distribution()
+        )
 
         truck_arrival_integer_distribution = {}
         weekly_trucks = self._get_number_of_trucks_per_week()
         for time, probability in truck_arrival_probability_distribution.items():
             truck_arrival_integer_distribution[time] = 0
             if inbound:
-                truck_arrival_integer_distribution[time] += int(round(probability * weekly_trucks.inbound))
+                truck_arrival_integer_distribution[time] += round(probability * weekly_trucks.inbound)
             if outbound:
-                truck_arrival_integer_distribution[time] += int(round(probability * weekly_trucks.outbound))
+                truck_arrival_integer_distribution[time] += round(probability * weekly_trucks.outbound)
 
         return truck_arrival_integer_distribution

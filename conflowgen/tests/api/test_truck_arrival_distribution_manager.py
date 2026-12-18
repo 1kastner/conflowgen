@@ -1,33 +1,37 @@
 import unittest
 import unittest.mock
+from typing import ClassVar
 
 from conflowgen import TruckArrivalDistributionManager
 
 
 class TestTruckArrivalDistributionManager(unittest.TestCase):
-    ARRIVAL_DISTRIBUTION = {
-        3: .2,
-        4: .8
-    }
+    ARRIVAL_DISTRIBUTION: ClassVar[dict[float, float]] = {3: 0.2, 4: 0.8}
 
     def setUp(self) -> None:
         self.truck_arrival_distribution_manager = TruckArrivalDistributionManager()
 
     def test_get_truck_arrival_distributions(self):
         with unittest.mock.patch.object(
-                self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
-                'get_distribution',
-                return_value=self.ARRIVAL_DISTRIBUTION) as mock_method:
-            distribution = self.truck_arrival_distribution_manager.get_truck_arrival_distribution()
+            self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
+            "get_distribution",
+            return_value=self.ARRIVAL_DISTRIBUTION,
+        ) as mock_method:
+            distribution = (
+                self.truck_arrival_distribution_manager.get_truck_arrival_distribution()
+            )
         mock_method.assert_called_once()
         self.assertEqual(distribution, self.ARRIVAL_DISTRIBUTION)
 
     def test_set_truck_arrival_distributions(self):
         with unittest.mock.patch.object(
-                self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
-                'set_distribution',
-                return_value=None) as mock_method:
-            self.truck_arrival_distribution_manager.set_truck_arrival_distribution(self.ARRIVAL_DISTRIBUTION)
+            self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
+            "set_distribution",
+            return_value=None,
+        ) as mock_method:
+            self.truck_arrival_distribution_manager.set_truck_arrival_distribution(
+                self.ARRIVAL_DISTRIBUTION
+            )
         mock_method.assert_called_once_with(self.ARRIVAL_DISTRIBUTION)
 
     def test_set_truck_arrival_distribution_with_half_hour_windows(self):
@@ -367,12 +371,13 @@ class TestTruckArrivalDistributionManager(unittest.TestCase):
             166.0: 0.0,
             166.5: 0.0,
             167.0: 0.0,
-            167.5: 0.0
+            167.5: 0.0,
         }
 
         with unittest.mock.patch.object(
-                self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
-                'set_distribution',
-                return_value=None) as mock_method:
+            self.truck_arrival_distribution_manager.truck_arrival_distribution_repository,
+            "set_distribution",
+            return_value=None,
+        ) as mock_method:
             self.truck_arrival_distribution_manager.set_truck_arrival_distribution(tad)
         mock_method.assert_called_once_with(tad)

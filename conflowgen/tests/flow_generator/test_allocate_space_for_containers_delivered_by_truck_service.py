@@ -2,50 +2,72 @@ import datetime
 import unittest
 
 from conflowgen.application.models.random_seed_store import RandomSeedStore
-from conflowgen.domain_models.arrival_information import TruckArrivalInformationForDelivery, \
-    TruckArrivalInformationForPickup
+from conflowgen.domain_models.arrival_information import (
+    TruckArrivalInformationForDelivery,
+    TruckArrivalInformationForPickup,
+)
 from conflowgen.domain_models.container import Container
-from conflowgen.domain_models.distribution_models.container_length_distribution import ContainerLengthDistribution
-from conflowgen.domain_models.distribution_models.container_weight_distribution import ContainerWeightDistribution
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import ModeOfTransportDistribution
-from conflowgen.domain_models.distribution_models.storage_requirement_distribution import StorageRequirementDistribution
-from conflowgen.domain_models.distribution_seeders import mode_of_transport_distribution_seeder, \
-    container_length_distribution_seeder, container_weight_distribution_seeder, \
-    storage_requirement_distribution_seeder
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.large_vehicle_schedule import Schedule, Destination
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Train, Barge, Feeder, DeepSeaVessel, Truck, \
-    AbstractLargeScheduledVehicle
-from conflowgen.flow_generator.allocate_space_for_containers_delivered_by_truck_service import \
-    AllocateSpaceForContainersDeliveredByTruckService
+from conflowgen.domain_models.distribution_models.container_length_distribution import (
+    ContainerLengthDistribution,
+)
+from conflowgen.domain_models.distribution_models.container_weight_distribution import (
+    ContainerWeightDistribution,
+)
+from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
+    ModeOfTransportDistribution,
+)
+from conflowgen.domain_models.distribution_models.storage_requirement_distribution import (
+    StorageRequirementDistribution,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    container_length_distribution_seeder,
+    container_weight_distribution_seeder,
+    mode_of_transport_distribution_seeder,
+    storage_requirement_distribution_seeder,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
+from conflowgen.domain_models.vehicle import (
+    AbstractLargeScheduledVehicle,
+    Barge,
+    DeepSeaVessel,
+    Feeder,
+    LargeScheduledVehicle,
+    Train,
+    Truck,
+)
+from conflowgen.flow_generator.allocate_space_for_containers_delivered_by_truck_service import (
+    AllocateSpaceForContainersDeliveredByTruckService,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
-
     def setUp(self) -> None:
         """Create container database in memory"""
         sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([
-            Schedule,
-            LargeScheduledVehicle,
-            Train,
-            Barge,
-            Feeder,
-            DeepSeaVessel,
-            Container,
-            Truck,
-            TruckArrivalInformationForDelivery,
-            TruckArrivalInformationForPickup,
-            Destination,
-            ModeOfTransportDistribution,
-            ContainerLengthDistribution,
-            ContainerWeightDistribution,
-            StorageRequirementDistribution,
-            RandomSeedStore
-        ])
+        sqlite_db.create_tables(
+            [
+                Schedule,
+                LargeScheduledVehicle,
+                Train,
+                Barge,
+                Feeder,
+                DeepSeaVessel,
+                Container,
+                Truck,
+                TruckArrivalInformationForDelivery,
+                TruckArrivalInformationForPickup,
+                Destination,
+                ModeOfTransportDistribution,
+                ContainerLengthDistribution,
+                ContainerWeightDistribution,
+                StorageRequirementDistribution,
+                RandomSeedStore,
+            ]
+        )
 
         mode_of_transport_distribution_seeder.seed()
         container_length_distribution_seeder.seed()
@@ -53,9 +75,7 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
         storage_requirement_distribution_seeder.seed()
 
         self.service = AllocateSpaceForContainersDeliveredByTruckService()
-        self.service.reload_distribution(
-            transportation_buffer=0
-        )
+        self.service.reload_distribution(transportation_buffer=0)
 
         # Enables visualisation, helpful for probability distributions
         # However, this blocks the execution of tests.
@@ -76,11 +96,9 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
             capacity_in_teu=schedule.average_vehicle_capacity,
             inbound_container_volume=schedule.average_inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        feeder = Feeder.create(
-            large_scheduled_vehicle=feeder_lsv
-        )
+        feeder = Feeder.create(large_scheduled_vehicle=feeder_lsv)
         return feeder
 
     @staticmethod
@@ -98,23 +116,21 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
             capacity_in_teu=96,
             inbound_container_volume=schedule.average_inbound_container_volume,
             scheduled_arrival=scheduled_arrival,
-            schedule=schedule
+            schedule=schedule,
         )
-        train = Train.create(
-            large_scheduled_vehicle=train_lsv
-        )
+        train = Train.create(large_scheduled_vehicle=train_lsv)
         return train
 
     @staticmethod
     def _create_truck(arrival: datetime.datetime) -> Truck:
         ati = TruckArrivalInformationForDelivery.create(
             realized_container_delivery_time=arrival,
-            planned_container_delivery_time_at_window_start=None
+            planned_container_delivery_time_at_window_start=None,
         )
         truck = Truck.create(
             delivers_container=False,
             picks_up_container=True,
-            truck_arrival_information_for_delivery=ati
+            truck_arrival_information_for_delivery=ati,
         )
         truck.save()
         return truck
@@ -128,12 +144,14 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
             delivered_by=ModeOfTransport.truck,
             delivered_by_truck=truck,
             picked_up_by=ModeOfTransport.feeder,
-            picked_up_by_initial=ModeOfTransport.feeder
+            picked_up_by_initial=ModeOfTransport.feeder,
         )
         return container
 
     @staticmethod
-    def _create_container_for_large_scheduled_vehicle(vehicle: AbstractLargeScheduledVehicle):
+    def _create_container_for_large_scheduled_vehicle(
+        vehicle: AbstractLargeScheduledVehicle,
+    ):
         large_scheduled_vehicle = vehicle.large_scheduled_vehicle
         vehicle_type = vehicle.get_mode_of_transport()
         container = Container.create(
@@ -143,7 +161,7 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
             delivered_by=vehicle_type,
             delivered_by_large_scheduled_vehicle=large_scheduled_vehicle,
             picked_up_by=ModeOfTransport.feeder,
-            picked_up_by_initial=ModeOfTransport.feeder
+            picked_up_by_initial=ModeOfTransport.feeder,
         )
         return container
 
@@ -168,7 +186,7 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
             delivered_by=ModeOfTransport.feeder,
             delivered_by_large_scheduled_vehicle=feeder.large_scheduled_vehicle,
             picked_up_by=ModeOfTransport.truck,
-            picked_up_by_initial=ModeOfTransport.truck
+            picked_up_by_initial=ModeOfTransport.truck,
         )
 
         # due to the existing import container, one export container must be generated
@@ -182,4 +200,7 @@ class TestAllocateSpaceForContainersDeliveredByTruckService(unittest.TestCase):
         self.assertEqual(2, len(containers))
         created_container = (set(containers) - {container}).pop()
         self.assertTrue(created_container.delivered_by, ModeOfTransport.truck)
-        self.assertTrue(created_container.picked_up_by_large_scheduled_vehicle, feeder.large_scheduled_vehicle)
+        self.assertTrue(
+            created_container.picked_up_by_large_scheduled_vehicle,
+            feeder.large_scheduled_vehicle,
+        )

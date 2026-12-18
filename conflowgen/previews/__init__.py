@@ -1,33 +1,41 @@
-from typing import Iterable, Type, Callable, Optional, Union
+from __future__ import annotations
 
-from .inbound_and_outbound_vehicle_capacity_preview_report import InboundAndOutboundVehicleCapacityPreviewReport
-from .container_flow_by_vehicle_type_preview_report import ContainerFlowByVehicleTypePreviewReport
-from .modal_split_preview_report import ModalSplitPreviewReport
-from .quay_side_throughput_preview_report import QuaySideThroughputPreviewReport
-from .truck_gate_throughput_preview_report import TruckGateThroughputPreviewReport
-from .vehicle_capacity_exceeded_preview_report import VehicleCapacityUtilizationOnOutboundJourneyPreviewReport
+from collections.abc import Iterable
+from typing import Callable
+
 from ..reporting import AbstractReport
 from ..reporting.auto_reporter import AutoReporter
 from ..reporting.output_style import DisplayAsMarkupLanguage
+from .container_flow_by_vehicle_type_preview_report import (
+    ContainerFlowByVehicleTypePreviewReport,
+)
+from .inbound_and_outbound_vehicle_capacity_preview_report import (
+    InboundAndOutboundVehicleCapacityPreviewReport,
+)
+from .modal_split_preview_report import ModalSplitPreviewReport
+from .quay_side_throughput_preview_report import QuaySideThroughputPreviewReport
+from .truck_gate_throughput_preview_report import TruckGateThroughputPreviewReport
+from .vehicle_capacity_exceeded_preview_report import (
+    VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
+)
 
-
-reports: Iterable[Type[AbstractReport]] = [
+reports: Iterable[type[AbstractReport]] = [
     InboundAndOutboundVehicleCapacityPreviewReport,
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
     ContainerFlowByVehicleTypePreviewReport,
     ModalSplitPreviewReport,
     QuaySideThroughputPreviewReport,
-    TruckGateThroughputPreviewReport
+    TruckGateThroughputPreviewReport,
 ]
 
 
 def run_all_previews(
-        as_text: bool = True,
-        as_graph: bool = False,
-        display_text_func: Optional[Callable] = None,
-        display_in_markup_language: Union[DisplayAsMarkupLanguage, str, None] = None,
-        static_graphs: bool = False,
-        display_as_ipython_svg: bool = False
+    as_text: bool = True,
+    as_graph: bool = False,
+    display_text_func: Callable | None = None,
+    display_in_markup_language: DisplayAsMarkupLanguage | str | None = None,
+    static_graphs: bool = False,
+    display_as_ipython_svg: bool = False,
 ) -> None:
     """
     Runs all preview analyses in sequence.
@@ -61,7 +69,7 @@ def run_all_previews(
         static_graphs=static_graphs,
         display_as_ipython_svg=display_as_ipython_svg,
         start_date=None,
-        end_date=None
+        end_date=None,
     )
 
     auto_reporter.output.display_explanation(

@@ -1,14 +1,20 @@
 import unittest
+from typing import ClassVar
 
-from conflowgen.domain_models.distribution_models.truck_arrival_distribution import TruckArrivalDistribution
-from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import \
-    TruckArrivalDistributionRepository
-from conflowgen.domain_models.distribution_seeders import truck_arrival_distribution_seeder
+from conflowgen.domain_models.distribution_models.truck_arrival_distribution import (
+    TruckArrivalDistribution,
+)
+from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import (
+    TruckArrivalDistributionRepository,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    truck_arrival_distribution_seeder,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestTruckArrivalDistributionRepository(unittest.TestCase):
-    default_data = {
+    default_data: ClassVar[dict[int, float]] = {
         0: 0.006944444444444444,
         1: 0.006944444444444444,
         2: 0.006944444444444444,
@@ -176,9 +182,10 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         164: 0.0,
         165: 0.0,
         166: 0.0,
-        167: 0.0}
+        167: 0.0,
+    }
 
-    half_hourly_data = {
+    half_hourly_data: ClassVar[dict[float, float]] = {
         0.0: 0.0,
         0.5: 0.0,
         1.0: 0.0,
@@ -514,15 +521,13 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         166.0: 0.0,
         166.5: 0.0,
         167.0: 0.0,
-        167.5: 0.0
+        167.5: 0.0,
     }
 
     def setUp(self) -> None:
         """Create container database in memory"""
         sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([
-            TruckArrivalDistribution
-        ])
+        sqlite_db.create_tables([TruckArrivalDistribution])
         truck_arrival_distribution_seeder.seed()
         self.repository = TruckArrivalDistributionRepository()
 
@@ -536,33 +541,15 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         self.assertAlmostEqual(sum_of_all_fractions, 1)
 
     def test_happy_path(self):
-        self.repository.set_distribution(
-            self.default_data
-        )
-        self.assertDictEqual(
-            self.default_data,
-            self.repository.get_distribution()
-        )
+        self.repository.set_distribution(self.default_data)
+        self.assertDictEqual(self.default_data, self.repository.get_distribution())
 
     def test_happy_path_with_half_hourly_data(self):
-        self.repository.set_distribution(
-            self.half_hourly_data
-        )
-        self.assertDictEqual(
-            self.half_hourly_data,
-            self.repository.get_distribution()
-        )
+        self.repository.set_distribution(self.half_hourly_data)
+        self.assertDictEqual(self.half_hourly_data, self.repository.get_distribution())
 
     def test_set_twice(self):
-        """e.g., no exception is thrown while refreshing the data in the database.
-        """
-        self.repository.set_distribution(
-            self.default_data
-        )
-        self.repository.set_distribution(
-            self.default_data
-        )
-        self.assertDictEqual(
-            self.default_data,
-            self.repository.get_distribution()
-        )
+        """e.g., no exception is thrown while refreshing the data in the database."""
+        self.repository.set_distribution(self.default_data)
+        self.repository.set_distribution(self.default_data)
+        self.assertDictEqual(self.default_data, self.repository.get_distribution())

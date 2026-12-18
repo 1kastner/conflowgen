@@ -4,7 +4,6 @@ from conflowgen.tools.continuous_distribution import ClippedLogNormal
 
 
 class TestClippedLogNormal(unittest.TestCase):
-
     def setUp(self) -> None:
         self.cln = ClippedLogNormal(average=5, variance=2, minimum=1, maximum=15)
 

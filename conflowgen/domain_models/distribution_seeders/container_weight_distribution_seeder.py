@@ -1,5 +1,7 @@
-from conflowgen.domain_models.distribution_models.container_weight_distribution import ContainerWeightDistribution
 from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.domain_models.distribution_models.container_weight_distribution import (
+    ContainerWeightDistribution,
+)
 
 DEFAULT_FORTY_AND_FORTY_FIVE_FEET_CONTAINER_WEIGHT_DISTRIBUTION = {
     2: 0,
@@ -16,7 +18,7 @@ DEFAULT_FORTY_AND_FORTY_FIVE_FEET_CONTAINER_WEIGHT_DISTRIBUTION = {
     24: 3,
     26: 1,
     28: 1,
-    30: 1
+    30: 1,
 }
 
 #: The initially seeded weight distributions stem from the cargo profile of the brochure
@@ -39,14 +41,11 @@ DEFAULT_CONTAINER_WEIGHT_DISTRIBUTION = {
         24: 2,
         26: 2,
         28: 1,
-        30: 1
+        30: 1,
     },
     ContainerLength.forty_feet: DEFAULT_FORTY_AND_FORTY_FIVE_FEET_CONTAINER_WEIGHT_DISTRIBUTION,
     ContainerLength.forty_five_feet: DEFAULT_FORTY_AND_FORTY_FIVE_FEET_CONTAINER_WEIGHT_DISTRIBUTION,
-    ContainerLength.other: {
-        weight_class: 0
-        for weight_class in range(2, 32, 2)
-    }
+    ContainerLength.other: {weight_class: 0 for weight_class in range(2, 32, 2)},
 }
 
 
@@ -56,5 +55,5 @@ def seed() -> None:
             ContainerWeightDistribution.create(
                 container_length=container_length,
                 weight_category=container_weight_category,
-                fraction=fraction
+                fraction=fraction,
             )
