@@ -1,14 +1,14 @@
 # ConFlowGen Spreadsheet Interface
 
-For convenience, ConFlowGen come shipped with a spreadsheet interface.
+For convenience, ConFlowGen comes with a spreadsheet interface.
 This allows to create a spreadsheet file with all input data to be easily modified in
 MS Excel, LibreOffice Calc, and similar
 without the need to directly use the Python API.
-Once ConFlowGen is installed, the command `conflowgen_spreadsheet_interface` is available on your command line.
+Once ConFlowGen is installed, the command `conflowgen` is available in your command line.
 It comes with its own help function:
 
 ```
-$ conflowgen_spreadsheet_interface -h
+$ conflowgen -h
 usage: ConFlowGen Spreadsheet Interface [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
 
 The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows.
@@ -26,9 +26,11 @@ options:
 A short explanation of the commands:
 - The command `create_input_spreadsheet` creates a spreadsheet file based on the current default distributions in 
   ConFlowGen.
-- The command `create_container_flow` reads in a prepared spreadsheet file and creates synthetic container book data.
-  The result is stored in an SQLite file right next to the spreadsheet file, using the same file name but a suitable 
-  file extension.
+- The command `create_container_flow` reads a prepared spreadsheet file and generates synthetic container flow data.
+  The result is stored in an SQLite file next to the spreadsheet, using the same file name but a suitable file
+  extension.
+
+Pass `--overwrite` to replace existing output files.
 
 The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
 weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
@@ -47,7 +49,7 @@ not scheduled through this worksheet; their arrivals are controlled by the truck
 The spreadsheet in this folder has been created by running the following command on the CLI:
 
 ```
-$ conflowgen_spreadsheet_interface create_input_spreadsheet SpreadsheetInterface.xlsx
+$ conflowgen create_input_spreadsheet SpreadsheetInterface.xlsx
 ```
 
 You can open it in your preferred spreadsheet application such as
@@ -56,7 +58,7 @@ MS Excel or LibreOffice Calc.
 After having modified all the input data as desired, the following command on the CLI generated the container flow data:
 
 ```
-$ conflowgen_spreadsheet_interface create_container_flow SpreadsheetInterface.xlsx
+$ conflowgen create_container_flow SpreadsheetInterface.xlsx
 ```
 
 This results in the SQLite database `SpreadsheetInterface.sqlite`

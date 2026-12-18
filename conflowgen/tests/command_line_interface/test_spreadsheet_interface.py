@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from conflowgen.command_line_interface.spreadsheet_interface import (
+from conflowgen.cli.spreadsheet import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,

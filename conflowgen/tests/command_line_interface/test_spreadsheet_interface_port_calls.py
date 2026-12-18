@@ -4,10 +4,14 @@ import tempfile
 import unittest
 from unittest import mock
 
-from conflowgen.command_line_interface.spreadsheet_interface import (
+from conflowgen.cli.spreadsheet import (
     SCHEDULED_VEHICLES_SHEET,
     create_container_flow,
     create_input_spreadsheet,
+)
+from conflowgen.cli.spreadsheet.create_container_flow import (
+    ContainerFlowGenerationManager,
+    ExportContainerFlowManager,
 )
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
@@ -100,13 +104,9 @@ class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
         workbook.save(self.spreadsheet_path)
         workbook.close()
 
-        with mock.patch(
-            "conflowgen.command_line_interface.spreadsheet_interface."
-            "ContainerFlowGenerationManager.generate"
-        ), mock.patch(
-            "conflowgen.command_line_interface.spreadsheet_interface."
-            "ExportContainerFlowManager.export"
-        ):
+        with mock.patch.object(
+            ContainerFlowGenerationManager, "generate"
+        ), mock.patch.object(ExportContainerFlowManager, "export"):
             create_container_flow(self.spreadsheet_path, overwrite=False)
 
         self.assertEqual(Schedule.select().count(), 7)

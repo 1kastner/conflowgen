@@ -83,4 +83,4 @@ jupyterlab = [
 ]
 
 [project.scripts]
-conflowgen_spreadsheet_interface = "conflowgen.command_line_interface.spreadsheet_interface:command_line_interface"
+conflowgen = "conflowgen.cli.spreadsheet:command_line_interface"
