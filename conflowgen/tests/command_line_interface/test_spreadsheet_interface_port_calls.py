@@ -2,6 +2,7 @@ import datetime
 import os
 import tempfile
 import unittest
+from contextlib import contextmanager
 from unittest import mock
 
 from conflowgen.cli.spreadsheet import (
@@ -20,44 +21,53 @@ from openpyxl import load_workbook
 
 
 class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
-    def setUp(self):
-        self.temporary_directory = tempfile.TemporaryDirectory()
-        self.spreadsheet_path = os.path.join(
-            self.temporary_directory.name, "input_distributions.xlsx"
-        )
-        create_input_spreadsheet(self.spreadsheet_path, overwrite=False)
-        database_proxy.obj.close()
-
-    def tearDown(self):
-        if database_proxy.obj is not None:
-            database_proxy.obj.close()
-        self.temporary_directory.cleanup()
+    @contextmanager
+    def _temporary_spreadsheet(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            spreadsheet_path = os.path.join(
+                temporary_directory, "input_distributions.xlsx"
+            )
+            try:
+                create_input_spreadsheet(spreadsheet_path, overwrite=False)
+                if database_proxy.obj is not None:
+                    database_proxy.obj.close()
+                yield spreadsheet_path
+            finally:
+                if database_proxy.obj is not None:
+                    database_proxy.obj.close()
 
     def test_spreadsheet_contains_five_example_services(self):
-        workbook = load_workbook(self.spreadsheet_path, data_only=True)
-        rows = [
-            row
-            for row in workbook[SCHEDULED_VEHICLES_SHEET].iter_rows(
-                min_row=4, min_col=2, max_col=10, values_only=True
-            )
-            if any(value is not None for value in row)
-        ]
-        workbook.close()
+        with self._temporary_spreadsheet() as spreadsheet_path:
+            workbook = load_workbook(spreadsheet_path, data_only=True)
+            try:
+                rows = [
+                    row
+                    for row in workbook[SCHEDULED_VEHICLES_SHEET].iter_rows(
+                        min_row=4, min_col=2, max_col=10, values_only=True
+                    )
+                    if any(value is not None for value in row)
+                ]
+            finally:
+                workbook.close()
 
-        self.assertEqual(len(rows), 5)
-        self.assertEqual(
-            {str(row[1]) for row in rows},
-            {
-                "Example deep-sea service",
-                "Example feeder service",
-                "Example barge service",
-                "Example train service 1",
-                "Example train service 2",
-            },
-        )
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(
+                {str(row[1]) for row in rows},
+                {
+                    "Example deep-sea service",
+                    "Example feeder service",
+                    "Example barge service",
+                    "Example train service 1",
+                    "Example train service 2",
+                },
+            )
 
     def test_scheduled_vehicles_are_added_through_port_call_manager(self):
-        workbook = load_workbook(self.spreadsheet_path)
+        with self._temporary_spreadsheet() as spreadsheet_path:
+            self._assert_scheduled_vehicles_added(spreadsheet_path)
+
+    def _assert_scheduled_vehicles_added(self, spreadsheet_path):
+        workbook = load_workbook(spreadsheet_path)
         sheet = workbook[SCHEDULED_VEHICLES_SHEET]
         sheet.append(
             [
@@ -101,13 +111,13 @@ class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
                 None,
             ]
         )
-        workbook.save(self.spreadsheet_path)
+        workbook.save(spreadsheet_path)
         workbook.close()
 
         with mock.patch.object(
             ContainerFlowGenerationManager, "generate"
         ), mock.patch.object(ExportContainerFlowManager, "export"):
-            create_container_flow(self.spreadsheet_path, overwrite=False)
+            create_container_flow(spreadsheet_path, overwrite=False)
 
         self.assertEqual(Schedule.select().count(), 7)
 

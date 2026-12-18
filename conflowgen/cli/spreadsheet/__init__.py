@@ -59,7 +59,7 @@ def command_line_interface() -> None:
     elif args.action == "create_container_flow":
         create_container_flow(filepath, args.overwrite)
     else:
-        raise RuntimeError("Invalid action: {}".format(args.action))
+        raise RuntimeError(f"Invalid action: {args.action}")
 
 
 if __name__ == "__main__":
