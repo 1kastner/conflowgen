@@ -4,7 +4,6 @@ from conflowgen.tools import docstring_parameter
 
 
 class TestDocstringParameter(unittest.TestCase):
-
     def test_decorate(self):
         my_test_var = "hello"
 
@@ -13,7 +12,8 @@ class TestDocstringParameter(unittest.TestCase):
             """
             {test_var}
             """
-            pass
 
         expected_trimmed_docstring = "hello"
-        self.assertEqual(expected_trimmed_docstring, function_with_var_in_docstring.__doc__.strip())
+        self.assertEqual(
+            expected_trimmed_docstring, function_with_var_in_docstring.__doc__.strip()
+        )

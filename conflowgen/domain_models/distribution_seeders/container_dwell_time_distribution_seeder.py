@@ -1,8 +1,8 @@
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import \
-    ContainerDwellTimeDistributionRepository
-
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import (
+    ContainerDwellTimeDistributionRepository,
+)
 
 DEFAULT_MINIMUM_DWELL_TIME_OF_IMPORT_CONTAINERS_IN_HOURS = 3
 """
@@ -43,196 +43,191 @@ model).
 #: The average container dwell times are taken from a report and reflect the reality at a given time for a specific
 #: container terminal operator.
 DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES = {
-
     ModeOfTransport.truck: {
         ModeOfTransport.truck: {
             StorageRequirement.empty: 18.8,
             **{
                 container_type: 7.1
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.train: {
             StorageRequirement.empty: 11.5,
             **{
                 container_type: 1.7
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.barge: {
             StorageRequirement.empty: 7.4,
             **{
                 container_type: 10
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.feeder: {
             StorageRequirement.empty: 13.0,
             **{
                 container_type: 3.58
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.deep_sea_vessel: {
             StorageRequirement.empty: 13.4,
             **{
                 container_type: 6.5
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
     },
-
     ModeOfTransport.train: {
         ModeOfTransport.truck: {
             StorageRequirement.empty: 9.5,
             **{
                 container_type: 2.9
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.train: {
             StorageRequirement.empty: 8.3,
             **{
                 container_type: 12
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.barge: {
             StorageRequirement.empty: 8.1,
             **{
                 container_type: 14.6
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.feeder: {
             StorageRequirement.empty: 16,
             **{
                 container_type: 4.1
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.deep_sea_vessel: {
             StorageRequirement.empty: 12.8,
             **{
                 container_type: 6.7
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
     },
-
     ModeOfTransport.barge: {
         ModeOfTransport.truck: {
             StorageRequirement.empty: 9.6,
             **{
                 container_type: 8
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.train: {
             StorageRequirement.empty: 8.2,
             **{
                 container_type: 10
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.barge: {
             StorageRequirement.empty: 11.6,
             **{
                 container_type: 4.5
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.feeder: {
             StorageRequirement.empty: 14.4,
             **{
                 container_type: 4.2
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.deep_sea_vessel: {
             StorageRequirement.empty: 17.6,
             **{
                 container_type: 6.8
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
     },
-
     ModeOfTransport.feeder: {
         ModeOfTransport.truck: {
             StorageRequirement.empty: 13.6,
             **{
                 container_type: 3.1
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.train: {
             StorageRequirement.empty: 13.6,
             **{
                 container_type: 4
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.barge: {
             StorageRequirement.empty: 8.2,
             **{
                 container_type: 2.4
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.feeder: {
             StorageRequirement.empty: 10.6,
             **{
                 container_type: 3.8
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.deep_sea_vessel: {
             StorageRequirement.empty: 14.6,
             **{
                 container_type: 8.3
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
     },
-
     ModeOfTransport.deep_sea_vessel: {
         ModeOfTransport.truck: {
             StorageRequirement.empty: 12.2,
             **{
                 container_type: 3
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.train: {
             StorageRequirement.empty: 11,
             **{
                 container_type: 3
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.barge: {
             StorageRequirement.empty: 11.2,
             **{
                 container_type: 2.5
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.feeder: {
             StorageRequirement.empty: 14,
             **{
                 container_type: 4.3
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
         ModeOfTransport.deep_sea_vessel: {
             StorageRequirement.empty: 27.7,
             **{
                 container_type: 9.3
                 for container_type in StorageRequirement.get_full_containers()
-            }
+            },
         },
-    }
+    },
 }
 
 
@@ -241,7 +236,7 @@ _export = {
     ModeOfTransport.train: 0,
     ModeOfTransport.barge: 0,
     ModeOfTransport.feeder: DEFAULT_MINIMUM_DWELL_TIME_OF_EXPORT_CONTAINERS_IN_HOURS,
-    ModeOfTransport.deep_sea_vessel: DEFAULT_MINIMUM_DWELL_TIME_OF_EXPORT_CONTAINERS_IN_HOURS
+    ModeOfTransport.deep_sea_vessel: DEFAULT_MINIMUM_DWELL_TIME_OF_EXPORT_CONTAINERS_IN_HOURS,
 }
 
 _import_or_transshipment = {
@@ -249,7 +244,7 @@ _import_or_transshipment = {
     ModeOfTransport.train: DEFAULT_MINIMUM_DWELL_TIME_OF_IMPORT_CONTAINERS_IN_HOURS,
     ModeOfTransport.barge: DEFAULT_MINIMUM_DWELL_TIME_OF_IMPORT_CONTAINERS_IN_HOURS,
     ModeOfTransport.feeder: DEFAULT_MINIMUM_DWELL_TIME_OF_TRANSSHIPMENT_CONTAINERS_IN_HOURS,
-    ModeOfTransport.deep_sea_vessel: DEFAULT_MINIMUM_DWELL_TIME_OF_TRANSSHIPMENT_CONTAINERS_IN_HOURS
+    ModeOfTransport.deep_sea_vessel: DEFAULT_MINIMUM_DWELL_TIME_OF_TRANSSHIPMENT_CONTAINERS_IN_HOURS,
 }
 
 #: The minimum container dwell times are an absolute value in hours.
@@ -259,7 +254,7 @@ DEFAULT_MINIMUM_DWELL_TIMES_IN_HOURS = {
     ModeOfTransport.train: _export,
     ModeOfTransport.barge: _export,
     ModeOfTransport.feeder: _import_or_transshipment,
-    ModeOfTransport.deep_sea_vessel: _import_or_transshipment
+    ModeOfTransport.deep_sea_vessel: _import_or_transshipment,
 }
 
 
@@ -267,19 +262,30 @@ DEFAULT_CONTAINER_DWELL_TIME_DISTRIBUTIONS = {
     from_vehicle: {
         to_vehicle: {
             requirement: {
-                "distribution_name":
-                    "lognormal",
-                "average_number_of_hours":
-                    DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[from_vehicle][to_vehicle][requirement] * 24,
-                "variance":
-                    DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[from_vehicle][to_vehicle][requirement] * 24 * 50,
-                "maximum_number_of_hours":
-                    DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[from_vehicle][to_vehicle][requirement] * 24 * 3,
-                "minimum_number_of_hours":
-                    DEFAULT_MINIMUM_DWELL_TIMES_IN_HOURS[from_vehicle][to_vehicle]
-            } for requirement in StorageRequirement
-        } for to_vehicle in ModeOfTransport
-    } for from_vehicle in ModeOfTransport
+                "distribution_name": "lognormal",
+                "average_number_of_hours": DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[
+                    from_vehicle
+                ][to_vehicle][requirement]
+                * 24,
+                "variance": DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[from_vehicle][
+                    to_vehicle
+                ][requirement]
+                * 24
+                * 50,
+                "maximum_number_of_hours": DEFAULT_AVERAGE_CONTAINER_DWELL_TIMES[
+                    from_vehicle
+                ][to_vehicle][requirement]
+                * 24
+                * 3,
+                "minimum_number_of_hours": DEFAULT_MINIMUM_DWELL_TIMES_IN_HOURS[
+                    from_vehicle
+                ][to_vehicle],
+            }
+            for requirement in StorageRequirement
+        }
+        for to_vehicle in ModeOfTransport
+    }
+    for from_vehicle in ModeOfTransport
 }
 
 

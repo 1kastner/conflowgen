@@ -1,28 +1,25 @@
+from __future__ import annotations
+
 import datetime
 import logging
 import os
 import sys
-from typing import Optional
 
 from conflowgen.tools import docstring_parameter
 
 LOGGING_DEFAULT_DIR = os.path.abspath(
-    os.path.join(
-        os.path.dirname(os.path.realpath(__file__)),
-        os.pardir,
-        "data",
-        "logs"
-    )
+    os.path.join(os.path.dirname(os.path.realpath(__file__)), os.pardir, "data", "logs")
 )
 
 # noinspection SpellCheckingInspection
-DEFAULT_LOGGING_FORMAT_STRING: str = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+DEFAULT_LOGGING_FORMAT_STRING: str = (
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 
 
 @docstring_parameter(DEFAULT_LOGGING_FORMAT_STRING=DEFAULT_LOGGING_FORMAT_STRING)
 def setup_logger(
-        logging_directory: Optional[str] = None,
-        format_string: Optional[str] = None
+    logging_directory: str | None = None, format_string: str | None = None
 ) -> logging.Logger:
     """
     This sets up the default logger with the name 'conflowgen'.
@@ -52,17 +49,28 @@ def setup_logger(
     if logging_directory is None:
         logging_directory = LOGGING_DEFAULT_DIR
 
-    time_prefix = str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".", maxsplit=1)[0]
+    time_prefix = (
+        str(datetime.datetime.now())
+        .replace(":", "-")
+        .replace(" ", "--")
+        .split(".", maxsplit=1)[0]
+    )
 
     formatter = logging.Formatter(format_string, datefmt="%d.%m.%Y %H:%M:%S %z")
 
     logger = logging.getLogger("conflowgen")
     logger.setLevel(logging.DEBUG)
 
-    stream_handlers = [handler for handler in logger.handlers if isinstance(handler, logging.StreamHandler)]
+    stream_handlers = [
+        handler
+        for handler in logger.handlers
+        if isinstance(handler, logging.StreamHandler)
+    ]
     if any(handler.stream == sys.stdout for handler in stream_handlers):
-        logger.warning("Duplicate StreamHandler streaming to sys.stdout detected. "
-                       "Skipping adding another StreamHandler.")
+        logger.warning(
+            "Duplicate StreamHandler streaming to sys.stdout detected. "
+            "Skipping adding another StreamHandler."
+        )
     else:
         stream_handler = logging.StreamHandler(stream=sys.stdout)
         stream_handler.setLevel(logging.DEBUG)
@@ -72,10 +80,7 @@ def setup_logger(
     if not os.path.isdir(logging_directory):
         logger.debug(f"Creating log directory at {logging_directory}")
         os.makedirs(logging_directory, exist_ok=True)
-    path_to_log_file = os.path.join(
-        logging_directory,
-        time_prefix + ".log"
-    )
+    path_to_log_file = os.path.join(logging_directory, time_prefix + ".log")
     logger.debug(f"Creating log file at {path_to_log_file}")
     file_handler = logging.FileHandler(path_to_log_file)
     file_handler.setFormatter(formatter)

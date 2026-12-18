@@ -1,7 +1,8 @@
 import math
-from typing import Dict
 
-from conflowgen.domain_models.distribution_models.truck_arrival_distribution import TruckArrivalDistribution
+from conflowgen.domain_models.distribution_models.truck_arrival_distribution import (
+    TruckArrivalDistribution,
+)
 
 
 class TruckArrivalDistributionTableWithDuplicatesException(Exception):
@@ -17,20 +18,23 @@ class InvalidHourInTheWeekValue(Exception):
 
 
 class TruckArrivalDistributionRepository:
-
     @staticmethod
-    def _verify_truck_arrival_distribution(truck_arrivals: Dict[int, float]):
+    def _verify_truck_arrival_distribution(truck_arrivals: dict[int, float]):
         hour_in_the_week_values = truck_arrivals.keys()
         if min(hour_in_the_week_values) < 0:
-            raise InvalidHourInTheWeekValue(f"{min(hour_in_the_week_values)} is too small")
+            raise InvalidHourInTheWeekValue(
+                f"{min(hour_in_the_week_values)} is too small"
+            )
         if max(hour_in_the_week_values) > (24 * 7):
-            raise InvalidHourInTheWeekValue(f"{max(hour_in_the_week_values)} is too large")
+            raise InvalidHourInTheWeekValue(
+                f"{max(hour_in_the_week_values)} is too large"
+            )
         sum_of_all_fractions = sum(truck_arrivals.values())
         if not math.isclose(1, sum_of_all_fractions):
             raise TruckArrivalFractionsUnequalOneException(sum_of_all_fractions)
 
     @classmethod
-    def get_distribution(cls) -> Dict[int, float]:
+    def get_distribution(cls) -> dict[int, float]:
         return {
             truck_arrival_entry.hour_in_the_week:  # pylint: disable=undefined-variable
             truck_arrival_entry.fraction  # pylint: disable=undefined-variable
@@ -38,11 +42,10 @@ class TruckArrivalDistributionRepository:
         }
 
     @classmethod
-    def set_distribution(cls, truck_arrivals: Dict[int, float]):
+    def set_distribution(cls, truck_arrivals: dict[int, float]):
         cls._verify_truck_arrival_distribution(truck_arrivals)
         TruckArrivalDistribution.delete().execute()
         for hour_in_the_week, fraction in truck_arrivals.items():
             TruckArrivalDistribution.create(
-                fraction=fraction,
-                hour_in_the_week=hour_in_the_week
+                fraction=fraction, hour_in_the_week=hour_in_the_week
             ).save()

@@ -13,26 +13,26 @@ The intention of this demo is further explained in the logs it generated.
 
 import datetime
 import os.path
-import sys
 import subprocess
+import sys
 
 try:
     import conflowgen
-    install_dir = os.path.abspath(
-        os.path.join(conflowgen.__file__, os.path.pardir)
+
+    install_dir = os.path.abspath(os.path.join(conflowgen.__file__, os.path.pardir))
+    print(
+        f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}."
     )
-    print(f"Importing ConFlowGen version {conflowgen.__version__} installed at {install_dir}.")
-except ImportError as exc:
+except ImportError:
     print("Please first install ConFlowGen, e.g. with conda or pip")
-    raise exc
+    raise
 
 
 this_dir = os.path.dirname(__file__)
 
 with_visuals = False
-if len(sys.argv) > 2:
-    if sys.argv[2] == "--with-visuals":
-        with_visuals = True
+if len(sys.argv) > 2 and sys.argv[2] == "--with-visuals":
+    with_visuals = True
 
 # Start logging
 logger = conflowgen.setup_logger()
@@ -44,9 +44,7 @@ database_chooser = conflowgen.DatabaseChooser(
 )
 demo_file_name = "demo_poc.sqlite"
 database_chooser.create_new_sqlite_database(
-    demo_file_name,
-    assume_tas=True,
-    overwrite=True
+    demo_file_name, assume_tas=True, overwrite=True
 )
 
 
@@ -55,7 +53,7 @@ container_flow_generation_manager = conflowgen.ContainerFlowGenerationManager()
 container_flow_generation_manager.set_properties(
     name="Demo file",
     start_date=datetime.datetime.now().date(),
-    end_date=datetime.datetime.now().date() + datetime.timedelta(days=21)
+    end_date=datetime.datetime.now().date() + datetime.timedelta(days=21),
 )
 
 port_call_manager = conflowgen.PortCallManager()
@@ -72,8 +70,8 @@ port_call_manager.add_service_that_calls_terminal(
     average_inbound_container_volume=100,
     next_destinations=[
         ("DEBRV", 0.4),  # 50% of the containers (in boxes) go here...
-        ("RULED", 0.6)   # and the other 50% of the containers (in boxes) go here.
-    ]
+        ("RULED", 0.6),  # and the other 50% of the containers (in boxes) go here.
+    ],
 )
 
 train_service_name = "JR03A"
@@ -85,7 +83,7 @@ port_call_manager.add_service_that_calls_terminal(
     vehicle_arrives_at_time=datetime.time(17),
     average_vehicle_capacity=90,
     average_inbound_container_volume=90,
-    next_destinations=None  # Here we don't have containers that need to be grouped by destination
+    next_destinations=None,  # Here we don't have containers that need to be grouped by destination
 )
 
 deep_sea_service_name = "LX050"
@@ -99,8 +97,8 @@ port_call_manager.add_service_that_calls_terminal(
     average_inbound_container_volume=150,  # for faster demo
     next_destinations=[
         ("ZADUR", 0.3),  # 30% of the containers (in boxes) go here...
-        ("CNSHG", 0.7)   # and the other 70% of the containers (in boxes) go here.
-    ]
+        ("CNSHG", 0.7),  # and the other 70% of the containers (in boxes) go here.
+    ],
 )
 
 ###
@@ -109,31 +107,36 @@ port_call_manager.add_service_that_calls_terminal(
 
 logger.info("Preview the results with some light-weight approaches.")
 
-conflowgen.run_all_previews(
-    as_graph=with_visuals
-)
+conflowgen.run_all_previews(as_graph=with_visuals)
 
-logger.info("Generate all fleets with all vehicles. This is the core of the whole project.")
+logger.info(
+    "Generate all fleets with all vehicles. This is the core of the whole project."
+)
 container_flow_generation_manager.generate()
 
-logger.info("The container flow data have been generated, run post-hoc analyses on them")
-
-conflowgen.run_all_analyses(
-    as_graph=with_visuals
+logger.info(
+    "The container flow data have been generated, run post-hoc analyses on them"
 )
 
-logger.info("For a better understanding of the data, it is advised to study the logs and compare the preview with the "
-            "analysis results")
+conflowgen.run_all_analyses(as_graph=with_visuals)
+
+logger.info(
+    "For a better understanding of the data, it is advised to study the logs and compare the preview with the "
+    "analysis results"
+)
 
 logger.info("Start data export...")
 
 # Export important entries from SQL to CSV so that it can be further processed, e.g., by a simulation software
 export_container_flow_manager = conflowgen.ExportContainerFlowManager()
-export_folder_name = "demo-poc--" + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[0]
+export_folder_name = (
+    "demo-poc--"
+    + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[0]
+)
 export_container_flow_manager.export(
     folder_name=export_folder_name,
     path_to_export_folder=os.path.join(this_dir, "export"),
-    file_format=conflowgen.ExportFileFormat.csv
+    file_format=conflowgen.ExportFileFormat.csv,
 )
 
 # Gracefully close everything
@@ -142,7 +145,9 @@ logger.info(f"ConFlowGen {conflowgen.__version__} from {conflowgen.__file__} was
 try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])
-except subprocess.CalledProcessError as e:
-    logger.error(e, exc_info=True)
-    logger.debug("The last git commit of this repository could not be retrieved, skip this.")
+except subprocess.CalledProcessError:
+    logger.exception("An exception occurred.")
+    logger.debug(
+        "The last git commit of this repository could not be retrieved, skip this."
+    )
 logger.info("Demo 'demo_poc' finished successfully.")

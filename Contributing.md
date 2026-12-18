@@ -92,7 +92,7 @@ The invocation should be equivalent to `python -m sphinx -W --keep-going ./docs 
 
 ## Checking the code quality
 
-For checking the code quality, pylint, flake8, and flake8_nb are used.
+For checking the code quality, pylint, flake8, and ruff are used.
 Pylint is run by executing `pylint conflowgen` and `pylint setup.py` on the project root level.
 For flake8, simply invoke `flake8` at the same level.
 Likewise, `ruff check` lints the whole project, including the Jupyter notebooks.

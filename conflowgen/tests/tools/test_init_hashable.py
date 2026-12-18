@@ -1,11 +1,10 @@
 import unittest
 
-from conflowgen import ModeOfTransport, ContainerLength
+from conflowgen import ContainerLength, ModeOfTransport
 from conflowgen.tools import hashable
 
 
 class TestHashable(unittest.TestCase):
-
     def test_mutable_collections_are_hashable(self):
         self.assertFalse(hashable([]))
         self.assertFalse(hashable({}))

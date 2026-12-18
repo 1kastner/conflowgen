@@ -5,16 +5,22 @@ from unittest import mock
 
 import numpy as np
 import pandas as pd
-from peewee import IntegerField, Model, SqliteDatabase
 import yaml
+from peewee import IntegerField, Model, SqliteDatabase
 
 from conflowgen.application.data_types.export_file_format import ExportFileFormat
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
 from conflowgen.application.services.export_container_flow_service import (
+    EXPORTS_DEFAULT_DIR,
     CastingException,
     ExportContainerFlowService,
     ExportOnlyAllowedToNotExistingFolderException,
-    EXPORTS_DEFAULT_DIR,
+)
+from conflowgen.domain_models.arrival_information import (
+    TruckArrivalInformationForDelivery,
+    TruckArrivalInformationForPickup,
 )
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
@@ -23,16 +29,12 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 from conflowgen.domain_models.vehicle import (
-    Train,
-    Feeder,
     Barge,
     DeepSeaVessel,
+    Feeder,
     LargeScheduledVehicle,
+    Train,
     Truck,
-)
-from conflowgen.domain_models.arrival_information import (
-    TruckArrivalInformationForDelivery,
-    TruckArrivalInformationForPickup,
 )
 
 
@@ -77,7 +79,7 @@ class TestExportContainerFlowService(unittest.TestCase):
             ContainerFlowGenerationProperties,
         ]
         # type: ignore[attr-defined]
-        cls._orig_model_dbs = {m: getattr(m, "_meta").database for m in cls._all_models}
+        cls._orig_model_dbs = {m: m._meta.database for m in cls._all_models}
 
         cls._test_db = SqliteDatabase(":memory:")
         database_proxy.initialize(cls._test_db)
@@ -91,7 +93,7 @@ class TestExportContainerFlowService(unittest.TestCase):
         cls._test_db.drop_tables(cls._all_models)
         cls._test_db.close()
         for model, orig_db in cls._orig_model_dbs.items():
-            getattr(model, "_meta").set_database(orig_db)
+            model._meta.set_database(orig_db)
         database_proxy.initialize(None)
         database_proxy.initialize(cls._orig_proxy_db)
         ExportContainerFlowService.debug_once.cache_clear()
@@ -130,7 +132,9 @@ class TestExportContainerFlowService(unittest.TestCase):
             ExportContainerFlowService._save_as_xlsx(df, "wrong.xls")  # pylint: disable=protected-access
 
     def test_get_metadata(self):
-        container_metadata = ExportContainerFlowService._get_metadata_of_model(Container)  # pylint: disable=protected-access
+        container_metadata = ExportContainerFlowService._get_metadata_of_model(
+            Container
+        )  # pylint: disable=protected-access
         self.assertIn("storage_requirement", container_metadata.keys())
 
     def test_get_metadata_single(self):
@@ -138,16 +142,28 @@ class TestExportContainerFlowService(unittest.TestCase):
         start_date = datetime.date(2025, 12, 8)
         cfgp.start_date = start_date
         cfgp.save()
-        container_flow_generation_properties_metadata = ExportContainerFlowService._get_metadata_of_model(  # pylint: disable=protected-access
-            ContainerFlowGenerationProperties, single=True
+        container_flow_generation_properties_metadata = (
+            ExportContainerFlowService._get_metadata_of_model(  # pylint: disable=protected-access
+                ContainerFlowGenerationProperties, single=True
+            )
         )
-        self.assertIn("start_date", container_flow_generation_properties_metadata.keys())
-        self.assertIn("Explanation", container_flow_generation_properties_metadata["start_date"].keys())
-        self.assertIn("Value", container_flow_generation_properties_metadata["start_date"].keys())
-        self.assertEqual(container_flow_generation_properties_metadata["start_date"]["Value"], start_date)
+        self.assertIn(
+            "start_date", container_flow_generation_properties_metadata.keys()
+        )
+        self.assertIn(
+            "Explanation",
+            container_flow_generation_properties_metadata["start_date"].keys(),
+        )
+        self.assertIn(
+            "Value", container_flow_generation_properties_metadata["start_date"].keys()
+        )
+        self.assertEqual(
+            container_flow_generation_properties_metadata["start_date"]["Value"],
+            start_date,
+        )
         self.assertEqual(
             container_flow_generation_properties_metadata["start_date"]["Explanation"],
-            "The first day of the generated container flow"
+            "The first day of the generated container flow",
         )
 
     def test_save_metadata(self):
@@ -155,10 +171,11 @@ class TestExportContainerFlowService(unittest.TestCase):
         start_date = datetime.date(2025, 12, 8)
         cfgp.start_date = start_date
         cfgp.save()
-        with (mock.patch.object(yaml, "dump"),
-              mock.patch("builtins.open") as mock_file):
+        with mock.patch.object(yaml, "dump"), mock.patch("builtins.open") as mock_file:
             ExportContainerFlowService._save_metadata("my/funny/path/")  # pylint: disable=protected-access
-        mock_file.assert_called_once_with("my/funny/path/metadata.yaml", "w", encoding='utf-8')
+        mock_file.assert_called_once_with(
+            "my/funny/path/metadata.yaml", "w", encoding="utf-8"
+        )
 
     def test_convert_table_to_pandas_dataframe_exceptions(self):
         """
@@ -172,9 +189,12 @@ class TestExportContainerFlowService(unittest.TestCase):
         fake_select.dicts.return_value = fake_rows
         fake_select.model = mock.Mock(__name__="FakeModel")
 
-        with mock.patch.object(pd.DataFrame, "drop", return_value=pd.DataFrame(fake_rows)):
-            with self.assertRaises(RuntimeError):
-                ExportContainerFlowService._convert_table_to_pandas_dataframe(fake_select)  # pylint: disable=protected-access
+        with mock.patch.object(
+            pd.DataFrame, "drop", return_value=pd.DataFrame(fake_rows)
+        ), self.assertRaises(RuntimeError):
+            ExportContainerFlowService._convert_table_to_pandas_dataframe(
+                fake_select
+            )  # pylint: disable=protected-access
 
         fake_rows = [{"id": 1, "f": np.float64(2.0)}]
         fake_select.dicts.return_value = fake_rows
@@ -193,13 +213,15 @@ class TestExportContainerFlowService(unittest.TestCase):
         fake_series_id = mock.MagicMock(spec=pd.Series)
         fake_series_id.dtype = object
         fake_series_id.astype.return_value = fake_series_id
-        fake_df.__getitem__.side_effect = (
-            lambda k: fake_series_f if k == "f" else fake_series_id
+        fake_df.__getitem__.side_effect = lambda k: (
+            fake_series_f if k == "f" else fake_series_id
         )
 
         with mock.patch.object(pd, "DataFrame", return_value=fake_df):
             with self.assertRaises(CastingException):
-                ExportContainerFlowService._convert_table_to_pandas_dataframe(fake_select)  # pylint: disable=protected-access
+                ExportContainerFlowService._convert_table_to_pandas_dataframe(
+                    fake_select
+                )  # pylint: disable=protected-access
 
     def test_convert_sql_database_to_pandas_dataframe(self):
         """Covers lines 234–253."""
@@ -218,7 +240,9 @@ class TestExportContainerFlowService(unittest.TestCase):
             ),
             mock.patch.object(ExportContainerFlowService, "logger") as log,
         ):
-            result = ExportContainerFlowService._convert_sql_database_to_pandas_dataframe()  # pylint: disable=protected-access
+            result = (
+                ExportContainerFlowService._convert_sql_database_to_pandas_dataframe()
+            )  # pylint: disable=protected-access
 
         self.assertIn("containers", result)
         self.assertIn("trucks", result)
@@ -250,7 +274,7 @@ class TestExportContainerFlowService(unittest.TestCase):
                 ExportContainerFlowService,
                 "_save_metadata",
                 return_value=None,
-            )
+            ),
         ):
             out = ecfs.export("run1", None, ExportFileFormat.csv, overwrite=False)
 
@@ -277,7 +301,7 @@ class TestExportContainerFlowService(unittest.TestCase):
                 ExportContainerFlowService,
                 "_save_metadata",
                 return_value=None,
-            )
+            ),
         ):
             with self.assertRaises(ExportOnlyAllowedToNotExistingFolderException):
                 ecfs.export("exists", "X", ExportFileFormat.csv, overwrite=False)
@@ -315,7 +339,9 @@ class TestExportContainerFlowService(unittest.TestCase):
                 fake_select, resolved_column="col_x"
             )
 
-        dbg.assert_called_once_with("This is a nested call to resolve the column 'col_x'")
+        dbg.assert_called_once_with(
+            "This is a nested call to resolve the column 'col_x'"
+        )
 
     def test_foreign_key_paths_recursion(self):
         """Covers lines 166–180."""

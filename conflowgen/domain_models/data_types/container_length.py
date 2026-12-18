@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import enum
 
 import enum_tools.documentation
@@ -63,7 +64,7 @@ class ContainerLength(enum.Enum):
             return cls.other
         feet_suffix = " feet"
         if text.endswith(feet_suffix):
-            number_part = text[:-len(feet_suffix)]
+            number_part = text[: -len(feet_suffix)]
             if not number_part.isdigit():
                 return None
             casted_number_part = int(number_part)
@@ -75,7 +76,7 @@ CONTAINER_LENGTH_TO_OCCUPIED_TEU = {
     ContainerLength.twenty_feet: 1,
     ContainerLength.forty_feet: 2,
     ContainerLength.forty_five_feet: 2.25,
-    ContainerLength.other: 2.5
+    ContainerLength.other: 2.5,
 }
 """
 This is the translation table to specify the occupied storage space in TEU.

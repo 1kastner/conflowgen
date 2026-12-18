@@ -1,10 +1,11 @@
 """
 A collection of tools for which no nicer name has been found yet.
 """
-import hashlib
-from typing import Callable, Any, TypeVar
 
-DecoratedType = TypeVar('DecoratedType')  # pylint: disable=invalid-name
+import hashlib
+from typing import Any, Callable, TypeVar
+
+DecoratedType = TypeVar("DecoratedType")  # pylint: disable=invalid-name
 
 
 def docstring_parameter(*args, **kwargs) -> Callable:
@@ -13,6 +14,7 @@ def docstring_parameter(*args, **kwargs) -> Callable:
             return func
         func.__doc__ = func.__doc__.format(*args, **kwargs)
         return func
+
     return decorator
 
 
@@ -26,7 +28,8 @@ def hashable(obj: Any) -> bool:
 
 def get_convert_to_random_value(random_bits):
     def convert_to_random_value(row_id):
-        hash_value = hashlib.new('sha256')
-        hash_value.update((random_bits + row_id).to_bytes(16, 'big'))
+        hash_value = hashlib.new("sha256")
+        hash_value.update((random_bits + row_id).to_bytes(16, "big"))
         return hash_value.hexdigest()
+
     return convert_to_random_value

@@ -1,27 +1,26 @@
 from __future__ import annotations
+
 import datetime
 import logging
-from typing import List, Tuple, Union, Optional
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 
 
 class ScheduleFactory:
-
     logger = logging.getLogger("conflowgen")
 
     @classmethod
     def add_schedule(
-            cls,
-            vehicle_type: ModeOfTransport,
-            service_name: str,
-            vehicle_arrives_at: datetime.date,
-            vehicle_arrives_at_time: datetime.time,
-            average_vehicle_capacity: int,
-            average_inbound_container_volume: int,
-            next_destinations: Optional[List[Tuple[str, float]]],
-            vehicle_arrives_every_k_days: Optional[int] = None
+        cls,
+        vehicle_type: ModeOfTransport,
+        service_name: str,
+        vehicle_arrives_at: datetime.date,
+        vehicle_arrives_at_time: datetime.time,
+        average_vehicle_capacity: int,
+        average_inbound_container_volume: int,
+        next_destinations: list[tuple[str, float]] | None,
+        vehicle_arrives_every_k_days: int | None = None,
     ) -> None:
         """
 
@@ -44,7 +43,7 @@ class ScheduleFactory:
             vehicle_arrives_at=vehicle_arrives_at,
             vehicle_arrives_at_time=vehicle_arrives_at_time,
             average_vehicle_capacity=average_vehicle_capacity,
-            average_inbound_container_volume=average_inbound_container_volume
+            average_inbound_container_volume=average_inbound_container_volume,
         )
         # if it is None, use the default set in peewee, otherwise overwrite
         if vehicle_arrives_every_k_days is not None:
@@ -56,8 +55,7 @@ class ScheduleFactory:
             for i, (destination_name, fraction) in enumerate(next_destinations):
                 sequence_id = i + 1  # count starting from 1
                 destination = Destination.get_or_none(
-                    destination_name=destination_name,
-                    belongs_to_schedule=schedule
+                    destination_name=destination_name, belongs_to_schedule=schedule
                 )
                 if destination:
                     cls.logger.debug(
@@ -77,14 +75,13 @@ class ScheduleFactory:
                         destination_name=destination_name,
                         belongs_to_schedule=schedule,
                         sequence_id=sequence_id,
-                        fraction=fraction
+                        fraction=fraction,
                     )
 
     @staticmethod
     def get_schedule(
-            service_name: str,
-            vehicle_type: ModeOfTransport
-    ) -> Union[Schedule, None]:
+        service_name: str, vehicle_type: ModeOfTransport
+    ) -> Schedule | None:
         return Schedule.get_or_none(
             (Schedule.service_name == service_name)
             & (Schedule.vehicle_type == vehicle_type)

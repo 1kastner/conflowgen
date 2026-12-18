@@ -1,4 +1,3 @@
-
 DEFAULT_TRANSPORTATION_BUFFER = 0.2
 """
 The export buffer describes how much more a vehicle typically takes from the terminal compared to the amount of

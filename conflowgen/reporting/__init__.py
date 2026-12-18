@@ -12,15 +12,15 @@ import matplotlib.pyplot as plt
 import plotly.graph_objects
 from matplotlib import image as mpimg
 
+from conflowgen.application.repositories.container_flow_generation_properties_repository import (
+    ContainerFlowGenerationPropertiesRepository,
+)
 from conflowgen.descriptive_datatypes import VehicleIdentifier
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.application.repositories.container_flow_generation_properties_repository import \
-    ContainerFlowGenerationPropertiesRepository
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 
 
 class AbstractReport(abc.ABC):
-
     #: Each report can log to the console
     logger = logging.getLogger("conflowgen")
 
@@ -28,16 +28,24 @@ class AbstractReport(abc.ABC):
     maximum_length_for_readable_name = 50
 
     #: The default order in which vehicle types are reported. If desired, this can be altered.
-    order_of_vehicle_types_in_report = [
+    order_of_vehicle_types_in_report: typing.ClassVar[list[ModeOfTransport]] = [
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
         ModeOfTransport.barge,
         ModeOfTransport.train,
-        ModeOfTransport.truck
+        ModeOfTransport.truck,
     ]
 
     #: The days of the week
-    days_of_the_week = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+    days_of_the_week: typing.ClassVar[list[str]] = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ]
 
     @property
     @abc.abstractmethod
@@ -47,11 +55,15 @@ class AbstractReport(abc.ABC):
         If in doubt, the user should return to the documentation."""
 
     def __init__(self):
-        assert set(self.order_of_vehicle_types_in_report) == set(ModeOfTransport), "Missing ModeOfTransport type"
+        assert set(self.order_of_vehicle_types_in_report) == set(ModeOfTransport), (
+            "Missing ModeOfTransport type"
+        )
         self.start_date: datetime.date | None = None
         self.end_date: datetime.date | None = None
         self.transportation_buffer: float | None = None
-        self.container_flow_generation_properties_repository = ContainerFlowGenerationPropertiesRepository()
+        self.container_flow_generation_properties_repository = (
+            ContainerFlowGenerationPropertiesRepository()
+        )
         self.reload()
 
     def reload(self):
@@ -60,9 +72,13 @@ class AbstractReport(abc.ABC):
         self.end_date = properties.end_date
         assert self.start_date is not None, "A start date needs to be set."
         assert self.end_date is not None, "An end date needs to be set."
-        assert self.start_date < self.end_date, "The start date needs to be before the end date."
+        assert self.start_date < self.end_date, (
+            "The start date needs to be before the end date."
+        )
         self.transportation_buffer = properties.transportation_buffer
-        assert -1 < self.transportation_buffer, "The transportation buffer needs to be larger than -100%."
+        assert -1 < self.transportation_buffer, (
+            "The transportation buffer needs to be larger than -100%."
+        )
 
     @abc.abstractmethod
     def get_report_as_text(self, **kwargs) -> str:
@@ -74,7 +90,6 @@ class AbstractReport(abc.ABC):
         Returns:
              The report in text format (possibly spanning over several lines).
         """
-        pass
 
     @abc.abstractmethod
     def get_report_as_graph(self, **kwargs) -> object:
@@ -85,7 +100,6 @@ class AbstractReport(abc.ABC):
         Returns:
              A reference to the figure. The actual type depends on the plotting library.
         """
-        pass
 
     @abc.abstractmethod
     def show_report_as_graph(self, **kwargs) -> None:
@@ -95,10 +109,11 @@ class AbstractReport(abc.ABC):
         This depends on the visualisation library.
         The additional keyword arguments are passed to the analysis instance in case it accepts them.
         """
-        pass
 
     @staticmethod
-    def _get_enum_or_enum_set_representation(enum_or_enum_set: typing.Any, enum_type: typing.Type[enum.Enum]) -> str:
+    def _get_enum_or_enum_set_representation(
+        enum_or_enum_set: typing.Any, enum_type: type[enum.Enum]
+    ) -> str:
         if enum_or_enum_set is None or enum_or_enum_set == "all":
             return "all"
         if isinstance(enum_or_enum_set, str):
@@ -112,8 +127,12 @@ class AbstractReport(abc.ABC):
     def _get_vehicle_representation(self, vehicle_type: typing.Any) -> str:
         return self._get_enum_or_enum_set_representation(vehicle_type, ModeOfTransport)
 
-    def _get_storage_requirement_representation(self, storage_requirement: typing.Any) -> str:
-        return self._get_enum_or_enum_set_representation(storage_requirement, StorageRequirement)
+    def _get_storage_requirement_representation(
+        self, storage_requirement: typing.Any
+    ) -> str:
+        return self._get_enum_or_enum_set_representation(
+            storage_requirement, StorageRequirement
+        )
 
     @staticmethod
     def _get_datetime_representation(datetime_object: datetime.datetime | None):
@@ -124,10 +143,14 @@ class AbstractReport(abc.ABC):
     @classmethod
     def _vehicle_identifier_to_text(cls, vehicle_identifier: VehicleIdentifier) -> str:
         if vehicle_identifier.mode_of_transport != ModeOfTransport.truck:
-            name = f"{vehicle_identifier.mode_of_transport}-{vehicle_identifier.service_name}" \
-                   f"-{vehicle_identifier.vehicle_name}"
+            name = (
+                f"{vehicle_identifier.mode_of_transport}-{vehicle_identifier.service_name}"
+                f"-{vehicle_identifier.vehicle_name}"
+            )
         else:
-            arrival_time = vehicle_identifier.vehicle_arrival_time.replace(microsecond=0)
+            arrival_time = vehicle_identifier.vehicle_arrival_time.replace(
+                microsecond=0
+            )
             name = f"{vehicle_identifier.mode_of_transport}-{arrival_time}"
         if len(name) > cls.maximum_length_for_readable_name:
             name = name[:46] + "..."
@@ -136,7 +159,6 @@ class AbstractReport(abc.ABC):
 
 
 class AbstractReportWithMatplotlib(AbstractReport, metaclass=abc.ABCMeta):
-
     def show_report_as_graph(self, **kwargs) -> None:
 
         # All matplotlib reports are currently static in the sense that they do not require additional libraries to work
@@ -144,7 +166,7 @@ class AbstractReportWithMatplotlib(AbstractReport, metaclass=abc.ABCMeta):
         kwargs.pop("static", None)
         kwargs.pop("display_as_ipython_svg", None)
 
-        with plt.style.context('seaborn-v0_8-colorblind'):
+        with plt.style.context("seaborn-v0_8-colorblind"):
             self.get_report_as_graph(**kwargs)
             plt.show(block=True)
 
@@ -174,14 +196,19 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
         for fig in figs:
             if static:  # show as PNG or similar
                 self._show_static_fig(fig)
-            if display_as_ipython_svg:  # use IPython SVG functionality (e.g., in browser)
+            if (
+                display_as_ipython_svg
+            ):  # use IPython SVG functionality (e.g., in browser)
                 self._display_ipython_svg(fig)
-            if not static and not display_as_ipython_svg:  # the default way chosen by plotly
+            if (
+                not static and not display_as_ipython_svg
+            ):  # the default way chosen by plotly
                 fig.show()
 
     @staticmethod
     def _display_ipython_svg(fig: plotly.graph_objects.Figure) -> None:
         import IPython.display  # pylint: disable=import-outside-toplevel
+
         svg_format_image = fig.to_image(format="svg", width=800)
         IPython.display.display(IPython.display.SVG(svg_format_image))
 
@@ -193,5 +220,20 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
             img = mpimg.imread(_file)
         plt.figure(figsize=(20, 10))
         plt.imshow(img)
-        plt.axis('off')
+        plt.axis("off")
         plt.show(block=True)
+
+    @staticmethod
+    def _create_empty_figure() -> plotly.graph_objects.Figure:
+        fig = plotly.graph_objects.Figure()
+        fig.add_annotation(
+            text="No data available",
+            x=0.5,
+            y=0.5,
+            xref="paper",
+            yref="paper",
+            showarrow=False,
+        )
+        fig.update_xaxes(visible=False)
+        fig.update_yaxes(visible=False)
+        return fig

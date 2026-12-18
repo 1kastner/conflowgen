@@ -1,18 +1,27 @@
 import datetime
 
-from conflowgen.analyses.container_flow_vehicle_type_adjustment_per_vehicle_analysis_report import \
-    ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
-from conflowgen.domain_models.arrival_information import TruckArrivalInformationForDelivery, \
-    TruckArrivalInformationForPickup
+from conflowgen.analyses.container_flow_vehicle_type_adjustment_per_vehicle_analysis_report import (
+    ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport,
+)
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
+from conflowgen.domain_models.arrival_information import (
+    TruckArrivalInformationForDelivery,
+    TruckArrivalInformationForPickup,
+)
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import ModeOfTransportDistribution
-from conflowgen.domain_models.distribution_seeders import mode_of_transport_distribution_seeder
-from conflowgen.domain_models.large_vehicle_schedule import Schedule, Destination
-from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Truck, Feeder
+from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
+    ModeOfTransportDistribution,
+)
+from conflowgen.domain_models.distribution_seeders import (
+    mode_of_transport_distribution_seeder,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
+from conflowgen.domain_models.vehicle import Feeder, LargeScheduledVehicle, Truck
 from conflowgen.tests.autoclose_matplotlib import UnitTestCaseWithMatplotlib
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
@@ -26,25 +35,23 @@ def setup_feeder_data():
         vehicle_arrives_at_time=when.time(),
         average_vehicle_capacity=300,
         average_inbound_container_volume=300,
-        vehicle_arrives_every_k_days=-1
+        vehicle_arrives_every_k_days=-1,
     )
     inbound_feeder_lsv = LargeScheduledVehicle.create(
         vehicle_name="TestFeeder1",
         capacity_in_teu=300,
         inbound_container_volume=schedule.average_inbound_container_volume,
         scheduled_arrival=datetime.datetime.now(),
-        schedule=schedule
+        schedule=schedule,
     )
-    Feeder.create(
-        large_scheduled_vehicle=inbound_feeder_lsv
-    )
+    Feeder.create(large_scheduled_vehicle=inbound_feeder_lsv)
     vessel_arrival = datetime.datetime.now() + datetime.timedelta(days=3)
     outbound_feeder_lsv = LargeScheduledVehicle.create(
         vehicle_name="TestFeeder2",
         capacity_in_teu=300,
         inbound_container_volume=schedule.average_inbound_container_volume,
         scheduled_arrival=vessel_arrival,
-        schedule=schedule
+        schedule=schedule,
     )
     Container.create(
         weight=20,
@@ -54,32 +61,38 @@ def setup_feeder_data():
         delivered_by_large_scheduled_vehicle=inbound_feeder_lsv,
         picked_up_by=ModeOfTransport.feeder,
         picked_up_by_initial=ModeOfTransport.feeder,
-        picked_up_by_large_scheduled_vehicle=outbound_feeder_lsv
+        picked_up_by_large_scheduled_vehicle=outbound_feeder_lsv,
     )
 
 
-class TestContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(UnitTestCaseWithMatplotlib):
+class TestContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
+    UnitTestCaseWithMatplotlib
+):
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
-        self.sqlite_db.create_tables([
-            Schedule,
-            Container,
-            LargeScheduledVehicle,
-            Truck,
-            Feeder,
-            ModeOfTransportDistribution,
-            Destination,
-            ContainerFlowGenerationProperties,
-            TruckArrivalInformationForPickup,
-            TruckArrivalInformationForDelivery
-        ])
+        self.sqlite_db.create_tables(
+            [
+                Schedule,
+                Container,
+                LargeScheduledVehicle,
+                Truck,
+                Feeder,
+                ModeOfTransportDistribution,
+                Destination,
+                ContainerFlowGenerationProperties,
+                TruckArrivalInformationForPickup,
+                TruckArrivalInformationForDelivery,
+            ]
+        )
         mode_of_transport_distribution_seeder.seed()
         ContainerFlowGenerationProperties.create(
             start_date=datetime.datetime(2021, 12, 1),
-            end_date=datetime.datetime(2021, 12, 6)
+            end_date=datetime.datetime(2021, 12, 6),
         )
-        self.analysis_report = ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport()
+        self.analysis_report = (
+            ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport()
+        )
 
     def test_with_no_data(self):
         """If no schedules are provided, no capacity is needed"""

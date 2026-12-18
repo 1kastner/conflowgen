@@ -4,7 +4,6 @@ from conflowgen.tools.continuous_distribution import Uniform
 
 
 class TestUniform(unittest.TestCase):
-
     def setUp(self) -> None:
         self.cln = Uniform(minimum=1, maximum=15)
 

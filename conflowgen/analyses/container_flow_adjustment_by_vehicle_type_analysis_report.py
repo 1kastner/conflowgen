@@ -5,8 +5,9 @@ import logging
 
 import plotly.graph_objs
 
-from conflowgen.analyses.container_flow_adjustment_by_vehicle_type_analysis import \
-    ContainerFlowAdjustmentByVehicleTypeAnalysis
+from conflowgen.analyses.container_flow_adjustment_by_vehicle_type_analysis import (
+    ContainerFlowAdjustmentByVehicleTypeAnalysis,
+)
 from conflowgen.reporting import AbstractReportWithPlotly
 
 
@@ -34,9 +35,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         super().__init__()
         self.analysis = ContainerFlowAdjustmentByVehicleTypeAnalysis()
 
-    def get_report_as_text(
-            self, **kwargs
-    ) -> str:
+    def get_report_as_text(self, **kwargs) -> str:
         """
         Keyword Args:
             start_date (datetime.datetime):
@@ -46,7 +45,9 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         """
         initial_to_adjusted_outbound_flow = self._get_analysis(kwargs)
 
-        initial_to_adjusted_outbound_flow_in_containers = initial_to_adjusted_outbound_flow.containers
+        initial_to_adjusted_outbound_flow_in_containers = (
+            initial_to_adjusted_outbound_flow.containers
+        )
         initial_to_adjusted_outbound_flow_in_teu = initial_to_adjusted_outbound_flow.teu
 
         # create string representation
@@ -57,13 +58,18 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         report += "transported capacity (in boxes)"
         report += "\n"
         for vehicle_type_initial, vehicle_type_adjusted in itertools.product(
-                self.order_of_vehicle_types_in_report, repeat=2):
+            self.order_of_vehicle_types_in_report, repeat=2
+        ):
             vehicle_type_from_as_text = str(vehicle_type_initial).replace("_", " ")
             vehicle_type_to_as_text = str(vehicle_type_adjusted).replace("_", " ")
-            transported_capacity_in_teu = initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][
-                vehicle_type_adjusted]
-            transported_capacity_in_containers = initial_to_adjusted_outbound_flow_in_containers[vehicle_type_initial][
-                vehicle_type_adjusted]
+            transported_capacity_in_teu = initial_to_adjusted_outbound_flow_in_teu[
+                vehicle_type_initial
+            ][vehicle_type_adjusted]
+            transported_capacity_in_containers = (
+                initial_to_adjusted_outbound_flow_in_containers[vehicle_type_initial][
+                    vehicle_type_adjusted
+                ]
+            )
             report += f"{vehicle_type_from_as_text:<21} "
             report += f"{vehicle_type_to_as_text:<23} "
             report += f"{transported_capacity_in_teu:>28.1f}"
@@ -93,68 +99,96 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
 
         vehicle_types = [
             str(vehicle_type).replace("_", " ")
-            for vehicle_type in initial_to_adjusted_outbound_flow_in_teu.keys()
+            for vehicle_type in initial_to_adjusted_outbound_flow_in_teu
         ]
         source_ids = list(range(len(vehicle_types)))
         target_ids = list(range(len(vehicle_types), 2 * len(vehicle_types)))
         value_ids = list(itertools.product(source_ids, target_ids))
-        source_ids_with_duplication = [source_id for (source_id, _) in value_ids]
-        target_ids_with_duplication = [target_id for (_, target_id) in value_ids]
-        value = [
-            initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][vehicle_type_adjusted]
-            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu.keys()
-            for vehicle_type_adjusted in initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial].keys()
+        flow_values = [
+            initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][
+                vehicle_type_adjusted
+            ]
+            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu
+            for vehicle_type_adjusted in initial_to_adjusted_outbound_flow_in_teu[
+                vehicle_type_initial
+            ]
         ]
+        links = [
+            (source_id, target_id, flow_value)
+            for (source_id, target_id), flow_value in zip(value_ids, flow_values)
+            if flow_value > 0
+        ]
+        source_ids_with_duplication = [source_id for source_id, _, _ in links]
+        target_ids_with_duplication = [target_id for _, target_id, _ in links]
+        value = [flow_value for _, _, flow_value in links]
 
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")
+            return self._create_empty_figure()
 
         initial_labels = [
-            str(vehicle_type_initial).replace("_", " ").capitalize() + " initial:<br>" + str(
-                round(sum(initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial].values()), 2)
-            ) + " " + unit
-            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu.keys()
+            str(vehicle_type_initial).replace("_", " ").capitalize()
+            + " initial:<br>"
+            + str(
+                round(
+                    sum(
+                        initial_to_adjusted_outbound_flow_in_teu[
+                            vehicle_type_initial
+                        ].values()
+                    ),
+                    2,
+                )
+            )
+            + " "
+            + unit
+            for vehicle_type_initial in initial_to_adjusted_outbound_flow_in_teu
         ]
-        to_adjusted_flow = [0 for _ in range(len(initial_to_adjusted_outbound_flow_in_teu.keys()))]
-        for vehicle_type_initial, capacity in initial_to_adjusted_outbound_flow_in_teu.items():
-            for i, vehicle_type_adjusted in enumerate(initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial]):
+        to_adjusted_flow = [
+            0 for _ in range(len(initial_to_adjusted_outbound_flow_in_teu.keys()))
+        ]
+        for capacity in initial_to_adjusted_outbound_flow_in_teu.values():
+            for i, vehicle_type_adjusted in enumerate(
+                capacity
+            ):
                 to_adjusted_flow[i] += capacity[vehicle_type_adjusted]
         adjusted_labels = [
-            str(vehicle_type_adjusted).replace("_", " ").capitalize() + " adjusted:<br>" + str(
-                round(to_adjusted_flow[i], 2)) + " " + unit
-            for i, vehicle_type_adjusted in enumerate(initial_to_adjusted_outbound_flow_in_teu.keys())
+            str(vehicle_type_adjusted).replace("_", " ").capitalize()
+            + " adjusted:<br>"
+            + str(round(to_adjusted_flow[i], 2))
+            + " "
+            + unit
+            for i, vehicle_type_adjusted in enumerate(
+                initial_to_adjusted_outbound_flow_in_teu.keys()
+            )
         ]
         fig = plotly.graph_objs.Figure(
             data=[
                 plotly.graph_objs.Sankey(
-                    arrangement='perpendicular',
+                    arrangement="perpendicular",
                     node={
-                        'pad': 15,
-                        'thickness': 20,
-                        'line': {
-                            'color': "black",
-                            'width': 0.5
-                        },
-                        'label': initial_labels + adjusted_labels,
-                        'color': "dimgray",
+                        "pad": 15,
+                        "thickness": 20,
+                        "line": {"color": "black", "width": 0.5},
+                        "label": initial_labels + adjusted_labels,
+                        "color": "dimgray",
                     },
                     link={
-                        'source': source_ids_with_duplication,
-                        'target': target_ids_with_duplication,
-                        'value': value
-                    }
+                        "source": source_ids_with_duplication,
+                        "target": target_ids_with_duplication,
+                        "value": value,
+                    },
                 )
             ]
         )
 
         fig.update_layout(
             title_text=f"Container flow from initial vehicle type A to adjusted vehicle type B in {unit} as for some "
-                       "containers<br>"
-                       "the initially intended vehicle type was not available due to constraints "
-                       "(schedules, dwell times, etc.).",
+            "containers<br>"
+            "the initially intended vehicle type was not available due to constraints "
+            "(schedules, dwell times, etc.).",
             font_size=10,
             width=900,
-            height=700
+            height=700,
         )
         return fig
 
@@ -162,8 +196,9 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         assert len(kwargs) == 0, f"Keyword(s) {kwargs.keys()} have not been processed"
-        initial_to_adjusted_outbound_flow = self.analysis.get_initial_to_adjusted_outbound_flow(
-            start_date=start_date,
-            end_date=end_date
+        initial_to_adjusted_outbound_flow = (
+            self.analysis.get_initial_to_adjusted_outbound_flow(
+                start_date=start_date, end_date=end_date
+            )
         )
         return initial_to_adjusted_outbound_flow
