@@ -61,5 +61,6 @@ def command_line_interface() -> None:
     else:
         raise RuntimeError("Invalid action: {}".format(args.action))
 
+
 if __name__ == "__main__":
     command_line_interface()
