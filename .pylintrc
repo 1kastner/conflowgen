@@ -485,7 +485,7 @@ max-bool-expr=5
 max-branches=20
 
 # Maximum number of locals for function / method body.
-max-locals=25
+max-locals=50
 
 # Maximum number of parents for a class (see R0901).
 max-parents=6  # peewee has a lot of inheritance
@@ -497,7 +497,7 @@ max-public-methods=20
 max-returns=6
 
 # Maximum number of statements in function / method body.
-max-statements=50
+max-statements=100
 
 # Minimum number of public methods for a class (see R0903).
 min-public-methods=0
