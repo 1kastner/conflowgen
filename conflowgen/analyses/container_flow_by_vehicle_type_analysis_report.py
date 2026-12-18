@@ -181,8 +181,11 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
         source_ids_with_duplication = [source_id for source_id, _, _ in links]
         target_ids_with_duplication = [target_id for _, target_id, _ in links]
         value = [flow_value for _, _, flow_value in links]
+
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")
+            return self._create_empty_figure()
+
         inbound_labels = [
             str(inbound_vehicle_type).replace("_", " ").capitalize()
             + " inbound:<br>"

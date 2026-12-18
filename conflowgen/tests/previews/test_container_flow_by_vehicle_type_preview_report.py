@@ -175,7 +175,6 @@ truck               truck                                    0.0
         """Not throwing an exception is sufficient"""
         fig = self.preview_report.get_report_as_graph()
         self.assertIsNotNone(fig)
-        self.assertEqual(list(fig.data[0].link.value), [])
 
     def test_report_with_schedules_as_graph(self):
         """Not throwing an exception is sufficient for now"""

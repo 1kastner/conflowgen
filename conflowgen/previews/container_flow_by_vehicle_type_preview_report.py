@@ -142,6 +142,7 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
 
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")
+            return self._create_empty_figure()
 
         inbound_labels = [
             str(inbound_vehicle_type).replace("_", " ").capitalize()

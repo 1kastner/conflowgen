@@ -222,3 +222,18 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
         plt.imshow(img)
         plt.axis("off")
         plt.show(block=True)
+
+    @staticmethod
+    def _create_empty_figure() -> plotly.graph_objects.Figure:
+        fig = plotly.graph_objects.Figure()
+        fig.add_annotation(
+            text="No data available",
+            x=0.5,
+            y=0.5,
+            xref="paper",
+            yref="paper",
+            showarrow=False,
+        )
+        fig.update_xaxes(visible=False)
+        fig.update_yaxes(visible=False)
+        return fig

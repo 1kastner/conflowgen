@@ -124,6 +124,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
 
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")
+            return self._create_empty_figure()
 
         initial_labels = [
             str(vehicle_type_initial).replace("_", " ").capitalize()
