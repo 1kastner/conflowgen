@@ -28,7 +28,7 @@ jobs:
       run: |
         sudo apt-get update && sudo apt-get install pandoc
 
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         lfs: false
         fetch-depth: 0
