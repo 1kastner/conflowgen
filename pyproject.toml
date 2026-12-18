@@ -81,3 +81,6 @@ jupyterlab = [
     "jupyterlab-lsp",  # better autocomplete
     "python-lsp-server[all]",  # better autocomplete
 ]
+
+[project.scripts]
+conflowgen = "conflowgen.cli.spreadsheet:command_line_interface"

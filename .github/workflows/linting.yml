@@ -24,7 +24,7 @@ jobs:
     - name: Skip Duplicate Actions
       uses: fkirc/skip-duplicate-actions@v5
 
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
       with:
         lfs: false
 
@@ -39,8 +39,10 @@ jobs:
 
     - name: Check code quality with pylint
       run: |
+        pylint --version
         pylint conflowgen
         pylint conflowgen.tests
+        pylint conflowgen.cli
 
     - name: Check code quality with flake8
       run: |

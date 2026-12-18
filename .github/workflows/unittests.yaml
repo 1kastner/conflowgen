@@ -19,7 +19,7 @@ jobs:
     - name: Skip Duplicate Actions
       uses: fkirc/skip-duplicate-actions@v5
 
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - run: |
         curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
         mkdir -p docs/notebooks/data/prepared_dbs
