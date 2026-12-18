@@ -563,12 +563,8 @@ def create_container_flow(file_path: str, overwrite: bool):
     print(f"Set container flow generation properties: {container_flow_generation_manager.get_properties()}")
 
     length_distribution_sheet = workbook[CONTAINER_LENGTH_DISTRIBUTION_SHEET]
-    container_length_distribution = {
-        container_length: proportion
-        for container_length, proportion in _read_table_rows(
-            length_distribution_sheet, 2
-        )
-    }
+    container_length_distribution = dict(_read_table_rows(length_distribution_sheet, 2))
+
     print(f"Parsed container length distribution: {container_length_distribution}")
     container_length_distribution_manager = ContainerLengthDistributionManager()
     container_length_distribution_manager.set_container_length_distribution(container_length_distribution)
