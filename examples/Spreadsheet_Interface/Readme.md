@@ -30,6 +30,10 @@ A short explanation of the commands:
   The result is stored in an SQLite file right next to the spreadsheet file, using the same file name but a suitable 
   file extension.
 
+The generated workbook contains separate worksheets for the container length, container weight, storage requirement,
+mode of transport, truck arrival, and container dwell time distributions. Edit the values in those worksheets before
+running `create_container_flow`.
+
 ## Example
 
 The spreadsheet in this folder has been created by running the following command on the CLI:
