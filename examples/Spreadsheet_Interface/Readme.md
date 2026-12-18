@@ -30,9 +30,17 @@ A short explanation of the commands:
   The result is stored in an SQLite file right next to the spreadsheet file, using the same file name but a suitable 
   file extension.
 
-The generated workbook contains separate worksheets for the container length, container weight, storage requirement,
-mode of transport, truck arrival, and container dwell time distributions. Edit the values in those worksheets before
-running `create_container_flow`.
+The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
+weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
+as well as a `Scheduled Vehicles` worksheet.
+The `Scheduled Vehicles` worksheet starts with five example services across deep-sea vessels, feeders, barges, and
+trains. Edit or remove them as needed, and add scheduled services before running `create_container_flow`.
+
+In `Scheduled Vehicles`, enter one row for each destination of a service and repeat the service details on each row.
+For a service without destination-specific assignments, enter one row and leave `Next destination` and
+`Destination fraction` blank. Destination fractions for a service must sum to 1. Arrival intervals are in days; use
+`-1` for a one-time arrival. Supported vehicle types are `train`, `barge`, `feeder`, and `deep_sea_vessel`. Trucks are
+not scheduled through this worksheet; their arrivals are controlled by the truck arrival distribution.
 
 ## Example
 
