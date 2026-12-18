@@ -137,8 +137,10 @@ truck                 truck                                            1.0      
     def test_graph(self):
         empty_graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(empty_graph)
+        self.assertEqual(list(empty_graph.data[0].link.value), [])
 
     def test_graph_with_two_containers(self):
         setup_feeder_data()
         graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(graph)
+        self.assertTrue(all(value > 0 for value in graph.data[0].link.value))

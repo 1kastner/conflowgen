@@ -104,9 +104,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         source_ids = list(range(len(vehicle_types)))
         target_ids = list(range(len(vehicle_types), 2 * len(vehicle_types)))
         value_ids = list(itertools.product(source_ids, target_ids))
-        source_ids_with_duplication = [source_id for (source_id, _) in value_ids]
-        target_ids_with_duplication = [target_id for (_, target_id) in value_ids]
-        value = [
+        flow_values = [
             initial_to_adjusted_outbound_flow_in_teu[vehicle_type_initial][
                 vehicle_type_adjusted
             ]
@@ -115,6 +113,14 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
                 vehicle_type_initial
             ]
         ]
+        links = [
+            (source_id, target_id, flow_value)
+            for (source_id, target_id), flow_value in zip(value_ids, flow_values)
+            if flow_value > 0
+        ]
+        source_ids_with_duplication = [source_id for source_id, _, _ in links]
+        target_ids_with_duplication = [target_id for _, target_id, _ in links]
+        value = [flow_value for _, _, flow_value in links]
 
         if sum(value) == 0:
             self.logger.warning("No data available for plotting")

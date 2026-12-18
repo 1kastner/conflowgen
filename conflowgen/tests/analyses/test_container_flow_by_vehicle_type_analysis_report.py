@@ -180,11 +180,15 @@ truck               truck                                       0.0
     def test_with_empty_graph(self):
         empty_graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(empty_graph)
+        for figure in empty_graph:
+            self.assertEqual(list(figure.data[0].link.value), [])
 
     def test_graph_with_single_feeder(self):
         setup_feeder_data()
         figs = self.analysis.get_report_as_graph()
         self.assertEqual(len(figs), 2)
+        for figure in figs:
+            self.assertTrue(all(value > 0 for value in figure.data[0].link.value))
 
     def test_graph_with_single_feeder_and_unit_is_teu(self):
         setup_feeder_data()
