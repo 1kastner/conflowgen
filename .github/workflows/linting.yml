@@ -39,9 +39,10 @@ jobs:
 
     - name: Check code quality with pylint
       run: |
+        pylint --version
         pylint conflowgen
         pylint conflowgen.tests
-        pylint conflowgen.command_line_interface.spreadsheet_interface
+        pylint conflowgen.cli
 
     - name: Check code quality with flake8
       run: |

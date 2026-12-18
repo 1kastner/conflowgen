@@ -56,9 +56,10 @@ def command_line_interface() -> None:
     filepath = os.path.abspath(os.path.join(os.curdir, args.filepath))
     if args.action == "create_input_spreadsheet":
         create_input_spreadsheet(filepath, args.overwrite)
-    else:
+    elif args.action == "create_container_flow":
         create_container_flow(filepath, args.overwrite)
-
+    else:
+        raise RuntimeError("Invalid action: {}".format(args.action))
 
 if __name__ == "__main__":
     command_line_interface()
