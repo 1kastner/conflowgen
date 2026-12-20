@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 
 import openpyxl
+import openpyxl.styles
 
 from conflowgen import metadata
 from conflowgen.api.container_flow_generation_manager import (
@@ -17,7 +18,11 @@ from conflowgen.cli.spreadsheet.input_spreadsheet_scheduled_vehicles import (
     add_example_vehicles,
     create_scheduled_vehicles_sheet,
 )
-from conflowgen.cli.spreadsheet.workbook_utils import create_sheet
+from conflowgen.cli.spreadsheet.workbook_utils import (
+    configure_editable_columns,
+    create_sheet,
+    protect_workbook,
+)
 
 
 def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
@@ -51,6 +56,10 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
     ):
         container_flow_generation_sheet[f"B{row_index}"] = key
         container_flow_generation_sheet[f"C{row_index}"] = value
+        container_flow_generation_sheet[
+            f"C{row_index}"
+        ].protection = openpyxl.styles.Protection(locked=False)
+    configure_editable_columns(container_flow_generation_sheet, 3, 3)
 
     create_distribution_sheets(workbook)
     create_scheduled_vehicles_sheet(workbook)
@@ -61,4 +70,5 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
             sheet.column_dimensions[column].width = 20
 
     workbook.active = metadata_sheet
+    protect_workbook(workbook)
     workbook.save(file_path)

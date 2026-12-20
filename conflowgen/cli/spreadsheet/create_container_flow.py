@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import datetime
 import os
+import sys
 
+import dateutil.parser
 import openpyxl
 
 from conflowgen.api.container_flow_generation_manager import (
@@ -60,15 +62,57 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
         f"{container_flow_generation_properties}"
     )
     if not container_flow_generation_properties["end_date"]:
-        container_flow_generation_properties["end_date"] = datetime.datetime.now()
+        print("Please specify an end date for the container flow generation in the input spreadsheet!")
+        sys.exit(1)
     if not container_flow_generation_properties["start_date"]:
-        container_flow_generation_properties["start_date"] = (
-            container_flow_generation_properties["end_date"]
-            - datetime.timedelta(days=21)
+        print("Please specify a start date for the container flow generation in the input spreadsheet!")
+        sys.exit(1)
+    try:
+        if type(container_flow_generation_properties["end_date"]) is not datetime.datetime:
+            container_flow_generation_properties["end_date"] = datetime.date.fromisoformat(
+                container_flow_generation_properties["end_date"]
+            )
+        if type(container_flow_generation_properties["start_date"]) is not datetime.datetime:
+            container_flow_generation_properties["start_date"] = datetime.date.fromisoformat(
+                container_flow_generation_properties["start_date"]
+            )
+    except ValueError:
+        print(
+            "Please specify valid start and end dates for the container flow generation in the input spreadsheet!"
         )
+        sys.exit(1)
+
+    try:
+        container_flow_generation_properties["ramp_up_period"] = int(container_flow_generation_properties["ramp_up_period"])
+        container_flow_generation_properties["ramp_down_period"] = int(container_flow_generation_properties["ramp_down_period"])
+    except (TypeError, ValueError):
+        try:
+            container_flow_generation_properties["ramp_up_period"] = (
+                container_flow_generation_properties["ramp_up_period"]
+                - container_flow_generation_properties["start_date"]
+            )
+            if container_flow_generation_properties["ramp_up_period"].total_seconds() < 0:
+                print(
+                    "Ramp-up period must be a date after the start date of the container flow generation!"
+                )
+                sys.exit(1)
+            container_flow_generation_properties["ramp_down_period"] = (
+                container_flow_generation_properties["end_date"]
+                - container_flow_generation_properties["ramp_down_period"]
+            )
+            if container_flow_generation_properties["ramp_down_period"].total_seconds() < 0:
+                print(
+                    "Ramp-down period must be a date before the end date of the container flow generation!"
+                )
+                sys.exit(1)
+        except ValueError:
+            print(
+                "Please specify valid ramp-up and ramp-down durations for the container flow generation in the input spreadsheet!"
+            )
+            sys.exit(1)
     print(
         "Updated container flow generation properties: "
-        f"{container_flow_generation_properties} (start and end date must be set)"
+        f"{container_flow_generation_properties}"
     )
     container_flow_generation_manager.set_properties(
         **container_flow_generation_properties

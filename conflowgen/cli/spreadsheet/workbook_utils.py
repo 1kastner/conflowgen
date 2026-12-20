@@ -3,6 +3,7 @@ from __future__ import annotations
 import typing
 
 import openpyxl.styles
+import openpyxl.utils
 import openpyxl.workbook
 import openpyxl.worksheet.worksheet
 
@@ -36,7 +37,35 @@ def write_table(
         )
     for row_index, row in enumerate(rows, start=DEFAULT_ROW_OFFSET_OF_TABLE):
         for column_index, value in enumerate(row, start=2):
-            sheet.cell(row=row_index, column=column_index, value=value)
+            cell = sheet.cell(row=row_index, column=column_index, value=value)
+            cell.protection = openpyxl.styles.Protection(locked=False)
+    configure_editable_columns(sheet, 2, len(headers) + 1)
+
+
+def configure_editable_columns(
+    sheet: openpyxl.worksheet.worksheet.Worksheet,
+    first_column: int,
+    last_column: int,
+    first_row: int = DEFAULT_ROW_OFFSET_OF_TABLE,
+) -> None:
+    for column_index in range(first_column, last_column + 1):
+        column_letter = openpyxl.utils.get_column_letter(column_index)
+        sheet.column_dimensions[
+            column_letter
+        ].protection = openpyxl.styles.Protection(locked=False)
+        for row_index in range(1, first_row):
+            sheet.cell(row=row_index, column=column_index).protection = (
+                openpyxl.styles.Protection(locked=True)
+            )
+
+
+def protect_workbook(workbook: openpyxl.workbook.Workbook) -> None:
+    workbook.security.lockStructure = True
+    for sheet in workbook.worksheets:
+        sheet.protection.sheet = True
+        sheet.protection.selectLockedCells = False
+        sheet.protection.selectUnlockedCells = False
+        sheet.protection.insertRows = False
 
 
 def read_table_rows(
@@ -48,5 +77,8 @@ def read_table_rows(
         max_col=column_count + 1,
         values_only=True,
     ):
-        if any(value is not None for value in row):
+        if row[0] is None:
+            print(f"Skipping row in table {sheet.title} with empty first column: {row}")
+            continue
+        if any(value is not None for value in row):  # Skip rows where all values except the first column are None
             yield row
