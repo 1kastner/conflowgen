@@ -34,7 +34,7 @@ from conflowgen.domain_models.distribution_seeders.truck_arrival_distribution_se
 from openpyxl import load_workbook
 
 
-class TestSpreadsheetInterface(unittest.TestCase):
+class TestCreateInputSpreadsheet(unittest.TestCase):
     @contextmanager
     def _temporary_workbook(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

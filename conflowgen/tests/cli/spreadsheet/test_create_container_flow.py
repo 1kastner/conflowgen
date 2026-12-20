@@ -20,7 +20,7 @@ from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedul
 from openpyxl import load_workbook
 
 
-class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
+class TestCreateContainerFlow(unittest.TestCase):
     @contextmanager
     def _temporary_spreadsheet(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
