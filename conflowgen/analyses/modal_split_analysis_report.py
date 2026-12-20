@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import typing  # noqa: F401, pylint: disable=unused-import  # lgtm [py/unused-import]  # used in the docstring
 import matplotlib.axes
 
 from conflowgen.analyses.modal_split_analysis import ModalSplitAnalysis
@@ -26,9 +25,7 @@ class ModalSplitAnalysisReport(AbstractReportWithMatplotlib):
         super().__init__()
         self.analysis = ModalSplitAnalysis()
 
-    def get_report_as_text(
-            self, **kwargs
-    ) -> str:
+    def get_report_as_text(self, **kwargs) -> str:
         """
         The report as a text is represented as a table suitable for logging. It uses a human-readable formatting style.
 
@@ -39,15 +36,17 @@ class ModalSplitAnalysisReport(AbstractReportWithMatplotlib):
                 Only include containers that depart before the given end time. Defaults to ``None``.
         """
         (
-            modal_split_in_hinterland_traffic_both_directions, modal_split_in_hinterland_inbound_traffic,
-            modal_split_in_hinterland_outbound_traffic,  transshipment_and_hinterland_split
+            modal_split_in_hinterland_traffic_both_directions,
+            modal_split_in_hinterland_inbound_traffic,
+            modal_split_in_hinterland_outbound_traffic,
+            transshipment_and_hinterland_split,
         ) = self._get_analysis_output(kwargs)
 
         report = modal_split_report.insert_values_in_template(
             transshipment_and_hinterland_split=transshipment_and_hinterland_split,
             modal_split_in_hinterland_inbound_traffic=modal_split_in_hinterland_inbound_traffic,
             modal_split_in_hinterland_outbound_traffic=modal_split_in_hinterland_outbound_traffic,
-            modal_split_in_hinterland_traffic_both_directions=modal_split_in_hinterland_traffic_both_directions
+            modal_split_in_hinterland_traffic_both_directions=modal_split_in_hinterland_traffic_both_directions,
         )
 
         return report
@@ -66,8 +65,10 @@ class ModalSplitAnalysisReport(AbstractReportWithMatplotlib):
              The matplotlib axes with all pie charts.
         """
         (
-            modal_split_in_hinterland_traffic_both_directions, modal_split_in_hinterland_inbound_traffic,
-            modal_split_in_hinterland_outbound_traffic, transshipment_and_hinterland_split
+            modal_split_in_hinterland_traffic_both_directions,
+            modal_split_in_hinterland_inbound_traffic,
+            modal_split_in_hinterland_outbound_traffic,
+            transshipment_and_hinterland_split,
         ) = self._get_analysis_output(kwargs)
 
         axes = plot_modal_splits(
@@ -84,19 +85,29 @@ class ModalSplitAnalysisReport(AbstractReportWithMatplotlib):
         end_date = kwargs.pop("end_date", None)
         assert len(kwargs) == 0, f"Keyword(s) {kwargs.keys()} have not been processed"
 
-        transshipment_and_hinterland_split = self.analysis.get_transshipment_and_hinterland_split(
-            start_date=start_date, end_date=end_date
+        transshipment_and_hinterland_split = (
+            self.analysis.get_transshipment_and_hinterland_split(
+                start_date=start_date, end_date=end_date
+            )
         )
-        modal_split_in_hinterland_inbound_traffic = self.analysis.get_modal_split_for_hinterland_traffic(
-            inbound=True, outbound=False, start_date=start_date, end_date=end_date
+        modal_split_in_hinterland_inbound_traffic = (
+            self.analysis.get_modal_split_for_hinterland_traffic(
+                inbound=True, outbound=False, start_date=start_date, end_date=end_date
+            )
         )
-        modal_split_in_hinterland_outbound_traffic = self.analysis.get_modal_split_for_hinterland_traffic(
-            inbound=False, outbound=True, start_date=start_date, end_date=end_date
+        modal_split_in_hinterland_outbound_traffic = (
+            self.analysis.get_modal_split_for_hinterland_traffic(
+                inbound=False, outbound=True, start_date=start_date, end_date=end_date
+            )
         )
-        modal_split_in_hinterland_traffic_both_directions = self.analysis.get_modal_split_for_hinterland_traffic(
-            inbound=True, outbound=True, start_date=start_date, end_date=end_date
+        modal_split_in_hinterland_traffic_both_directions = (
+            self.analysis.get_modal_split_for_hinterland_traffic(
+                inbound=True, outbound=True, start_date=start_date, end_date=end_date
+            )
         )
         return (
-            modal_split_in_hinterland_traffic_both_directions, modal_split_in_hinterland_inbound_traffic,
-            modal_split_in_hinterland_outbound_traffic, transshipment_and_hinterland_split
+            modal_split_in_hinterland_traffic_both_directions,
+            modal_split_in_hinterland_inbound_traffic,
+            modal_split_in_hinterland_outbound_traffic,
+            transshipment_and_hinterland_split,
         )

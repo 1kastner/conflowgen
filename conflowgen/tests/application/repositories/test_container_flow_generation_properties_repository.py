@@ -1,24 +1,26 @@
 """
 Check if container weights can be properly seeded.
 """
+
 import datetime
 import unittest
 
-from conflowgen.application.models.container_flow_generation_properties import ContainerFlowGenerationProperties
-from conflowgen.application.repositories.container_flow_generation_properties_repository import \
-    ContainerFlowGenerationPropertiesRepository, InvalidTimeRangeException, \
-    DuplicatedContainerFlowGenerationPropertiesEntryException
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
+from conflowgen.application.repositories.container_flow_generation_properties_repository import (
+    ContainerFlowGenerationPropertiesRepository,
+    DuplicatedContainerFlowGenerationPropertiesEntryException,
+    InvalidTimeRangeException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestContainerFlowGenerationProperties(unittest.TestCase):
-
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
-        self.sqlite_db.create_tables([
-            ContainerFlowGenerationProperties
-        ])
+        self.sqlite_db.create_tables([ContainerFlowGenerationProperties])
         self.repository = ContainerFlowGenerationPropertiesRepository()
 
     def test_get_default_values(self):
@@ -28,11 +30,11 @@ class TestContainerFlowGenerationProperties(unittest.TestCase):
         self.assertIsNone(properties.end_date)
         self.assertLessEqual(
             properties.generated_at - datetime.datetime.now(),
-            datetime.timedelta(minutes=1)
+            datetime.timedelta(minutes=1),
         )
         self.assertLessEqual(
             properties.last_updated_at - datetime.datetime.now(),
-            datetime.timedelta(minutes=1)
+            datetime.timedelta(minutes=1),
         )
 
     def test_properties_creation_behavior_with_get(self):
@@ -62,11 +64,11 @@ class TestContainerFlowGenerationProperties(unittest.TestCase):
         self.assertEqual(loaded_properties.end_date, end_date.date())
         self.assertLessEqual(
             properties.generated_at - datetime.datetime.now(),
-            datetime.timedelta(minutes=1)
+            datetime.timedelta(minutes=1),
         )
         self.assertLessEqual(
             properties.last_updated_at - datetime.datetime.now(),
-            datetime.timedelta(minutes=1)
+            datetime.timedelta(minutes=1),
         )
 
     def test_broken_properties__end_date_too_early(self):
@@ -74,20 +76,22 @@ class TestContainerFlowGenerationProperties(unittest.TestCase):
             self.repository.set_container_flow_generation_properties(
                 ContainerFlowGenerationProperties.create(
                     start_date=datetime.datetime.now(),
-                    end_date=datetime.datetime.now() - datetime.timedelta(days=5)
+                    end_date=datetime.datetime.now() - datetime.timedelta(days=5),
                 )
             )
 
     def test_broken_properties__double_entry_in_database(self):
         ContainerFlowGenerationProperties.create(
             start_date=datetime.datetime.now(),
-            end_date=datetime.datetime.now() - datetime.timedelta(days=5)
+            end_date=datetime.datetime.now() - datetime.timedelta(days=5),
         ).save()
         ContainerFlowGenerationProperties.create(
             start_date=datetime.datetime.now(),
-            end_date=datetime.datetime.now() - datetime.timedelta(days=5)
+            end_date=datetime.datetime.now() - datetime.timedelta(days=5),
         ).save()
-        with self.assertRaises(DuplicatedContainerFlowGenerationPropertiesEntryException):
+        with self.assertRaises(
+            DuplicatedContainerFlowGenerationPropertiesEntryException
+        ):
             self.repository.get_container_flow_generation_properties()
 
     def test_set_values_on_old_instance(self):

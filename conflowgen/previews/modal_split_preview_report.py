@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-from typing import Dict
-
 import matplotlib
 
-from conflowgen.previews.modal_split_preview import ModalSplitPreview
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.previews.modal_split_preview import ModalSplitPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib, modal_split_report
 from conflowgen.reporting.modal_split_report import plot_modal_splits
 
@@ -32,42 +30,48 @@ class ModalSplitPreviewReport(AbstractReportWithMatplotlib):
         self.preview = ModalSplitPreview(
             start_date=self.start_date,
             end_date=self.end_date,
-            transportation_buffer=self.transportation_buffer
+            transportation_buffer=self.transportation_buffer,
         )
 
     def hypothesize_with_mode_of_transport_distribution(
-            self,
-            mode_of_transport_distribution: Dict[ModeOfTransport, Dict[ModeOfTransport, float]]
+        self,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ],
     ):
-        self.preview.hypothesize_with_mode_of_transport_distribution(mode_of_transport_distribution)
+        self.preview.hypothesize_with_mode_of_transport_distribution(
+            mode_of_transport_distribution
+        )
 
-    def get_report_as_text(
-            self, **kwargs
-    ) -> str:
-        assert len(kwargs) == 0, f"No keyword arguments supported for {self.__class__.__name__}"
+    def get_report_as_text(self, **kwargs) -> str:
+        assert len(kwargs) == 0, (
+            f"No keyword arguments supported for {self.__class__.__name__}"
+        )
 
         preview = self._get_updated_preview()
 
         # gather data
-        transshipment_and_hinterland_split = preview.get_transshipment_and_hinterland_split()
-
-        modal_split_in_hinterland_inbound_traffic = preview.get_modal_split_for_hinterland(
-            inbound=True, outbound=False
+        transshipment_and_hinterland_split = (
+            preview.get_transshipment_and_hinterland_split()
         )
 
-        modal_split_in_hinterland_outbound_traffic = preview.get_modal_split_for_hinterland(
-            inbound=False, outbound=True
+        modal_split_in_hinterland_inbound_traffic = (
+            preview.get_modal_split_for_hinterland(inbound=True, outbound=False)
         )
 
-        modal_split_in_hinterland_traffic_both_directions = preview.get_modal_split_for_hinterland(
-            inbound=True, outbound=True
+        modal_split_in_hinterland_outbound_traffic = (
+            preview.get_modal_split_for_hinterland(inbound=False, outbound=True)
+        )
+
+        modal_split_in_hinterland_traffic_both_directions = (
+            preview.get_modal_split_for_hinterland(inbound=True, outbound=True)
         )
 
         report = modal_split_report.insert_values_in_template(
             transshipment_and_hinterland_split=transshipment_and_hinterland_split,
             modal_split_in_hinterland_inbound_traffic=modal_split_in_hinterland_inbound_traffic,
             modal_split_in_hinterland_outbound_traffic=modal_split_in_hinterland_outbound_traffic,
-            modal_split_in_hinterland_traffic_both_directions=modal_split_in_hinterland_traffic_both_directions
+            modal_split_in_hinterland_traffic_both_directions=modal_split_in_hinterland_traffic_both_directions,
         )
 
         return report
@@ -79,7 +83,7 @@ class ModalSplitPreviewReport(AbstractReportWithMatplotlib):
         self.preview.update(
             start_date=self.start_date,
             end_date=self.end_date,
-            transportation_buffer=self.transportation_buffer
+            transportation_buffer=self.transportation_buffer,
         )
         return self.preview
 
@@ -90,20 +94,24 @@ class ModalSplitPreviewReport(AbstractReportWithMatplotlib):
         Returns:
              The matplotlib axes
         """
-        assert len(kwargs) == 0, f"No keyword arguments supported for {self.__class__.__name__}"
+        assert len(kwargs) == 0, (
+            f"No keyword arguments supported for {self.__class__.__name__}"
+        )
 
         preview = self._get_updated_preview()
 
         # gather data
-        transshipment_and_hinterland_split = preview.get_transshipment_and_hinterland_split()
-        modal_split_in_hinterland_inbound_traffic = preview.get_modal_split_for_hinterland(
-            inbound=True, outbound=False
+        transshipment_and_hinterland_split = (
+            preview.get_transshipment_and_hinterland_split()
         )
-        modal_split_in_hinterland_outbound_traffic = preview.get_modal_split_for_hinterland(
-            inbound=False, outbound=True
+        modal_split_in_hinterland_inbound_traffic = (
+            preview.get_modal_split_for_hinterland(inbound=True, outbound=False)
         )
-        modal_split_in_hinterland_traffic_both_directions = preview.get_modal_split_for_hinterland(
-            inbound=True, outbound=True
+        modal_split_in_hinterland_outbound_traffic = (
+            preview.get_modal_split_for_hinterland(inbound=False, outbound=True)
+        )
+        modal_split_in_hinterland_traffic_both_directions = (
+            preview.get_modal_split_for_hinterland(inbound=True, outbound=True)
         )
 
         axes = plot_modal_splits(

@@ -1,7 +1,7 @@
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import \
-    ContainerLengthDistributionRepository
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-
+from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
+    ContainerLengthDistributionRepository,
+)
 
 #: In general, most containerized goods are transported in 20' and 40' sea containers.
 #: In Germany in April 2025, less than 1% of containerized goods (measured in weight) were transported in a container
@@ -18,7 +18,7 @@ DEFAULT_CONTAINER_LENGTH_FREQUENCIES = {
     ContainerLength.twenty_feet: 0.4,
     ContainerLength.forty_feet: 0.57,
     ContainerLength.forty_five_feet: 0.029,
-    ContainerLength.other: 0.001
+    ContainerLength.other: 0.001,
 }
 
 

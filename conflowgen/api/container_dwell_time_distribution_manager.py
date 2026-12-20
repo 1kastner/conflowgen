@@ -1,14 +1,16 @@
-import typing
 import datetime
+import typing
 
 from conflowgen.api import AbstractDistributionManager
+from conflowgen.application.services.average_container_dwell_time_calculator_service import (
+    AverageContainerDwellTimeCalculatorService,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import \
-    ContainerDwellTimeDistributionRepository
-from conflowgen.application.services.average_container_dwell_time_calculator_service import \
-            AverageContainerDwellTimeCalculatorService
+from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import (
+    ContainerDwellTimeDistributionRepository,
+)
 from conflowgen.tools.continuous_distribution import ContinuousDistribution
 
 
@@ -19,12 +21,18 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
     """
 
     def __init__(self):
-        self.container_dwell_time_distribution_repository = ContainerDwellTimeDistributionRepository()
+        self.container_dwell_time_distribution_repository = (
+            ContainerDwellTimeDistributionRepository()
+        )
 
     def get_container_dwell_time_distribution(
-            self
-    ) -> typing.Dict[ModeOfTransport, typing.Dict[
-            ModeOfTransport, typing.Dict[StorageRequirement, ContinuousDistribution]]]:
+        self,
+    ) -> dict[
+        ModeOfTransport,
+        dict[
+            ModeOfTransport, dict[StorageRequirement, ContinuousDistribution]
+        ],
+    ]:
         """
 
         Returns:
@@ -34,9 +42,14 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
         return self.container_dwell_time_distribution_repository.get_distributions()
 
     def set_container_dwell_time_distribution(
-            self,
-            distribution: typing.Dict[ModeOfTransport, typing.Dict[
-                ModeOfTransport, typing.Dict[StorageRequirement, typing.Dict[str, typing.Any]]]]
+        self,
+        distribution: dict[
+            ModeOfTransport,
+            dict[
+                ModeOfTransport,
+                dict[StorageRequirement, dict[str, typing.Any]],
+            ],
+        ],
     ) -> None:
         """
         The container dwell time distribution depends on the vehicle the container is delivered by, picked up by,
@@ -50,12 +63,14 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
 
         Currently, the distributions 'lognormal' and 'uniform' are supported.
         """
-        sanitized_distribution = self._normalize_and_validate_distribution_with_two_dependent_variables(
-            distribution,
-            ModeOfTransport,
-            ModeOfTransport,
-            StorageRequirement,
-            values_are_frequencies=False
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_with_two_dependent_variables(
+                distribution,
+                ModeOfTransport,
+                ModeOfTransport,
+                StorageRequirement,
+                values_are_frequencies=False,
+            )
         )
         self.container_dwell_time_distribution_repository.set_distributions(
             sanitized_distribution
@@ -63,7 +78,9 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
         DataSummariesCache.reset_cache()
 
     @staticmethod
-    def get_average_container_dwell_time(start_date: datetime.date, end_date: datetime.date) -> float:
+    def get_average_container_dwell_time(
+        start_date: datetime.date, end_date: datetime.date
+    ) -> float:
         """
         Uses :class:`.ModeOfTransportDistributionManager` to calculate the expected average container dwell time
         based on the scheduled container flow.
@@ -76,6 +93,5 @@ class ContainerDwellTimeDistributionManager(AbstractDistributionManager):
             Weighted average of all container dwell times based on inbound and outbound vehicle capacities
         """
         return AverageContainerDwellTimeCalculatorService().get_average_container_dwell_time(
-            start_date=start_date,
-            end_date=end_date
+            start_date=start_date, end_date=end_date
         )

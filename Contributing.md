@@ -45,9 +45,12 @@ You can also run the checks individually which is explained in the following.
 
 ## Run all tests
 
-Set up your IDE to use `pytest` in the `tests` subdirectory (relative to the module root directory).
+Before running the tests, you need to have three prepared SQLite databases.
+You can obtain them by running
+`docs/download_prepared_sqlite_databases.ps1`
+in a PowerShell or download them manually as noted in that script.
+Then, you need to set up your IDE to use `pytest` in the `tests` subdirectory (relative to the module root directory).
 If you use an editor without test support, you can run `python -m pytest ./tests` in the module root directory as well.
-Parallel test execution has not been tested and might not work.
 If you prefer to also check the test coverage, you can run
 `pytest --cov="./conflowgen" --cov-report html`
 from the project root directory.
@@ -89,7 +92,7 @@ The invocation should be equivalent to `python -m sphinx -W --keep-going ./docs 
 
 ## Checking the code quality
 
-For checking the code quality, pylint, flake8, and flake8_nb are used.
+For checking the code quality, pylint, flake8, and ruff are used.
 Pylint is run by executing `pylint conflowgen` and `pylint setup.py` on the project root level.
 For flake8, simply invoke `flake8` at the same level.
 Likewise, `ruff check` lints the whole project, including the Jupyter notebooks.
@@ -128,7 +131,7 @@ The version number is bumped manually by updating the version number at the foll
 - [./conflowgen/metadata.py](https://github.com/1kastner/conflowgen/blob/main/conflowgen/metadata.py):
   Updates the version number for the PyPI package. Afterwards the PyPI package can be uploaded.
 - The conda recipe requires a separate manual version number update in the
-  [recipe](https://github.com/conda-forge/conflowgen-feedstock/blob/main/recipe/meta.yaml).
+  [recipe](https://github.com/conda-forge/conflowgen-feedstock/blob/main/recipe/recipe.yaml).
 - [./CITATION.cff](https://github.com/1kastner/conflowgen/blob/main/CITATION.cff):
   Updates the version number for zenodo.
 - The version number of

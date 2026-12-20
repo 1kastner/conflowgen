@@ -19,16 +19,16 @@ jobs:
     - name: Skip Duplicate Actions
       uses: fkirc/skip-duplicate-actions@v5
 
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - run: |
         curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
         mkdir -p docs/notebooks/data/prepared_dbs
         mv demo_poc.sqlite docs/notebooks/data/prepared_dbs/
 
-    - name: Set up Python 3.10
-      uses: actions/setup-python@v4
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
       with:
-        python-version: "3.10"
+        python-version: "3.12"
 
     - name: Install Python dependencies
       run: |
@@ -36,9 +36,15 @@ jobs:
 
     - name: Test with pytest
       run: |
-        pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html
+        pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --junitxml=junit.xml -o junit_family=legacy
 
-    - name: Upload Coverage to Codecov
-      uses: codecov/codecov-action@v1
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v5
       with:
-        fail_ci_if_error: false
+        token: ${{ secrets.CODECOV_TOKEN }}
+
+    - name: Upload test results to Codecov
+      if: ${{ !cancelled() }}
+      uses: codecov/test-results-action@v1
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}

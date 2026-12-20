@@ -5,11 +5,12 @@ Check if time ranges are working
 import datetime
 import unittest
 
-from conflowgen.domain_models.factories.fleet_factory import create_arrivals_within_time_range
+from conflowgen.domain_models.factories.fleet_factory import (
+    create_arrivals_within_time_range,
+)
 
 
 class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase):  # pylint: disable=invalid-name
-
     def test_create_time_range_happy_path(self) -> None:
         """This is the happy path"""
         arrivals = create_arrivals_within_time_range(
@@ -17,7 +18,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 9),
             datetime.date(2021, 7, 18),
             7,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 2)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 9, 15))
@@ -30,7 +31,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 2),
             datetime.date(2021, 7, 18),
             7,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 2)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 9, 15))
@@ -43,7 +44,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 30),
             datetime.date(2021, 7, 18),
             7,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 2)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 9, 15))
@@ -56,7 +57,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 8),
             datetime.date(2021, 7, 18),
             10,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 2)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 8, 15))
@@ -69,7 +70,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 8),
             datetime.date(2021, 7, 18),
             5,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 3)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 8, 15))
@@ -82,7 +83,7 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 8),
             datetime.date(2021, 7, 18),
             -1,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 1)
         self.assertEqual(arrivals[0], datetime.datetime(2021, 7, 8, 15))
@@ -93,6 +94,6 @@ class TestVehicleFactory__create_arrivals_within_time_range(unittest.TestCase): 
             datetime.date(2021, 7, 23),
             datetime.date(2021, 7, 18),
             -1,
-            datetime.time(15, 0)
+            datetime.time(15, 0),
         )
         self.assertEqual(len(arrivals), 0)

@@ -2,6 +2,7 @@
 exclude =
     .git,
     .venv,
+    .venv-*,
     venv,
     __pycache__,
     build,
@@ -13,8 +14,10 @@ exclude =
     data,
     .github
 
-max-line-length = 120
+max-line-length = 150
 
 per-file-ignores =
     # imported but unused
     conflowgen/__init__.py: F401
+    # trailing whitespace is meaningful: expected report text compared with assertEqual
+    conflowgen/tests/previews/test_truck_gate_throughput_preview_report.py: W291

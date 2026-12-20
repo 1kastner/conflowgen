@@ -20,8 +20,9 @@ dependencies = [
 
     # data export
     'numpy',  # used in combination with pandas for column types
-    'pandas >=1',  # CSV/Excel import and export
+    'pandas >=1',  # CSV/Excel export
     'openpyxl',  # optional dependency of pandas that is compulsory for xlsx export
+    'PyYAML',  # export of metadata
 
     # internal data keeping
     'peewee >=3',  # ORM mapper
@@ -49,7 +50,7 @@ dev = [
     'nbformat',  # used to run tests in Jupyter notebooks
 
     # build documentation
-    'sphinx >=6.2',  # build the documentation - restrict version to improve pip version resolution
+    'sphinx >=6.2,<9',  # build the documentation - restrict version to improve pip version resolution
     'sphinx-rtd-theme',  # adding the nice sphinx theme
     'sphinx-toolbox >=3',  # additional dependency of enum_tools - restrict version to improve pip resolution
     'myst-parser',  # for Contributing.md
@@ -82,3 +83,6 @@ jupyterlab = [
     "jupyterlab-lsp",  # better autocomplete
     "python-lsp-server[all]",  # better autocomplete
 ]
+
+[project.scripts]
+conflowgen = "conflowgen.cli.spreadsheet:command_line_interface"

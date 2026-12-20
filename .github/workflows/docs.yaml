@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: [3.9, "3.10", "3.13"]  # Check the oldest and newest currently supported Python versions
+        python-version: ["3.12", "3.13", "3.14"]
 
     steps:
 
@@ -30,7 +30,7 @@ jobs:
         sudo apt-get install pandoc texlive texlive-publishers texlive-science texlive-latex-recommended \
             texlive-fonts-extra latexmk
 
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         lfs: false
         fetch-depth: 0
@@ -43,7 +43,7 @@ jobs:
         mv demo_deham_cta.sqlite docs/notebooks/data/prepared_dbs/
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
 

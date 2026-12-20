@@ -1,16 +1,17 @@
 from __future__ import annotations
 
-from peewee import FloatField, CompositeKey, TextField
+from peewee import CompositeKey, FloatField, TextField
 
+from conflowgen.domain_models.base_model import BaseModel
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.base_model import BaseModel
 from conflowgen.domain_models.field_types.mode_of_transport import ModeOfTransportField
-from conflowgen.domain_models.field_types.storage_requirement import StorageRequirementField
+from conflowgen.domain_models.field_types.storage_requirement import (
+    StorageRequirementField,
+)
 
 
 class ContainerDwellTimeDistributionInterface:
-
     #: The vehicle type the box is delivered by.
     delivered_by: ModeOfTransport
 
@@ -37,10 +38,13 @@ class ContainerDwellTimeDistributionInterface:
     variance: float | None
 
 
-class ContainerDwellTimeDistribution(BaseModel, ContainerDwellTimeDistributionInterface):
+class ContainerDwellTimeDistribution(
+    BaseModel, ContainerDwellTimeDistributionInterface
+):
     """
     The container dwell time distribution describes how long the container remains in the yard.
     """
+
     # The key - when to apply the distribution
     delivered_by = ModeOfTransportField(null=False)
     picked_up_by = ModeOfTransportField(null=False)
@@ -56,4 +60,6 @@ class ContainerDwellTimeDistribution(BaseModel, ContainerDwellTimeDistributionIn
     variance = FloatField(default=None)
 
     class Meta:
-        primary_key = CompositeKey('delivered_by', 'picked_up_by', 'storage_requirement')
+        primary_key = CompositeKey(
+            "delivered_by", "picked_up_by", "storage_requirement"
+        )
