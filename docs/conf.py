@@ -17,7 +17,6 @@ import os
 import sys
 
 from docutils import nodes
-
 from matplotlib.font_manager import fontManager
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
