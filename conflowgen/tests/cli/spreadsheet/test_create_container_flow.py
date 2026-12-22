@@ -11,6 +11,7 @@ from conflowgen.cli.spreadsheet import (
     create_container_flow,
     create_input_spreadsheet,
 )
+from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 from conflowgen.cli.spreadsheet.create_container_flow import (
     ContainerFlowGenerationManager,
     ExportContainerFlowManager,
@@ -178,4 +179,95 @@ class TestCreateContainerFlow(unittest.TestCase):
             .where(Destination.belongs_to_schedule == train)
             .count(),
             0,
+        )
+
+
+class TestCreateContainerFlowExitConditions(unittest.TestCase):
+    @staticmethod
+    def _valid_properties():
+        return {
+            "start_date": datetime.date(2025, 1, 1),
+            "end_date": datetime.date(2025, 1, 31),
+            "ramp_up_period": 0,
+            "ramp_down_period": 0,
+        }
+
+    @staticmethod
+    def _workbook_with_properties(properties):
+        sheet = mock.MagicMock()
+        sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + len(properties) - 1
+        cells = {}
+        for row_index, (key, value) in enumerate(
+            properties.items(), start=DEFAULT_ROW_OFFSET_OF_TABLE
+        ):
+            cells[f"B{row_index}"] = mock.Mock(value=key)
+            cells[f"C{row_index}"] = mock.Mock(value=value)
+        sheet.__getitem__.side_effect = cells.__getitem__
+        workbook = mock.MagicMock()
+        workbook.__getitem__.return_value = sheet
+        return workbook
+
+    def _assert_exit_for_properties(self, properties, expected_message):
+        workbook = self._workbook_with_properties(properties)
+        output = io.StringIO()
+        with (
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.os.path.isfile",
+                side_effect=[True, False],
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook",
+                return_value=workbook,
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as error,
+        ):
+            create_container_flow("input.xlsx", overwrite=False)
+
+        self.assertEqual(error.exception.code, 1)
+        self.assertIn(expected_message, output.getvalue())
+
+    def test_missing_start_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["start_date"] = None
+
+        self._assert_exit_for_properties(properties, "Please specify a start date")
+
+    def test_invalid_generation_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["start_date"] = "not-a-date"
+
+        self._assert_exit_for_properties(
+            properties, "Please specify valid start and end dates"
+        )
+
+    def test_ramp_up_period_before_start_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = datetime.date(2024, 12, 31)
+
+        self._assert_exit_for_properties(
+            properties, "Ramp-up period must be a date after the start date"
+        )
+
+    def test_ramp_down_period_after_end_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = datetime.date(2025, 1, 2)
+        properties["ramp_down_period"] = datetime.date(2025, 2, 1)
+
+        self._assert_exit_for_properties(
+            properties, "Ramp-down period must be a date before the end date"
+        )
+
+    def test_invalid_ramp_periods_are_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = "not-a-date"
+
+        self._assert_exit_for_properties(
+            properties, "Please specify valid ramp-up and ramp-down durations"
         )
