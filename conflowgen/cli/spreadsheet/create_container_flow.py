@@ -108,7 +108,7 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
                     "Ramp-down period must be a date before the end date of the container flow generation!"
                 )
                 sys.exit(1)
-        except ValueError:
+        except (TypeError, ValueError):
             print(
                 "Please specify valid ramp-up and ramp-down durations for the container flow generation in the input spreadsheet!"
             )
