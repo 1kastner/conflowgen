@@ -1,8 +1,9 @@
 import datetime
+import io
 import os
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from unittest import mock
 
 from conflowgen.cli.spreadsheet import (
@@ -66,8 +67,32 @@ class TestCreateContainerFlow(unittest.TestCase):
         with self._temporary_spreadsheet() as spreadsheet_path:
             self._assert_scheduled_vehicles_added(spreadsheet_path)
 
+    def test_missing_end_date_is_rejected(self):
+        with self._temporary_spreadsheet() as spreadsheet_path:
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaises(SystemExit) as error:
+                create_container_flow(spreadsheet_path, overwrite=False)
+
+            self.assertEqual(error.exception.code, 1)
+            self.assertIn("Please specify an end date", output.getvalue())
+
     def _assert_scheduled_vehicles_added(self, spreadsheet_path):
         workbook = load_workbook(spreadsheet_path)
+        properties_sheet = workbook["Container flow generation"]
+        property_rows = {
+            properties_sheet.cell(row=row_index, column=2).value: row_index
+            for row_index in range(4, properties_sheet.max_row + 1)
+        }
+        properties_sheet.cell(
+            row=property_rows["start_date"],
+            column=3,
+            value=datetime.date(2025, 1, 1),
+        )
+        properties_sheet.cell(
+            row=property_rows["end_date"],
+            column=3,
+            value=datetime.date(2025, 1, 31),
+        )
         sheet = workbook[SCHEDULED_VEHICLES_SHEET]
         sheet.append(
             [
