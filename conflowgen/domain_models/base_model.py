@@ -8,7 +8,7 @@ database_proxy = DatabaseProxy()
 
 
 class BaseModel(Model):
-    """A base model that will use our Sqlite database."""
+    """A base model bound to the currently active database connection proxy."""
 
     class Meta:
         database = database_proxy

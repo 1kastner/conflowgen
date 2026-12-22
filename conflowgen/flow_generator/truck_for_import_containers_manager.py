@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 
-from peewee import fn
+from conflowgen.database_connection.random_order import random_order
 
 from ..domain_models.arrival_information import TruckArrivalInformationForPickup
 from ..domain_models.container import Container
@@ -114,7 +114,7 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
         containers = (
             Container.select()
             .where(Container.picked_up_by == ModeOfTransport.truck)
-            .order_by(fn.assign_random_value(Container.id))
+            .order_by(random_order(Container.id))
         )
         number_containers = containers.count()
         self.logger.info(

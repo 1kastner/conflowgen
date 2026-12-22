@@ -1,62 +1,43 @@
 import unittest
-import unittest.mock
+from unittest.mock import MagicMock, patch
 
-from conflowgen import DatabaseChooser
-from conflowgen.api.database_chooser import NoCurrentConnectionException
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
-    ModeOfTransportDistribution,
-)
-from conflowgen.domain_models.distribution_seeders import (
-    mode_of_transport_distribution_seeder,
-)
-from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
+from conflowgen.api.database_chooser import DatabaseChooser
 
 
-class TestDatabaseChooser(unittest.TestCase):
-    def setUp(self) -> None:
-        """Create container database in memory"""
-        sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([ModeOfTransportDistribution])
-        mode_of_transport_distribution_seeder.seed()
-        self.database_chooser = DatabaseChooser()
+class TestDatabaseChooserInitialization(unittest.TestCase):
+    @patch("conflowgen.api.database_chooser.SqliteDatabaseConnection")
+    def test_defaults_to_sqlite(self, mock_connection_class):
+        chooser = DatabaseChooser()
 
-    def test_list_all_sqlite_databases(self):
-        with unittest.mock.patch.object(
-            self.database_chooser.sqlite_database_connection,
-            "list_all_sqlite_databases",
-            return_value=None,
-        ) as mock_method:
-            self.database_chooser.list_all_sqlite_databases()
-        mock_method.assert_called_once()
+        mock_connection_class.assert_called_once_with(sqlite_databases_directory=None)
+        self.assertEqual(chooser.database, DatabaseChooser.DatabaseType.SQLITE)
+        self.assertIsNone(chooser.postgres_database_connection)
+        self.assertIsNone(chooser.peewee_sqlite_db)
+        self.assertIsNone(chooser.peewee_postgres_db)
 
-    def test_load_existing_sqlite_database(self):
-        with unittest.mock.patch.object(
-            self.database_chooser.sqlite_database_connection,
-            "choose_database",
-            return_value=None,
-        ) as mock_method:
-            self.database_chooser.load_existing_sqlite_database("test")
-        mock_method.assert_called_once_with("test", create=False, reset=False)
+    @patch("conflowgen.api.database_chooser.SqliteDatabaseConnection")
+    def test_forwards_sqlite_directory(self, mock_connection_class):
+        DatabaseChooser(sqlite_databases_directory="custom-directory")
 
-    def test_create_new_sqlite_database(self):
-        with unittest.mock.patch.object(
-            self.database_chooser.sqlite_database_connection,
-            "choose_database",
-            return_value=None,
-        ) as mock_method:
-            self.database_chooser.create_new_sqlite_database("test")
-        mock_method.assert_called_once_with("test", create=True, reset=False)
+        mock_connection_class.assert_called_once_with(
+            sqlite_databases_directory="custom-directory"
+        )
 
-    def test_close_current_connection_with_connection(self):
-        with (
-            unittest.mock.patch.object(self.database_chooser, "peewee_sqlite_db"),
-            unittest.mock.patch.object(
-                self.database_chooser.peewee_sqlite_db, "close", return_value=None
-            ) as mock_method,
-        ):
-            self.database_chooser.close_current_connection()
-        mock_method.assert_called_once()
+    @patch("conflowgen.api.database_chooser.PostgresDatabaseConnection")
+    def test_initializes_postgresql(self, mock_connection_class):
+        config = MagicMock()
 
-    def test_close_current_connection_without_connection(self):
-        with self.assertRaises(NoCurrentConnectionException):
-            self.database_chooser.close_current_connection()
+        chooser = DatabaseChooser(
+            database=DatabaseChooser.DatabaseType.POSTGRESQL,
+            postgres_connection_config=config,
+        )
+
+        mock_connection_class.assert_called_once_with(config=config)
+        self.assertEqual(chooser.database, DatabaseChooser.DatabaseType.POSTGRESQL)
+        self.assertIsNone(chooser.sqlite_database_connection)
+        self.assertIsNone(chooser.peewee_sqlite_db)
+        self.assertIsNone(chooser.peewee_postgres_db)
+
+    def test_rejects_unknown_database_type(self):
+        with self.assertRaisesRegex(ValueError, "only supports SQLite and PostgreSQL"):
+            DatabaseChooser(database="unknown")
