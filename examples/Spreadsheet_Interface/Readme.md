@@ -9,7 +9,7 @@ It comes with its own help function:
 
 ```
 $ conflowgen -h
-usage: ConFlowGen Spreadsheet Interface [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
+usage: conflowgen [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
 
 The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows.
 
