@@ -204,6 +204,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
   - `linting.yml`: Python 3.12/3.13/3.14 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
   - `docs.yaml`: Python 3.12/3.13/3.14; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
   - `demo.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install; runs `demo_poc.py`.
+  - `demo_postgresql.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install with a PostgreSQL 16 service; installs `.[postgres]` and runs `demo_poc_postgresql.py`.
   - `installation-from-remote.yaml`: Weekly and on PRs; installs the published `conflowgen` package from conda-forge (Linux/Windows) and PyPI (Ubuntu/Windows) and runs `python -m pytest --pyargs conflowgen`.
   - `conda-installation.yaml` / `conda-installation-not-in-path.yaml`: Verify Windows conda environment setup from `examples/Jupyter_Notebook/`.
   - `citation.yml`: Validates `CITATION.cff` with `cffconvert`.
