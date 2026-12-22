@@ -200,7 +200,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 ## CI, Release, and Deployment Processes
 
 - **GitHub Actions (`.github/workflows/`):**
-  - `unittests.yaml`: Python 3.12 on Ubuntu; downloads `demo_poc.sqlite`, runs pytest with coverage and JUnit XML, uploads to Codecov.
+  - `unittests.yaml`: Python 3.12 on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
   - `linting.yml`: Python 3.12/3.13/3.14 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
   - `docs.yaml`: Python 3.12/3.13/3.14; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
   - `demo.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install; runs `demo_poc.py`.

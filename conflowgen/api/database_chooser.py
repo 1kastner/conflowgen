@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import enum
 import logging
 
 from peewee import PostgresqlDatabase, SqliteDatabase
@@ -25,13 +26,13 @@ class DatabaseChooser:
     databases, PostgreSQL schemas, or PostgreSQL databases.
     """
 
-    class DatabaseType:
+    class DatabaseType(enum.Enum):
         SQLITE = "sqlite"
         POSTGRESQL = "postgresql"
 
     def __init__(
         self,
-        database: DatabaseType,
+        database: DatabaseType = DatabaseType.SQLITE,
         *,
         sqlite_databases_directory: str | None = None,
         postgres_connection_config: PostgresConnectionConfig | str | None = None,
@@ -44,6 +45,7 @@ class DatabaseChooser:
             postgres_connection_config: PostgreSQL connection settings or a ``postgresql://`` URL. If omitted, the
                 standard PostgreSQL environment variables are used when a PostgreSQL scenario is opened.
         """
+        self.database = database
         self.logger = logging.getLogger("conflowgen")
         self.sqlite_database_connection = None
         self.postgres_database_connection = None
@@ -171,8 +173,10 @@ class DatabaseChooser:
 
     def close_current_connection(self) -> None:
         """Close the current SQLite or PostgreSQL connection."""
-        if self.postgres_database_connection is None:
+        if self.database == self.DatabaseType.POSTGRESQL and self.postgres_database_connection is None:
             raise RuntimeError("No PostgreSQL database connection available.")
+        if self.database == self.DatabaseType.SQLITE and self.sqlite_database_connection is None:
+            raise RuntimeError("No SQLite database connection available.")
         if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
             self._close_and_reset_db()
         else:

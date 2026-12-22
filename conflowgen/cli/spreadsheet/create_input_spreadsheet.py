@@ -126,7 +126,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
     metadata_sheet["B5"] = "Description"
     metadata_sheet["C5"] = metadata.__description__
 
-    DatabaseChooser().create_new_sqlite_database(":memory:")
+    DatabaseChooser(DatabaseChooser.DatabaseType.SQLITE).create_new_sqlite_database(":memory:")
     _add_example_vehicles()
 
     container_flow_generation_sheet = _create_sheet(

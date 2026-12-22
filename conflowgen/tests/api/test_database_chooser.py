@@ -18,7 +18,7 @@ class TestDatabaseChooser(unittest.TestCase):
         sqlite_db = setup_sqlite_in_memory_db()
         sqlite_db.create_tables([ModeOfTransportDistribution])
         mode_of_transport_distribution_seeder.seed()
-        self.database_chooser = DatabaseChooser()
+        self.database_chooser = DatabaseChooser(DatabaseChooser.DatabaseType.SQLITE)
 
     def test_list_all_sqlite_databases(self):
         with unittest.mock.patch.object(
