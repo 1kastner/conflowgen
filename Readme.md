@@ -69,6 +69,28 @@ database_chooser.create_new_sqlite_database("new_example.sqlite")
 ...
 ```
 
+PostgreSQL is available as an optional backend. Install its driver and pass either a connection URL or a
+`PostgresConnectionConfig` to the database chooser:
+
+```bash
+pip install conflowgen[postgres]
+```
+
+```python
+import conflowgen
+
+postgres_config = conflowgen.PostgresConnectionConfig.from_url(
+    "postgresql://user:password@localhost/conflowgen"
+)
+database_chooser = conflowgen.DatabaseChooser(
+    postgres_connection_config=postgres_config
+)
+database_chooser.create_new_postgresql_database("new_example")
+```
+
+By default, each scenario is stored in its own PostgreSQL schema inside the configured database. Set
+`isolation_mode="database"` in `PostgresConnectionConfig` to use one database per scenario instead.
+
 The next steps are described
 [in the documentation](https://conflowgen.readthedocs.io/latest/notebooks/first_steps.html).
 

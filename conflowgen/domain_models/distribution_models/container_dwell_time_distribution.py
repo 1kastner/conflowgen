@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from peewee import CompositeKey, FloatField, TextField
+from peewee import CompositeKey, DoubleField, TextField
 
 from conflowgen.domain_models.base_model import BaseModel
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
@@ -54,10 +54,10 @@ class ContainerDwellTimeDistribution(
     distribution_name = TextField(null=False)
 
     # distribution properties
-    minimum_number_of_hours = FloatField(default=0)
-    maximum_number_of_hours = FloatField(default=None)
-    average_number_of_hours = FloatField(default=None)
-    variance = FloatField(default=None)
+    minimum_number_of_hours = DoubleField(default=0)
+    maximum_number_of_hours = DoubleField(default=None)
+    average_number_of_hours = DoubleField(default=None)
+    variance = DoubleField(default=None)
 
     class Meta:
         primary_key = CompositeKey(

@@ -33,9 +33,9 @@ __all__ = [
 
 def command_line_interface() -> None:
     parser = argparse.ArgumentParser(
-        prog="ConFlowGen Spreadsheet Interface",
         description=(
-            "The command line tool allows to create an XLSX file with all input "
+            "ConFlowGen Spreadsheet Interface -- "
+            "the command line tool allows to create an XLSX file with all input "
             "distributions which the user can change and then read in again to "
             "create synthetic container flows."
         ),

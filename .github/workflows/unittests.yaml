@@ -14,6 +14,21 @@ jobs:
     name: Run unittests
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: conflowgen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d conflowgen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
 
     - name: Skip Duplicate Actions
@@ -32,9 +47,11 @@ jobs:
 
     - name: Install Python dependencies
       run: |
-        pip3 install --user -e .[dev]
+        pip3 install --user -e ".[dev,postgres]"
 
     - name: Test with pytest
+      env:
+        CONFLOWGEN_POSTGRES_TEST_URL: postgresql://postgres:postgres@localhost:5432/conflowgen
       run: |
         pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --junitxml=junit.xml -o junit_family=legacy
 
