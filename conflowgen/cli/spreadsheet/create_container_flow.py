@@ -4,7 +4,6 @@ import datetime
 import os
 import sys
 
-import dateutil.parser
 import openpyxl
 
 from conflowgen.api.container_flow_generation_manager import (
@@ -68,15 +67,19 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
         print("Please specify a start date for the container flow generation in the input spreadsheet!")
         sys.exit(1)
     try:
-        if type(container_flow_generation_properties["end_date"]) is not datetime.datetime:
-            container_flow_generation_properties["end_date"] = datetime.date.fromisoformat(
-                container_flow_generation_properties["end_date"]
-            )
-        if type(container_flow_generation_properties["start_date"]) is not datetime.datetime:
-            container_flow_generation_properties["start_date"] = datetime.date.fromisoformat(
-                container_flow_generation_properties["start_date"]
-            )
-    except ValueError:
+        for date_property in ("start_date", "end_date"):
+            date_value = container_flow_generation_properties[date_property]
+            if isinstance(date_value, datetime.datetime):
+                container_flow_generation_properties[date_property] = date_value.date()
+            elif isinstance(date_value, datetime.date):
+                continue
+            elif isinstance(date_value, str):
+                container_flow_generation_properties[date_property] = datetime.date.fromisoformat(
+                    date_value
+                )
+            else:
+                raise TypeError
+    except (TypeError, ValueError):
         print(
             "Please specify valid start and end dates for the container flow generation in the input spreadsheet!"
         )

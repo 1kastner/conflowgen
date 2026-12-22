@@ -14,8 +14,8 @@ def ensure_all_frequencies_sum_up_to_one(
 
     try:
         sum_of_fractions = sum(fractions)
-    except TypeError:
-        raise ValueError("All values in the distribution must be numeric.")
+    except TypeError as error:
+        raise ValueError("All values in the distribution must be numeric.") from error
 
     if not math.isclose(sum_of_fractions, 1):
         context_text = f"for '{context}' " if context else ""
