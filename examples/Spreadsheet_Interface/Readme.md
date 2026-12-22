@@ -32,6 +32,10 @@ A short explanation of the commands:
 
 Pass `--overwrite` to replace existing output files.
 
+Generated workbooks protect their worksheet structure and lock headings and metadata against accidental changes. The
+distribution tables, container flow generation properties, and scheduled-vehicle data remain editable. Protection is
+not password-protected.
+
 The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
 weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
 as well as a `Scheduled Vehicles` worksheet.

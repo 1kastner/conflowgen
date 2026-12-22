@@ -17,17 +17,16 @@ import os
 import sys
 
 from docutils import nodes
-
-# import matplotlib here to avoid that the cache is built while the Jupyter Notebooks that are part of this
-# documentation are executed. Because whenever matplotlib is imported in a Jupyter Notebook for the first time,
-# it leaves the message "Matplotlib is building the font cache; this may take a moment." which is not looking nice.
 from matplotlib.font_manager import fontManager
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.ext.intersphinx import missing_reference
 
-fontManager.get_default_size()  # just some random action so that the import is not flagged as unnecessary
+# Interact with matplotlibfonts here to avoid that the cache is built while the Jupyter Notebooks that are part of this
+# documentation are executed. Because whenever matplotlib is imported in a Jupyter Notebook for the first time,
+# it leaves the message "Matplotlib is building the font cache; this may take a moment." which is not looking nice.
+fontManager.get_default_size()
 
 # include conflowgen from source code, avoid being served an outdated installation
 sys.path.insert(0, os.path.abspath(os.path.join(os.pardir, "conflowgen")))

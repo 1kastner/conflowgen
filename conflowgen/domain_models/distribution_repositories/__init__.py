@@ -11,7 +11,12 @@ def ensure_all_frequencies_sum_up_to_one(
     distribution: dict[Any, float], context: Any | None = None
 ) -> dict[Any, float]:
     keys, fractions = zip(*distribution.items())
-    sum_of_fractions = sum(fractions)
+
+    try:
+        sum_of_fractions = sum(fractions)
+    except TypeError as error:
+        raise ValueError("All values in the distribution must be numeric.") from error
+
     if not math.isclose(sum_of_fractions, 1):
         context_text = f"for '{context}' " if context else ""
         logger.debug(
