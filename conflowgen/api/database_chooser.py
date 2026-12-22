@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import logging
 
-from peewee import SqliteDatabase
+from peewee import PostgresqlDatabase, SqliteDatabase
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.postgres_database_connection import (
+    PostgresConnectionConfig,
+    PostgresDatabaseConnection,
+)
 from conflowgen.database_connection.sqlite_database_connection import (
     SqliteDatabaseConnection,
 )
@@ -18,26 +22,42 @@ class DatabaseChooser:
     """
     This is a stateful library. For the purpose of reproducibility, the current input distributions are all stored in
     the database, likewise the generated vehicles etc. Thus, different scenarios can be stored in different SQLite
-    databases.
+    databases, PostgreSQL schemas, or PostgreSQL databases.
     """
 
-    def __init__(self, sqlite_databases_directory: str | None = None):
+    def __init__(
+        self,
+        sqlite_databases_directory: str | None = None,
+        postgres_connection_config: PostgresConnectionConfig | str | None = None,
+    ):
         """
         Args:
             sqlite_databases_directory: The DatabaseChooser opens one directory. All databases are saved to and load
                 from this directory. It defaults to ``<project root>/data/databases/``.
+            postgres_connection_config: PostgreSQL connection settings or a ``postgresql://`` URL. If omitted, the
+                standard PostgreSQL environment variables are used when a PostgreSQL scenario is opened.
         """
         self.logger = logging.getLogger("conflowgen")
         self.sqlite_database_connection = SqliteDatabaseConnection(
             sqlite_databases_directory=sqlite_databases_directory
-        )
+        ) if sqlite_databases_directory else None
+        self.postgres_database_connection = PostgresDatabaseConnection(
+            config=postgres_connection_config
+        ) if postgres_connection_config else None
+        if self.sqlite_database_connection is None and self.postgres_database_connection is None:
+            raise ValueError(
+                "At least one of sqlite_databases_directory or postgres_connection_config must be provided."
+            )
         self.peewee_sqlite_db: SqliteDatabase | None = None
+        self.peewee_postgres_db: PostgresqlDatabase | None = None
 
     def list_all_sqlite_databases(self) -> list[str]:
         """
         Returns:
              A list of all SQLite databases in the opened directory
         """
+        if self.sqlite_database_connection is None:
+            raise RuntimeError("No SQLite database connection available.")
         all_sqlite_databases = (
             self.sqlite_database_connection.list_all_sqlite_databases()
         )
@@ -48,7 +68,9 @@ class DatabaseChooser:
         Args:
             file_name: The file name of an SQLite database in the opened directory
         """
-        if self.peewee_sqlite_db is not None:
+        if self.sqlite_database_connection is None:
+            raise RuntimeError("No SQLite database connection available.")
+        if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
             self._close_and_reset_db()
         DataSummariesCache.reset_cache()
         self.peewee_sqlite_db = self.sqlite_database_connection.choose_database(
@@ -78,31 +100,86 @@ class DatabaseChooser:
             assume_tas (bool): If a truck appointment system (TAS) is assumed, the corresponding truck arrival
                 distribution is picked.
         """
-        if self.peewee_sqlite_db is not None:
+        if self.sqlite_database_connection is None:
+            raise RuntimeError("No SQLite database connection available.")
+        if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
             self._close_and_reset_db()
         self.peewee_sqlite_db = self.sqlite_database_connection.choose_database(
             file_name, create=True, reset=overwrite, **seeder_options
         )
         DataSummariesCache.reset_cache()
 
+    def list_all_postgresql_databases(self) -> list[str]:
+        """List the available PostgreSQL scenarios for the configured isolation mode."""
+        if self.postgres_database_connection is None:
+            raise RuntimeError("No PostgreSQL database connection available.")
+        return self.postgres_database_connection.list_all_postgresql_databases()
+
+    def load_existing_postgresql_database(self, database_name: str) -> None:
+        """
+        Args:
+            database_name: The schema or database name of an existing PostgreSQL scenario.
+        """
+        if self.postgres_database_connection is None:
+            raise RuntimeError("No PostgreSQL database connection available.")
+        if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
+            self._close_and_reset_db()
+        self.peewee_postgres_db = self.postgres_database_connection.choose_database(
+            database_name, create=False, reset=False
+        )
+        DataSummariesCache.reset_cache()
+
+    def create_new_postgresql_database(
+        self, database_name: str, overwrite: bool = False, **seeder_options
+    ) -> None:
+        """Create and seed a PostgreSQL scenario.
+
+        Args:
+            database_name: The schema or database name for the new scenario, depending on the isolation mode.
+            overwrite: Whether to overwrite an existing scenario.
+            **seeder_options: Options forwarded to the distribution seeders, such as ``assume_tas``.
+        """
+        if self.postgres_database_connection is None:
+            raise RuntimeError("No PostgreSQL database connection available.")
+        if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
+            self._close_and_reset_db()
+        self.peewee_postgres_db = self.postgres_database_connection.choose_database(
+            database_name, create=True, reset=overwrite, **seeder_options
+        )
+        DataSummariesCache.reset_cache()
+
+    def delete_postgresql_database(self, database_name: str) -> None:
+        """Delete a PostgreSQL scenario, closing it first if it is active."""
+        if self.postgres_database_connection is None:
+            raise RuntimeError("No PostgreSQL database connection available.")
+        if self.peewee_postgres_db is not None:
+            active_name = self.postgres_database_connection.active_scenario_name
+            if active_name == database_name:
+                self._close_and_reset_db()
+        self.postgres_database_connection.delete_database(database_name)
+
     def close_current_connection(self) -> None:
-        """
-        Close current connection, e.g., as a preparatory step to create a new SQLite database.
-        """
-        if self.peewee_sqlite_db:
+        """Close the current SQLite or PostgreSQL connection."""
+        if self.postgres_database_connection is None:
+            raise RuntimeError("No PostgreSQL database connection available.")
+        if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
             self._close_and_reset_db()
         else:
             raise NoCurrentConnectionException(
-                "You must first create a connection to an SQLite database."
+                "You must first create a connection to a SQLite or PostgreSQL database."
             )
 
     def _close_and_reset_db(self):
-        path_to_sqlite_database = (
-            self.sqlite_database_connection.path_to_sqlite_database
-        )
-        self.logger.debug(
-            f"Closing current database connection {path_to_sqlite_database}."
-        )
-        self.peewee_sqlite_db.close()
-        self.peewee_sqlite_db = None
+        if self.peewee_sqlite_db is not None:
+            path_to_sqlite_database = self.sqlite_database_connection.path_to_sqlite_database
+            self.logger.debug("Closing current database connection %s.", path_to_sqlite_database)
+            self.peewee_sqlite_db.close()
+            self.peewee_sqlite_db = None
+        if self.peewee_postgres_db is not None:
+            self.logger.debug(
+                "Closing current database connection %s.",
+                self.postgres_database_connection.path_to_postgresql_database,
+            )
+            self.postgres_database_connection.close_database()
+            self.peewee_postgres_db = None
         DataSummariesCache.reset_cache()

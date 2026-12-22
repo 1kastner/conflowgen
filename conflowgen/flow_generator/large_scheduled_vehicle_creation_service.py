@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime
 import logging
 
-from peewee import fn
+from conflowgen.database_connection.random_order import random_order
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.factories.container_factory import ContainerFactory
@@ -46,7 +46,7 @@ class LargeScheduledVehicleCreationService:
     def create(self) -> None:
         assert self.container_flow_start_date is not None
         assert self.container_flow_end_date is not None
-        schedules = Schedule.select().order_by(fn.assign_random_value(Schedule.id))
+        schedules = Schedule.select().order_by(random_order(Schedule.id))
         number_schedules = schedules.count()
         for i, schedule in enumerate(schedules):
             i += 1

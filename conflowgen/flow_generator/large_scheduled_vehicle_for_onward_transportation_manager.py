@@ -8,9 +8,10 @@ from collections.abc import Sequence
 import numpy as np
 
 # noinspection PyProtectedMember
-from peewee import JOIN, ModelSelect, fn
+from peewee import JOIN, ModelSelect
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.random_order import random_order
 
 from ..application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
@@ -117,7 +118,7 @@ class LargeScheduledVehicleForOnwardTransportationManager:
         # This way no vehicle has an advantage over another by its earlier arrival (getting better slots etc.)
         selected_containers: ModelSelect = (
             Container.select()
-            .order_by(fn.assign_random_value(Container.id))
+            .order_by(random_order(Container.id))
             .where(
                 (Container.picked_up_by << ModeOfTransport.get_scheduled_vehicles())
                 & (Container.delivered_by << ModeOfTransport.get_scheduled_vehicles())

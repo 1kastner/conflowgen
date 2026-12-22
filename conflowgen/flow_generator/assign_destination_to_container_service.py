@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import typing
 
-from peewee import fn
+from conflowgen.database_connection.random_order import random_order
 
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
@@ -68,7 +68,7 @@ class AssignDestinationToContainerService:
                 .where(
                     Container.picked_up_by_large_scheduled_vehicle.schedule == schedule
                 )
-                .order_by(fn.assign_random_value(Container.id))
+                .order_by(random_order(Container.id))
             )
             distribution_for_schedule = self.distribution[schedule]
             destinations = list(distribution_for_schedule.keys())

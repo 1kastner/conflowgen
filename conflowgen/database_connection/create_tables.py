@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import logging
 
 import peewee
@@ -41,33 +43,37 @@ from conflowgen.domain_models.vehicle import (
 
 logger = logging.getLogger("conflowgen")
 
+ALL_MODELS: tuple[type[peewee.Model], ...] = (
+    Schedule,
+    Destination,
+    LargeScheduledVehicle,
+    DeepSeaVessel,
+    Train,
+    Feeder,
+    Barge,
+    Truck,
+    Container,
+    ModeOfTransportDistribution,
+    ContainerWeightDistribution,
+    ContainerLengthDistribution,
+    ContainerFlowGenerationProperties,
+    TruckArrivalDistribution,
+    TruckArrivalInformationForPickup,
+    TruckArrivalInformationForDelivery,
+    StorageRequirementDistribution,
+    ContainerDwellTimeDistribution,
+    RandomSeedStore,
+)
+
+
+def set_models_schema(schema: str | None) -> None:
+    """Set the schema on all ConFlowGen models, or None for unqualified names."""
+    for model in ALL_MODELS:
+        model._meta.schema = schema  # pylint: disable=protected-access
+
 
 def create_tables(sql_db_connection: peewee.Database) -> peewee.Database:
     logger.debug("Creating all tables...")
-    sql_db_connection.create_tables(
-        [
-            Container,
-            Destination,
-            LargeScheduledVehicle,
-            DeepSeaVessel,
-            Train,
-            Feeder,
-            Barge,
-            LargeScheduledVehicle,
-            Truck,
-            Schedule,
-            ModeOfTransportDistribution,
-            ContainerWeightDistribution,
-            ContainerLengthDistribution,
-            ContainerFlowGenerationProperties,
-            TruckArrivalDistribution,
-            TruckArrivalInformationForPickup,
-            TruckArrivalInformationForDelivery,
-            StorageRequirementDistribution,
-            ContainerDwellTimeDistribution,
-            RandomSeedStore,
-        ]
-    )
-    for table_with_index in (Destination,):
-        table_with_index.initialize_index()
+    with sql_db_connection.atomic():
+        sql_db_connection.create_tables(list(ALL_MODELS))
     return sql_db_connection

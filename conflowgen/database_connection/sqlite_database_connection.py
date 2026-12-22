@@ -12,12 +12,12 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
-from conflowgen.database_connection.create_tables import create_tables
+from conflowgen.database_connection.create_tables import create_tables, set_models_schema
+from conflowgen.database_connection.random_order import set_random_order_seed
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
-from conflowgen.tools import get_convert_to_random_value
 
 
 class SqliteDatabaseIsMissingException(Exception):
@@ -99,6 +99,7 @@ class SqliteDatabaseConnection:
             )
 
         self.logger.debug(f"Opening file {self.path_to_sqlite_database}")
+        set_models_schema(None)
         self.sqlite_db_connection = SqliteDatabase(
             self.path_to_sqlite_database, pragmas=self.SQLITE_DEFAULT_SETTINGS
         )
@@ -144,8 +145,7 @@ class SqliteDatabaseConnection:
 
         self.seeded_random = get_initialised_random_object(self.__class__.__name__)
         random_bits = self.seeded_random.getrandbits(100)
-        convert_to_random_value = get_convert_to_random_value(random_bits)
-        self.sqlite_db_connection.func("assign_random_value")(convert_to_random_value)
+        set_random_order_seed(self.sqlite_db_connection, random_bits)
 
         return self.sqlite_db_connection
 
