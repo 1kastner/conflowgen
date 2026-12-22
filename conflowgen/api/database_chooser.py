@@ -39,11 +39,11 @@ class DatabaseChooser:
     ):
         """
         Args:
-            database: The type of database to use.
+            database: The type of database to use. At the moment, only SQLite and PostgreSQL are supported. SQLite is the default option.
             sqlite_databases_directory: The DatabaseChooser opens one directory. All databases are saved to and load
                 from this directory. It defaults to ``<project root>/data/databases/``.
             postgres_connection_config: PostgreSQL connection settings or a ``postgresql://`` URL. If omitted, the
-                standard PostgreSQL environment variables are used when a PostgreSQL scenario is opened.
+                standard PostgreSQL environment variables are used when a PostgreSQL database is chosen.
         """
         self.database = database
         self.logger = logging.getLogger("conflowgen")
@@ -145,12 +145,25 @@ class DatabaseChooser:
     def create_new_postgresql_database(
         self, database_name: str, overwrite: bool = False, **seeder_options
     ) -> None:
-        """Create and seed a PostgreSQL scenario.
+        """
+        All required tables are created and all input distributions are seeded with default values. These can be simply
+        overwritten by the use-case specific distributions with the help of the API, e.g. the
+        :class:`.ContainerLengthDistributionManager`,
+        :class:`.StorageRequirementDistributionManager`,
+        :class:`.ModeOfTransportDistributionManager`,
+        :class:`.TruckArrivalDistributionManager`,
+        or similar.
+        By default, no schedules and no vehicles exist.
 
         Args:
             database_name: The schema or database name for the new scenario, depending on the isolation mode.
             overwrite: Whether to overwrite an existing scenario.
-            **seeder_options: Options forwarded to the distribution seeders, such as ``assume_tas``.
+            **seeder_options: In case the database is seeded with default values, some variations exist that the user
+                can choose from. The following options exist:
+
+        Keyword Args:
+            assume_tas (bool): If a truck appointment system (TAS) is assumed, the corresponding truck arrival
+                distribution is picked.
         """
         if self.postgres_database_connection is None:
             raise RuntimeError("No PostgreSQL database connection available.")
