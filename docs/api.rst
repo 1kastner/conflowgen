@@ -41,6 +41,9 @@ Setting up ConFlowGen
 .. autoclass:: conflowgen.DatabaseChooser
     :members:
 
+.. autoclass:: conflowgen.PostgresConnectionConfig
+    :members:
+
 .. autofunction:: conflowgen.setup_logger
 
 Setting input data

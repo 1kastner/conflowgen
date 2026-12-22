@@ -4,7 +4,6 @@ import datetime
 import logging
 
 from conflowgen.database_connection.random_order import random_order
-
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.factories.container_factory import ContainerFactory
 from conflowgen.domain_models.factories.fleet_factory import FleetFactory

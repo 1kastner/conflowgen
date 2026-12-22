@@ -101,4 +101,4 @@ class Destination(BaseModel):
 
     @classmethod
     def initialize_index(cls):
-        cls._schema.create_indexes(safe=True)  # pylint: disable=protected-access
+        cls._schema.create_indexes(safe=True)  # pylint: disable=protected-access,no-member

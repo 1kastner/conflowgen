@@ -3,11 +3,10 @@ from __future__ import annotations
 import logging
 import typing
 
-from conflowgen.database_connection.random_order import random_order
-
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
+from conflowgen.database_connection.random_order import random_order
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_repositories.container_destination_distribution_repository import (
     ContainerDestinationDistributionRepository,

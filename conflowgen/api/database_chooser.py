@@ -25,28 +25,39 @@ class DatabaseChooser:
     databases, PostgreSQL schemas, or PostgreSQL databases.
     """
 
+    class DatabaseType:
+        SQLITE = "sqlite"
+        POSTGRESQL = "postgresql"
+
     def __init__(
         self,
+        database: DatabaseType,
+        *,
         sqlite_databases_directory: str | None = None,
         postgres_connection_config: PostgresConnectionConfig | str | None = None,
     ):
         """
         Args:
+            database: The type of database to use.
             sqlite_databases_directory: The DatabaseChooser opens one directory. All databases are saved to and load
                 from this directory. It defaults to ``<project root>/data/databases/``.
             postgres_connection_config: PostgreSQL connection settings or a ``postgresql://`` URL. If omitted, the
                 standard PostgreSQL environment variables are used when a PostgreSQL scenario is opened.
         """
         self.logger = logging.getLogger("conflowgen")
-        self.sqlite_database_connection = SqliteDatabaseConnection(
-            sqlite_databases_directory=sqlite_databases_directory
-        ) if sqlite_databases_directory else None
-        self.postgres_database_connection = PostgresDatabaseConnection(
-            config=postgres_connection_config
-        ) if postgres_connection_config else None
-        if self.sqlite_database_connection is None and self.postgres_database_connection is None:
+        self.sqlite_database_connection = None
+        self.postgres_database_connection = None
+        if database == self.DatabaseType.SQLITE:
+            self.sqlite_database_connection = SqliteDatabaseConnection(
+                sqlite_databases_directory=sqlite_databases_directory
+            )
+        elif database == self.DatabaseType.POSTGRESQL:
+            self.postgres_database_connection = PostgresDatabaseConnection(
+                config=postgres_connection_config
+            )
+        else:
             raise ValueError(
-                "At least one of sqlite_databases_directory or postgres_connection_config must be provided."
+                "DatabaseChooser only supports SQLite and PostgreSQL databases. Please choose one of these two options."
             )
         self.peewee_sqlite_db: SqliteDatabase | None = None
         self.peewee_postgres_db: PostgresqlDatabase | None = None

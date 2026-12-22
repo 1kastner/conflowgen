@@ -69,7 +69,7 @@ ALL_MODELS: tuple[type[peewee.Model], ...] = (
 def set_models_schema(schema: str | None) -> None:
     """Set the schema on all ConFlowGen models, or None for unqualified names."""
     for model in ALL_MODELS:
-        model._meta.schema = schema  # pylint: disable=protected-access
+        model._meta.schema = schema  # pylint: disable=protected-access,no-member
 
 
 def create_tables(sql_db_connection: peewee.Database) -> peewee.Database:

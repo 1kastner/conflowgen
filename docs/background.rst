@@ -90,8 +90,8 @@ Concept of Data Generation
 
 The software is a conceptional elaboration of :cite:t:`hartmann2004generating`.
 In :numref:`generation-process`, the process diagram of the software is shown.
-First, an SQLite database is picked for persisting the user input and the generated container flow data.
-The SQLite database file can be easily shared between users.
+First, an SQLite or PostgreSQL database is picked for persisting the user input and the generated container flow data.
+The SQLite database file can be easily shared between users, while PostgreSQL supports scenarios on a shared database server.
 Second, the input data is added and the default values are replaced with the specific assumptions of the user.
 In the third step, the data is generated.
 This is further elaborated in the lower part of the process diagram colored in green.

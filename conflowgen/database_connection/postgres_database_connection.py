@@ -22,8 +22,8 @@ from conflowgen.database_connection.create_tables import (
 )
 from conflowgen.database_connection.random_order import set_random_order_seed
 from conflowgen.domain_models.base_model import database_proxy
-from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.container import Container
+from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
 
 SCHEMA_ISOLATION = "schema"
@@ -268,7 +268,10 @@ class PostgresDatabaseConnection:
 
     def _drop_conflowgen_tables_in_schema(self, db: peewee.Database, schema_name: str) -> None:
         quoted_schema = _quote_identifier(schema_name)
-        table_list = ", ".join(f"{quoted_schema}.{_quote_identifier(model._meta.table_name)}" for model in ALL_MODELS)
+        # pylint: disable=protected-access,no-member
+        table_list = ", ".join(
+            f"{quoted_schema}.{_quote_identifier(model._meta.table_name)}" for model in ALL_MODELS
+        )
         db.execute_sql(f"DROP TABLE IF EXISTS {table_list} CASCADE")
 
     def _drop_schema_contents(self, db: peewee.Database, schema_name: str) -> None:

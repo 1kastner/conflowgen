@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from peewee import OP, Cast, Expression, Database, SqliteDatabase, fn
+from peewee import OP, Cast, Database, Expression, SqliteDatabase, fn
 
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.tools import get_convert_to_random_value

@@ -12,7 +12,10 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
-from conflowgen.database_connection.create_tables import create_tables, set_models_schema
+from conflowgen.database_connection.create_tables import (
+    create_tables,
+    set_models_schema,
+)
 from conflowgen.database_connection.random_order import set_random_order_seed
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
