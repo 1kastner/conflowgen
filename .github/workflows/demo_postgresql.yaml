@@ -1,0 +1,60 @@
+name: PostgreSQL Demo
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, edited, synchronize]
+
+jobs:
+  build:
+    name: Run PostgreSQL demo
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: conflowgen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d conflowgen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+        inplace: ["-e", ""]  # "pip install -e ." installs in place; "pip install ." installs to the default directory
+
+    steps:
+
+    - name: Skip Duplicate Actions
+      uses: fkirc/skip-duplicate-actions@v5
+
+    - uses: actions/checkout@v7
+      with:
+        lfs: false
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install Python dependencies
+      run: |
+        pip3 install --user ${{ matrix.inplace }} .[postgres]
+
+    - name: Run PostgreSQL demo
+      env:
+        CONFLOWGEN_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/conflowgen
+      run: |
+        python ./examples/Python_Script/demo_poc_postgresql.py

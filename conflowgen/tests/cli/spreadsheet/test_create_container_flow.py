@@ -1,8 +1,9 @@
 import datetime
+import io
 import os
 import tempfile
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from unittest import mock
 
 from conflowgen.cli.spreadsheet import (
@@ -10,6 +11,7 @@ from conflowgen.cli.spreadsheet import (
     create_container_flow,
     create_input_spreadsheet,
 )
+from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 from conflowgen.cli.spreadsheet.create_container_flow import (
     ContainerFlowGenerationManager,
     ExportContainerFlowManager,
@@ -20,7 +22,7 @@ from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedul
 from openpyxl import load_workbook
 
 
-class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
+class TestCreateContainerFlow(unittest.TestCase):
     @contextmanager
     def _temporary_spreadsheet(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -66,8 +68,32 @@ class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
         with self._temporary_spreadsheet() as spreadsheet_path:
             self._assert_scheduled_vehicles_added(spreadsheet_path)
 
+    def test_missing_end_date_is_rejected(self):
+        with self._temporary_spreadsheet() as spreadsheet_path:
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaises(SystemExit) as error:
+                create_container_flow(spreadsheet_path, overwrite=False)
+
+            self.assertEqual(error.exception.code, 1)
+            self.assertIn("Please specify an end date", output.getvalue())
+
     def _assert_scheduled_vehicles_added(self, spreadsheet_path):
         workbook = load_workbook(spreadsheet_path)
+        properties_sheet = workbook["Container flow generation"]
+        property_rows = {
+            properties_sheet.cell(row=row_index, column=2).value: row_index
+            for row_index in range(4, properties_sheet.max_row + 1)
+        }
+        properties_sheet.cell(
+            row=property_rows["start_date"],
+            column=3,
+            value=datetime.date(2025, 1, 1),
+        )
+        properties_sheet.cell(
+            row=property_rows["end_date"],
+            column=3,
+            value=datetime.date(2025, 1, 31),
+        )
         sheet = workbook[SCHEDULED_VEHICLES_SHEET]
         sheet.append(
             [
@@ -153,4 +179,95 @@ class TestSpreadsheetInterfacePortCalls(unittest.TestCase):
             .where(Destination.belongs_to_schedule == train)
             .count(),
             0,
+        )
+
+
+class TestCreateContainerFlowExitConditions(unittest.TestCase):
+    @staticmethod
+    def _valid_properties():
+        return {
+            "start_date": datetime.date(2025, 1, 1),
+            "end_date": datetime.date(2025, 1, 31),
+            "ramp_up_period": 0,
+            "ramp_down_period": 0,
+        }
+
+    @staticmethod
+    def _workbook_with_properties(properties):
+        sheet = mock.MagicMock()
+        sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + len(properties) - 1
+        cells = {}
+        for row_index, (key, value) in enumerate(
+            properties.items(), start=DEFAULT_ROW_OFFSET_OF_TABLE
+        ):
+            cells[f"B{row_index}"] = mock.Mock(value=key)
+            cells[f"C{row_index}"] = mock.Mock(value=value)
+        sheet.__getitem__.side_effect = cells.__getitem__
+        workbook = mock.MagicMock()
+        workbook.__getitem__.return_value = sheet
+        return workbook
+
+    def _assert_exit_for_properties(self, properties, expected_message):
+        workbook = self._workbook_with_properties(properties)
+        output = io.StringIO()
+        with (
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.os.path.isfile",
+                side_effect=[True, False],
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook",
+                return_value=workbook,
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as error,
+        ):
+            create_container_flow("input.xlsx", overwrite=False)
+
+        self.assertEqual(error.exception.code, 1)
+        self.assertIn(expected_message, output.getvalue())
+
+    def test_missing_start_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["start_date"] = None
+
+        self._assert_exit_for_properties(properties, "Please specify a start date")
+
+    def test_invalid_generation_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["start_date"] = "not-a-date"
+
+        self._assert_exit_for_properties(
+            properties, "Please specify valid start and end dates"
+        )
+
+    def test_ramp_up_period_before_start_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = datetime.date(2024, 12, 31)
+
+        self._assert_exit_for_properties(
+            properties, "Ramp-up period must be a date after the start date"
+        )
+
+    def test_ramp_down_period_after_end_date_is_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = datetime.date(2025, 1, 2)
+        properties["ramp_down_period"] = datetime.date(2025, 2, 1)
+
+        self._assert_exit_for_properties(
+            properties, "Ramp-down period must be a date before the end date"
+        )
+
+    def test_invalid_ramp_periods_are_rejected(self):
+        properties = self._valid_properties()
+        properties["ramp_up_period"] = "not-a-date"
+
+        self._assert_exit_for_properties(
+            properties, "Please specify valid ramp-up and ramp-down durations"
         )

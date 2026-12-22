@@ -1,4 +1,4 @@
-from peewee import CompositeKey, FloatField, IntegerField
+from peewee import CompositeKey, DoubleField, IntegerField
 
 from conflowgen.domain_models.base_model import BaseModel
 from conflowgen.domain_models.field_types.container_length import ContainerLengthField
@@ -11,7 +11,7 @@ class ContainerWeightDistribution(BaseModel):
 
     container_length = ContainerLengthField(null=False)
     weight_category = IntegerField(null=False)
-    fraction = FloatField(null=False)
+    fraction = DoubleField(null=False)
 
     def __repr__(self):
         return (

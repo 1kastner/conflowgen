@@ -5,7 +5,7 @@ from peewee import (
     CharField,
     DateField,
     DateTimeField,
-    FloatField,
+    DoubleField,
     TimestampField,
 )
 
@@ -34,11 +34,11 @@ class ContainerFlowGenerationProperties(BaseModel):
         null=True, help_text="The last day of the generated container flow"
     )
 
-    ramp_up_period = FloatField(
+    ramp_up_period = DoubleField(
         default=0, help_text="Number of days for the ramp-up period"
     )
 
-    ramp_down_period = FloatField(
+    ramp_down_period = DoubleField(
         default=0, help_text="Number of days for the ramp-down period"
     )
 
@@ -51,7 +51,7 @@ class ContainerFlowGenerationProperties(BaseModel):
         help_text="The date these properties has been last updated"
     )
 
-    transportation_buffer = FloatField(
+    transportation_buffer = DoubleField(
         default=DEFAULT_TRANSPORTATION_BUFFER,
     )
 

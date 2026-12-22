@@ -37,6 +37,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+postgres = [
+    'psycopg2-binary',  # PostgreSQL driver used by peewee
+]
+
 # Only needed to run the unittests and generate the documentation
 dev = [
     # testing

@@ -9,7 +9,7 @@ It comes with its own help function:
 
 ```
 $ conflowgen -h
-usage: ConFlowGen Spreadsheet Interface [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
+usage: conflowgen [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
 
 The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows.
 
@@ -31,6 +31,10 @@ A short explanation of the commands:
   extension.
 
 Pass `--overwrite` to replace existing output files.
+
+Generated workbooks protect their worksheet structure and lock headings and metadata against accidental changes. The
+distribution tables, container flow generation properties, and scheduled-vehicle data remain editable. Protection is
+not password-protected.
 
 The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
 weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
