@@ -18,12 +18,14 @@ class ConnectedDatabase:
     database_chooser: DatabaseChooser
     scenario_name: str | None
     output_path_without_ending: str
+
     def __str__(self) -> str:
         return (
             f"{self.database_chooser.database.value}"
-            f" with scenario {self.scenario_name}" if self.self.scenario_name else " without scenario name"
+            f" with scenario '{self.scenario_name}'" if self.scenario_name else " without scenario name"
             f" and output path {self.output_path_without_ending}"
         )
+
 
 def is_postgresql_url(source: str) -> bool:
     """Return whether a source is a PostgreSQL connection URL."""
@@ -54,7 +56,7 @@ def get_postgres_scenario_and_config(
 def connect_to_existing_database(source: str) -> ConnectedDatabase:
     """
     Connect to a SQLite file or a PostgreSQL scenario identified by its URL.
-    
+
     Args:
         source: The path to the SQLite file or the PostgreSQL URL.
     """
@@ -88,7 +90,7 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
 def create_new_database(source: str, overwrite: bool = False) -> ConnectedDatabase:
     """
     Create a new SQLite file or a PostgreSQL scenario identified by its URL.
-    
+
     Args:
         source: The path to the SQLite file or the PostgreSQL URL.
         overwrite: Whether to overwrite an existing database.

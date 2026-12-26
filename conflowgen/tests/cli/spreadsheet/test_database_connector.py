@@ -4,8 +4,8 @@ import unittest
 from unittest import mock
 
 from conflowgen.cli.spreadsheet.database_connector import (
+    _create_new_sqlite_database,
     connect_to_existing_database,
-    create_new_sqlite_database,
     is_postgresql_url,
 )
 
@@ -89,7 +89,7 @@ class TestDatabaseConnector(unittest.TestCase):
         with mock.patch(
             "conflowgen.cli.spreadsheet.database_connector.DatabaseChooser"
         ) as database_chooser:
-            create_new_sqlite_database("scenario.sqlite", overwrite=True)
+            _create_new_sqlite_database("scenario.sqlite", overwrite=True)
         database_chooser.return_value.create_new_sqlite_database.assert_called_once_with(
             "scenario.sqlite", overwrite=True
         )

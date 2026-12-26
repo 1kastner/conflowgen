@@ -15,7 +15,11 @@ from conflowgen.api.container_flow_generation_manager import (
 )
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.api.port_call_manager import PortCallManager
-from conflowgen.cli.spreadsheet.create_reports import create_reports
+from conflowgen.cli.spreadsheet.create_reports import (
+    create_analyses_pdf,
+    create_previews_pdf,
+)
+from conflowgen.cli.spreadsheet.database_connector import connect_to_existing_database
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import set_models_schema
 from conflowgen.database_connection.postgres_database_connection import (
@@ -89,7 +93,10 @@ class TestCreatePostgresqlReportsIntegration(UnitTestCaseWithMatplotlib):
                 output_directory,
             ):
                 postgres_url = f"{POSTGRES_TEST_URL}#{self.scenario_name}"
-                create_reports(postgres_url)
+                connected_database = connect_to_existing_database(postgres_url)
+                output_base = connected_database.output_path_without_ending
+                create_previews_pdf(output_base)
+                create_analyses_pdf(output_base)
 
             for report in ("previews", "analyses"):
                 output_path = os.path.join(

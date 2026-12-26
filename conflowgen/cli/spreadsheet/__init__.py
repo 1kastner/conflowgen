@@ -13,11 +13,11 @@ from conflowgen.cli.spreadsheet.constants import (
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
 )
 from conflowgen.cli.spreadsheet.create_container_flow import (
+    create_analyses,
     create_container_flow,
     create_previews,
 )
 from conflowgen.cli.spreadsheet.create_input_spreadsheet import create_input_spreadsheet
-from conflowgen.cli.spreadsheet.create_reports import create_analyses
 
 __all__ = [
     "CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET",
@@ -29,10 +29,10 @@ __all__ = [
     "STORAGE_REQUIREMENT_DISTRIBUTION_SHEET",
     "TRUCK_ARRIVAL_DISTRIBUTION_SHEET",
     "command_line_interface",
+    "create_analyses",
     "create_container_flow",
     "create_input_spreadsheet",
     "create_previews",
-    "create_analyses",
 ]
 
 
@@ -58,14 +58,12 @@ def command_line_interface() -> None:
     parser.add_argument(
         "source",
         help="The XLSX/SQLite filepath or PostgreSQL URL to take as input for the action",
-        default=None,
-        action="store_true",
+        nargs="?",
     )
     parser.add_argument(
         "to",
         help="The XLSX/SQLite path or PostgreSQL URL where the results of the action shall be stored",
-        default=None,
-        action="store_true",
+        nargs="?",
     )
     parser.add_argument(
         "--overwrite",
@@ -81,15 +79,21 @@ def command_line_interface() -> None:
     )
     args = parser.parse_args()
     if args.action == "create_input_spreadsheet":
-        create_input_spreadsheet(args.to, args.overwrite)
-    elif args.action == "create_previews":
-        create_previews(args.source, args.to, args.overwrite)
-    elif args.action == "create_container_flow":
-        create_container_flow(args.source, args.to, args.overwrite, args.analyses)
-    elif args.action == "create_analyses":
-        create_analyses(args.source, args.to, args.overwrite)
+        destination = args.to or args.source
+        if destination is None:
+            parser.error("create_input_spreadsheet requires a destination path")
+        create_input_spreadsheet(destination, args.overwrite)
     else:
-        raise RuntimeError(f"Invalid action: {args.action}")
+        if args.source is None or args.to is None:
+            parser.error(f"{args.action} requires source and destination arguments")
+        if args.action == "create_previews":
+            create_previews(args.source, args.to, args.overwrite)
+        elif args.action == "create_container_flow":
+            create_container_flow(args.source, args.to, args.overwrite, args.analyses)
+        elif args.action == "create_analyses":
+            create_analyses(args.source, args.to, args.overwrite)
+        else:
+            raise RuntimeError(f"Invalid action: {args.action}")
 
 
 if __name__ == "__main__":

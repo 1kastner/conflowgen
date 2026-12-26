@@ -3,8 +3,6 @@ from __future__ import annotations
 import os
 
 from conflowgen.analyses import reports as analysis_reports
-from conflowgen.cli.spreadsheet.database_connector import connect_to_existing_database
-from conflowgen.domain_models.container import Container
 from conflowgen.previews import reports as preview_reports
 from conflowgen.reporting.pdf_report_exporter import PdfReportExporter
 

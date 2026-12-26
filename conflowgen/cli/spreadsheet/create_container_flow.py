@@ -20,14 +20,15 @@ from conflowgen.cli.spreadsheet.database_connector import (
     ConnectedDatabase,
     connect_to_existing_database,
     create_new_database,
-    create_new_sqlite_database,
     get_postgres_scenario_and_config,
 )
 from conflowgen.cli.spreadsheet.distribution_reader import read_distributions
 from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
-from conflowgen.database_connection.postgres_database_connection import PostgresDatabaseAlreadyExistsException
+from conflowgen.database_connection.postgres_database_connection import (
+    PostgresDatabaseAlreadyExistsException,
+)
 
 
 def _read_generation_properties(
@@ -174,19 +175,19 @@ def _load_workbook_into_database(
 
 
 def create_previews(
-        source: str, 
-        to: str,
-        overwrite: bool = False
-    ) -> None:
+    source: str,
+    to: str,
+    overwrite: bool = False,
+) -> None:
     """
     Prepare a workbook scenario and create previews without generating containers.
-    
+
     Args:
         source: The path to the XLSX file.
         to: The path where the previews will be saved.
         overwrite: Whether to overwrite existing previews.
     """
-    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+    _load_workbook_into_database(source, to, overwrite=overwrite)
     create_previews_pdf(to, overwrite=overwrite)
     print(
         "Previews have been created. Please review them before running "
@@ -195,18 +196,18 @@ def create_previews(
 
 
 def create_analyses(
-        source: str, 
-        to: str,
-        overwrite: bool = False
-    ) -> None:
+    source: str,
+    to: str,
+    overwrite: bool = False,
+) -> None:
     """
     Prepare a workbook scenario and create analyses without generating containers.
-    
+
     Args:
         to: The path where the analyses will be saved.
         overwrite: Whether to overwrite existing analyses.
     """
-    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+    _load_workbook_into_database(source, to, overwrite=overwrite)
     create_analyses_pdf(to, overwrite=overwrite)
 
 
@@ -218,7 +219,7 @@ def create_container_flow(
 ) -> None:
     """
     Generate container flow data, optionally reusing current prepared previews.
-    
+
     Args:
         source: The path to the XLSX file.
         to: The path where the container flow data will be saved.
@@ -228,7 +229,7 @@ def create_container_flow(
     connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
     file_path_without_ending = connected_database.output_path_without_ending
     path_to_analyses = file_path_without_ending + "_analyses.pdf"
-   
+
     container_flow_generation_manager = ContainerFlowGenerationManager()
     if (
         container_flow_generation_manager.container_flow_data_exists()

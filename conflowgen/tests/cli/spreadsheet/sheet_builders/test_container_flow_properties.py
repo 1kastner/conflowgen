@@ -14,11 +14,11 @@ class TestContainerFlowProperties(SpreadsheetTestCase):
         }
         with self._temporary_workbook() as workbook:
             sheet = workbook["Container flow generation"]
-            self.assertEqual(sheet["B3"].value, "Property")
-            self.assertEqual(sheet["C3"].value, "Value")
-            self.assertEqual(sheet["D3"].value, "Explanation")
+            self.assertEqual(sheet["B4"].value, "Property")
+            self.assertEqual(sheet["C4"].value, "Value")
+            self.assertEqual(sheet["D4"].value, "Explanation")
             explanations = {}
-            for row in range(4, 4 + len(expected_properties)):
+            for row in range(5, 5 + len(expected_properties)):
                 property_name = sheet.cell(row=row, column=2).value
                 explanation = sheet.cell(row=row, column=4)
                 explanations[property_name] = explanation.value
