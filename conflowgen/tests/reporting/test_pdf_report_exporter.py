@@ -16,10 +16,6 @@ from conflowgen.tests.autoclose_matplotlib import UnitTestCaseWithMatplotlib
 class MatplotlibAxesReport:
     report_description = "A report with several axes belonging to one figure."
 
-    def get_report_as_text(self, **kwargs):
-        assert not kwargs
-        return "vehicle    capacity\nfeeder          100"
-
     def get_report_as_graph(self, **kwargs):
         assert not kwargs
         _figure, axes = plt.subplots(2, 1)
@@ -29,21 +25,13 @@ class MatplotlibAxesReport:
 class PlotlyCollectionReport:
     report_description = "A report with two Plotly figures."
 
-    def get_report_as_text(self, **kwargs):
-        assert not kwargs
-        return "flow    value\nA -> B     10"
-
     def get_report_as_graph(self, **kwargs):
         assert not kwargs
         return [plotly.graph_objects.Figure(), plotly.graph_objects.Figure()]
 
 
-class TextOnlyReport:
+class ReportWithoutGraph:
     report_description = "A report without a graph."
-
-    def get_report_as_text(self, **kwargs):
-        assert not kwargs
-        return "Text output"
 
     def get_report_as_graph(self, **kwargs):
         raise NotImplementedError
@@ -52,10 +40,6 @@ class TextOnlyReport:
 class DateAwareReport:
     report_description = "A report receiving an optional date filter."
     received_kwargs: typing.ClassVar[list] = []
-
-    def get_report_as_text(self, **kwargs):
-        self.received_kwargs.append(kwargs)
-        return "Filtered text output"
 
     def get_report_as_graph(self, **kwargs):
         self.received_kwargs.append(kwargs)
@@ -105,14 +89,14 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertEqual(to_image.call_count, 2)
         self.assertEqual(self._page_count(pdf_content), 4)
 
-    def test_missing_graph_adds_note_to_text_pages(self):
+    def test_missing_graph_adds_note_to_description_page(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             output_path = os.path.join(temporary_directory, "report.pdf")
             with mock.patch.object(
                 PdfReportExporter, "_write_text_pages", autospec=True
             ) as write_text_pages:
                 PdfReportExporter().export(
-                    [TextOnlyReport], output_path, "Test report"
+                    [ReportWithoutGraph], output_path, "Test report"
                 )
 
         self.assertEqual(
@@ -120,7 +104,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             "No graph version of this report is implemented.",
         )
 
-    def test_date_filter_is_forwarded_to_text_and_graph(self):
+    def test_date_filter_is_forwarded_to_graph(self):
         DateAwareReport.received_kwargs = []
         start_date = datetime.datetime(2025, 1, 1)
         end_date = datetime.datetime(2025, 1, 31)
@@ -135,9 +119,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             )
 
         expected_kwargs = {"start_date": start_date, "end_date": end_date}
-        self.assertEqual(
-            DateAwareReport.received_kwargs, [expected_kwargs, expected_kwargs]
-        )
+        self.assertEqual(DateAwareReport.received_kwargs, [expected_kwargs])
 
     def test_existing_output_is_preserved_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -147,7 +129,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
 
             with self.assertRaises(FileExistsError):
                 PdfReportExporter().export(
-                    [TextOnlyReport], output_path, "Test report"
+                    [ReportWithoutGraph], output_path, "Test report"
                 )
 
             with open(output_path, "rb") as pdf_file:

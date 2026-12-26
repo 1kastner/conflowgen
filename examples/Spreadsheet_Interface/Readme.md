@@ -125,20 +125,19 @@ $ conflowgen create_reports "postgresql://localhost/demo_poc"
 The commands create `demo_poc_previews.pdf` and `demo_poc_analyses.pdf` in the current directory.
 
 
-## Complete pipeline scripts
+## Complete pipeline automation
 
-The provided scripts create a fresh workbook, set the scenario dates, run previews, and generate the container flow,
-CSV export, and analyses. Existing files with the same names are replaced. The default period is today through 30
-days later.
+The GitHub Actions workflow `.github/workflows/spreadsheet_interface.yaml` creates a fresh workbook, sets the scenario
+from today through 30 days later, runs previews, and generates the container flow, CSV export, and analyses. The
+resulting workbook, database, PDFs, and CSV files are uploaded as workflow artifacts.
 
-PowerShell:
+For local execution, the PowerShell and Bash scripts provide the same pipeline and replace existing files with the
+same names:
 
 ```powershell
 .\run_pipeline.ps1
 .\run_pipeline.ps1 -StartDate 2027-01-01 -EndDate 2027-01-31
 ```
-
-Bash:
 
 ```bash
 bash run_pipeline.sh

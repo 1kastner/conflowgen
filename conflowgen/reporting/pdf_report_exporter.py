@@ -37,7 +37,7 @@ class plot_backend(AbstractContextManager):
 
 
 class PdfReportExporter:
-    """Write report text and static graphs to a PDF."""
+    """Write report descriptions and static graphs to a PDF."""
 
     page_size = (11.69, 8.27)
     text_lines_per_page = 42

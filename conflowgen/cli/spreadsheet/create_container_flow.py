@@ -227,9 +227,7 @@ def create_container_flow(
         analyses: Whether to create analysis reports after generating the container flow.
     """
     connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
-    file_path_without_ending = connected_database.output_path_without_ending
-    path_to_analyses = file_path_without_ending + "_analyses.pdf"
-
+   
     container_flow_generation_manager = ContainerFlowGenerationManager()
     if (
         container_flow_generation_manager.container_flow_data_exists()
@@ -244,8 +242,9 @@ def create_container_flow(
     print("Generating container flow data...")
     container_flow_generation_manager.generate()
 
+    file_path_without_ending = connected_database.output_path_without_ending
     if analyses:
-        create_analyses_pdf(path_to_analyses, overwrite=overwrite)
+        create_analyses_pdf(file_path_without_ending, overwrite=overwrite)
 
     print("Exporting container flow data to CSV...")
     path_to_export_folder = os.path.dirname(file_path_without_ending)

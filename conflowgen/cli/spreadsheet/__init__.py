@@ -64,6 +64,7 @@ def command_line_interface() -> None:
         "to",
         help="The XLSX/SQLite path or PostgreSQL URL where the results of the action shall be stored",
         nargs="?",
+        default=None,
     )
     parser.add_argument(
         "--overwrite",

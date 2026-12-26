@@ -5,6 +5,11 @@ param(
     [string]$EndDate = ""
 )
 
+if ([string]::IsNullOrWhiteSpace($EndDate)) {
+    $StartDateValue = [datetime]::ParseExact($StartDate, "yyyy-MM-dd", $null)
+    $EndDate = $StartDateValue.AddDays(30).ToString("yyyy-MM-dd")
+}
+
 $ErrorActionPreference = "Stop"
 $Python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 $Conflowgen = if ($env:CONFLOWGEN) { $env:CONFLOWGEN } else { "conflowgen" }
@@ -55,9 +60,9 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Run previews"
-Invoke-Conflowgen create_previews $WorkbookPath --overwrite
+Invoke-Conflowgen create_previews "$WorkbookPath" ./SpreadsheetInterface_Pipeline.sqlite --overwrite
 
 Write-Host "Generate container flow, CSV export, and analyses"
-Invoke-Conflowgen create_container_flow $WorkbookPath --reports --overwrite
+Invoke-Conflowgen create_container_flow "$WorkbookPath" ./SpreadsheetInterface_Pipeline.sqlite --analyses --overwrite
 
 Write-Host "Pipeline complete. Outputs are next to $WorkbookPath"
