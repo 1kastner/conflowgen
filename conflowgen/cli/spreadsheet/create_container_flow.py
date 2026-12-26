@@ -26,8 +26,13 @@ from conflowgen.cli.spreadsheet.distribution_reader import read_distributions
 from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresDatabaseAlreadyExistsException,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Schedule
+from conflowgen.flow_generator.container_flow_generation_service import (
+    ContainerFlowGenerationService,
 )
 
 
@@ -168,6 +173,10 @@ def _load_workbook_into_database(
         f"{container_flow_generation_manager.get_properties()}"
     )
 
+    ContainerFlowGenerationService.clear_previous_container_flow()
+    Schedule.delete().execute()
+    DataSummariesCache.reset_cache()
+
     read_distributions(workbook)
     add_scheduled_vehicles(workbook)
     workbook.close()
@@ -227,7 +236,7 @@ def create_container_flow(
         analyses: Whether to create analysis reports after generating the container flow.
     """
     connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
-   
+
     container_flow_generation_manager = ContainerFlowGenerationManager()
     if (
         container_flow_generation_manager.container_flow_data_exists()
