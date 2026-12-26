@@ -18,7 +18,12 @@ class ConnectedDatabase:
     database_chooser: DatabaseChooser
     scenario_name: str | None
     output_path_without_ending: str
-
+    def __str__(self) -> str:
+        return (
+            f"{self.database_chooser.database.value}"
+            f" with scenario {self.scenario_name}" if self.self.scenario_name else " without scenario name"
+            f" and output path {self.output_path_without_ending}"
+        )
 
 def is_postgresql_url(source: str) -> bool:
     """Return whether a source is a PostgreSQL connection URL."""

@@ -148,7 +148,8 @@ def _load_workbook_into_database(
             )
             sys.exit(1)
 
-    connected_database = create_new_database(to, overwrite=overwrite)
+    print(f"Connected to database {connected_database}.")
+    print("Preparing container flow generation properties...")
     container_flow_generation_manager = ContainerFlowGenerationManager()
     container_flow_generation_properties = _read_generation_properties(
         workbook["Container flow generation"]
@@ -189,8 +190,24 @@ def create_previews(
     create_previews_pdf(to, overwrite=overwrite)
     print(
         "Previews have been created. Please review them before running "
-        "create_container_flow."
+        "'create_container_flow'."
     )
+
+
+def create_analyses(
+        source: str, 
+        to: str,
+        overwrite: bool = False
+    ) -> None:
+    """
+    Prepare a workbook scenario and create analyses without generating containers.
+    
+    Args:
+        to: The path where the analyses will be saved.
+        overwrite: Whether to overwrite existing analyses.
+    """
+    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+    create_analyses_pdf(to, overwrite=overwrite)
 
 
 def create_container_flow(
@@ -208,38 +225,7 @@ def create_container_flow(
         overwrite: Whether to overwrite existing container flow data.
         analyses: Whether to create analysis reports after generating the container flow.
     """
-    try:
-        print("Try to connect to the existing database...")
-        connected_database = connect_to_existing_database(to)
-    except FileNotFoundError:
-        print(f"No existing SQLite database {to} found. Preparing a new one...")
-        database_chooser = DatabaseChooser()
-        database_chooser.create_new_sqlite_database(to, overwrite=overwrite)
-        connected_database = connect_to_existing_database(to)
-    except PostgresDatabaseAlreadyExistsException:
-        if overwrite:
-            scenario_name, postgres_config = get_postgres_scenario_and_config(to)
-            if scenario_name is None:
-                print(
-                    "Please specify a scenario name in the PostgreSQL URL to overwrite an existing scenario."
-                )
-                return
-            print(f"Overwriting scenario '{scenario_name}' in existing PostgreSQL database at {to}...")
-            database_chooser = DatabaseChooser(
-                database=DatabaseChooser.DatabaseType.POSTGRESQL,
-                postgres_connection_config=postgres_config,
-            )
-            database_chooser.create_new_postgresql_database(
-                scenario_name, overwrite=True
-            )
-            connected_database = connect_to_existing_database(to)
-        else:
-            print(
-                f"A PostgreSQL database already exists at {to}. "
-                "Please use a different path or URL, or use --overwrite to overwrite it."
-            )
-        return
-
+    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
     file_path_without_ending = connected_database.output_path_without_ending
     path_to_analyses = file_path_without_ending + "_analyses.pdf"
    

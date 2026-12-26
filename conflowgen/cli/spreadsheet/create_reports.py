@@ -17,7 +17,7 @@ def create_previews_pdf(
     Create the preview PDF for the currently selected database.
 
     Args:
-        source: The path to the XLSX file without the file ending.
+        to: The destination of the preview PDF file. The file ending will be added automatically.
         overwrite: Whether to overwrite an existing preview.
     """
     file_path_without_ending = os.path.splitext(to)[0]
@@ -35,26 +35,17 @@ def create_previews_pdf(
 
 
 def create_analyses_pdf(
-    source: str,
-    to: str | None = None,
+    to: str,
     overwrite: bool = False
 ) -> None:
     """
     Create the analysis PDF for the currently selected database.
 
     Args:
-        source: The path to the ConFlowGen data, e.g., the filepath to the SQLite database or the PostgreSQL database.
+        to: The destination of the analysis PDF file. The file ending will be added automatically.
         overwrite: Whether to overwrite an existing analysis.
     """
-    try:
-        connected_database = connect_to_existing_database(source)
-    except FileNotFoundError as error:
-        print(error)
-        return    try:
-        connected_database = connect_to_existing_database(source)
-    except FileNotFoundError as error:
-        print(error)
-        return
+    file_path_without_ending = os.path.splitext(to)[0]
     output_path = file_path_without_ending + "_analyses.pdf"
     print(f"Creating analyses PDF: {output_path}")
     PdfReportExporter.export(

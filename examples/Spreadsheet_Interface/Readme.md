@@ -38,31 +38,36 @@ A short explanation of the commands:
   without regenerating the container flow. Use `--report previews` or `--report analyses` to create only one PDF; the
   default `--report all` creates both.
 
-The PDFs contain every report registered in ConFlowGen, including its description, text table, and graph. Rendering the
+The PDFs contain every report registered in ConFlowGen, including its description and graph. Rendering the
 Plotly graphs requires a local Chrome installation for Kaleido. If necessary, install it with `plotly_get_chrome -y`.
-
 Pass `--overwrite` to replace existing output files.
 
-## PostgreSQL reports
+## Example
 
-Install the PostgreSQL extra with `pip install conflowgen[postgres]`. Pass the connection URL directly to
-`create_reports`; no backend option is required. Credentials omitted from the URL are read from the standard PostgreSQL
-environment variables.
-
-For a scenario stored in its own schema, append the schema name as a URL fragment:
+The spreadsheet in this folder has been created by running the following command on the CLI:
 
 ```
-$ conflowgen create_reports "postgresql://localhost/conflowgen#demo_poc"
+$ conflowgen create_input_spreadsheet SpreadsheetInterface.xlsx
 ```
 
-For a scenario stored in its own PostgreSQL database, use the database name as the final URL path segment without a
-fragment:
+You can open it in your preferred spreadsheet application such as
+MS Excel or LibreOffice Calc.
+
+After modifying all input data, you can optionally create and review the previews:
 
 ```
-$ conflowgen create_reports "postgresql://localhost/demo_poc"
+$ conflowgen create_previews SpreadsheetInterface.xlsx
 ```
 
-The commands create `demo_poc_previews.pdf` and `demo_poc_analyses.pdf` in the current directory.
+This prepares `SpreadsheetInterface.sqlite` and creates `SpreadsheetInterface_previews.pdf` without generating
+containers. Whether or not you created previews, generate the container flow, CSV export, and analyses with:
+
+```
+$ conflowgen create_container_flow SpreadsheetInterface.xlsx --analyses
+```
+
+
+## Workbook structure
 
 Generated workbooks protect their worksheet structure and lock headings and metadata against accidental changes. The
 distribution tables, container flow generation properties, and scheduled-vehicle data remain editable. Protection is
@@ -97,33 +102,48 @@ For a service without destination-specific assignments, enter one row and leave 
 `-1` for a one-time arrival. Supported vehicle types are `train`, `barge`, `feeder`, and `deep_sea_vessel`. Trucks are
 not scheduled through this worksheet; their arrivals are controlled by the truck arrival distribution.
 
-## Example
 
-The spreadsheet in this folder has been created by running the following command on the CLI:
+## PostgreSQL support
 
-```
-$ conflowgen create_input_spreadsheet SpreadsheetInterface.xlsx
-```
+If you want to have your ConFlowGen scenarios on a proper SQL server and not a local SQLite file, you may want to switch to PostgreSL.
+Install the PostgreSQL extra with `pip install conflowgen[postgres]`. Pass the connection URL instead of the filepath.
+Credentials omitted from the URL are read from the standard PostgreSQL environment variables.
 
-You can open it in your preferred spreadsheet application such as
-MS Excel or LibreOffice Calc.
-
-After modifying all input data, you can optionally create and review the previews:
+For a scenario stored in its own schema, append the schema name as a URL fragment:
 
 ```
-$ conflowgen create_previews SpreadsheetInterface.xlsx
+$ conflowgen create_previews "postgresql://localhost/conflowgen#demo_poc"
 ```
 
-This prepares `SpreadsheetInterface.sqlite` and creates `SpreadsheetInterface_previews.pdf` without generating
-containers. Whether or not you created previews, generate the container flow, CSV export, and analyses with:
+For a scenario stored in its own PostgreSQL database, use the database name as the final URL path segment without a
+fragment:
 
 ```
-$ conflowgen create_container_flow SpreadsheetInterface.xlsx --reports
+$ conflowgen create_reports "postgresql://localhost/demo_poc"
 ```
 
-The analysis PDF is named `SpreadsheetInterface_analyses.pdf`. You can recreate both reports from the saved database
-at any time:
+The commands create `demo_poc_previews.pdf` and `demo_poc_analyses.pdf` in the current directory.
 
+
+## Complete pipeline scripts
+
+The provided scripts create a fresh workbook, set the scenario dates, run previews, and generate the container flow,
+CSV export, and analyses. Existing files with the same names are replaced. The default period is today through 30
+days later.
+
+PowerShell:
+
+```powershell
+.\run_pipeline.ps1
+.\run_pipeline.ps1 -StartDate 2027-01-01 -EndDate 2027-01-31
 ```
-$ conflowgen create_reports SpreadsheetInterface.sqlite --overwrite
+
+Bash:
+
+```bash
+bash run_pipeline.sh
+START_DATE=2027-01-01 END_DATE=2027-01-31 bash run_pipeline.sh
 ```
+
+Pass a workbook path as the first Bash argument or use `-WorkbookPath` in PowerShell. The `PYTHON` and `CONFLOWGEN`
+environment variables can override the executable names.
