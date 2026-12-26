@@ -9,36 +9,85 @@ It comes with its own help function:
 
 ```
 $ conflowgen -h
-usage: conflowgen [-h] [--overwrite] {create_input_spreadsheet,create_container_flow} filepath
+usage: conflowgen [-h] [--overwrite] [--reports] [--report {all,previews,analyses}] {create_input_spreadsheet,create_previews,create_container_flow,create_reports} filepath
 
-The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows.
+The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows and PDF reports.
 
 positional arguments:
-  {create_input_spreadsheet,create_container_flow}
+  {create_input_spreadsheet,create_previews,create_container_flow,create_reports}
                         The action to perform
-  filepath              The path to the XLSX file
+  filepath              The XLSX/SQLite path or PostgreSQL URL
 
 options:
   -h, --help            show this help message and exit
   --overwrite           Whether existing files shall be overwritten
+  --reports             Whether an analysis PDF shall be created after generation
+  --report {all,previews,analyses}
+                        The reports to create from an existing database
 ```
 
 A short explanation of the commands:
 - The command `create_input_spreadsheet` creates a spreadsheet file based on the current default distributions in 
   ConFlowGen.
-- The command `create_container_flow` reads a prepared spreadsheet file and generates synthetic container flow data.
-  The result is stored in an SQLite file next to the spreadsheet, using the same file name but a suitable file
-  extension.
+- The command `create_previews` optionally reads a prepared spreadsheet file, creates its SQLite scenario, and writes
+  `<name>_previews.pdf` without generating containers. Review this PDF before generation if desired.
+- The command `create_container_flow` reuses current prepared previews when available. Otherwise, it prepares the
+  scenario directly from the workbook; previews are not required. The container flow and CSV export are stored next
+  to the spreadsheet. Add `--reports` to create previews if needed and `<name>_analyses.pdf` after generation.
+- The command `create_reports` reads an existing SQLite database or PostgreSQL scenario and creates the PDF reports
+  without regenerating the container flow. Use `--report previews` or `--report analyses` to create only one PDF; the
+  default `--report all` creates both.
+
+The PDFs contain every report registered in ConFlowGen, including its description, text table, and graph. Rendering the
+Plotly graphs requires a local Chrome installation for Kaleido. If necessary, install it with `plotly_get_chrome -y`.
 
 Pass `--overwrite` to replace existing output files.
 
+## PostgreSQL reports
+
+Install the PostgreSQL extra with `pip install conflowgen[postgres]`. Pass the connection URL directly to
+`create_reports`; no backend option is required. Credentials omitted from the URL are read from the standard PostgreSQL
+environment variables.
+
+For a scenario stored in its own schema, append the schema name as a URL fragment:
+
+```
+$ conflowgen create_reports "postgresql://localhost/conflowgen#demo_poc"
+```
+
+For a scenario stored in its own PostgreSQL database, use the database name as the final URL path segment without a
+fragment:
+
+```
+$ conflowgen create_reports "postgresql://localhost/demo_poc"
+```
+
+The commands create `demo_poc_previews.pdf` and `demo_poc_analyses.pdf` in the current directory.
+
 Generated workbooks protect their worksheet structure and lock headings and metadata against accidental changes. The
 distribution tables, container flow generation properties, and scheduled-vehicle data remain editable. Protection is
-not password-protected.
+not password-protected. The `Container flow generation` worksheet includes an explanation for every property, including
+the accepted date formats and the alternative duration/date inputs for the ramp-up and ramp-down periods.
+
+The workbook opens on the `How to use` worksheet. This first worksheet summarizes the complete configuration,
+preview, generation, CSV export, and PDF reporting workflows, including example commands and a reference to this README.
 
 The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
 weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
 as well as a `Scheduled Vehicles` worksheet.
+
+Each distribution sheet includes a native Excel visualization:
+- Container lengths use a horizontal bar chart.
+- Container weights use a clustered bar chart grouped by container length.
+- Storage requirements use a 100% stacked bar chart for each container length.
+- Modes of transport use a color-scaled delivered-by/picked-up-by matrix.
+- Truck arrivals use a line chart across the 168 hours of the week.
+- Container dwell times use a selectable probability curve. Choose the delivery vehicle, pickup vehicle, and storage
+  requirement in the dropdown cells above the chart.
+
+The visualizations recalculate when the workbook is opened and after input cells are edited. Their formulas and sample
+points are stored in the hidden `_chart_data` worksheet.
+
 The `Scheduled Vehicles` worksheet starts with five example services across deep-sea vessels, feeders, barges, and
 trains. Edit or remove them as needed, and add scheduled services before running `create_container_flow`.
 
@@ -59,10 +108,22 @@ $ conflowgen create_input_spreadsheet SpreadsheetInterface.xlsx
 You can open it in your preferred spreadsheet application such as
 MS Excel or LibreOffice Calc.
 
-After having modified all the input data as desired, the following command on the CLI generated the container flow data:
+After modifying all input data, you can optionally create and review the previews:
 
 ```
-$ conflowgen create_container_flow SpreadsheetInterface.xlsx
+$ conflowgen create_previews SpreadsheetInterface.xlsx
 ```
 
-This results in the SQLite database `SpreadsheetInterface.sqlite`
+This prepares `SpreadsheetInterface.sqlite` and creates `SpreadsheetInterface_previews.pdf` without generating
+containers. Whether or not you created previews, generate the container flow, CSV export, and analyses with:
+
+```
+$ conflowgen create_container_flow SpreadsheetInterface.xlsx --reports
+```
+
+The analysis PDF is named `SpreadsheetInterface_analyses.pdf`. You can recreate both reports from the saved database
+at any time:
+
+```
+$ conflowgen create_reports SpreadsheetInterface.sqlite --overwrite
+```

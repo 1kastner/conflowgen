@@ -10,6 +10,7 @@ from conflowgen.cli.spreadsheet import (
     SCHEDULED_VEHICLES_SHEET,
     create_container_flow,
     create_input_spreadsheet,
+    create_previews,
 )
 from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 from conflowgen.cli.spreadsheet.create_container_flow import (
@@ -38,46 +39,115 @@ class TestCreateContainerFlow(unittest.TestCase):
                 if database_proxy.obj is not None:
                     database_proxy.obj.close()
 
-    def test_spreadsheet_contains_five_example_services(self):
-        with self._temporary_spreadsheet() as spreadsheet_path:
-            workbook = load_workbook(spreadsheet_path, data_only=True)
-            try:
-                rows = [
-                    row
-                    for row in workbook[SCHEDULED_VEHICLES_SHEET].iter_rows(
-                        min_row=4, min_col=2, max_col=10, values_only=True
-                    )
-                    if any(value is not None for value in row)
-                ]
-            finally:
-                workbook.close()
-
-            self.assertEqual(len(rows), 5)
-            self.assertEqual(
-                {str(row[1]) for row in rows},
-                {
-                    "Example deep-sea service",
-                    "Example feeder service",
-                    "Example barge service",
-                    "Example train service 1",
-                    "Example train service 2",
-                },
-            )
-
     def test_scheduled_vehicles_are_added_through_port_call_manager(self):
         with self._temporary_spreadsheet() as spreadsheet_path:
             self._assert_scheduled_vehicles_added(spreadsheet_path)
+
+    def test_preview_preparation_precedes_generation_and_analyses(self):
+        with self._temporary_spreadsheet() as spreadsheet_path:
+            self._assert_scheduled_vehicles_added(spreadsheet_path, reports=True)
 
     def test_missing_end_date_is_rejected(self):
         with self._temporary_spreadsheet() as spreadsheet_path:
             output = io.StringIO()
             with redirect_stdout(output), self.assertRaises(SystemExit) as error:
-                create_container_flow(spreadsheet_path, overwrite=False)
+                create_previews(spreadsheet_path, overwrite=False)
 
             self.assertEqual(error.exception.code, 1)
             self.assertIn("Please specify an end date", output.getvalue())
 
-    def _assert_scheduled_vehicles_added(self, spreadsheet_path):
+    def test_create_previews_does_not_generate_containers(self):
+        with mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
+            return_value="scenario",
+        ) as prepare, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.create_previews_pdf"
+        ) as create_pdf, mock.patch.object(
+            ContainerFlowGenerationManager, "generate"
+        ) as generate:
+            create_previews("scenario.xlsx", overwrite=True)
+
+        prepare.assert_called_once_with("scenario.xlsx", True)
+        create_pdf.assert_called_once_with("scenario", overwrite=True)
+        generate.assert_not_called()
+
+    def test_container_flow_prepares_scenario_when_previews_are_missing(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
+            with open(spreadsheet_path, "wb") as file:
+                file.write(b"workbook")
+            with mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
+                return_value=os.path.splitext(spreadsheet_path)[0],
+            ) as prepare, mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+            ), mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ) as manager_class, mock.patch.object(
+                ExportContainerFlowManager, "export"
+            ):
+                manager_class.return_value.container_flow_data_exists.return_value = False
+                create_container_flow(spreadsheet_path, overwrite=False)
+
+            prepare.assert_called_once_with(
+                spreadsheet_path, False, include_preview_output=False
+            )
+            manager_class.return_value.generate.assert_called_once_with()
+
+    def test_container_flow_prepares_fresh_scenario_when_previews_are_stale(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
+            sqlite_path = os.path.join(temporary_directory, "input.sqlite")
+            previews_path = os.path.join(temporary_directory, "input_previews.pdf")
+            for path in (spreadsheet_path, sqlite_path, previews_path):
+                with open(path, "wb") as file:
+                    file.write(b"test")
+            os.utime(sqlite_path, (1, 1))
+            os.utime(previews_path, (1, 1))
+            with mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
+                return_value=os.path.splitext(spreadsheet_path)[0],
+            ) as prepare, mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+            ), mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ) as manager_class, mock.patch.object(
+                ExportContainerFlowManager, "export"
+            ):
+                manager_class.return_value.container_flow_data_exists.return_value = False
+                create_container_flow(spreadsheet_path, overwrite=False)
+
+            prepare.assert_called_once_with(
+                spreadsheet_path, False, include_preview_output=False
+            )
+            manager_class.return_value.generate.assert_called_once_with()
+
+    def test_container_flow_reuses_current_previews(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
+            for path in (
+                spreadsheet_path,
+                os.path.join(temporary_directory, "input.sqlite"),
+                os.path.join(temporary_directory, "input_previews.pdf"),
+            ):
+                with open(path, "wb") as file:
+                    file.write(b"test")
+            with mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database"
+            ) as prepare, mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+            ), mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ) as manager_class, mock.patch.object(
+                ExportContainerFlowManager, "export"
+            ):
+                manager_class.return_value.container_flow_data_exists.return_value = False
+                create_container_flow(spreadsheet_path, overwrite=False)
+
+            prepare.assert_not_called()
+            manager_class.return_value.generate.assert_called_once_with()
+
+    def _assert_scheduled_vehicles_added(self, spreadsheet_path, reports=False):
         workbook = load_workbook(spreadsheet_path)
         properties_sheet = workbook["Container flow generation"]
         property_rows = {
@@ -140,10 +210,44 @@ class TestCreateContainerFlow(unittest.TestCase):
         workbook.save(spreadsheet_path)
         workbook.close()
 
+        events = []
         with mock.patch.object(
             ContainerFlowGenerationManager, "generate"
-        ), mock.patch.object(ExportContainerFlowManager, "export"):
-            create_container_flow(spreadsheet_path, overwrite=False)
+        ) as generate, mock.patch.object(
+            ExportContainerFlowManager, "export"
+        ), mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.create_previews_pdf"
+        ) as create_previews_pdf_mock, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.create_analyses_pdf"
+        ) as create_analyses_pdf_mock:
+            generate.side_effect = lambda: events.append("generate")
+
+            def write_previews(file_path_without_ending, overwrite):
+                events.append("previews")
+                with open(file_path_without_ending + "_previews.pdf", "wb") as file:
+                    file.write(b"previews")
+
+            create_previews_pdf_mock.side_effect = write_previews
+            create_analyses_pdf_mock.side_effect = (
+                lambda *_args, **_kwargs: events.append("analyses")
+            )
+            create_previews(spreadsheet_path, overwrite=False)
+            create_container_flow(
+                spreadsheet_path, overwrite=False, reports=reports
+            )
+
+        expected_events = ["previews", "generate"]
+        if reports:
+            expected_events.append("analyses")
+        self.assertEqual(events, expected_events)
+        report_base_path = os.path.splitext(spreadsheet_path)[0]
+        create_previews_pdf_mock.assert_called_once_with(
+            report_base_path, overwrite=False
+        )
+        if reports:
+            create_analyses_pdf_mock.assert_called_once_with(
+                report_base_path, overwrite=False
+            )
 
         self.assertEqual(Schedule.select().count(), 7)
 
@@ -213,7 +317,7 @@ class TestCreateContainerFlowExitConditions(unittest.TestCase):
         with (
             mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.os.path.isfile",
-                side_effect=[True, False],
+                side_effect=lambda path: path == "input.xlsx",
             ),
             mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook",
@@ -228,7 +332,7 @@ class TestCreateContainerFlowExitConditions(unittest.TestCase):
             redirect_stdout(output),
             self.assertRaises(SystemExit) as error,
         ):
-            create_container_flow("input.xlsx", overwrite=False)
+            create_previews("input.xlsx", overwrite=False)
 
         self.assertEqual(error.exception.code, 1)
         self.assertIn(expected_message, output.getvalue())

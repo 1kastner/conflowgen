@@ -30,15 +30,18 @@ def write_table(
     rows: typing.Iterable[typing.Sequence[typing.Any]],
 ) -> None:
     for column_index, header in enumerate(headers, start=2):
-        sheet.cell(
-            row=DEFAULT_ROW_OFFSET_OF_TABLE - 1,
+        column_index_cell = sheet.cell(
+            row=DEFAULT_ROW_OFFSET_OF_TABLE,
             column=column_index,
             value=header,
         )
-    for row_index, row in enumerate(rows, start=DEFAULT_ROW_OFFSET_OF_TABLE):
+        column_index_cell.font = openpyxl.styles.Font(bold=True)
+
+    for row_index, row in enumerate(rows, start=DEFAULT_ROW_OFFSET_OF_TABLE + 1):
         for column_index, value in enumerate(row, start=2):
-            cell = sheet.cell(row=row_index, column=column_index, value=value)
-            cell.protection = openpyxl.styles.Protection(locked=False)
+            value_cell = sheet.cell(row=row_index, column=column_index, value=value)
+            value_cell.protection = openpyxl.styles.Protection(locked=False)
+
     configure_editable_columns(sheet, 2, len(headers) + 1)
 
 
@@ -72,7 +75,7 @@ def read_table_rows(
     sheet: openpyxl.worksheet.worksheet.Worksheet, column_count: int
 ) -> typing.Iterator[tuple[typing.Any, ...]]:
     for row in sheet.iter_rows(
-        min_row=DEFAULT_ROW_OFFSET_OF_TABLE,
+        min_row=DEFAULT_ROW_OFFSET_OF_TABLE + 1,
         min_col=2,
         max_col=column_count + 1,
         values_only=True,

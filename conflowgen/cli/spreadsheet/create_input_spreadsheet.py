@@ -3,72 +3,58 @@ from __future__ import annotations
 import os
 
 import openpyxl
-import openpyxl.styles
 
-from conflowgen import metadata
-from conflowgen.api.container_flow_generation_manager import (
-    ContainerFlowGenerationManager,
-)
 from conflowgen.api.database_chooser import DatabaseChooser
-from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
-from conflowgen.cli.spreadsheet.input_spreadsheet_distribution_sheets import (
-    create_distribution_sheets,
-)
-from conflowgen.cli.spreadsheet.input_spreadsheet_scheduled_vehicles import (
+from conflowgen.cli.spreadsheet.sheet_builders import (
+    add_distribution_visualizations,
     add_example_vehicles,
+    create_container_flow_properties_sheet,
+    create_distribution_sheets,
+    create_instructions_sheet,
+    create_metadata_sheet,
     create_scheduled_vehicles_sheet,
 )
-from conflowgen.cli.spreadsheet.workbook_utils import (
-    configure_editable_columns,
-    create_sheet,
-    protect_workbook,
-)
+from conflowgen.cli.spreadsheet.workbook_utils import protect_workbook
 
 
 def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
-    """Create an Excel workbook containing ConFlowGen input templates."""
+    """
+    Args:
+        file_path: The path to the XLSX file to create.
+        overwrite: Whether to overwrite an existing file.
+
+    Create an Excel workbook containing ConFlowGen input templates.
+    """
     print(f"Create XLSX file at {file_path}")
     if os.path.isfile(file_path):
         if not overwrite:
-            print(f"The file {file_path} already exists!")
+            print(f"The file {file_path} already exists! Please add the flag '--overwrite' if you are sure that you want to overwrite it.")
             return
-        print(f"The file {file_path} will be overwritten")
+        print(f"The file {file_path} is overwritten")
 
-    workbook = openpyxl.Workbook()
-    metadata_sheet = create_sheet(workbook, "ConFlowGen metadata", 0)
-    metadata_sheet["B4"] = "Version"
-    metadata_sheet["C4"] = metadata.__version__
-    metadata_sheet["B5"] = "Description"
-    metadata_sheet["C5"] = metadata.__description__
-
+    print("Load default values for container flow generation properties and distributions")
     DatabaseChooser().create_new_sqlite_database(":memory:")
+    print("Create a few example vehicles to demonstrate the scheduled vehicles sheet")
     add_example_vehicles()
 
-    container_flow_generation_sheet = create_sheet(
-        workbook, "Container flow generation"
-    )
-    container_flow_generation_properties = (
-        ContainerFlowGenerationManager().get_properties()
-    )
-    for row_index, (key, value) in enumerate(
-        container_flow_generation_properties.items(),
-        start=DEFAULT_ROW_OFFSET_OF_TABLE,
-    ):
-        container_flow_generation_sheet[f"B{row_index}"] = key
-        container_flow_generation_sheet[f"C{row_index}"] = value
-        container_flow_generation_sheet[
-            f"C{row_index}"
-        ].protection = openpyxl.styles.Protection(locked=False)
-    configure_editable_columns(container_flow_generation_sheet, 3, 3)
-
+    workbook = openpyxl.Workbook()
+    instructions_sheet = create_instructions_sheet(workbook)
+    create_container_flow_properties_sheet(workbook)
+    container_flow_generation_sheet = workbook["Container flow generation"]
     create_distribution_sheets(workbook)
+    add_distribution_visualizations(workbook)
     create_scheduled_vehicles_sheet(workbook)
+    create_metadata_sheet(workbook)
 
-    del workbook["Sheet"]
     for sheet in workbook:
         for column in "ABCDEFGHIJ":
             sheet.column_dimensions[column].width = 20
+    container_flow_generation_sheet.column_dimensions["B"].width = 28
+    container_flow_generation_sheet.column_dimensions["C"].width = 22
+    container_flow_generation_sheet.column_dimensions["D"].width = 100
 
-    workbook.active = metadata_sheet
+    workbook.active = instructions_sheet
     protect_workbook(workbook)
+    del workbook["Sheet"]
+    print(f"Save XLSX file at {file_path}")
     workbook.save(file_path)
