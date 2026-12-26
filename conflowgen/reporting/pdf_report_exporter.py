@@ -43,8 +43,9 @@ class PdfReportExporter:
     text_lines_per_page = 42
     description_line_width = 130
 
+    @classmethod
     def export(
-        self,
+        cls,
         reports: Iterable[type[AbstractReport]],
         file_path: str,
         title: str,
@@ -70,15 +71,15 @@ class PdfReportExporter:
             if os.path.exists(file_path) and not overwrite:
                 raise FileExistsError(f"The file {file_path} already exists!")
 
-            report_kwargs = self._get_report_kwargs(start_date, end_date)
-            temporary_path = self._get_temporary_path(file_path)
+            report_kwargs = cls._get_report_kwargs(start_date, end_date)
+            temporary_path = cls._get_temporary_path(file_path)
             try:
                 with PdfPages(temporary_path) as pdf:
-                    self._write_cover_page(
+                    cls._write_cover_page(
                         pdf, title, scenario_name, start_date, end_date
                     )
                     for report_class in reports:
-                        self._write_report(pdf, report_class, report_kwargs)
+                        cls._write_report(pdf, report_class, report_kwargs)
                     metadata = pdf.infodict()
                     metadata["Title"] = title
                     metadata["Author"] = "ConFlowGen"
@@ -109,15 +110,16 @@ class PdfReportExporter:
         ) as temporary_file:
             return temporary_file.name
 
+    @classmethod
     def _write_cover_page(
-        self,
+        cls,
         pdf: PdfPages,
         title: str,
         scenario_name: str | None,
         start_date: datetime.datetime | None,
         end_date: datetime.datetime | None,
     ) -> None:
-        figure = plt.figure(figsize=self.page_size)
+        figure = plt.figure(figsize=cls.page_size)
         figure.text(0.5, 0.72, title, ha="center", fontsize=24, weight="bold")
         vertical_position = 0.62
         if scenario_name:
@@ -138,50 +140,52 @@ class PdfReportExporter:
         )
         if start_date is not None or end_date is not None:
             date_filter = (
-                f"Analysis filter: {self._format_date(start_date)} to "
-                f"{self._format_date(end_date)}"
+                f"Analysis filter: {cls._format_date(start_date)} to "
+                f"{cls._format_date(end_date)}"
             )
             figure.text(0.5, 0.42, date_filter, ha="center", fontsize=11)
         pdf.savefig(figure)
         plt.close(figure)
 
-    @staticmethod
-    def _format_date(date: datetime.datetime | None) -> str:
+    @classmethod
+    def _format_date(cls, date: datetime.datetime | None) -> str:
         return date.isoformat() if date is not None else "unbounded"
 
+    @classmethod
     def _write_report(
-        self,
+        cls,
         pdf: PdfPages,
         report_class: type[AbstractReport],
         report_kwargs: dict[str, datetime.datetime],
     ) -> None:
         report = report_class()
-        report_name = self._get_report_name(report)
+        report_name = cls._get_report_name(report)
         graph = None
         graph_note = None
         try:
             graph = report.get_report_as_graph(**report_kwargs)
         except NotImplementedError:
             graph_note = "No graph version of this report is implemented."
-        self._write_text_pages(
+        cls._write_text_pages(
             pdf,
             report_name,
             report.report_description,
             graph_note,
         )
         if graph is not None:
-            self._write_graph(pdf, graph)
+            cls._write_graph(pdf, graph)
 
-    @staticmethod
-    def _get_report_name(report: object) -> str:
+    @classmethod
+    def _get_report_name(cls, report: object) -> str:
         class_name = report.__class__.__name__
         return "".join(
             character if character.islower() else " " + character
             for character in class_name
         ).strip()
 
+    @classmethod
     def _write_text_pages(
-        self,
+        cls,
         pdf: PdfPages,
         report_name: str,
         description: str,
@@ -192,7 +196,7 @@ class PdfReportExporter:
             if paragraph.strip():
                 description_lines.extend(
                     textwrap.wrap(
-                        paragraph.strip(), width=self.description_line_width
+                        paragraph.strip(), width=cls.description_line_width
                     )
                 )
             else:
@@ -201,9 +205,9 @@ class PdfReportExporter:
         if graph_note:
             lines.extend(["", graph_note])
 
-        for first_line in range(0, len(lines), self.text_lines_per_page):
-            page_lines = lines[first_line:first_line + self.text_lines_per_page]
-            figure = plt.figure(figsize=self.page_size)
+        for first_line in range(0, len(lines), cls.text_lines_per_page):
+            page_lines = lines[first_line:first_line + cls.text_lines_per_page]
+            figure = plt.figure(figsize=cls.page_size)
             page_title = report_name
             if first_line:
                 page_title += " (continued)"
@@ -222,17 +226,19 @@ class PdfReportExporter:
             pdf.savefig(figure)
             plt.close(figure)
 
-    def _write_graph(self, pdf: PdfPages, graph: object) -> None:
-        for normalized_graph in self._normalize_graphs(graph):
+    @classmethod
+    def _write_graph(cls, pdf: PdfPages, graph: object) -> None:
+        for normalized_graph in cls._normalize_graphs(graph):
             if isinstance(normalized_graph, plotly.graph_objects.Figure):
-                self._write_plotly_graph(pdf, normalized_graph)
+                cls._write_plotly_graph(pdf, normalized_graph)
             else:
                 try:
                     pdf.savefig(normalized_graph, bbox_inches="tight")
                 finally:
                     plt.close(normalized_graph)
 
-    def _normalize_graphs(self, graph: object) -> list[typing.Any]:
+    @classmethod
+    def _normalize_graphs(cls, graph: object) -> list[typing.Any]:
         if isinstance(
             graph, (matplotlib.figure.Figure, plotly.graph_objects.Figure)
         ):
@@ -242,7 +248,7 @@ class PdfReportExporter:
         if isinstance(graph, Iterable):
             normalized_graphs = []
             for item in graph:
-                for normalized_graph in self._normalize_graphs(item):
+                for normalized_graph in cls._normalize_graphs(item):
                     if not any(
                         normalized_graph is existing_graph
                         for existing_graph in normalized_graphs
@@ -251,8 +257,9 @@ class PdfReportExporter:
             return normalized_graphs
         raise TypeError(f"Unsupported graph type: {type(graph).__name__}")
 
+    @classmethod
     def _write_plotly_graph(
-        self, pdf: PdfPages, graph: plotly.graph_objects.Figure
+        cls, pdf: PdfPages, graph: plotly.graph_objects.Figure
     ) -> None:
         try:
             png = graph.to_image(format="png", width=800, height=500, scale=2)
@@ -262,7 +269,7 @@ class PdfReportExporter:
                 "'plotly_get_chrome -y' and try again."
             ) from error
         image = plt.imread(io.BytesIO(png), format="png")
-        figure = plt.figure(figsize=self.page_size)
+        figure = plt.figure(figsize=cls.page_size)
         axis = figure.add_axes([0, 0, 1, 1])
         axis.imshow(image)
         axis.axis("off")

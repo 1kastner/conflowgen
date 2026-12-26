@@ -80,7 +80,7 @@ class TestCreateContainerFlow(unittest.TestCase):
                 "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
                 return_value=os.path.splitext(spreadsheet_path)[0],
             ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
             ), mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
             ) as manager_class, mock.patch.object(
@@ -108,7 +108,7 @@ class TestCreateContainerFlow(unittest.TestCase):
                 "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
                 return_value=os.path.splitext(spreadsheet_path)[0],
             ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
             ), mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
             ) as manager_class, mock.patch.object(
@@ -135,7 +135,7 @@ class TestCreateContainerFlow(unittest.TestCase):
             with mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database"
             ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
             ), mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
             ) as manager_class, mock.patch.object(
@@ -299,10 +299,10 @@ class TestCreateContainerFlowExitConditions(unittest.TestCase):
     @staticmethod
     def _workbook_with_properties(properties):
         sheet = mock.MagicMock()
-        sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + len(properties) - 1
+        sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + len(properties)
         cells = {}
         for row_index, (key, value) in enumerate(
-            properties.items(), start=DEFAULT_ROW_OFFSET_OF_TABLE
+            properties.items(), start=DEFAULT_ROW_OFFSET_OF_TABLE + 1
         ):
             cells[f"B{row_index}"] = mock.Mock(value=key)
             cells[f"C{row_index}"] = mock.Mock(value=value)
@@ -324,7 +324,7 @@ class TestCreateContainerFlowExitConditions(unittest.TestCase):
                 return_value=workbook,
             ),
             mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.DatabaseChooser"
+                "conflowgen.cli.spreadsheet.create_container_flow.create_new_sqlite_database"
             ),
             mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"

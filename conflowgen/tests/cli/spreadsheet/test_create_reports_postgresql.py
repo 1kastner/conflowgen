@@ -15,7 +15,7 @@ from conflowgen.api.container_flow_generation_manager import (
 )
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.api.port_call_manager import PortCallManager
-from conflowgen.cli.spreadsheet.create_reports import create_postgresql_reports
+from conflowgen.cli.spreadsheet.create_reports import create_reports
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import set_models_schema
 from conflowgen.database_connection.postgres_database_connection import (
@@ -84,12 +84,12 @@ class TestCreatePostgresqlReportsIntegration(UnitTestCaseWithMatplotlib):
                 plotly.graph_objects.Figure,
                 "to_image",
                 side_effect=self._png_bytes,
+            ), mock.patch(
+                "conflowgen.cli.spreadsheet.database_connector.os.curdir",
+                output_directory,
             ):
                 postgres_url = f"{POSTGRES_TEST_URL}#{self.scenario_name}"
-                create_postgresql_reports(
-                    postgres_url,
-                    output_directory=output_directory,
-                )
+                create_reports(postgres_url)
 
             for report in ("previews", "analyses"):
                 output_path = os.path.join(

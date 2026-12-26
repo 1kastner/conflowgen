@@ -87,14 +87,14 @@ _INSTRUCTION_ROWS = [
     ),
     (
         (
-            "Use --report previews or --report analyses to create only one PDF. PostgreSQL connection URLs are also "
+            "Use '--report previews' or '--report analyses' to create only one PDF. PostgreSQL connection URLs are also "
             "supported; see the README for the schema and database URL forms."
         ),
         "text",
     ),
     ("Further information", "heading"),
     (
-        "The complete guide is available in examples/Spreadsheet_Interface/Readme.md.",
+        "Further information is available at https://github.com/1kastner/conflowgen/blob/main/examples/Spreadsheet_Interface/Readme.md.",
         "text",
     ),
 ]

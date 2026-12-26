@@ -17,7 +17,7 @@ from conflowgen.cli.spreadsheet.create_container_flow import (
     create_previews,
 )
 from conflowgen.cli.spreadsheet.create_input_spreadsheet import create_input_spreadsheet
-from conflowgen.cli.spreadsheet.create_reports import create_reports
+from conflowgen.cli.spreadsheet.create_reports import create_analyses
 
 __all__ = [
     "CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET",
@@ -32,7 +32,7 @@ __all__ = [
     "create_container_flow",
     "create_input_spreadsheet",
     "create_previews",
-    "create_reports",
+    "create_analyses",
 ]
 
 
@@ -51,13 +51,21 @@ def command_line_interface() -> None:
             "create_input_spreadsheet",
             "create_previews",
             "create_container_flow",
-            "create_reports",
+            "create_analyses",
         ],
         help="The action to perform",
     )
     parser.add_argument(
-        "filepath",
-        help="The XLSX/SQLite path or PostgreSQL URL",
+        "source",
+        help="The XLSX/SQLite filepath or PostgreSQL URL to take as input for the action",
+        default=None,
+        action="store_true",
+    )
+    parser.add_argument(
+        "to",
+        help="The XLSX/SQLite path or PostgreSQL URL where the results of the action shall be stored",
+        default=None,
+        action="store_true",
     )
     parser.add_argument(
         "--overwrite",
@@ -66,26 +74,20 @@ def command_line_interface() -> None:
         action="store_true",
     )
     parser.add_argument(
-        "--reports",
+        "--analyses",
         help="Whether an analysis PDF shall be created after generation",
         default=False,
         action="store_true",
     )
-    parser.add_argument(
-        "--report",
-        help="The reports to create from an existing database",
-        choices=["all", "previews", "analyses"],
-        default="all",
-    )
     args = parser.parse_args()
     if args.action == "create_input_spreadsheet":
-        create_input_spreadsheet(args.filepath, args.overwrite)
+        create_input_spreadsheet(args.to, args.overwrite)
     elif args.action == "create_previews":
-        create_previews(args.filepath, args.overwrite)
+        create_previews(args.source, args.to, args.overwrite)
     elif args.action == "create_container_flow":
-        create_container_flow(args.filepath, args.overwrite, args.reports)
-    elif args.action == "create_reports":
-        create_reports(args.filepath, args.report, args.overwrite)
+        create_container_flow(args.source, args.to, args.overwrite, args.analyses)
+    elif args.action == "create_analyses":
+        create_analyses(args.source, args.to, args.overwrite)
     else:
         raise RuntimeError(f"Invalid action: {args.action}")
 
