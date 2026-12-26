@@ -115,7 +115,7 @@ def _parse_ramp_periods(
 
 def _load_workbook_into_database(
     source: str,
-    to: str,
+    to: str | None = None,
     overwrite: bool = False,
 ) -> ConnectedDatabase:
 
@@ -124,6 +124,9 @@ def _load_workbook_into_database(
     except FileNotFoundError:
         print(f"The source file {source} does not exist!")
         sys.exit(1)
+
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
 
     try:
         connected_database = connect_to_existing_database(to)
@@ -185,7 +188,7 @@ def _load_workbook_into_database(
 
 def create_previews(
     source: str,
-    to: str,
+    to: str | None = None,
     overwrite: bool = False,
 ) -> None:
     """
@@ -196,6 +199,9 @@ def create_previews(
         to: The path where the previews will be saved.
         overwrite: Whether to overwrite existing previews.
     """
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
+
     _load_workbook_into_database(source, to, overwrite=overwrite)
     create_previews_pdf(to, overwrite=overwrite)
     print(
@@ -206,7 +212,7 @@ def create_previews(
 
 def create_analyses(
     source: str,
-    to: str,
+    to: str | None = None,
     overwrite: bool = False,
 ) -> None:
     """
@@ -216,6 +222,9 @@ def create_analyses(
         to: The path where the analyses will be saved.
         overwrite: Whether to overwrite existing analyses.
     """
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
+
     _load_workbook_into_database(source, to, overwrite=overwrite)
     create_analyses_pdf(to, overwrite=overwrite)
 

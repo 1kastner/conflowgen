@@ -8,7 +8,7 @@ class TestScheduledVehicles(SpreadsheetTestCase):
             rows = [
                 row
                 for row in workbook[SCHEDULED_VEHICLES_SHEET].iter_rows(
-                    min_row=4, min_col=2, max_col=10, values_only=True
+                    min_row=5, min_col=2, max_col=10, values_only=True
                 )
                 if any(value is not None for value in row)
             ]

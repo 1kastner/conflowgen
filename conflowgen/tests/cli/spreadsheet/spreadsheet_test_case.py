@@ -34,7 +34,7 @@ class SpreadsheetTestCase(unittest.TestCase):
         actual_rows = [
             row
             for row in sheet.iter_rows(
-                min_row=4,
+                min_row=5,
                 min_col=2,
                 max_col=column_count + 1,
                 values_only=True,

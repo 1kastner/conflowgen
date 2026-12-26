@@ -70,13 +70,20 @@ jobs:
       - name: Generate container flow, CSV export, and analyses
         run: conflowgen create_container_flow "${WORKBOOK}" "${DATABASE}" --analyses --overwrite
 
-      - name: Verify outputs
-        run: |
-          test -s "${WORKBOOK}"
-          test -s "${DATABASE}"
-          test -s SpreadsheetInterface_Pipeline_previews.pdf
-          test -s SpreadsheetInterface_Pipeline_analyses.pdf
-          test -d SpreadsheetInterface_Pipeline_CSV_Export
+      - name: Verify workbook
+        run: test -s "${WORKBOOK}"
+
+      - name: Verify database
+        run: test -s "${DATABASE}"
+
+      - name: Verify previews
+        run: test -s SpreadsheetInterface_Pipeline_previews.pdf
+
+      - name: Verify analyses
+        run: test -s SpreadsheetInterface_Pipeline_analyses.pdf
+
+      - name: Verify CSV export
+        run: test -d SpreadsheetInterface_Pipeline_CSV_Export
 
       - name: Upload pipeline outputs
         uses: actions/upload-artifact@v4
@@ -84,7 +91,5 @@ jobs:
           name: spreadsheet-interface-pipeline
           path: |
             SpreadsheetInterface_Pipeline.xlsx
-            SpreadsheetInterface_Pipeline.sqlite
             SpreadsheetInterface_Pipeline_previews.pdf
             SpreadsheetInterface_Pipeline_analyses.pdf
-            SpreadsheetInterface_Pipeline_CSV_Export/

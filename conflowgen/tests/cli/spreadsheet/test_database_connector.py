@@ -11,6 +11,7 @@ from conflowgen.cli.spreadsheet.database_connector import (
 
 
 class TestDatabaseConnector(unittest.TestCase):
+
     def test_identifies_postgresql_urls(self):
         self.assertTrue(is_postgresql_url("postgresql://localhost/scenario"))
         self.assertTrue(is_postgresql_url("postgres://localhost/scenario"))

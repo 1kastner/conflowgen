@@ -97,8 +97,7 @@ def create_new_database(source: str, overwrite: bool = False) -> ConnectedDataba
     """
     if is_postgresql_url(source):
         return _create_new_postgresql_database(source, overwrite=overwrite)
-    else:
-        return _create_new_sqlite_database(source, overwrite=overwrite)
+    return _create_new_sqlite_database(source, overwrite=overwrite)
 
 
 def _create_new_sqlite_database(

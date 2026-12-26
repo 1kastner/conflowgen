@@ -231,9 +231,15 @@ class TestCreateContainerFlow(unittest.TestCase):
             create_analyses_pdf_mock.side_effect = (
                 lambda *_args, **_kwargs: events.append("analyses")
             )
-            create_previews(spreadsheet_path, overwrite=False)
+            create_previews(
+                spreadsheet_path,
+                spreadsheet_path.split('.')[0] + "_previews.pdf",
+                overwrite=False
+            )
             create_container_flow(
-                spreadsheet_path, overwrite=False, reports=reports
+                spreadsheet_path,
+                spreadsheet_path.split('.')[0],
+                overwrite=False,
             )
 
         expected_events = ["previews", "generate"]
