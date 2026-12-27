@@ -176,9 +176,9 @@ def _load_workbook_into_database(
 
 
 def connect_to_database_helper(
-        resource : str,
-        overwrite : bool,
-    ) -> ConnectedDatabase:
+        resource: str,
+        overwrite: bool,
+) -> ConnectedDatabase:
     try:
         connected_database = connect_to_existing_database(resource)
     except FileNotFoundError:
