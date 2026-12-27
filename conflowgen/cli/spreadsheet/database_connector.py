@@ -22,9 +22,10 @@ class ConnectedDatabase:
     container_flow_data_exists: bool = False
 
     def __str__(self) -> str:
+        scenario_name_display = self.scenario_name if self.scenario_name else "<N/A>"
         return (
             f"{self.database_chooser.database.value}"
-            f" with scenario '{self.scenario_name if self.scenario_name else " without scenario name"}'"
+            f" with scenario {scenario_name_display}"
             f" and output path {self.output_path_without_ending}"
         )
 
