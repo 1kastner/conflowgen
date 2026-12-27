@@ -23,7 +23,7 @@ _INSTRUCTION_ROWS = [
         (
             "Edit the distribution tables for container lengths, weights, storage requirements, transport modes, "
             "truck arrivals, and container dwell times. Each sheet contains a visualization. The dwell-time chart can be "
-            "adjusted with the three dropdown selectors above it."
+            "adjusted with the three dropdown selectors next to it."
         ),
         "text",
     ),
@@ -57,38 +57,39 @@ _INSTRUCTION_ROWS = [
         (
             "This optional step prepares SpreadsheetInterface.sqlite and creates SpreadsheetInterface_previews.pdf "
             "without generating any containers yet - a step that is sometimes time-consuming. "
-            "Please have a close look at the previews before starting the gereration process. "
+            "Please have a close look at the previews before starting the generation process. "
             "Run create_previews again with the flag '--overwrite' when you want to refresh the scenario and previews."
         ),
         "text",
     ),
     ("5. Generate the container flow and analyses", "heading"),
     (
-        "conflowgen create_container_flow SpreadsheetInterface.xlsx --reports",
+        "conflowgen create_container_flow SpreadsheetInterface.xlsx --analyses",
         "command",
     ),
     (
         (
-            "Current prepared previews are reused when available. Otherwise, this command prepares the scenario "
-            "directly from the workbook. It creates the container flow and CSV export. The --reports option creates "
-            "previews if needed and SpreadsheetInterface_analyses.pdf after generation. Use --overwrite to replace "
-            "existing generated outputs."
+            "This prepares the scenario from the workbook, generates the container flow, and writes the CSV export. "
+            "The --analyses option also creates SpreadsheetInterface_analyses.pdf after generation. Previews are "
+            "optional. Use --overwrite to replace existing generated outputs."
         ),
         "text",
     ),
-    ("6. Recreate reports without generating again", "heading"),
+    ("6. Recreate analyses without re-generating container flows", "heading"),
     (
-        "To recreate both PDFs from saved results without generating the container flow again, run:",
+        "To recreate the analysis PDF from saved results without generating the container flow again, run:",
         "text",
     ),
     (
-        "conflowgen create_reports SpreadsheetInterface.sqlite",
+        "conflowgen create_analyses SpreadsheetInterface.sqlite",
         "command",
     ),
     (
         (
-            "Use '--report previews' or '--report analyses' to create only one PDF. PostgreSQL connection URLs are also "
-            "supported; see the README for the schema and database URL forms."
+            "This reads the existing SQLite database and creates SpreadsheetInterface_analyses.pdf without generating "
+            "new containers. PostgreSQL connection URLs are also supported; see the README for the schema and database "
+            "URL forms. PDF reports require Pandoc and Chrome/Chromium to be installed. If necessary, install Chrome with "
+            "'plotly_get_chrome -y'."
         ),
         "text",
     ),
