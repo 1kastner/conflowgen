@@ -32,6 +32,19 @@ class PlotlyCollectionReport:
         ]
 
 
+class SankeyReport:
+    report_description = "A report with a Sankey diagram."
+
+    def get_report_as_graph(self, **kwargs):
+        assert not kwargs
+        figure = plotly.graph_objects.Figure(
+            data=[plotly.graph_objects.Sankey()],
+            layout={"font_size": 10, "width": 400, "height": 400},
+        )
+        self.figure = figure
+        return figure
+
+
 class ReportWithoutGraph:
     report_description = "A report without a graph."
 
@@ -108,6 +121,16 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertEqual(savefig.call_args.kwargs["format"], "svg")
         self.assertEqual(savefig.call_args.kwargs["bbox_inches"], "tight")
 
+    def test_vehicle_instance_pdf_layout_uses_two_columns(self):
+        figure, axes = plt.subplots(8, figsize=(7, 32))
+
+        PdfReportExporter._arrange_vehicle_instance_subplots(figure)
+
+        self.assertEqual(tuple(figure.get_size_inches()), (5, 16))
+        for axis in axes:
+            number_rows, number_columns = axis.get_subplotspec().get_geometry()[:2]
+            self.assertEqual((number_rows, number_columns), (4, 2))
+
     def test_plotly_collection_exports_native_images_to_shared_markdown(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             markdown_path = Path(temporary_directory) / "report.md"
@@ -134,6 +157,36 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertLess(
             markdown.index(PlotlyCollectionReport.report_description),
             markdown.index("report_001_figure_001.svg"),
+        )
+
+    def test_sankey_font_is_increased_only_for_pdf_export(self):
+        report = SankeyReport()
+        graph = report.get_report_as_graph()
+        exported_font_sizes = []
+        exported_margins = []
+
+        def export_svg(*args, **_kwargs):
+            figure = args[0]
+            exported_font_sizes.append(figure.layout.font.size)
+            exported_margins.append(figure.layout.margin)
+            return self._svg_bytes()
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            figure_path = Path(temporary_directory) / "sankey.svg"
+            with mock.patch.object(
+                plotly.graph_objects.Figure,
+                "to_image",
+                autospec=True,
+                side_effect=export_svg,
+            ):
+                PdfReportExporter._write_plotly_graph(figure_path, graph)
+
+        self.assertEqual(exported_font_sizes, [16])
+        self.assertEqual(graph.layout.font.size, 10)
+        margin = exported_margins[0]
+        self.assertEqual(
+            (margin.l, margin.r, margin.t, margin.b),
+            (200, 220, 120, 100),
         )
 
     def test_plotly_failure_adds_install_warning_and_keeps_report(self):

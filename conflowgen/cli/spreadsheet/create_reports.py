@@ -47,7 +47,7 @@ def create_analyses_pdf(
 
     output_path = file_path_without_ending + "_analyses.pdf"
     print(f"Creating analyses PDF: {output_path}")
-    
+
     PdfReportExporter.export(
         analysis_reports,
         output_path,

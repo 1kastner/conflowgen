@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
 
+from conflowgen.api.container_flow_generation_manager import ContainerFlowGenerationManager
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.database_connection.postgres_database_connection import (
     DATABASE_ISOLATION,
@@ -18,11 +19,12 @@ class ConnectedDatabase:
     database_chooser: DatabaseChooser
     scenario_name: str | None
     output_path_without_ending: str
+    container_flow_data_exists: bool = False
 
     def __str__(self) -> str:
         return (
             f"{self.database_chooser.database.value}"
-            f" with scenario '{self.scenario_name}'" if self.scenario_name else " without scenario name"
+            f" with scenario '{self.scenario_name if self.scenario_name else " without scenario name"}'"
             f" and output path {self.output_path_without_ending}"
         )
 
@@ -71,19 +73,27 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
             postgres_connection_config=postgres_config,
         )
         database_chooser.load_existing_postgresql_database(scenario_name)
+        print(f"Connected to PostgreSQL database {postgres_config.database} with scenario {scenario_name}.")
         output_path_without_ending = os.path.join(os.curdir, scenario_name)
     else:
         source = os.path.abspath(source)
+        if not source.endswith(".sqlite"):
+            source += ".sqlite"
         if not os.path.isfile(source):
             raise FileNotFoundError(f"The file {source} does not exist!")
         database_chooser = DatabaseChooser()
         database_chooser.load_existing_sqlite_database(source)
+        print(f"Connected to SQLite database {source}.")
         output_path_without_ending = os.path.splitext(source)[0]
-        scenario_name = os.path.basename(output_path_without_ending)
+        scenario_name = ContainerFlowGenerationManager().get_properties()["name"]
+        if not scenario_name:
+            scenario_name = os.path.basename(output_path_without_ending)
+
     return ConnectedDatabase(
         database_chooser,
         scenario_name,
         output_path_without_ending,
+        container_flow_data_exists=ContainerFlowGenerationManager().container_flow_data_exists(),
     )
 
 

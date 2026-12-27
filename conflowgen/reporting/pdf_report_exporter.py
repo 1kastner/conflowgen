@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import datetime
 import io
 import json
@@ -15,10 +16,14 @@ from pathlib import Path
 
 import matplotlib.axes
 import matplotlib.figure
+import matplotlib.gridspec
 import matplotlib.pyplot as plt
 import plotly.graph_objects
 from choreographer.browsers.chromium import Chromium
 
+from conflowgen.analyses.container_flow_by_vehicle_instance_analysis_report import (
+    ContainerFlowByVehicleInstanceAnalysisReport,
+)
 from conflowgen.metadata import __version__
 from conflowgen.reporting import AbstractReport
 
@@ -48,6 +53,13 @@ class PdfReportExporter:
     page_margin_inches = 20 / 25.4
     logo_file_name = "conflowgen_logo_large.png"
     logo_width_inches = 3
+    sankey_font_size = 16
+    sankey_margin: typing.ClassVar[dict[str, int]] = {
+        "l": 200,
+        "r": 220,
+        "t": 120,
+        "b": 100,
+    }
     maximum_graph_width_inches = 210 / 25.4 - 2 * page_margin_inches
     maximum_graph_height_inches = 297 / 25.4 - 2 * page_margin_inches
 
@@ -74,14 +86,15 @@ class PdfReportExporter:
 
         Export all supplied reports to one PDF.
         """
-        with plot_backend("Agg"):
-            file_path = os.path.abspath(file_path)
-            if os.path.exists(file_path) and not overwrite:
-                raise FileExistsError(f"The file {file_path} already exists!")
+        file_path = os.path.abspath(file_path)
+        if os.path.exists(file_path) and not overwrite:
+            raise FileExistsError(f"The file {file_path} already exists!")
 
-            report_kwargs = cls._get_report_kwargs(start_date, end_date)
-            temporary_path = cls._get_temporary_path(file_path)
-            output_directory = os.path.dirname(file_path)
+        report_kwargs = cls._get_report_kwargs(start_date, end_date)
+        temporary_path = cls._get_temporary_path(file_path)
+        output_directory = os.path.dirname(file_path)
+
+        with plot_backend("Agg"):
             try:
                 with tempfile.TemporaryDirectory(
                     prefix=".conflowgen_report_", dir=output_directory
@@ -268,7 +281,7 @@ class PdfReportExporter:
         buffer = io.BytesIO()
         overlay = canvas.Canvas(buffer, pagesize=(width, height))
         overlay.setFont("Helvetica", 9)
-        overlay.drawCentredString(width / 2, 15, str(page_number))
+        overlay.drawCentredString(width / 2, 30, str(page_number))
         overlay.save()
         buffer.seek(0)
         page.merge_page(PdfReader(buffer).pages[0])
@@ -306,7 +319,7 @@ class PdfReportExporter:
             lines.extend(["*No graph version of this report is implemented.*", ""])
             return report_name
         if graph is not None:
-            cls._write_graph(markdown_path, lines, report_index, graph)
+            cls._write_graph(markdown_path, lines, report_index, graph, report_class)
         return report_name
 
     @classmethod
@@ -324,10 +337,18 @@ class PdfReportExporter:
         lines: list[str],
         report_index: int,
         graph: object,
+        report_class: type[AbstractReport],
     ) -> None:
         for figure_index, normalized_graph in enumerate(
             cls._normalize_graphs(graph), start=1
         ):
+            if (
+                isinstance(normalized_graph, matplotlib.figure.Figure)
+                and issubclass(
+                    report_class, ContainerFlowByVehicleInstanceAnalysisReport
+                )
+            ):
+                cls._arrange_vehicle_instance_subplots(normalized_graph)
             figure_path = (
                 markdown_path.parent
                 / "figures"
@@ -359,6 +380,17 @@ class PdfReportExporter:
                 ]
             )
 
+    @staticmethod
+    def _arrange_vehicle_instance_subplots(
+        figure: matplotlib.figure.Figure,
+    ) -> None:
+        number_rows = (len(figure.axes) + 1) // 2
+        grid = matplotlib.gridspec.GridSpec(number_rows, 2, figure=figure)
+        for index, axis in enumerate(figure.axes):
+            axis.set_subplotspec(grid[index])
+        figure.set_size_inches(5, 4 * number_rows)
+        figure.tight_layout()
+
     @classmethod
     def _normalize_graphs(cls, graph: object) -> list[typing.Any]:
         if isinstance(
@@ -384,6 +416,11 @@ class PdfReportExporter:
         cls, figure_path: Path, graph: plotly.graph_objects.Figure
     ) -> None:
         width, height = cls._get_plotly_pixel_size(graph)
+        if any(isinstance(trace, plotly.graph_objects.Sankey) for trace in graph.data):
+            graph = copy.deepcopy(graph)
+            graph.update_layout(
+                font_size=cls.sankey_font_size, margin=cls.sankey_margin
+            )
         try:
             svg = graph.to_image(format="svg", width=width, height=height, scale=1)
         except Exception as error:  # pylint: disable=broad-exception-caught
