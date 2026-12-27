@@ -104,6 +104,7 @@ def _create_new_sqlite_database(
     file_path: str, overwrite: bool = False
 ) -> ConnectedDatabase:
     """Create a SQLite scenario and return its initialized database chooser."""
+    file_path = os.path.abspath(file_path)
     database_chooser = DatabaseChooser()
     database_chooser.create_new_sqlite_database(file_path, overwrite=overwrite)
     return ConnectedDatabase(

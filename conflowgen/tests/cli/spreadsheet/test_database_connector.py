@@ -92,5 +92,5 @@ class TestDatabaseConnector(unittest.TestCase):
         ) as database_chooser:
             _create_new_sqlite_database("scenario.sqlite", overwrite=True)
         database_chooser.return_value.create_new_sqlite_database.assert_called_once_with(
-            "scenario.sqlite", overwrite=True
+            os.path.abspath("scenario.sqlite"), overwrite=True
         )
