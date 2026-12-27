@@ -22,7 +22,11 @@ from conflowgen.cli.spreadsheet.constants import (
 )
 
 CHART_DATA_SHEET = "_chart_data"
-DWELL_SAMPLE_COUNT = 100
+DWELL_VISUALIZATION_MAXIMUM_HOURS = 24 * 14
+DWELL_SAMPLE_INTERVAL_HOURS = 1
+DWELL_SAMPLE_COUNT = (
+    DWELL_VISUALIZATION_MAXIMUM_HOURS // DWELL_SAMPLE_INTERVAL_HOURS + 1
+)
 
 
 def _unique_column_values(
@@ -384,18 +388,18 @@ def _write_dwell_samples(
     helper_sheet["I20"] = "Raw density"
     helper_sheet["J20"] = "Probability"
     first_sample_row = 21
-    last_sample_row = first_sample_row + DWELL_SAMPLE_COUNT
-    for index in range(DWELL_SAMPLE_COUNT + 1):
+    last_sample_row = first_sample_row + DWELL_SAMPLE_COUNT - 1
+    for index in range(DWELL_SAMPLE_COUNT):
         row = first_sample_row + index
         helper_sheet.cell(
             row=row,
             column=8,
-            value=f"=$I$14+($I$15-$I$14)*{index}/{DWELL_SAMPLE_COUNT}",
+            value=index * DWELL_SAMPLE_INTERVAL_HOURS,
         )
         raw_density = (
             f"=IF(OR(H{row}<$I$14,H{row}>$I$15),0,"
             f"IF($I$11=\"uniform\",1,IF(H{row}=$I$14,0,"
-            f"EXP(-(LN(H{row}-$I$14)-$I$17)^2/(2*$I$16))/"
+            f"EXP(-((LN(H{row}-$I$14)-$I$17)^2)/(2*$I$16))/"
             f"((H{row}-$I$14)*SQRT(2*PI()*$I$16)))))"
         )
         helper_sheet.cell(row=row, column=9, value=raw_density)
@@ -430,10 +434,6 @@ def _add_dwell_time_visualization(
         selected_cell = sheet.cell(row=row, column=selected_column, value=values[0])
         selected_cell.protection = openpyxl.styles.Protection(locked=False)
         _add_list_validation(sheet, f"{selected_column_letter}{row}", values)
-    distribution_label_cell = sheet.cell(
-        row=6, column=selector_column, value="Distribution"
-    )
-    distribution_label_cell.font = openpyxl.styles.Font(bold=True)
 
     first_lookup_row, last_lookup_row = _write_dwell_lookup(sheet, helper_sheet)
     _write_dwell_selected_parameters(
@@ -459,11 +459,12 @@ def _add_dwell_time_visualization(
     chart.scatterStyle = "line"
     chart.legend = None
     chart.x_axis.title = "Dwell time (hours)"
-    chart.y_axis.title = "Probability"
+    chart.y_axis.title = "Probability per sample"
     chart.x_axis.delete = False
     chart.y_axis.delete = False
     chart.y_axis.scaling.min = 0
-    chart.x_axis.scaling.max = 24 * 14  # 14 days in hours
+    chart.x_axis.scaling.min = 0
+    chart.x_axis.scaling.max = DWELL_VISUALIZATION_MAXIMUM_HOURS
     chart.x_axis.majorUnit = 24
     x_values = Reference(
         helper_sheet,

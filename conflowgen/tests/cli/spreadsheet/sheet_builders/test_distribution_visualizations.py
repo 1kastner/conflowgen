@@ -206,13 +206,25 @@ class TestDistributionVisualizations(unittest.TestCase):
         self.assertEqual(sheet["L6"].value, "='_chart_data'!$I$11")
         self.assertTrue(helper["I11"].value.startswith("=INDEX("))
         self.assertEqual(helper["I16"].value, "=LN($I$13/($I$12-$I$14)^2+1)")
-        self.assertIn("SUM($I$21:$I$121)", helper["J21"].value)
+        self.assertEqual(helper["I17"].value, "=LN($I$12-$I$14)-$I$16/2")
+        self.assertIn(
+            "EXP(-((LN(H21-$I$14)-$I$17)^2)/(2*$I$16))",
+            helper["I21"].value,
+        )
+        self.assertIn("SUM($I$21:$I$357)", helper["J21"].value)
 
         chart = sheet._charts[0]
         series = chart.series[0]
-        self.assertIn("$H$21:$H$121", series.xVal.numRef.f)
-        self.assertIn("$J$21:$J$121", series.yVal.numRef.f)
-        for row in range(21, 122):
+        self.assertIn("$H$21:$H$357", series.xVal.numRef.f)
+        self.assertIn("$J$21:$J$357", series.yVal.numRef.f)
+        self.assertEqual(helper["H21"].value, 0)
+        self.assertEqual(helper["H22"].value, 1)
+        self.assertEqual(helper["H357"].value, 336)
+        self.assertEqual(chart.x_axis.scaling.min, 0)
+        self.assertEqual(chart.x_axis.scaling.max, 336)
+        self.assertEqual(chart.x_axis.majorUnit, 24)
+        for row in range(21, 358):
+            self.assertEqual(helper.cell(row=row, column=8).value, row - 21)
             self.assertTrue(helper.cell(row=row, column=9).value.startswith("=IF("))
             self.assertTrue(helper.cell(row=row, column=10).value.startswith("=IFERROR("))
 
