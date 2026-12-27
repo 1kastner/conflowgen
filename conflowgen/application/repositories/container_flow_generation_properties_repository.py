@@ -33,8 +33,14 @@ class ContainerFlowGenerationPropertiesRepository:
     def set_container_flow_generation_properties(
         cls, properties: ContainerFlowGenerationProperties
     ) -> None:
+        if properties.start_date is None:
+            raise InvalidTimeRangeException("Start date must not be None")
+        if properties.end_date is None:
+            raise InvalidTimeRangeException("End date must not be None")
         if properties.start_date >= properties.end_date:
-            raise InvalidTimeRangeException(f"Start date {properties.start_date} must be strictly smaller than end date {properties.end_date}.")
+            raise InvalidTimeRangeException(
+                f"Start date {properties.start_date} must be strictly smaller than end date {properties.end_date}."
+            )
         properties.save()
         number_properties_entries: int = (
             ContainerFlowGenerationProperties().select().count()
