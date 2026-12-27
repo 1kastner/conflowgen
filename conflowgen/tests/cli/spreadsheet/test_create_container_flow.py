@@ -170,7 +170,7 @@ class TestCreateContainerFlow(unittest.TestCase):
         ) as create_analyses_pdf_mock:
             generate.side_effect = lambda: events.append("generate")
 
-            def write_previews(file_path_without_ending, _):
+            def write_previews(file_path_without_ending, **_kwargs):
                 events.append("previews")
                 with open(file_path_without_ending + "_previews.pdf", "wb") as file:
                     file.write(b"previews")
