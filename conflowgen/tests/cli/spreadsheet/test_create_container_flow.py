@@ -57,95 +57,43 @@ class TestCreateContainerFlow(unittest.TestCase):
             self.assertIn("Please specify an end date", output.getvalue())
 
     def test_create_previews_does_not_generate_containers(self):
+        connected_database = mock.MagicMock()
         with mock.patch(
-            "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
-            return_value="scenario",
-        ) as prepare, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
+            return_value=connected_database,
+        ) as load_workbook, mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow.create_previews_pdf"
         ) as create_pdf, mock.patch.object(
             ContainerFlowGenerationManager, "generate"
         ) as generate:
             create_previews("scenario.xlsx", overwrite=True)
 
-        prepare.assert_called_once_with("scenario.xlsx", True)
-        create_pdf.assert_called_once_with("scenario", overwrite=True)
+        load_workbook.assert_called_once_with(
+            "scenario.xlsx", "scenario.sqlite", overwrite=True
+        )
+        create_pdf.assert_called_once_with("scenario.sqlite", overwrite=True)
         generate.assert_not_called()
 
-    def test_container_flow_prepares_scenario_when_previews_are_missing(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
-            with open(spreadsheet_path, "wb") as file:
-                file.write(b"workbook")
-            with mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
-                return_value=os.path.splitext(spreadsheet_path)[0],
-            ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
-            ), mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
-            ) as manager_class, mock.patch.object(
-                ExportContainerFlowManager, "export"
-            ):
-                manager_class.return_value.container_flow_data_exists.return_value = False
-                create_container_flow(spreadsheet_path, overwrite=False)
-
-            prepare.assert_called_once_with(
-                spreadsheet_path, False, include_preview_output=False
+    def test_container_flow_loads_workbook_and_generates(self):
+        connected_database = mock.MagicMock()
+        connected_database.output_path_without_ending = "scenario"
+        with mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
+            return_value=connected_database,
+        ) as load_workbook, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+        ) as manager_class, mock.patch.object(
+            ExportContainerFlowManager, "export"
+        ):
+            manager_class.return_value.container_flow_data_exists.return_value = False
+            create_container_flow(
+                "scenario.xlsx", "scenario.sqlite", overwrite=False
             )
-            manager_class.return_value.generate.assert_called_once_with()
 
-    def test_container_flow_prepares_fresh_scenario_when_previews_are_stale(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
-            sqlite_path = os.path.join(temporary_directory, "input.sqlite")
-            previews_path = os.path.join(temporary_directory, "input_previews.pdf")
-            for path in (spreadsheet_path, sqlite_path, previews_path):
-                with open(path, "wb") as file:
-                    file.write(b"test")
-            os.utime(sqlite_path, (1, 1))
-            os.utime(previews_path, (1, 1))
-            with mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database",
-                return_value=os.path.splitext(spreadsheet_path)[0],
-            ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
-            ), mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
-            ) as manager_class, mock.patch.object(
-                ExportContainerFlowManager, "export"
-            ):
-                manager_class.return_value.container_flow_data_exists.return_value = False
-                create_container_flow(spreadsheet_path, overwrite=False)
-
-            prepare.assert_called_once_with(
-                spreadsheet_path, False, include_preview_output=False
-            )
-            manager_class.return_value.generate.assert_called_once_with()
-
-    def test_container_flow_reuses_current_previews(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            spreadsheet_path = os.path.join(temporary_directory, "input.xlsx")
-            for path in (
-                spreadsheet_path,
-                os.path.join(temporary_directory, "input.sqlite"),
-                os.path.join(temporary_directory, "input_previews.pdf"),
-            ):
-                with open(path, "wb") as file:
-                    file.write(b"test")
-            with mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow._prepare_container_flow_database"
-            ) as prepare, mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database"
-            ), mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
-            ) as manager_class, mock.patch.object(
-                ExportContainerFlowManager, "export"
-            ):
-                manager_class.return_value.container_flow_data_exists.return_value = False
-                create_container_flow(spreadsheet_path, overwrite=False)
-
-            prepare.assert_not_called()
-            manager_class.return_value.generate.assert_called_once_with()
+        load_workbook.assert_called_once_with(
+            "scenario.xlsx", "scenario.sqlite", overwrite=False
+        )
+        manager_class.return_value.generate.assert_called_once_with()
 
     def _assert_scheduled_vehicles_added(self, spreadsheet_path, reports=False):
         workbook = load_workbook(spreadsheet_path)
@@ -231,15 +179,17 @@ class TestCreateContainerFlow(unittest.TestCase):
             create_analyses_pdf_mock.side_effect = (
                 lambda *_args, **_kwargs: events.append("analyses")
             )
+            database_path = os.path.splitext(spreadsheet_path)[0] + ".sqlite"
             create_previews(
                 spreadsheet_path,
-                spreadsheet_path.split('.')[0] + "_previews.pdf",
-                overwrite=False
+                database_path,
+                overwrite=False,
             )
             create_container_flow(
                 spreadsheet_path,
-                spreadsheet_path.split('.')[0],
+                database_path,
                 overwrite=False,
+                analyses=reports,
             )
 
         expected_events = ["previews", "generate"]
@@ -248,7 +198,7 @@ class TestCreateContainerFlow(unittest.TestCase):
         self.assertEqual(events, expected_events)
         report_base_path = os.path.splitext(spreadsheet_path)[0]
         create_previews_pdf_mock.assert_called_once_with(
-            report_base_path, overwrite=False
+            database_path, overwrite=False
         )
         if reports:
             create_analyses_pdf_mock.assert_called_once_with(
@@ -330,7 +280,7 @@ class TestCreateContainerFlowExitConditions(unittest.TestCase):
                 return_value=workbook,
             ),
             mock.patch(
-                "conflowgen.cli.spreadsheet.create_container_flow.create_new_sqlite_database"
+                "conflowgen.cli.spreadsheet.create_container_flow.create_new_database"
             ),
             mock.patch(
                 "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
