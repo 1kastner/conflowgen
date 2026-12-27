@@ -109,11 +109,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             with mock.patch.object(
                 matplotlib.figure.Figure, "savefig", autospec=True
             ) as savefig:
-                savefig.side_effect = (
-                    lambda figure, *args, **kwargs: original_savefig(
-                        figure, *args, **kwargs
-                    )
-                )
+                savefig.side_effect = original_savefig
                 self._write_markdown(markdown_path, [MatplotlibAxesReport])
             markdown = markdown_path.read_text(encoding="utf-8")
             svg = (
@@ -272,6 +268,9 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
                 output_path.write_bytes(b"%PDF mock")
             return mock.Mock()
 
+        def write_mock_pdf(_content, output):
+            output.write_bytes(b"%PDF mock")
+
         with tempfile.TemporaryDirectory() as temporary_directory:
             output_path = Path(temporary_directory) / "report.pdf"
             with mock.patch(
@@ -286,7 +285,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             ), mock.patch.object(
                 PdfReportExporter,
                 "_add_page_numbers",
-                side_effect=lambda _content, output: output.write_bytes(b"%PDF mock"),
+                side_effect=write_mock_pdf,
             ):
                 PdfReportExporter.export(
                     [ReportWithoutGraph], str(output_path), "Test report"
