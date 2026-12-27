@@ -24,9 +24,6 @@ from choreographer.browsers.chromium import Chromium
 from conflowgen.analyses.container_flow_by_vehicle_instance_analysis_report import (
     ContainerFlowByVehicleInstanceAnalysisReport,
 )
-from conflowgen.analyses.outbound_to_inbound_vehicle_capacity_utilization_analysis_report import (
-    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
-)
 from conflowgen.metadata import __version__
 from conflowgen.reporting import AbstractReport
 

@@ -36,7 +36,7 @@ class TestDistributionReader(unittest.TestCase):
         }
         for sheet_name, rows in distribution_rows.items():
             sheet = workbook.create_sheet(sheet_name)
-            for row_index, row in enumerate(rows, start=4):
+            for row_index, row in enumerate(rows, start=5):
                 for column_index, value in enumerate(row, start=2):
                     sheet.cell(row=row_index, column=column_index, value=value)
 

@@ -11,6 +11,14 @@ from conflowgen.cli.spreadsheet.database_connector import (
 
 
 class TestDatabaseConnector(unittest.TestCase):
+    def setUp(self):
+        manager = mock.patch(
+            "conflowgen.cli.spreadsheet.database_connector."
+            "ContainerFlowGenerationManager"
+        ).start()
+        self.addCleanup(mock.patch.stopall)
+        manager.return_value.get_properties.return_value = {"name": "scenario"}
+        manager.return_value.container_flow_data_exists.return_value = False
 
     def test_identifies_postgresql_urls(self):
         self.assertTrue(is_postgresql_url("postgresql://localhost/scenario"))

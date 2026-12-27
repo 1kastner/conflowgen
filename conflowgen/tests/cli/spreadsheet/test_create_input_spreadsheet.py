@@ -18,12 +18,15 @@ class TestCreateInputSpreadsheet(SpreadsheetTestCase):
 
             properties_sheet = workbook["Container flow generation"]
             self.assertTrue(properties_sheet["B4"].protection.locked)
-            self.assertFalse(properties_sheet["C4"].protection.locked)
+            self.assertTrue(properties_sheet["C4"].protection.locked)
+            self.assertFalse(properties_sheet["C5"].protection.locked)
 
             distribution_sheet = workbook[CONTAINER_LENGTH_DISTRIBUTION_SHEET]
             self.assertTrue(distribution_sheet["B3"].protection.locked)
-            self.assertFalse(distribution_sheet["B4"].protection.locked)
-            self.assertFalse(distribution_sheet["C4"].protection.locked)
+            self.assertTrue(distribution_sheet["B4"].protection.locked)
+            self.assertTrue(distribution_sheet["C4"].protection.locked)
+            self.assertFalse(distribution_sheet["B5"].protection.locked)
+            self.assertFalse(distribution_sheet["C5"].protection.locked)
             self.assertTrue(distribution_sheet["A4"].protection.locked)
             self.assertTrue(distribution_sheet["B1"].protection.locked)
             self.assertFalse(
@@ -34,8 +37,10 @@ class TestCreateInputSpreadsheet(SpreadsheetTestCase):
             )
 
             scheduled_vehicles_sheet = workbook["Scheduled Vehicles"]
-            self.assertFalse(scheduled_vehicles_sheet["B4"].protection.locked)
-            self.assertFalse(scheduled_vehicles_sheet["J4"].protection.locked)
+            self.assertTrue(scheduled_vehicles_sheet["B4"].protection.locked)
+            self.assertTrue(scheduled_vehicles_sheet["J4"].protection.locked)
+            self.assertFalse(scheduled_vehicles_sheet["B5"].protection.locked)
+            self.assertFalse(scheduled_vehicles_sheet["J5"].protection.locked)
             self.assertTrue(scheduled_vehicles_sheet["K4"].protection.locked)
             self.assertFalse(
                 scheduled_vehicles_sheet.column_dimensions["B"].protection.locked

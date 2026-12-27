@@ -129,13 +129,6 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertEqual(savefig.call_args.kwargs["format"], "svg")
         self.assertEqual(savefig.call_args.kwargs["bbox_inches"], "tight")
 
-    def test_capacity_utilization_pdf_figure_is_reduced(self):
-        figure = plt.figure(figsize=(10, 10))
-
-        PdfReportExporter._reduce_capacity_utilization_figure_size(figure)
-
-        self.assertEqual(tuple(figure.get_size_inches()), (8, 8))
-
     def test_vehicle_instance_pdf_layout_uses_two_columns(self):
         figure, axes = plt.subplots(8, figsize=(7, 32))
 

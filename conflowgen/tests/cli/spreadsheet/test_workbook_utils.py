@@ -31,14 +31,14 @@ class TestWorkbookUtils(unittest.TestCase):
             sheet = workbook.active
             write_table(sheet, ["Name", "Fraction"], [("feeder", 0.75), ("", None)])
 
-            self.assertEqual((sheet["B3"].value, sheet["C3"].value), ("Name", "Fraction"))
+            self.assertEqual((sheet["B4"].value, sheet["C4"].value), ("Name", "Fraction"))
             self.assertEqual(
                 list(read_table_rows(sheet, 2)),
                 [("feeder", 0.75), ("", None)],
             )
 
-            sheet["B5"] = None
-            sheet["C5"] = None
+            sheet["B6"] = None
+            sheet["C6"] = None
             self.assertEqual(list(read_table_rows(sheet, 2)), [("feeder", 0.75)])
         finally:
             workbook.close()

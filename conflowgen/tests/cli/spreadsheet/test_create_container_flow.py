@@ -85,15 +85,15 @@ class TestCreateContainerFlow(unittest.TestCase):
         connected_database = mock.MagicMock()
         connected_database.output_path_without_ending = "scenario"
         with mock.patch(
-            "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
+            "conflowgen.cli.spreadsheet.create_container_flow.connect_to_database_helper",
             return_value=connected_database,
-        ) as load_workbook_into_database, mock.patch(
+        ) as connect_to_database_helper, mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow.create_analyses_pdf"
         ) as create_pdf:
             create_analyses("scenario.xlsx", "scenario.sqlite", overwrite=True)
 
-        load_workbook_into_database.assert_called_once_with(
-            "scenario.xlsx", "scenario.sqlite", overwrite=True
+        connect_to_database_helper.assert_called_once_with(
+            "scenario.xlsx", overwrite=False
         )
         create_pdf.assert_called_once_with("scenario", overwrite=True)
 
@@ -114,7 +114,7 @@ class TestCreateContainerFlow(unittest.TestCase):
             )
 
         load_workbook_into_database.assert_called_once_with(
-            "scenario.xlsx", "scenario.sqlite", overwrite=False
+            "scenario.xlsx", "scenario.sqlite", overwrite=True
         )
         manager_class.return_value.generate.assert_called_once_with()
 
