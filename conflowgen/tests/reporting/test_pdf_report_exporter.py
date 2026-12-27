@@ -365,6 +365,23 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             self.assertFalse(output_path.exists())
             self.assertFalse(output_path.with_suffix(".html").exists())
 
+    def test_chromium_pdf_printing_disables_sandbox_on_posix(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            html_path = Path(temporary_directory) / "report.html"
+            output_path = Path(temporary_directory) / "report.pdf"
+            with mock.patch(
+                "conflowgen.reporting.pdf_report_exporter.Chromium.find_browser",
+                return_value="chrome",
+            ), mock.patch(
+                "conflowgen.reporting.pdf_report_exporter.os.name", "posix"
+            ), mock.patch(
+                "conflowgen.reporting.pdf_report_exporter.subprocess.run"
+            ) as run_command:
+                PdfReportExporter._print_html_to_pdf(html_path, output_path)
+
+        command = run_command.call_args.args[0]
+        self.assertIn("--no-sandbox", command)
+
     def test_missing_chrome_has_actionable_error(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             output_path = Path(temporary_directory) / "report.pdf"

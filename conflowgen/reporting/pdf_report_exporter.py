@@ -232,6 +232,8 @@ class PdfReportExporter:
             f"--print-to-pdf={output_path}",
             html_path.resolve().as_uri(),
         ]
+        if os.name == "posix":
+            command.insert(-1, "--no-sandbox")
         cls._run_command(command, html_path.parent, "Chromium PDF printing")
 
     @staticmethod
