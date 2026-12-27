@@ -29,6 +29,7 @@ from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresDatabaseAlreadyExistsException,
+    PostgresDatabaseIsMissingException,
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.flow_generator.container_flow_generation_service import (
@@ -133,6 +134,9 @@ def _load_workbook_into_database(
     except FileNotFoundError:
         print(f"No existing SQLite database {to} found. Preparing a new one...")
         connected_database = create_new_database(to, overwrite=overwrite)
+    except PostgresDatabaseIsMissingException:
+        print(f"No existing PostgreSQL scenario {to} found. Preparing a new one...")
+        connected_database = create_new_database(to, overwrite=overwrite)
     except PostgresDatabaseAlreadyExistsException:
         if overwrite:
             scenario_name, postgres_config = get_postgres_scenario_and_config(to)
@@ -196,18 +200,25 @@ def create_previews(
 
     Args:
         source: The path to the XLSX file.
-        to: The path where the previews will be saved.
+        to: The destination of the preview PDF file (based on the SQL backend). The file ending will be added automatically.
         overwrite: Whether to overwrite existing previews.
     """
-    if to is None:
-        to = os.path.splitext(source)[0] + ".sqlite"
+    to = _derive_to_from_source(source, to)
 
-    _load_workbook_into_database(source, to, overwrite=overwrite)
-    create_previews_pdf(to, overwrite=overwrite)
+    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+    create_previews_pdf(
+        connected_database.output_path_without_ending, overwrite=overwrite
+    )
     print(
         "Previews have been created. Please review them before running "
         "'create_container_flow'."
     )
+
+
+def _derive_to_from_source(source, to):
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
+    return to
 
 
 def create_analyses(
@@ -219,20 +230,22 @@ def create_analyses(
     Prepare a workbook scenario and create analyses without generating containers.
 
     Args:
-        to: The path where the analyses will be saved.
+        source: The path to the XLSX file.
+        to: The destination of the analysis PDF file (based on the SQL backend). The file ending will be added automatically.
         overwrite: Whether to overwrite existing analyses.
     """
-    if to is None:
-        to = os.path.splitext(source)[0] + ".sqlite"
+    to = _derive_to_from_source(source, to)
 
-    _load_workbook_into_database(source, to, overwrite=overwrite)
-    create_analyses_pdf(to, overwrite=overwrite)
+    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+    create_analyses_pdf(
+        connected_database.output_path_without_ending, overwrite=overwrite
+    )
 
 
 def create_container_flow(
     source: str,
-    to: str,
-    overwrite: bool,
+    to: str | None = None,
+    overwrite: bool = False,
     analyses: bool = False,
 ) -> None:
     """
@@ -244,6 +257,8 @@ def create_container_flow(
         overwrite: Whether to overwrite existing container flow data.
         analyses: Whether to create analysis reports after generating the container flow.
     """
+    to = _derive_to_from_source(source, to)
+
     connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
 
     container_flow_generation_manager = ContainerFlowGenerationManager()

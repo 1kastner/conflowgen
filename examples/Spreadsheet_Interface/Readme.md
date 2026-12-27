@@ -9,34 +9,38 @@ It comes with its own help function:
 
 ```
 $ conflowgen -h
-usage: conflowgen [-h] [--overwrite] [--reports] [--report {all,previews,analyses}] {create_input_spreadsheet,create_previews,create_container_flow,create_reports} filepath
+usage: conflowgen [-h] [--overwrite] [--analyses] {create_input_spreadsheet,create_previews,create_container_flow,create_analyses} source [to]
 
-The command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows and PDF reports.
+ConFlowGen Spreadsheet Interface -- the command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows and PDF
+reports.
 
 positional arguments:
-  {create_input_spreadsheet,create_previews,create_container_flow,create_reports}
+  {create_input_spreadsheet,create_previews,create_container_flow,create_analyses}
                         The action to perform
-  filepath              The XLSX/SQLite path or PostgreSQL URL
+  source                The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action
+  to                    The path (e.g.,XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. If omitted, the source path will be used as destination and SQLite will be used as the
+                        default backend.
 
 options:
   -h, --help            show this help message and exit
   --overwrite           Whether existing files shall be overwritten
-  --reports             Whether an analysis PDF shall be created after generation
-  --report {all,previews,analyses}
-                        The reports to create from an existing database
+  --analyses            Whether an analysis PDF shall be created after container flow generation
 ```
 
 A short explanation of the commands:
-- The command `create_input_spreadsheet` creates a spreadsheet file based on the current default distributions in 
+- The command `create_input_spreadsheet` creates a spreadsheet file based on the current default distributions in
   ConFlowGen.
-- The command `create_previews` optionally reads a prepared spreadsheet file, creates its SQLite scenario, and writes
-  `<name>_previews.pdf` without generating containers. Review this PDF before generation if desired.
-- The command `create_container_flow` reuses current prepared previews when available. Otherwise, it prepares the
-  scenario directly from the workbook; previews are not required. The container flow and CSV export are stored next
-  to the spreadsheet. Add `--reports` to create previews if needed and `<name>_analyses.pdf` after generation.
-- The command `create_reports` reads an existing SQLite database or PostgreSQL scenario and creates the PDF reports
-  without regenerating the container flow. Use `--report previews` or `--report analyses` to create only one PDF; the
-  default `--report all` creates both.
+- The command `create_previews` reads a prepared spreadsheet file, prepares its SQLite or PostgreSQL scenario, and
+  writes `<name>_previews.pdf` without generating containers. Review this PDF before generation if desired.
+- The command `create_container_flow` prepares the scenario from the workbook and generates the container flow and CSV
+  export. Add `--analyses` to create `<name>_analyses.pdf` after generation. Previews are not required.
+- The command `create_analyses` prepares the scenario from the workbook and creates `<name>_analyses.pdf` without
+  generating containers. To generate the container flow and analyses together, use `create_container_flow` with
+  `--analyses`.
+
+All actions except `create_input_spreadsheet` require a source workbook and a destination SQLite path or PostgreSQL URL.
+For SQLite, output files are stored next to the destination database. For PostgreSQL, they are stored in the current
+working directory and named after the scenario.
 
 The PDFs contain every report registered in ConFlowGen, including its description and graph. Rendering the
 Plotly graphs requires a local Chrome installation for Kaleido. If necessary, install it with `plotly_get_chrome -y`.
@@ -105,31 +109,39 @@ not scheduled through this worksheet; their arrivals are controlled by the truck
 
 ## PostgreSQL support
 
-If you want to have your ConFlowGen scenarios on a proper SQL server and not a local SQLite file, you may want to switch to PostgreSL.
+If you want to have your ConFlowGen scenarios on a proper SQL server and not a local SQLite file, you may want to switch to PostgreSQL.
 Install the PostgreSQL extra with `pip install conflowgen[postgres]`. Pass the connection URL instead of the filepath.
 Credentials omitted from the URL are read from the standard PostgreSQL environment variables.
 
 For a scenario stored in its own schema, append the schema name as a URL fragment:
 
 ```
-$ conflowgen create_previews "postgresql://localhost/conflowgen#demo_poc"
+$ conflowgen create_previews SpreadsheetInterface.xlsx "postgresql://localhost/conflowgen#demo_poc"
 ```
 
 For a scenario stored in its own PostgreSQL database, use the database name as the final URL path segment without a
 fragment:
 
 ```
-$ conflowgen create_reports "postgresql://localhost/demo_poc"
+$ conflowgen create_previews SpreadsheetInterface.xlsx "postgresql://localhost/demo_poc"
 ```
 
-The commands create `demo_poc_previews.pdf` and `demo_poc_analyses.pdf` in the current directory.
+These commands create `demo_poc_previews.pdf` in the current directory. Pass the same destination to
+`create_container_flow` with `--analyses` to generate the container flow, CSV export, and `demo_poc_analyses.pdf`.
 
 
 ## Complete pipeline automation
 
+To frequently test whether the command line interface (still) works, there are dedicated GitHub Action workflows.
+These are only relevant for contributors to this project.
+
 The GitHub Actions workflow `.github/workflows/spreadsheet_interface.yaml` creates a fresh workbook, sets the scenario
 from today through 30 days later, runs previews, and generates the container flow, CSV export, and analyses. The
-resulting workbook, database, PDFs, and CSV files are uploaded as workflow artifacts.
+resulting workbook and PDFs are uploaded as workflow artifacts.
+
+The workflow `.github/workflows/spreadsheet_interface_postgresql.yaml` runs the same process with a PostgreSQL 16
+service. It stores the scenario in the `spreadsheet_interface_pipeline` schema, verifies that containers were generated,
+and uploads the workbook, PDFs, and CSV files.
 
 For local execution, the PowerShell and Bash scripts provide the same pipeline and replace existing files with the
 same names:

@@ -44,8 +44,10 @@ def create_analyses_pdf(
         overwrite: Whether to overwrite an existing analysis.
     """
     file_path_without_ending = os.path.splitext(to)[0]
+
     output_path = file_path_without_ending + "_analyses.pdf"
     print(f"Creating analyses PDF: {output_path}")
+    
     PdfReportExporter.export(
         analysis_reports,
         output_path,

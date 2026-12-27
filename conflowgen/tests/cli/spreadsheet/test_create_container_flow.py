@@ -8,6 +8,7 @@ from unittest import mock
 
 from conflowgen.cli.spreadsheet import (
     SCHEDULED_VEHICLES_SHEET,
+    create_analyses,
     create_container_flow,
     create_input_spreadsheet,
     create_previews,
@@ -16,6 +17,11 @@ from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 from conflowgen.cli.spreadsheet.create_container_flow import (
     ContainerFlowGenerationManager,
     ExportContainerFlowManager,
+    _load_workbook_into_database,
+)
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.postgres_database_connection import (
+    PostgresDatabaseIsMissingException,
 )
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
@@ -58,6 +64,7 @@ class TestCreateContainerFlow(unittest.TestCase):
 
     def test_create_previews_does_not_generate_containers(self):
         connected_database = mock.MagicMock()
+        connected_database.output_path_without_ending = "scenario"
         with mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
             return_value=connected_database,
@@ -71,8 +78,24 @@ class TestCreateContainerFlow(unittest.TestCase):
         load_workbook_into_database.assert_called_once_with(
             "scenario.xlsx", "scenario.sqlite", overwrite=True
         )
-        create_pdf.assert_called_once_with("scenario.sqlite", overwrite=True)
+        create_pdf.assert_called_once_with("scenario", overwrite=True)
         generate.assert_not_called()
+
+    def test_create_analyses_uses_connected_output_path(self):
+        connected_database = mock.MagicMock()
+        connected_database.output_path_without_ending = "scenario"
+        with mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
+            return_value=connected_database,
+        ) as load_workbook_into_database, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.create_analyses_pdf"
+        ) as create_pdf:
+            create_analyses("scenario.xlsx", "scenario.sqlite", overwrite=True)
+
+        load_workbook_into_database.assert_called_once_with(
+            "scenario.xlsx", "scenario.sqlite", overwrite=True
+        )
+        create_pdf.assert_called_once_with("scenario", overwrite=True)
 
     def test_container_flow_loads_workbook_and_generates(self):
         connected_database = mock.MagicMock()
@@ -94,6 +117,57 @@ class TestCreateContainerFlow(unittest.TestCase):
             "scenario.xlsx", "scenario.sqlite", overwrite=False
         )
         manager_class.return_value.generate.assert_called_once_with()
+
+    def test_missing_postgresql_scenario_is_created(self):
+        postgres_url = "postgresql://localhost/conflowgen#scenario"
+        with (
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook"
+            ) as mock_load_workbook,
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database",
+                side_effect=PostgresDatabaseIsMissingException,
+            ) as connect,
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.create_new_database"
+            ) as create_new,
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._read_generation_properties",
+                return_value=self._valid_properties(),
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._parse_ramp_periods"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationService"
+            ),
+            mock.patch("conflowgen.cli.spreadsheet.create_container_flow.Schedule"),
+            mock.patch("conflowgen.cli.spreadsheet.create_container_flow.read_distributions"),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.add_scheduled_vehicles"
+            ),
+            mock.patch.object(DataSummariesCache, "reset_cache"),
+        ):
+            connected_database = _load_workbook_into_database(
+                "scenario.xlsx", postgres_url, overwrite=True
+            )
+
+        connect.assert_called_once_with(postgres_url)
+        create_new.assert_called_once_with(postgres_url, overwrite=True)
+        self.assertIs(connected_database, create_new.return_value)
+        mock_load_workbook.return_value.close.assert_called_once_with()
+
+    @staticmethod
+    def _valid_properties():
+        return {
+            "start_date": datetime.date(2025, 1, 1),
+            "end_date": datetime.date(2025, 1, 31),
+            "ramp_up_period": 0,
+            "ramp_down_period": 0,
+        }
 
     def _assert_scheduled_vehicles_added(self, spreadsheet_path, reports=False):
         workbook = load_workbook(spreadsheet_path)
@@ -198,7 +272,7 @@ class TestCreateContainerFlow(unittest.TestCase):
         self.assertEqual(events, expected_events)
         report_base_path = os.path.splitext(spreadsheet_path)[0]
         create_previews_pdf_mock.assert_called_once_with(
-            database_path, overwrite=False
+            report_base_path, overwrite=False
         )
         if reports:
             create_analyses_pdf_mock.assert_called_once_with(

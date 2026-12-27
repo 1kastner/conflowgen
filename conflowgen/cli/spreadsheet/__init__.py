@@ -57,12 +57,14 @@ def command_line_interface() -> None:
     )
     parser.add_argument(
         "source",
-        help="The XLSX/SQLite filepath or PostgreSQL URL to take as input for the action",
-        nargs="?",
+        help="The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action",
     )
     parser.add_argument(
         "to",
-        help="The XLSX/SQLite path or PostgreSQL URL where the results of the action shall be stored",
+        help=(
+            "The path (e.g.,XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. "
+            "If omitted, the source path will be used as destination and SQLite will be used as the default backend."
+        ),
         nargs="?",
         default=None,
     )
@@ -80,21 +82,15 @@ def command_line_interface() -> None:
     )
     args = parser.parse_args()
     if args.action == "create_input_spreadsheet":
-        destination = args.to or args.source
-        if destination is None:
-            parser.error("create_input_spreadsheet requires a destination path")
-        create_input_spreadsheet(destination, args.overwrite)
+        create_input_spreadsheet(args.source, args.overwrite)
+    if args.action == "create_previews":
+        create_previews(args.source, args.to, args.overwrite)
+    elif args.action == "create_container_flow":
+        create_container_flow(args.source, args.to, args.overwrite, args.analyses)
+    elif args.action == "create_analyses":
+        create_analyses(args.source, args.to, args.overwrite)
     else:
-        if args.source is None or args.to is None:
-            parser.error(f"{args.action} requires source and destination arguments")
-        if args.action == "create_previews":
-            create_previews(args.source, args.to, args.overwrite)
-        elif args.action == "create_container_flow":
-            create_container_flow(args.source, args.to, args.overwrite, args.analyses)
-        elif args.action == "create_analyses":
-            create_analyses(args.source, args.to, args.overwrite)
-        else:
-            raise RuntimeError(f"Invalid action: {args.action}")
+        raise RuntimeError(f"Invalid action: {args.action}")
 
 
 if __name__ == "__main__":

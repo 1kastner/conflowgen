@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKBOOK="${1:-${SCRIPT_DIR}/SpreadsheetInterface_Pipeline.xlsx}"
+DATABASE="${WORKBOOK%.xlsx}.sqlite"
 START_DATE="${START_DATE:-$(date +%F)}"
 END_DATE="${END_DATE:-}"
 PYTHON="${PYTHON:-python}"
@@ -42,9 +43,9 @@ print(f"Set scenario dates: {start_date} to {end_date}")
 PY
 
 echo "Run previews"
-"${CONFLOWGEN}" create_previews "${WORKBOOK}" --overwrite
+"${CONFLOWGEN}" create_previews "${WORKBOOK}" "${DATABASE}" --overwrite
 
 echo "Generate container flow, CSV export, and analyses"
-"${CONFLOWGEN}" create_container_flow "${WORKBOOK}" --reports --overwrite
+"${CONFLOWGEN}" create_container_flow "${WORKBOOK}" "${DATABASE}" --analyses --overwrite
 
 echo "Pipeline complete. Outputs are next to ${WORKBOOK}"
