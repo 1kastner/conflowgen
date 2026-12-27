@@ -60,6 +60,7 @@ disable=
     W0511, # fixme - allow todos in the code -- this should be eventually changed but it is not top priority
     W0122, # exec-used -- as this module only works locally (no networking), executing arbitrary code bears no threats
     W0212, # protected-access -- this is up to the author of the code
+    C0415, # import-outside-toplevel -- only rarely used for infrequently used and therefore optional dependencies
 
 [MESSAGES CONTROL]
 
