@@ -3,7 +3,8 @@ A collection of tools for which no nicer name has been found yet.
 """
 
 import hashlib
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 DecoratedType = TypeVar("DecoratedType")  # pylint: disable=invalid-name
 

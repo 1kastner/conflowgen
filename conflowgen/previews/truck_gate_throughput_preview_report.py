@@ -1,5 +1,5 @@
-from abc import ABC
 import typing
+from abc import ABC
 
 import matplotlib
 import matplotlib.axes
@@ -131,7 +131,7 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         return table_string
 
     def get_report_as_graph(
-        self, inbound: bool = True, outbound: bool = True, figsize: typing.Optional[tuple[float, float]] = None, **kwargs
+        self, inbound: bool = True, outbound: bool = True, figsize: tuple[float, float] | None = None, **kwargs
     ) -> matplotlib.axes.Axes:
         # Retrieve the truck distribution
         truck_distribution = self.preview.get_weekly_truck_arrivals(inbound, outbound)

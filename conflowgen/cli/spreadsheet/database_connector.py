@@ -4,7 +4,9 @@ import os
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
 
-from conflowgen.api.container_flow_generation_manager import ContainerFlowGenerationManager
+from conflowgen.api.container_flow_generation_manager import (
+    ContainerFlowGenerationManager,
+)
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.database_connection.postgres_database_connection import (
     DATABASE_ISOLATION,
