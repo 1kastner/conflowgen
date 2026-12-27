@@ -66,6 +66,8 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
     if current_database is not None and not current_database.is_closed():
         current_database.close()
 
+    scenario_name = None
+    
     if is_postgresql_url(source):
         scenario_name, postgres_config = get_postgres_scenario_and_config(source)
         database_chooser = DatabaseChooser(
@@ -93,7 +95,7 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
         database_chooser,
         scenario_name,
         output_path_without_ending,
-        container_flow_data_exists=ContainerFlowGenerationManager().container_flow_data_exists(),
+        ContainerFlowGenerationManager().container_flow_data_exists(),
     )
 
 

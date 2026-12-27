@@ -264,9 +264,7 @@ def create_analyses(
     to = _derive_to_from_source(source, to)
 
     connected_database = connect_to_database_helper(source, overwrite=False)
-    if connected_database.container_flow_data_exists:
-        print("No container flow data exists in the database. Please run 'create_container_flow' first.")
-        sys.exit(1)
+
     create_analyses_pdf(
         connected_database.output_path_without_ending, overwrite=overwrite
     )

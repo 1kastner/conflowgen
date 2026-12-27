@@ -39,7 +39,15 @@ class SankeyReport:
         assert not kwargs
         figure = plotly.graph_objects.Figure(
             data=[plotly.graph_objects.Sankey()],
-            layout={"font_size": 10, "width": 400, "height": 400},
+            layout={
+                "title_text": (
+                    "Container flow from vehicle type A to B as defined by "
+                    "generated containers (in containers)"
+                ),
+                "font_size": 10,
+                "width": 400,
+                "height": 400,
+            },
         )
         self.figure = figure
         return figure
@@ -121,12 +129,19 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertEqual(savefig.call_args.kwargs["format"], "svg")
         self.assertEqual(savefig.call_args.kwargs["bbox_inches"], "tight")
 
+    def test_capacity_utilization_pdf_figure_is_reduced(self):
+        figure = plt.figure(figsize=(10, 10))
+
+        PdfReportExporter._reduce_capacity_utilization_figure_size(figure)
+
+        self.assertEqual(tuple(figure.get_size_inches()), (8, 8))
+
     def test_vehicle_instance_pdf_layout_uses_two_columns(self):
         figure, axes = plt.subplots(8, figsize=(7, 32))
 
         PdfReportExporter._arrange_vehicle_instance_subplots(figure)
 
-        self.assertEqual(tuple(figure.get_size_inches()), (5, 16))
+        self.assertEqual(tuple(figure.get_size_inches()), (8, 10))
         for axis in axes:
             number_rows, number_columns = axis.get_subplotspec().get_geometry()[:2]
             self.assertEqual((number_rows, number_columns), (4, 2))
@@ -164,11 +179,13 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         graph = report.get_report_as_graph()
         exported_font_sizes = []
         exported_margins = []
+        exported_titles = []
 
         def export_svg(*args, **_kwargs):
             figure = args[0]
             exported_font_sizes.append(figure.layout.font.size)
             exported_margins.append(figure.layout.margin)
+            exported_titles.append(figure.layout.title.text)
             return self._svg_bytes()
 
         with tempfile.TemporaryDirectory() as temporary_directory:
@@ -188,6 +205,8 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
             (margin.l, margin.r, margin.t, margin.b),
             (200, 220, 120, 100),
         )
+        self.assertIn("<br>", exported_titles[0])
+        self.assertIn("(in containers)", exported_titles[0].replace("<br>", " "))
 
     def test_plotly_failure_adds_install_warning_and_keeps_report(self):
         with tempfile.TemporaryDirectory() as temporary_directory:

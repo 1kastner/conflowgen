@@ -17,12 +17,20 @@ class TestInstructions(SpreadsheetTestCase):
                 "Define scheduled vehicles",
                 "conflowgen create_previews SpreadsheetInterface.xlsx",
                 "This optional step prepares",
-                "conflowgen create_container_flow SpreadsheetInterface.xlsx",
-                "conflowgen create_reports SpreadsheetInterface.sqlite",
+                "conflowgen create_container_flow SpreadsheetInterface.xlsx --analyses",
+                "conflowgen create_analyses SpreadsheetInterface.sqlite",
+                "Previews are optional",
+                "Pandoc and Chrome/Chromium",
                 "--overwrite",
                 "examples/Spreadsheet_Interface/Readme.md",
             ):
                 self.assertIn(expected_text, instruction_text)
+            for obsolete_text in (
+                "--reports",
+                "conflowgen create_reports",
+                "Current prepared previews are reused",
+            ):
+                self.assertNotIn(obsolete_text, instruction_text)
             self.assertFalse(sheet.sheet_view.showGridLines)
             self.assertTrue(sheet["B4"].font.bold)
             self.assertTrue(sheet["B4"].protection.locked)

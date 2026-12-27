@@ -24,6 +24,9 @@ from choreographer.browsers.chromium import Chromium
 from conflowgen.analyses.container_flow_by_vehicle_instance_analysis_report import (
     ContainerFlowByVehicleInstanceAnalysisReport,
 )
+from conflowgen.analyses.outbound_to_inbound_vehicle_capacity_utilization_analysis_report import (
+    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
+)
 from conflowgen.metadata import __version__
 from conflowgen.reporting import AbstractReport
 
@@ -54,6 +57,7 @@ class PdfReportExporter:
     logo_file_name = "conflowgen_logo_large.png"
     logo_width_inches = 3
     sankey_font_size = 16
+    capacity_utilization_pdf_scale = 0.95
     sankey_margin: typing.ClassVar[dict[str, int]] = {
         "l": 200,
         "r": 220,
@@ -155,7 +159,6 @@ class PdfReportExporter:
         lines = [
             "---",
             f"title: {json.dumps(title)}",
-            f"author: {json.dumps(f'ConFlowGen {__version__}')}",
             "papersize: a4",
             f"geometry: {json.dumps(f'a4paper,margin={cls.page_margin}')}",
             "---",
@@ -163,8 +166,11 @@ class PdfReportExporter:
             f"![]({cls.logo_file_name}){{width={cls.logo_width_inches}in .logo}}",
             "",
         ]
+        lines.extend(["", ""])
         if scenario_name:
             lines.extend([f"**Scenario:** {scenario_name}", ""])
+        lines.extend([f"**ConFlowGen version:** {__version__}", ""])
+        lines.extend([f"**Report generation date:** {datetime.datetime.now().isoformat()}", ""])
         if start_date is not None or end_date is not None:
             date_filter = (
                 f"**Analysis filter:** {cls._format_date(start_date)} to "
@@ -342,13 +348,16 @@ class PdfReportExporter:
         for figure_index, normalized_graph in enumerate(
             cls._normalize_graphs(graph), start=1
         ):
-            if (
-                isinstance(normalized_graph, matplotlib.figure.Figure)
-                and issubclass(
+            if isinstance(normalized_graph, matplotlib.figure.Figure):
+                if issubclass(
                     report_class, ContainerFlowByVehicleInstanceAnalysisReport
-                )
-            ):
-                cls._arrange_vehicle_instance_subplots(normalized_graph)
+                ):
+                    cls._arrange_vehicle_instance_subplots(normalized_graph)
+                elif issubclass(
+                    report_class,
+                    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
+                ):
+                    cls._reduce_capacity_utilization_figure_size(normalized_graph)
             figure_path = (
                 markdown_path.parent
                 / "figures"
@@ -380,6 +389,15 @@ class PdfReportExporter:
                 ]
             )
 
+    @classmethod
+    def _reduce_capacity_utilization_figure_size(
+        cls, figure: matplotlib.figure.Figure
+    ) -> None:
+        figure.set_size_inches(
+            figure.get_size_inches() * cls.capacity_utilization_pdf_scale
+        )
+        figure.tight_layout()
+
     @staticmethod
     def _arrange_vehicle_instance_subplots(
         figure: matplotlib.figure.Figure,
@@ -388,7 +406,7 @@ class PdfReportExporter:
         grid = matplotlib.gridspec.GridSpec(number_rows, 2, figure=figure)
         for index, axis in enumerate(figure.axes):
             axis.set_subplotspec(grid[index])
-        figure.set_size_inches(5, 4 * number_rows)
+        figure.set_size_inches(8, 10)
         figure.tight_layout()
 
     @classmethod
@@ -418,6 +436,17 @@ class PdfReportExporter:
         width, height = cls._get_plotly_pixel_size(graph)
         if any(isinstance(trace, plotly.graph_objects.Sankey) for trace in graph.data):
             graph = copy.deepcopy(graph)
+            title = graph.layout.title.text
+            if title:
+                wrapped_title = "<br>".join(
+                    textwrap.wrap(
+                        title.replace("<br>", ""),
+                        width=80,
+                        break_long_words=False,
+                        break_on_hyphens=False,
+                    )
+                )
+                graph.update_layout(title_text=wrapped_title)
             graph.update_layout(
                 font_size=cls.sankey_font_size, margin=cls.sankey_margin
             )
