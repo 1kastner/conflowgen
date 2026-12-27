@@ -22,7 +22,8 @@ from conflowgen.cli.spreadsheet.constants import (
 )
 
 CHART_DATA_SHEET = "_chart_data"
-DWELL_VISUALIZATION_MAXIMUM_HOURS = 24 * 14
+DWELL_VISUALIZATION_MAXIMUM_DAYS = 14
+DWELL_VISUALIZATION_MAXIMUM_HOURS = 24 * DWELL_VISUALIZATION_MAXIMUM_DAYS
 DWELL_SAMPLE_INTERVAL_HOURS = 1
 DWELL_SAMPLE_COUNT = (
     DWELL_VISUALIZATION_MAXIMUM_HOURS // DWELL_SAMPLE_INTERVAL_HOURS + 1
@@ -387,6 +388,7 @@ def _write_dwell_samples(
     helper_sheet["H20"] = "Dwell time (hours)"
     helper_sheet["I20"] = "Raw density"
     helper_sheet["J20"] = "Probability"
+    helper_sheet["K20"] = "Dwell time (days)"
     first_sample_row = 21
     last_sample_row = first_sample_row + DWELL_SAMPLE_COUNT - 1
     for index in range(DWELL_SAMPLE_COUNT):
@@ -395,6 +397,11 @@ def _write_dwell_samples(
             row=row,
             column=8,
             value=index * DWELL_SAMPLE_INTERVAL_HOURS,
+        )
+        helper_sheet.cell(
+            row=row,
+            column=11,
+            value=index * DWELL_SAMPLE_INTERVAL_HOURS / 24,
         )
         raw_density = (
             f"=IF(OR(H{row}<$I$14,H{row}>$I$15),0,"
@@ -423,15 +430,18 @@ def _add_dwell_time_visualization(
     selected_column = selector_column + 1
     selected_column_letter = get_column_letter(selected_column)
     selectors = [
-        (3, "Delivered by", delivered_by),
-        (4, "Picked up by", picked_up_by),
-        (5, "Storage requirement", storage_requirements),
+        (3, "Delivered by", delivered_by, "truck"),
+        (4, "Picked up by", picked_up_by, "deep_sea_vessel"),
+        (5, "Storage requirement", storage_requirements, "standard"),
     ]
-    for row, label, values in selectors:
+    for row, label, values, default_value in selectors:
         sheet.cell(row=row, column=selector_column, value=label).font = (
             openpyxl.styles.Font(bold=True)
         )
-        selected_cell = sheet.cell(row=row, column=selected_column, value=values[0])
+        assert default_value in values
+        selected_cell = sheet.cell(
+            row=row, column=selected_column, value=default_value
+        )
         selected_cell.protection = openpyxl.styles.Protection(locked=False)
         _add_list_validation(sheet, f"{selected_column_letter}{row}", values)
 
@@ -444,11 +454,6 @@ def _add_dwell_time_visualization(
         selected_column_letter,
     )
     first_sample_row, last_sample_row = _write_dwell_samples(helper_sheet)
-    sheet.cell(
-        row=6,
-        column=selected_column,
-        value=f"='{CHART_DATA_SHEET}'!$I$11",
-    )
 
     chart = ScatterChart()
     chart.title = "Selected dwell time distribution"
@@ -458,17 +463,17 @@ def _add_dwell_time_visualization(
     chart.width = 15
     chart.scatterStyle = "line"
     chart.legend = None
-    chart.x_axis.title = "Dwell time (hours)"
+    chart.x_axis.title = "Dwell time (days)"
     chart.y_axis.title = "Probability per sample"
     chart.x_axis.delete = False
     chart.y_axis.delete = False
     chart.y_axis.scaling.min = 0
     chart.x_axis.scaling.min = 0
-    chart.x_axis.scaling.max = DWELL_VISUALIZATION_MAXIMUM_HOURS
-    chart.x_axis.majorUnit = 24
+    chart.x_axis.scaling.max = DWELL_VISUALIZATION_MAXIMUM_DAYS
+    chart.x_axis.majorUnit = 1
     x_values = Reference(
         helper_sheet,
-        min_col=8,
+        min_col=11,
         min_row=first_sample_row,
         max_row=last_sample_row,
     )
