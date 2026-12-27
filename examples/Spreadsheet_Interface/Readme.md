@@ -43,8 +43,11 @@ defaults to a SQLite database with the source workbook's base name. Specify a SQ
 destination to override this default. For SQLite, output files are stored next to the destination database. For
 PostgreSQL, they are stored in the current working directory and named after the scenario.
 
-The PDFs contain every report registered in ConFlowGen, including its description and graph. Rendering the
-Plotly graphs requires a local Chrome installation for Kaleido. If necessary, install it with `plotly_get_chrome -y`.
+The PDFs contain every report registered in ConFlowGen, including its description and graph. Reports are assembled as
+temporary Markdown documents, converted to self-contained HTML with A4 styling by Pandoc, and printed to PDF with
+Chrome/Chromium. Chrome is also required for Plotly graph rendering. Install Pandoc and, if necessary, install Chrome
+with `plotly_get_chrome -y`. Each report starts on a new page, and PDFs include numbered footers. Figures are embedded
+as SVG, with tight bounding boxes for Matplotlib plots. Failed Plotly figures are replaced with installation warnings in the report.
 Pass `--overwrite` to replace existing output files.
 
 ## Example

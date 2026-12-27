@@ -5,6 +5,7 @@ import os
 import sys
 
 import openpyxl.worksheet.worksheet
+from openpyxl.reader.excel import SUPPORTED_FORMATS
 
 from conflowgen.api.container_flow_generation_manager import (
     ContainerFlowGenerationManager,
@@ -119,6 +120,17 @@ def _load_workbook_into_database(
     to: str | None = None,
     overwrite: bool = False,
 ) -> ConnectedDatabase:
+
+    pathname, extension = os.path.splitext(source)
+
+    if extension not in SUPPORTED_FORMATS:
+        print(
+            f"The source file {source} has an unsupported file extension '{extension}'. "
+            f"Supported extensions are: {SUPPORTED_FORMATS}"
+        )
+        print("Trying to guess the related file extension by appending '.xlsx' to the source path...")
+        extension = ".xlsx"
+        source = pathname + extension
 
     try:
         workbook = openpyxl.load_workbook(source)

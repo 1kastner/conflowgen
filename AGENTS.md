@@ -27,11 +27,11 @@ Command examples use Git Bash syntax. In Windows PowerShell, replace `MPLBACKEND
 - **Packaging:** `setuptools` via `pyproject.toml` (dependencies and metadata) plus a thin `setup.py` that dynamically loads version/license/author/description from `conflowgen/metadata.py` and `Readme.md`. `requirements.txt` only contains `.` (installs the local package).
 - **Database / ORM:** `peewee >=3` with SQLite (`journal_mode=wal`, `foreign_keys=1`). Models share a `peewee.DatabaseProxy` (`conflowgen/domain_models/base_model.py`).
 - **Statistics & numerics:** `scipy >=1.10.0-rc1` (minimum pinned for CVE-2023-25399; continuous distributions), `numpy`.
-- **Export:** `pandas >=1`, `openpyxl` (Excel), `PyYAML` (column/scenario metadata export).
+- **Export:** `pandas >=1`, `openpyxl` (Excel), `PyYAML` (column/scenario metadata export), `pypdf` + `reportlab` (PDF page numbers); report figures are embedded as SVG.
 - **Plotting:** `matplotlib` (static charts), `plotly` + `kaleido>=1.0` (interactive Sankey diagrams and static image export). Kaleido 1.x requires a local Chrome installation (`plotly_get_chrome -y`).
 - **In-source docs tooling:** `enum_tools >=0.7` (`@document_enum` decorators on enums are imported at runtime for Sphinx).
 - **Dev tooling (`pip install -e .[dev]`):** `pytest`, `pytest-cov`, `pytest-xdist`, `pytest-github-actions-annotate-failures`, `parameterized`, `seaborn`, `nbconvert`, `nbformat`, `sphinx >=6.2,<9`, `sphinx-rtd-theme`, `sphinx-toolbox`, `myst-parser`, `sphinxcontrib-bibtex`, `sphinx-last-updated-by-git`, `nbsphinx`, `ipython`, `ipykernel`, `pylint`, `flake8`, `ruff`, `build`, `twine`, `sphinx-tabs`.
-- **External tools:** `pandoc` (documentation/notebook builds), `git-lfs` (tracks `*.sqlite`, `*.xlsx`, `*.spp`), Google Chrome (static Plotly rendering in docs).
+- **External tools:** `pandoc` (Markdown-to-HTML reports and documentation), `git-lfs` (tracks `*.sqlite`, `*.xlsx`, `*.spp`), Google Chrome/Chromium (HTML-to-PDF reports and static Plotly rendering).
 
 ## Repository & Module Organization
 
@@ -71,7 +71,7 @@ conflowgen/                  # Main Python package
 ├── tools/                   # ContinuousDistribution (ClippedLogNormal, Uniform), DistributionApproximator,
 │                            #   WeeklyDistribution, docstring_parameter, hashable
 ├── logger/                  # setup_logger for the "conflowgen" logger
-├── data/                    # Default runtime folders: databases/, exports/, logs/, tools/ (gitignored contents)
+├── data/                    # Default runtime folders plus packaged resources such as the report title-page logo
 └── tests/                   # Test suite mirroring the package layout (unittest.TestCase classes run by pytest)
 docs/                        # Sphinx docs (conf.py, api.rst, background.rst, references.bib, notebooks/*.ipynb)
 examples/
@@ -102,7 +102,7 @@ python -m venv .venv
 pip install -e .[dev]
 ```
 
-Also install `pandoc` (for docs) and `git-lfs` (for `.sqlite`, `.xlsx`, `.spp` files).
+Also install `pandoc` (for HTML reports and docs), Chrome/Chromium (for PDF reports and Plotly), and `git-lfs` (for `.sqlite`, `.xlsx`, `.spp` files).
 
 ### Prepared SQLite databases
 
@@ -166,6 +166,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 - **Docs build or notebook tests fail:** The prepared SQLite databases are missing — download them as described in "Prepared SQLite databases". Notebooks in `docs/notebooks/` are executed on every docs build.
 - **Plotly static image export fails:** Kaleido 1.x requires a local Chrome installation — run `plotly_get_chrome -y`.
+- **PDF report generation fails:** Install `pandoc` and Chrome/Chromium. The exporter builds temporary Markdown and A4-styled HTML, prints it with headless Chromium, and uses `pypdf`/`reportlab` for the TOC and page numbers. Failed Plotly figures are replaced with installation warnings so the remaining report is still produced.
 - **`zmq` event-loop / `setDaemon` warnings during tests:** Known benign noise on Windows, filtered in `pytest.ini`.
 
 ## Code Style Guidelines & Conventions

@@ -34,7 +34,7 @@ class ContainerFlowGenerationPropertiesRepository:
         cls, properties: ContainerFlowGenerationProperties
     ) -> None:
         if properties.start_date >= properties.end_date:
-            raise InvalidTimeRangeException()
+            raise InvalidTimeRangeException(f"Start date {properties.start_date} must be strictly smaller than end date {properties.end_date}.")
         properties.save()
         number_properties_entries: int = (
             ContainerFlowGenerationProperties().select().count()

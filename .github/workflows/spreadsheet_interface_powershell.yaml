@@ -37,6 +37,12 @@ jobs:
         run: pip install --user .
         working-directory: .
 
+      - name: Install PDF report tools
+        shell: pwsh
+        working-directory: .
+        run: |
+          if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) { choco install pandoc --no-progress -y }
+
       - name: Install Chrome for Plotly
         run: plotly_get_chrome -y
         working-directory: .

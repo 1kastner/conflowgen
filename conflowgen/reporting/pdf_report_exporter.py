@@ -2,18 +2,22 @@ from __future__ import annotations
 
 import datetime
 import io
+import json
 import os
+import shutil
+import subprocess
 import tempfile
 import textwrap
 import typing
 from collections.abc import Iterable
 from contextlib import AbstractContextManager
+from pathlib import Path
 
 import matplotlib.axes
 import matplotlib.figure
 import matplotlib.pyplot as plt
 import plotly.graph_objects
-from matplotlib.backends.backend_pdf import PdfPages
+from choreographer.browsers.chromium import Chromium
 
 from conflowgen.metadata import __version__
 from conflowgen.reporting import AbstractReport
@@ -37,11 +41,15 @@ class plot_backend(AbstractContextManager):
 
 
 class PdfReportExporter:
-    """Write report descriptions and static graphs to a PDF."""
+    """Write report descriptions and graphs to an A4 PDF via Markdown and Pandoc."""
 
-    page_size = (11.69, 8.27)
-    text_lines_per_page = 42
-    description_line_width = 130
+    plotly_pixels_per_inch = 96
+    page_margin = "20mm"
+    page_margin_inches = 20 / 25.4
+    logo_file_name = "conflowgen_logo_large.png"
+    logo_width_inches = 3
+    maximum_graph_width_inches = 210 / 25.4 - 2 * page_margin_inches
+    maximum_graph_height_inches = 297 / 25.4 - 2 * page_margin_inches
 
     @classmethod
     def export(
@@ -73,18 +81,22 @@ class PdfReportExporter:
 
             report_kwargs = cls._get_report_kwargs(start_date, end_date)
             temporary_path = cls._get_temporary_path(file_path)
+            output_directory = os.path.dirname(file_path)
             try:
-                with PdfPages(temporary_path) as pdf:
-                    cls._write_cover_page(
-                        pdf, title, scenario_name, start_date, end_date
+                with tempfile.TemporaryDirectory(
+                    prefix=".conflowgen_report_", dir=output_directory
+                ) as workspace:
+                    markdown_path = Path(workspace) / "report.md"
+                    cls._write_markdown(
+                        markdown_path,
+                        reports,
+                        title,
+                        scenario_name,
+                        start_date,
+                        end_date,
+                        report_kwargs,
                     )
-                    for report_class in reports:
-                        cls._write_report(pdf, report_class, report_kwargs)
-                    metadata = pdf.infodict()
-                    metadata["Title"] = title
-                    metadata["Author"] = "ConFlowGen"
-                    metadata["Subject"] = f"ConFlowGen {__version__} report on {scenario_name or 'unknown scenario'}"
-                    metadata["CreationDate"] = datetime.datetime.now()
+                    cls._compile_report(markdown_path, Path(temporary_path))
                 os.replace(temporary_path, file_path)
             finally:
                 if os.path.exists(temporary_path):
@@ -111,41 +123,155 @@ class PdfReportExporter:
             return temporary_file.name
 
     @classmethod
-    def _write_cover_page(
+    def _write_markdown(
         cls,
-        pdf: PdfPages,
+        markdown_path: Path,
+        reports: Iterable[type[AbstractReport]],
         title: str,
         scenario_name: str | None,
         start_date: datetime.datetime | None,
         end_date: datetime.datetime | None,
+        report_kwargs: dict[str, datetime.datetime],
     ) -> None:
-        figure = plt.figure(figsize=cls.page_size)
-        figure.text(0.5, 0.72, title, ha="center", fontsize=24, weight="bold")
-        vertical_position = 0.62
-        if scenario_name:
-            figure.text(
-                0.5,
-                vertical_position,
-                f"Scenario: {scenario_name}",
-                ha="center",
-                fontsize=14,
-            )
-            vertical_position -= 0.08
-        figure.text(
-            0.5,
-            vertical_position,
-            f"ConFlowGen {__version__}",
-            ha="center",
-            fontsize=12,
+        (markdown_path.parent / "figures").mkdir()
+        logo_path = markdown_path.parent / cls.logo_file_name
+        shutil.copyfile(
+            Path(__file__).resolve().parents[1] / "data" / cls.logo_file_name,
+            logo_path,
         )
+        lines = [
+            "---",
+            f"title: {json.dumps(title)}",
+            f"author: {json.dumps(f'ConFlowGen {__version__}')}",
+            "papersize: a4",
+            f"geometry: {json.dumps(f'a4paper,margin={cls.page_margin}')}",
+            "---",
+            "",
+            f"![]({cls.logo_file_name}){{width={cls.logo_width_inches}in .logo}}",
+            "",
+        ]
+        if scenario_name:
+            lines.extend([f"**Scenario:** {scenario_name}", ""])
         if start_date is not None or end_date is not None:
             date_filter = (
-                f"Analysis filter: {cls._format_date(start_date)} to "
+                f"**Analysis filter:** {cls._format_date(start_date)} to "
                 f"{cls._format_date(end_date)}"
             )
-            figure.text(0.5, 0.42, date_filter, ha="center", fontsize=11)
-        pdf.savefig(figure)
-        plt.close(figure)
+            lines.extend([date_filter, ""])
+
+        for report_index, report_class in enumerate(reports, start=1):
+            cls._write_report(
+                markdown_path, lines, report_index, report_class, report_kwargs
+            )
+        markdown_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+    @classmethod
+    def _compile_report(cls, markdown_path: Path, output_path: Path) -> None:
+        html_path = markdown_path.with_suffix(".html")
+        content_pdf_path = markdown_path.parent / "content.pdf"
+        cls._write_html(markdown_path, html_path)
+        cls._print_html_to_pdf(html_path, content_pdf_path)
+        cls._add_page_numbers(content_pdf_path, output_path)
+
+    @classmethod
+    def _write_html(cls, markdown_path: Path, html_path: Path) -> None:
+        pandoc = shutil.which("pandoc")
+        if pandoc is None:
+            raise RuntimeError("Creating PDF reports requires Pandoc. Install it and try again.")
+        style_path = markdown_path.parent / "report.css"
+        style_path.write_text(
+            f"@page {{ size: A4; margin: {cls.page_margin}; }}\n"
+            "body { margin: 0; font-family: sans-serif; }\n"
+            "img { max-width: 100%; height: auto; }\n"
+            "img.logo { display: block; margin-left: auto; margin-right: auto; }\n"
+            "section.level2 { break-before: page; }\n",
+            encoding="utf-8",
+        )
+        command = [
+            pandoc,
+            markdown_path.name,
+            "--from=markdown",
+            "--to=html5",
+            "--standalone",
+            "--section-divs",
+            "--embed-resources",
+            f"--css={style_path.name}",
+            "--resource-path=.",
+            f"--output={html_path.name}",
+        ]
+        cls._run_command(command, markdown_path.parent, "Pandoc HTML generation")
+
+    @classmethod
+    def _print_html_to_pdf(cls, html_path: Path, output_path: Path) -> None:
+        chrome = Chromium.find_browser(skip_local=False)
+        if chrome is None:
+            raise RuntimeError(
+                "Creating PDF reports requires Chrome or Chromium. Install it with "
+                "'plotly_get_chrome -y' and try again."
+            )
+        command = [
+            chrome,
+            "--headless",
+            "--disable-gpu",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={output_path}",
+            html_path.resolve().as_uri(),
+        ]
+        cls._run_command(command, html_path.parent, "Chromium PDF printing")
+
+    @staticmethod
+    def _run_command(command: list[str], cwd: Path, description: str) -> None:
+        try:
+            subprocess.run(
+                command,
+                cwd=cwd,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except subprocess.CalledProcessError as error:
+            details = error.stderr.strip() or error.stdout.strip()
+            raise RuntimeError(f"{description} failed: {details}") from error
+
+    @classmethod
+    def _add_page_numbers(cls, content_pdf_path: Path, output_path: Path) -> None:
+        try:
+            from pypdf import PdfReader, PdfWriter
+        except ImportError as error:
+            raise RuntimeError(
+                "Adding PDF page numbers requires the 'pypdf' package."
+            ) from error
+
+        reader = PdfReader(content_pdf_path)
+        if not reader.pages:
+            raise RuntimeError("The content PDF has no pages.")
+        writer = PdfWriter()
+        for page in reader.pages:
+            writer.add_page(page)
+        for page_number, page in enumerate(writer.pages, start=1):
+            cls._add_footer_page_number(page, page_number)
+        with output_path.open("wb") as output_file:
+            writer.write(output_file)
+
+    @staticmethod
+    def _add_footer_page_number(page, page_number: int) -> None:
+        try:
+            from pypdf import PdfReader
+            from reportlab.pdfgen import canvas
+        except ImportError as error:
+            raise RuntimeError(
+                "Adding PDF page numbers requires the 'pypdf' and 'reportlab' packages."
+            ) from error
+
+        width = float(page.mediabox.width)
+        height = float(page.mediabox.height)
+        buffer = io.BytesIO()
+        overlay = canvas.Canvas(buffer, pagesize=(width, height))
+        overlay.setFont("Helvetica", 9)
+        overlay.drawCentredString(width / 2, 15, str(page_number))
+        overlay.save()
+        buffer.seek(0)
+        page.merge_page(PdfReader(buffer).pages[0])
 
     @classmethod
     def _format_date(cls, date: datetime.datetime | None) -> str:
@@ -154,26 +280,34 @@ class PdfReportExporter:
     @classmethod
     def _write_report(
         cls,
-        pdf: PdfPages,
+        markdown_path: Path,
+        lines: list[str],
+        report_index: int,
         report_class: type[AbstractReport],
-        report_kwargs: dict[str, datetime.datetime],
-    ) -> None:
+        report_kwargs: dict[str, typing.Any],
+    ) -> str:
         report = report_class()
         report_name = cls._get_report_name(report)
-        graph = None
-        graph_note = None
-        try:
-            graph = report.get_report_as_graph(**report_kwargs)
-        except NotImplementedError:
-            graph_note = "No graph version of this report is implemented."
-        cls._write_text_pages(
-            pdf,
-            report_name,
-            report.report_description,
-            graph_note,
+        if report_name == "Truck Gate Throughput Preview Report":
+            report_kwargs["figsize"] = (cls.maximum_graph_width_inches, cls.maximum_graph_height_inches/5)
+        lines.extend(
+            [
+                f"## {report_name}",
+                "",
+                textwrap.dedent(report.report_description).strip(),
+                "",
+            ]
         )
+        try:
+            graph = report.get_report_as_graph(
+                **report_kwargs
+            )
+        except NotImplementedError:
+            lines.extend(["*No graph version of this report is implemented.*", ""])
+            return report_name
         if graph is not None:
-            cls._write_graph(pdf, graph)
+            cls._write_graph(markdown_path, lines, report_index, graph)
+        return report_name
 
     @classmethod
     def _get_report_name(cls, report: object) -> str:
@@ -184,58 +318,46 @@ class PdfReportExporter:
         ).strip()
 
     @classmethod
-    def _write_text_pages(
+    def _write_graph(
         cls,
-        pdf: PdfPages,
-        report_name: str,
-        description: str,
-        graph_note: str | None,
+        markdown_path: Path,
+        lines: list[str],
+        report_index: int,
+        graph: object,
     ) -> None:
-        description_lines = []
-        for paragraph in textwrap.dedent(description).strip().splitlines():
-            if paragraph.strip():
-                description_lines.extend(
-                    textwrap.wrap(
-                        paragraph.strip(), width=cls.description_line_width
-                    )
-                )
-            else:
-                description_lines.append("")
-        lines = description_lines
-        if graph_note:
-            lines.extend(["", graph_note])
-
-        for first_line in range(0, len(lines), cls.text_lines_per_page):
-            page_lines = lines[first_line:first_line + cls.text_lines_per_page]
-            figure = plt.figure(figsize=cls.page_size)
-            page_title = report_name
-            if first_line:
-                page_title += " (continued)"
-            figure.text(
-                0.05, 0.95, page_title, va="top", fontsize=16, weight="bold"
+        for figure_index, normalized_graph in enumerate(
+            cls._normalize_graphs(graph), start=1
+        ):
+            figure_path = (
+                markdown_path.parent
+                / "figures"
+                / f"report_{report_index:03d}_figure_{figure_index:03d}.svg"
             )
-            figure.text(
-                0.05,
-                0.89,
-                "\n".join(page_lines),
-                va="top",
-                fontsize=8,
-                family="monospace",
-                linespacing=1.25,
-            )
-            pdf.savefig(figure)
-            plt.close(figure)
-
-    @classmethod
-    def _write_graph(cls, pdf: PdfPages, graph: object) -> None:
-        for normalized_graph in cls._normalize_graphs(graph):
             if isinstance(normalized_graph, plotly.graph_objects.Figure):
-                cls._write_plotly_graph(pdf, normalized_graph)
-            else:
                 try:
-                    pdf.savefig(normalized_graph, bbox_inches="tight")
-                finally:
-                    plt.close(normalized_graph)
+                    cls._write_plotly_graph(figure_path, normalized_graph)
+                except RuntimeError as error:
+                    lines.extend([f"*Warning: {error}*", ""])
+                    continue
+                width_inches, height_inches = cls._get_plotly_size(normalized_graph)
+            else:
+                width_inches, height_inches = cls._get_matplotlib_size(
+                    normalized_graph
+                )
+                normalized_graph.savefig(
+                    figure_path, format="svg", bbox_inches="tight"
+                )
+                plt.close(normalized_graph)
+            width_inches, height_inches = cls._fit_graph_to_page(
+                width_inches, height_inches
+            )
+            relative_path = figure_path.relative_to(markdown_path.parent).as_posix()
+            lines.extend(
+                [
+                    f"![]({relative_path}){{width={width_inches:.3f}in height={height_inches:.3f}in}}",
+                    "",
+                ]
+            )
 
     @classmethod
     def _normalize_graphs(cls, graph: object) -> list[typing.Any]:
@@ -259,19 +381,43 @@ class PdfReportExporter:
 
     @classmethod
     def _write_plotly_graph(
-        cls, pdf: PdfPages, graph: plotly.graph_objects.Figure
+        cls, figure_path: Path, graph: plotly.graph_objects.Figure
     ) -> None:
+        width, height = cls._get_plotly_pixel_size(graph)
         try:
-            png = graph.to_image(format="png", width=800, height=500, scale=2)
+            svg = graph.to_image(format="svg", width=width, height=height, scale=1)
         except Exception as error:  # pylint: disable=broad-exception-caught
             raise RuntimeError(
                 "Static Plotly export failed. Install Chrome with "
                 "'plotly_get_chrome -y' and try again."
             ) from error
-        image = plt.imread(io.BytesIO(png), format="png")
-        figure = plt.figure(figsize=cls.page_size)
-        axis = figure.add_axes([0, 0, 1, 1])
-        axis.imshow(image)
-        axis.axis("off")
-        pdf.savefig(figure)
-        plt.close(figure)
+        figure_path.write_bytes(svg)
+
+    @staticmethod
+    def _get_matplotlib_size(
+        graph: matplotlib.figure.Figure,
+    ) -> tuple[float, float]:
+        bounding_box = graph.get_tightbbox(graph.canvas.get_renderer())
+        return bounding_box.width, bounding_box.height
+
+    @staticmethod
+    def _get_plotly_pixel_size(graph: plotly.graph_objects.Figure) -> tuple[float, float]:
+        return graph.layout.width or 800, graph.layout.height or 500
+
+    @classmethod
+    def _get_plotly_size(
+        cls, graph: plotly.graph_objects.Figure
+    ) -> tuple[float, float]:
+        width, height = cls._get_plotly_pixel_size(graph)
+        return width / cls.plotly_pixels_per_inch, height / cls.plotly_pixels_per_inch
+
+    @classmethod
+    def _fit_graph_to_page(
+        cls, width_inches: float, height_inches: float
+    ) -> tuple[float, float]:
+        scale = min(
+            1,
+            cls.maximum_graph_width_inches / width_inches,
+            cls.maximum_graph_height_inches / height_inches,
+        )
+        return width_inches * scale, height_inches * scale
