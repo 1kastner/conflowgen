@@ -61,14 +61,14 @@ class TestCreateContainerFlow(unittest.TestCase):
         with mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
             return_value=connected_database,
-        ) as load_workbook, mock.patch(
+        ) as load_workbook_into_database, mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow.create_previews_pdf"
         ) as create_pdf, mock.patch.object(
             ContainerFlowGenerationManager, "generate"
         ) as generate:
             create_previews("scenario.xlsx", overwrite=True)
 
-        load_workbook.assert_called_once_with(
+        load_workbook_into_database.assert_called_once_with(
             "scenario.xlsx", "scenario.sqlite", overwrite=True
         )
         create_pdf.assert_called_once_with("scenario.sqlite", overwrite=True)
@@ -80,7 +80,7 @@ class TestCreateContainerFlow(unittest.TestCase):
         with mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow._load_workbook_into_database",
             return_value=connected_database,
-        ) as load_workbook, mock.patch(
+        ) as load_workbook_into_database, mock.patch(
             "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
         ) as manager_class, mock.patch.object(
             ExportContainerFlowManager, "export"
@@ -90,7 +90,7 @@ class TestCreateContainerFlow(unittest.TestCase):
                 "scenario.xlsx", "scenario.sqlite", overwrite=False
             )
 
-        load_workbook.assert_called_once_with(
+        load_workbook_into_database.assert_called_once_with(
             "scenario.xlsx", "scenario.sqlite", overwrite=False
         )
         manager_class.return_value.generate.assert_called_once_with()
@@ -170,7 +170,7 @@ class TestCreateContainerFlow(unittest.TestCase):
         ) as create_analyses_pdf_mock:
             generate.side_effect = lambda: events.append("generate")
 
-            def write_previews(file_path_without_ending, overwrite):
+            def write_previews(file_path_without_ending, _):
                 events.append("previews")
                 with open(file_path_without_ending + "_previews.pdf", "wb") as file:
                     file.write(b"previews")
