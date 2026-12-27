@@ -40,9 +40,7 @@ class TestDistributionVisualizationCommon(unittest.TestCase):
 
         add_chart_next_to_data(self.sheet, chart)
 
-        anchor = self.sheet._charts[0].anchor._from
-        self.assertEqual(anchor.row, 1)
-        self.assertEqual(anchor.col, 2)
+        self.assertEqual(self.sheet._charts[0].anchor, "C2")
 
     def test_configure_scatter_series_uses_unsmoothed_line(self):
         values = Reference(self.sheet, min_col=1, min_row=1, max_row=2)
@@ -51,7 +49,9 @@ class TestDistributionVisualizationCommon(unittest.TestCase):
 
         configure_scatter_series(series)
 
-        self.assertEqual(series.marker.symbol, "none")
-        self.assertEqual(series.graphicalProperties.line.solidFill, "4472C4")
+        self.assertIsNone(series.marker.symbol)
+        self.assertEqual(
+            series.graphicalProperties.line.solidFill.srgbClr, "4472C4"
+        )
         self.assertEqual(series.graphicalProperties.line.width, 20000)
         self.assertFalse(series.smooth)
