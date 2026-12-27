@@ -57,12 +57,12 @@ def command_line_interface() -> None:
     )
     parser.add_argument(
         "source",
-        help="The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action",
+        help="The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action.",
     )
     parser.add_argument(
         "to",
         help=(
-            "The path (e.g.,XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. "
+            "The path (e.g., XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. "
             "If omitted, the source path will be used as destination and SQLite will be used as the default backend."
         ),
         nargs="?",
@@ -83,7 +83,7 @@ def command_line_interface() -> None:
     args = parser.parse_args()
     if args.action == "create_input_spreadsheet":
         create_input_spreadsheet(args.source, args.overwrite)
-    if args.action == "create_previews":
+    elif args.action == "create_previews":
         create_previews(args.source, args.to, args.overwrite)
     elif args.action == "create_container_flow":
         create_container_flow(args.source, args.to, args.overwrite, args.analyses)

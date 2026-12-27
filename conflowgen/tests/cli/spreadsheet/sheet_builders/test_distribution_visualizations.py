@@ -55,6 +55,105 @@ class TestDistributionVisualizations(unittest.TestCase):
         self.assertEqual(len(mode_sheet.conditional_formatting), 1)
         self.assertEqual(self.workbook[CHART_DATA_SHEET].sheet_state, "veryHidden")
 
+    def test_charts_start_in_second_row_with_one_empty_column(self):
+        sheet_names = (
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET,
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
+        )
+        for sheet_name in sheet_names:
+            with self.subTest(sheet=sheet_name):
+                sheet = self.workbook[sheet_name]
+                anchor = sheet._charts[0].anchor._from
+                self.assertEqual(anchor.row, 1)
+                self.assertEqual(anchor.col, sheet.max_column + 1)
+                empty_column = anchor.col
+                self.assertIsNone(sheet.cell(row=2, column=empty_column).value)
+
+    def test_charts_have_axis_titles(self):
+        expected_titles = {
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET: ("Container length", "Fraction"),
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET: ("Container length", "Fraction"),
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: ("Container length", "Fraction"),
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET: ("Hour in week", "Fraction"),
+            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET: (
+                "Dwell time (hours)",
+                "Probability per sample",
+            ),
+        }
+        for sheet_name, (x_axis_title, y_axis_title) in expected_titles.items():
+            with self.subTest(sheet=sheet_name):
+                chart = self.workbook[sheet_name]._charts[0]
+                self.assertEqual(self._axis_title_text(chart.x_axis), x_axis_title)
+                self.assertEqual(self._axis_title_text(chart.y_axis), y_axis_title)
+
+    def test_charts_have_title_spacing(self):
+        sheet_names = (
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET,
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
+        )
+        for sheet_name in sheet_names:
+            with self.subTest(sheet=sheet_name):
+                chart = self.workbook[sheet_name]._charts[0]
+                self.assertFalse(chart.title.overlay)
+                layout = chart.layout.manualLayout
+                self.assertEqual(
+                    (layout.x, layout.y, layout.w, layout.h),
+                    (0.15, 0.25, 0.75, 0.65),
+                )
+
+    def test_axis_titles_are_offset_from_axes(self):
+        horizontal_layout = (0.35, 0.92, 0.30, 0.07)
+        vertical_layout = (0.0, 0.40, 0.08, 0.20)
+        expected_layouts = {
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET: (
+                vertical_layout,
+                horizontal_layout,
+            ),
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET: (
+                horizontal_layout,
+                vertical_layout,
+            ),
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: (
+                horizontal_layout,
+                vertical_layout,
+            ),
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET: (
+                horizontal_layout,
+                vertical_layout,
+            ),
+            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET: (
+                horizontal_layout,
+                vertical_layout,
+            ),
+        }
+        for sheet_name, axis_layouts in expected_layouts.items():
+            with self.subTest(sheet=sheet_name):
+                chart = self.workbook[sheet_name]._charts[0]
+                for axis, expected_layout in zip(
+                    (chart.x_axis, chart.y_axis), axis_layouts
+                ):
+                    layout = axis.title.layout.manualLayout
+                    self.assertEqual(
+                        (layout.x, layout.y, layout.w, layout.h), expected_layout
+                    )
+
+    @staticmethod
+    def _axis_title_text(axis):
+        title = axis.title
+        if title is None:
+            return None
+        return "".join(
+            run.t or ""
+            for paragraph in title.tx.rich.p
+            for run in (paragraph.r or [])
+        )
+
     def test_conditional_chart_helper_ranges_do_not_overlap(self):
         weight_chart = self.workbook[CONTAINER_WEIGHT_DISTRIBUTION_SHEET]._charts[0]
         storage_chart = self.workbook[
@@ -85,9 +184,10 @@ class TestDistributionVisualizations(unittest.TestCase):
 
     def test_mode_of_transport_heatmap_uses_live_formulas(self):
         sheet = self.workbook[MODE_OF_TRANSPORT_DISTRIBUTION_SHEET]
-        self.assertEqual(sheet["K3"].value, "Mode of transport fractions")
-        self.assertTrue(sheet["L5"].value.startswith("=SUMIFS("))
-        self.assertEqual(sheet["L5"].number_format, "0.0%")
+        self.assertEqual(sheet["F2"].value, "Mode of transport fractions")
+        self.assertIsNone(sheet["E2"].value)
+        self.assertTrue(sheet["G4"].value.startswith("=SUMIFS("))
+        self.assertEqual(sheet["G4"].number_format, "0.0%")
 
     def test_truck_chart_uses_numeric_hour_axis(self):
         chart = self.workbook[TRUCK_ARRIVAL_DISTRIBUTION_SHEET]._charts[0]

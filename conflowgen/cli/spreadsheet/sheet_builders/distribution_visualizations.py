@@ -6,6 +6,7 @@ import openpyxl.styles
 import openpyxl.workbook
 import openpyxl.worksheet.worksheet
 from openpyxl.chart import BarChart, Reference, ScatterChart, Series
+from openpyxl.chart.layout import Layout, ManualLayout
 from openpyxl.formatting.rule import ColorScaleRule
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -38,11 +39,39 @@ def _quoted_sheet_name(sheet_name: str) -> str:
     return f"'{sheet_name}'"
 
 
+def _add_chart_next_to_data(
+    sheet: openpyxl.worksheet.worksheet.Worksheet,
+    chart: BarChart | ScatterChart,
+) -> None:
+    chart_column = get_column_letter(sheet.max_column + 2)
+    sheet.add_chart(chart, f"{chart_column}2")
+
+
+def _set_chart_title_spacing(chart: BarChart | ScatterChart) -> None:
+    chart.title.overlay = False
+    chart.layout = Layout(
+        manualLayout=ManualLayout(x=0.05, y=0.05, w=0.7, h=0.7)
+    )
+
+
+def _set_axis_title_spacing(chart: BarChart | ScatterChart) -> None:
+    horizontal_bar_chart = isinstance(chart, BarChart) and chart.type == "bar"
+    horizontal_axis = chart.y_axis if horizontal_bar_chart else chart.x_axis
+    vertical_axis = chart.x_axis if horizontal_bar_chart else chart.y_axis
+    horizontal_axis.title.layout = Layout(
+        manualLayout=ManualLayout(x=0.0, y=0.0)
+    )
+    vertical_axis.title.layout = Layout(
+        manualLayout=ManualLayout(x=0.0, y=0.0)
+    )
+
+
 def _set_common_bar_chart_properties(chart: BarChart, title: str) -> None:
     chart.title = title
+    _set_chart_title_spacing(chart)
     chart.style = 10
-    chart.height = 8
-    chart.width = 15
+    chart.height = 12
+    chart.width = 20
     chart.y_axis.title = "Fraction"
     chart.y_axis.numFmt = "0%"
     chart.y_axis.scaling.min = 0
@@ -73,7 +102,10 @@ def _add_container_length_chart(workbook: openpyxl.workbook.Workbook) -> None:
             max_row=sheet.max_row,
         )
     )
-    sheet.add_chart(chart, "K3")
+    chart.x_axis.delete = False
+    chart.y_axis.delete = False
+    _set_axis_title_spacing(chart)
+    _add_chart_next_to_data(sheet, chart)
 
 
 def _sumifs_fraction_formula(
@@ -146,7 +178,12 @@ def _add_conditional_bar_chart(
             max_row=1 + len(row_categories),
         )
     )
-    source_sheet.add_chart(chart, "K3")
+    chart.x_axis.delete = False
+    chart.y_axis.delete = False
+    chart.legend.position = "r"  # right side
+    chart.legend.overlay = False
+    _set_axis_title_spacing(chart)
+    _add_chart_next_to_data(source_sheet, chart)
 
 
 def _add_mode_of_transport_heatmap(
@@ -155,31 +192,42 @@ def _add_mode_of_transport_heatmap(
     sheet = workbook[MODE_OF_TRANSPORT_DISTRIBUTION_SHEET]
     delivered_by = _unique_column_values(sheet, 2)
     picked_up_by = _unique_column_values(sheet, 3)
-    sheet["K3"] = "Mode of transport fractions"
-    sheet["K3"].font = openpyxl.styles.Font(bold=True)
-    sheet["K4"] = "Delivered by"
-    sheet["K4"].font = openpyxl.styles.Font(bold=True)
-    for column_offset, vehicle_type in enumerate(picked_up_by, start=12):
-        cell = sheet.cell(row=4, column=column_offset, value=vehicle_type)
+    first_column = sheet.max_column + 2
+    first_column_letter = get_column_letter(first_column)
+    title_cell = sheet.cell(
+        row=2, column=first_column, value="Mode of transport fractions"
+    )
+    title_cell.font = openpyxl.styles.Font(bold=True)
+    header_cell = sheet.cell(row=3, column=first_column, value="Delivered by")
+    header_cell.font = openpyxl.styles.Font(bold=True)
+    for column_offset, vehicle_type in enumerate(
+        picked_up_by, start=first_column + 1
+    ):
+        cell = sheet.cell(row=3, column=column_offset, value=vehicle_type)
         cell.font = openpyxl.styles.Font(bold=True)
-    for row_offset, vehicle_type in enumerate(delivered_by, start=5):
-        sheet.cell(row=row_offset, column=11, value=vehicle_type)
-        for column_offset, _picked_up_by in enumerate(picked_up_by, start=12):
+    first_data_row = 4
+    for row_offset, vehicle_type in enumerate(delivered_by, start=first_data_row):
+        sheet.cell(row=row_offset, column=first_column, value=vehicle_type)
+        for column_offset, _picked_up_by in enumerate(
+            picked_up_by, start=first_column + 1
+        ):
             column_letter = get_column_letter(column_offset)
             cell = sheet.cell(
                 row=row_offset,
                 column=column_offset,
                 value=_sumifs_fraction_formula(
-                    sheet.title, f"$K{row_offset}", f"{column_letter}$4"
+                    sheet.title,
+                    f"${first_column_letter}{row_offset}",
+                    f"{column_letter}$3",
                 ),
             )
             cell.number_format = "0.0%"
 
-    first_data_column = get_column_letter(12)
-    last_data_column = get_column_letter(11 + len(picked_up_by))
-    last_data_row = 4 + len(delivered_by)
+    first_data_column = get_column_letter(first_column + 1)
+    last_data_column = get_column_letter(first_column + len(picked_up_by))
+    last_data_row = first_data_row + len(delivered_by) - 1
     sheet.conditional_formatting.add(
-        f"{first_data_column}5:{last_data_column}{last_data_row}",
+        f"{first_data_column}{first_data_row}:{last_data_column}{last_data_row}",
         ColorScaleRule(
             start_type="min",
             start_color="FFFFFF",
@@ -190,7 +238,7 @@ def _add_mode_of_transport_heatmap(
             end_color="1F4E78",
         ),
     )
-    sheet.column_dimensions["K"].width = 24
+    sheet.column_dimensions[first_column_letter].width = 24
 
 
 def _configure_scatter_series(series: Series) -> None:
@@ -204,8 +252,9 @@ def _add_truck_arrival_chart(workbook: openpyxl.workbook.Workbook) -> None:
     sheet = workbook[TRUCK_ARRIVAL_DISTRIBUTION_SHEET]
     chart = ScatterChart()
     chart.title = "Truck arrival probability by hour of week"
+    _set_chart_title_spacing(chart)
     chart.style = 13
-    chart.height = 8
+    chart.height = 12
     chart.width = 15
     chart.scatterStyle = "line"
     chart.legend = None
@@ -235,7 +284,10 @@ def _add_truck_arrival_chart(workbook: openpyxl.workbook.Workbook) -> None:
     series = Series(y_values, x_values, title_from_data=True)
     _configure_scatter_series(series)
     chart.series.append(series)
-    sheet.add_chart(chart, "K3")
+    chart.x_axis.delete = False
+    chart.y_axis.delete = False
+    _set_axis_title_spacing(chart)
+    _add_chart_next_to_data(sheet, chart)
 
 
 def _add_list_validation(
@@ -288,6 +340,7 @@ def _write_dwell_selected_parameters(
     helper_sheet: openpyxl.worksheet.worksheet.Worksheet,
     first_lookup_row: int,
     last_lookup_row: int,
+    selected_column_letter: str,
 ) -> None:
     quoted_sheet = _quoted_sheet_name(source_sheet.title)
     labels = [
@@ -303,7 +356,9 @@ def _write_dwell_selected_parameters(
     for row, label in enumerate(labels, start=10):
         helper_sheet.cell(row=row, column=8, value=label)
     helper_sheet["I10"] = (
-        f"={quoted_sheet}!$L$3&\"|\"&{quoted_sheet}!$L$4&\"|\"&{quoted_sheet}!$L$5"
+        f"={quoted_sheet}!${selected_column_letter}$3&\"|\"&"
+        f"{quoted_sheet}!${selected_column_letter}$4&\"|\"&"
+        f"{quoted_sheet}!${selected_column_letter}$5"
     )
     helper_sheet["I11"] = (
         f"=INDEX($B${first_lookup_row}:$B${last_lookup_row},"
@@ -360,38 +415,56 @@ def _add_dwell_time_visualization(
     delivered_by = _unique_column_values(sheet, 2)
     picked_up_by = _unique_column_values(sheet, 3)
     storage_requirements = _unique_column_values(sheet, 4)
+    selector_column = sheet.max_column + 2
+    selected_column = selector_column + 1
+    selected_column_letter = get_column_letter(selected_column)
     selectors = [
         (3, "Delivered by", delivered_by),
         (4, "Picked up by", picked_up_by),
         (5, "Storage requirement", storage_requirements),
     ]
     for row, label, values in selectors:
-        sheet.cell(row=row, column=11, value=label).font = openpyxl.styles.Font(
-            bold=True
+        sheet.cell(row=row, column=selector_column, value=label).font = (
+            openpyxl.styles.Font(bold=True)
         )
-        selected_cell = sheet.cell(row=row, column=12, value=values[0])
+        selected_cell = sheet.cell(row=row, column=selected_column, value=values[0])
         selected_cell.protection = openpyxl.styles.Protection(locked=False)
-        _add_list_validation(sheet, f"L{row}", values)
-    sheet["K6"] = "Distribution"
-    sheet["K6"].font = openpyxl.styles.Font(bold=True)
+        _add_list_validation(sheet, f"{selected_column_letter}{row}", values)
+    distribution_label_cell = sheet.cell(
+        row=6, column=selector_column, value="Distribution"
+    )
+    distribution_label_cell.font = openpyxl.styles.Font(bold=True)
 
     first_lookup_row, last_lookup_row = _write_dwell_lookup(sheet, helper_sheet)
     _write_dwell_selected_parameters(
-        sheet, helper_sheet, first_lookup_row, last_lookup_row
+        sheet,
+        helper_sheet,
+        first_lookup_row,
+        last_lookup_row,
+        selected_column_letter,
     )
     first_sample_row, last_sample_row = _write_dwell_samples(helper_sheet)
-    sheet["L6"] = f"='{CHART_DATA_SHEET}'!$I$11"
+    sheet.cell(
+        row=6,
+        column=selected_column,
+        value=f"='{CHART_DATA_SHEET}'!$I$11",
+    )
 
     chart = ScatterChart()
-    chart.title = "Selected dwell-time distribution"
+    chart.title = "Selected dwell time distribution"
+    _set_chart_title_spacing(chart)
     chart.style = 13
-    chart.height = 9
-    chart.width = 16
+    chart.height = 15
+    chart.width = 15
     chart.scatterStyle = "line"
     chart.legend = None
     chart.x_axis.title = "Dwell time (hours)"
-    chart.y_axis.title = "Probability per sample"
+    chart.y_axis.title = "Probability"
+    chart.x_axis.delete = False
+    chart.y_axis.delete = False
     chart.y_axis.scaling.min = 0
+    chart.x_axis.scaling.max = 24 * 14  # 14 days in hours
+    chart.x_axis.majorUnit = 24
     x_values = Reference(
         helper_sheet,
         min_col=8,
@@ -407,9 +480,10 @@ def _add_dwell_time_visualization(
     series = Series(y_values, x_values, title_from_data=True)
     _configure_scatter_series(series)
     chart.series.append(series)
-    sheet.add_chart(chart, "K8")
-    sheet.column_dimensions["K"].width = 24
-    sheet.column_dimensions["L"].width = 24
+    _set_axis_title_spacing(chart)
+    _add_chart_next_to_data(sheet, chart)
+    sheet.column_dimensions[get_column_letter(selector_column)].width = 24
+    sheet.column_dimensions[selected_column_letter].width = 24
 
 
 def add_distribution_visualizations(workbook: openpyxl.workbook.Workbook) -> None:
@@ -419,6 +493,9 @@ def add_distribution_visualizations(workbook: openpyxl.workbook.Workbook) -> Non
     container_lengths = _unique_column_values(length_sheet, 2)
     weight_categories = _unique_column_values(
         workbook[CONTAINER_WEIGHT_DISTRIBUTION_SHEET], 3
+    )
+    storage_requirement_categories = _unique_column_values(
+        workbook[STORAGE_REQUIREMENT_DISTRIBUTION_SHEET], 3
     )
 
     _add_container_length_chart(workbook)
@@ -436,7 +513,7 @@ def add_distribution_visualizations(workbook: openpyxl.workbook.Workbook) -> Non
         workbook,
         STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
         container_lengths,
-        _unique_column_values(workbook[STORAGE_REQUIREMENT_DISTRIBUTION_SHEET], 3),
+        storage_requirement_categories,
         helper_first_column=len(weight_categories) + 3,
         title="Storage requirements by container length",
         row_axis_title="Container length",

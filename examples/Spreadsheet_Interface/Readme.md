@@ -38,9 +38,10 @@ A short explanation of the commands:
   generating containers. To generate the container flow and analyses together, use `create_container_flow` with
   `--analyses`.
 
-All actions except `create_input_spreadsheet` require a source workbook and a destination SQLite path or PostgreSQL URL.
-For SQLite, output files are stored next to the destination database. For PostgreSQL, they are stored in the current
-working directory and named after the scenario.
+Every action requires a source path. For actions other than `create_input_spreadsheet`, the destination is optional and
+defaults to a SQLite database with the source workbook's base name. Specify a SQLite path or PostgreSQL URL as the
+destination to override this default. For SQLite, output files are stored next to the destination database. For
+PostgreSQL, they are stored in the current working directory and named after the scenario.
 
 The PDFs contain every report registered in ConFlowGen, including its description and graph. Rendering the
 Plotly graphs requires a local Chrome installation for Kaleido. If necessary, install it with `plotly_get_chrome -y`.
@@ -92,10 +93,11 @@ Each distribution sheet includes a native Excel visualization:
 - Modes of transport use a color-scaled delivered-by/picked-up-by matrix.
 - Truck arrivals use a line chart across the 168 hours of the week.
 - Container dwell times use a selectable probability curve. Choose the delivery vehicle, pickup vehicle, and storage
-  requirement in the dropdown cells above the chart.
+  requirement in the dropdown cells next to the chart.
 
-The visualizations recalculate when the workbook is opened and after input cells are edited. Their formulas and sample
-points are stored in the hidden `_chart_data` worksheet.
+Each visualization starts in the second row next to the populated data, with one empty column in between. Their formulas
+and sample points are stored in the hidden `_chart_data` worksheet. The visualizations recalculate when the workbook is
+opened and after input cells are edited.
 
 The `Scheduled Vehicles` worksheet starts with five example services across deep-sea vessels, feeders, barges, and
 trains. Edit or remove them as needed, and add scheduled services before running `create_container_flow`.
@@ -142,6 +144,9 @@ resulting workbook and PDFs are uploaded as workflow artifacts.
 The workflow `.github/workflows/spreadsheet_interface_postgresql.yaml` runs the same process with a PostgreSQL 16
 service. It stores the scenario in the `spreadsheet_interface_pipeline` schema, verifies that containers were generated,
 and uploads the workbook, PDFs, and CSV files.
+
+The workflow `.github/workflows/spreadsheet_interface_powershell.yaml` runs `run_pipeline.ps1` on Windows and uploads
+the workbook, SQLite database, PDFs, and CSV files.
 
 For local execution, the PowerShell and Bash scripts provide the same pipeline and replace existing files with the
 same names:

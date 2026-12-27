@@ -49,6 +49,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
     for sheet in workbook:
         for column in "ABCDEFGHIJ":
             sheet.column_dimensions[column].width = 20
+
     container_flow_generation_sheet.column_dimensions["B"].width = 28
     container_flow_generation_sheet.column_dimensions["C"].width = 22
     container_flow_generation_sheet.column_dimensions["D"].width = 100
