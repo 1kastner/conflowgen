@@ -14,6 +14,10 @@ jobs:
   pipeline:
     name: Run spreadsheet PowerShell pipeline
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
     defaults:
       run:
         shell: pwsh
@@ -24,10 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python 3.12
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install ConFlowGen
         run: pip install --user .
@@ -61,7 +65,7 @@ jobs:
       - name: Upload pipeline outputs
         uses: actions/upload-artifact@v4
         with:
-          name: spreadsheet-interface-powershell-pipeline
+          name: spreadsheet-interface-powershell-pipeline-py${{ matrix.python-version }}
           path: |
             examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline.xlsx
             examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_previews.pdf

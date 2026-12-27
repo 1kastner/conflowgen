@@ -20,7 +20,7 @@ Command examples use Git Bash syntax. In Windows PowerShell, replace `MPLBACKEND
 - **Current version:** Defined in `conflowgen/metadata.py` and mirrored in `CITATION.cff`; bump both together when releasing.
 - **Distribution:** PyPI (`pip install conflowgen`) and conda-forge (`conda install conda-forge::conflowgen`).
 - **Usage model:** ConFlowGen is a **stateful Python library**, not a CLI application or web service. There are no console entry points; users import `conflowgen`, open or create a SQLite database, configure schedules and statistical distributions, generate vehicle/container movements, inspect previews/analyses, and export tabular data (CSV/XLS/XLSX) for downstream simulation or optimization models (e.g., Siemens Plant Simulation).
-- **Supported Python:** `>=3.9` (`pyproject.toml`), while CI runs tests, linting, docs, and demos only on Python 3.12, 3.13, and 3.14. Write code compatible with 3.9+: no `match` statements, no PEP 604 (`X | Y`) unions at runtime, and use `from __future__ import annotations` for new-style type hints.
+- **Supported Python:** `>=3.11` (`pyproject.toml`), while CI runs tests, linting, docs, and demos on Python 3.11, 3.13, and 3.15. Write code compatible with 3.11+ and use `from __future__ import annotations` for new-style type hints.
 
 ## Technology Stack
 
@@ -200,15 +200,16 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 ## CI, Release, and Deployment Processes
 
 - **GitHub Actions (`.github/workflows/`):**
-  - `unittests.yaml`: Python 3.12 on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
-  - `linting.yml`: Python 3.12/3.13/3.14 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
-  - `docs.yaml`: Python 3.12/3.13/3.14; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
-  - `demo.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install; runs `demo_poc.py`.
-  - `demo_postgresql.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install with a PostgreSQL 16 service; installs `.[postgres]` and runs `demo_poc_postgresql.py`.
+  - `unittests.yaml`: Python 3.11/3.13/3.15 matrix on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
+  - `linting.yml`: Python 3.11/3.13/3.15 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
+  - `docs.yaml`: Python 3.11/3.13/3.15; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
+  - `demo.yaml`: Python 3.11/3.13/3.15 × editable/non-editable pip install; runs `demo_poc.py`.
+  - `demo_postgresql.yaml`: Python 3.11/3.13/3.15 × editable/non-editable pip install with a PostgreSQL 16 service; installs `.[postgres]` and runs `demo_poc_postgresql.py`.
   - `installation-from-remote.yaml`: Weekly and on PRs; installs the published `conflowgen` package from conda-forge (Linux/Windows) and PyPI (Ubuntu/Windows) and runs `python -m pytest --pyargs conflowgen`.
   - `conda-installation.yaml` / `conda-installation-not-in-path.yaml`: Verify Windows conda environment setup from `examples/Jupyter_Notebook/`.
-  - `citation.yml`: Validates `CITATION.cff` with `cffconvert`.
-  - `codeql-analysis.yml`: GitHub CodeQL analysis for Python.
+  - `citation.yml`: Validates `CITATION.cff` with `cffconvert` on Python 3.11.
+  - `codeql-analysis.yml`: GitHub CodeQL analysis for Python 3.11.
+  - `spreadsheet_interface*.yaml`: Python 3.11/3.13/3.15 matrices running the spreadsheet pipelines, with versioned artifact names.
 - **Read the Docs (`.readthedocs.yaml`):** Ubuntu with latest Python; installs `.[dev]` and builds `docs/conf.py`. When `IS_RTD` is set, `docs/conf.py` downloads all three prepared databases and installs Chrome via `plotly_get_chrome -y` for Kaleido.
 - **Publishing a release:**
   1. Manually bump `__version__` in `conflowgen/metadata.py` and `version` in `CITATION.cff`.

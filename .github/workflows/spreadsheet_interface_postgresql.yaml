@@ -14,6 +14,10 @@ jobs:
   pipeline:
     name: Run spreadsheet pipeline with PostgreSQL
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
     env:
       MPLBACKEND: agg
       WORKBOOK: SpreadsheetInterface_PostgreSQL_Pipeline.xlsx
@@ -38,10 +42,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Python 3.12
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
       - name: Install ConFlowGen with PostgreSQL support
         run: pip install --user ".[postgres]"
@@ -120,7 +124,7 @@ jobs:
       - name: Upload pipeline outputs
         uses: actions/upload-artifact@v4
         with:
-          name: spreadsheet-interface-postgresql-pipeline
+          name: spreadsheet-interface-postgresql-pipeline-py${{ matrix.python-version }}
           path: |
             SpreadsheetInterface_PostgreSQL_Pipeline.xlsx
             spreadsheet_interface_pipeline_previews.pdf
