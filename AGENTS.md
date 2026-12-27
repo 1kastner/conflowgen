@@ -188,7 +188,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 ## Testing Instructions & Strategy
 
-- **Framework:** Standard-library `unittest.TestCase` classes discovered and run by `pytest`, using `unittest.mock` and `parameterized` where appropriate. There is no `conftest.py`.
+- **Framework:** Standard-library `unittest.TestCase` classes discovered and run by `pytest`, using `unittest.mock` and `parameterized` where appropriate. The root `conftest.py` suppresses Plotly figure display during tests.
 - **Placement:** Tests live in `conflowgen/tests/` and mirror the source tree (`tests/api/`, `tests/domain_models/`, `tests/flow_generator/`, `tests/analyses/`, `tests/previews/`, etc.). 
 - **Database isolation:** Use an in-memory SQLite database so tests have no filesystem side effects:
   - Call `setup_sqlite_in_memory_db()` from `conflowgen/tests/substitute_peewee_database.py` in `setUp`, create only the required tables, and seed needed distributions.
