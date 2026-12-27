@@ -57,7 +57,6 @@ class PdfReportExporter:
     logo_file_name = "conflowgen_logo_large.png"
     logo_width_inches = 3
     sankey_font_size = 16
-    capacity_utilization_pdf_scale = 0.95
     sankey_margin: typing.ClassVar[dict[str, int]] = {
         "l": 200,
         "r": 220,
@@ -353,11 +352,6 @@ class PdfReportExporter:
                     report_class, ContainerFlowByVehicleInstanceAnalysisReport
                 ):
                     cls._arrange_vehicle_instance_subplots(normalized_graph)
-                elif issubclass(
-                    report_class,
-                    OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
-                ):
-                    cls._reduce_capacity_utilization_figure_size(normalized_graph)
             figure_path = (
                 markdown_path.parent
                 / "figures"
@@ -388,15 +382,6 @@ class PdfReportExporter:
                     "",
                 ]
             )
-
-    @classmethod
-    def _reduce_capacity_utilization_figure_size(
-        cls, figure: matplotlib.figure.Figure
-    ) -> None:
-        figure.set_size_inches(
-            figure.get_size_inches() * cls.capacity_utilization_pdf_scale
-        )
-        figure.tight_layout()
 
     @staticmethod
     def _arrange_vehicle_instance_subplots(

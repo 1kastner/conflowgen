@@ -67,7 +67,7 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
         current_database.close()
 
     scenario_name = None
-    
+
     if is_postgresql_url(source):
         scenario_name, postgres_config = get_postgres_scenario_and_config(source)
         database_chooser = DatabaseChooser(
