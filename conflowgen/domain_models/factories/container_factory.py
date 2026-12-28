@@ -54,6 +54,9 @@ class ContainerFactory:
         ) = None
         self.vehicle_capacity_manager = VehicleCapacityManager()
 
+    def reload_random_number_generator(self) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__)
+
     def set_ramp_up_and_down_times(
         self,
         ramp_up_period_end: datetime.datetime | None,

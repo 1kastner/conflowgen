@@ -61,3 +61,24 @@ class TestRandomSeedStoreRepository(unittest.TestCase):
             )
 
             self.assertEqual(seed, retrieved_seed)
+
+    def test_fix_existing_random_entry_switches_to_fixed(self):
+        initial_seed = self.repository.get_random_seed("previously_random", False)
+        self.assertTrue(
+            RandomSeedStore.get(RandomSeedStore.name == "previously_random").is_random
+        )
+
+        fixed_seed = initial_seed + 100
+        self.repository.fix_random_seed("previously_random", fixed_seed, False)
+
+        stored_entry = RandomSeedStore.get(RandomSeedStore.name == "previously_random")
+        self.assertFalse(stored_entry.is_random)
+        self.assertEqual(stored_entry.random_seed, fixed_seed)
+        self.assertEqual(
+            self.repository.get_random_seed("previously_random", False),
+            fixed_seed,
+        )
+        self.assertEqual(
+            self.repository.get_random_seed("previously_random", False),
+            fixed_seed,
+        )

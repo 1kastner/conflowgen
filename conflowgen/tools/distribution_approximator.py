@@ -18,6 +18,11 @@ class SamplerExhaustedException(Exception):
 class DistributionApproximator:
     class_level_seeded_random: None | random.Random = None
 
+    @classmethod
+    def reset_class_level_random(cls) -> None:
+        """Reset the cached class-level RNG so the next call reloads its seed from the database."""
+        cls.class_level_seeded_random = None
+
     def __init__(
         self, number_instances_per_category: dict[typing.Any, int], context_of_usage: str = ""
     ) -> None:

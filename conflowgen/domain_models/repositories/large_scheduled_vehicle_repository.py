@@ -19,6 +19,8 @@ class LargeScheduledVehicleRepository:
                 )
             )
             result[vehicle_type] = list(
-                large_schedule_vehicle_as_subtype.select().join(LargeScheduledVehicle)
+                large_schedule_vehicle_as_subtype.select()
+                .join(LargeScheduledVehicle)
+                .order_by(large_schedule_vehicle_as_subtype.id)
             )
         return result

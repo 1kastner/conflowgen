@@ -77,7 +77,9 @@ class ContainerWeightDistributionRepository:
             for category_entry in list(
                 ContainerWeightDistribution.select(
                     ContainerWeightDistribution.weight_category
-                ).distinct()
+                )
+                .distinct()
+                .order_by(ContainerWeightDistribution.weight_category)
             )
         ]
 

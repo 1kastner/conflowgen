@@ -6,6 +6,7 @@ from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import set_models_schema
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.tools import get_convert_to_random_value
+from conflowgen.tools.distribution_approximator import DistributionApproximator
 
 
 def setup_sqlite_in_memory_db() -> SqliteDatabase:
@@ -22,4 +23,5 @@ def setup_sqlite_in_memory_db() -> SqliteDatabase:
     random_bits = random.getrandbits(100)
     sqlite_db.func("assign_random_value")(get_convert_to_random_value(random_bits))
     DataSummariesCache.reset_cache()
+    DistributionApproximator.reset_class_level_random()
     return sqlite_db

@@ -27,6 +27,9 @@ class AssignDestinationToContainerService:
         ) = None
         self.reload_distributions()
 
+    def reload_random_number_generator(self) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__)
+
     def reload_distributions(self):
         self.distribution = self.repository.get_distribution()
         self.logger.debug("Loading destination distribution...")
@@ -44,7 +47,9 @@ class AssignDestinationToContainerService:
         schedule (this is an optional user input). The frequency is expressed in boxes.
         """
         destination_with_distinct_schedules: typing.Iterable[Destination] = (
-            Destination.select(Destination.belongs_to_schedule).distinct()
+            Destination.select(Destination.belongs_to_schedule)
+            .distinct()
+            .order_by(Destination.belongs_to_schedule)
         )
         schedules = [
             destination.belongs_to_schedule

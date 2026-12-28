@@ -21,6 +21,7 @@ from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
+from conflowgen.tools.distribution_approximator import DistributionApproximator
 
 
 class SqliteDatabaseIsMissingException(Exception):
@@ -149,6 +150,7 @@ class SqliteDatabaseConnection:
         self.seeded_random = get_initialised_random_object(self.__class__.__name__)
         random_bits = self.seeded_random.getrandbits(100)
         set_random_order_seed(self.sqlite_db_connection, random_bits)
+        DistributionApproximator.reset_class_level_random()
 
         return self.sqlite_db_connection
 

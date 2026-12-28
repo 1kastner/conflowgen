@@ -25,6 +25,7 @@ from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
+from conflowgen.tools.distribution_approximator import DistributionApproximator
 
 SCHEMA_ISOLATION = "schema"
 DATABASE_ISOLATION = "database"
@@ -303,6 +304,7 @@ class PostgresDatabaseConnection:
             if self.database is target_db:
                 self.database = None
             DataSummariesCache.reset_cache()
+            DistributionApproximator.reset_class_level_random()
 
     def choose_database(
         self, database_name: str, create: bool = False, reset: bool = False, **seeder_options: Any
@@ -335,6 +337,7 @@ class PostgresDatabaseConnection:
         if self.config.isolation_mode == SCHEMA_ISOLATION:
             self.path_to_postgresql_database += f"#{database_name}"
         DataSummariesCache.reset_cache()
+        DistributionApproximator.reset_class_level_random()
 
         self.logger.debug("Opened PostgreSQL connection at %s", self.path_to_postgresql_database)
         for vehicle in (DeepSeaVessel, Feeder, Barge, Train, Truck, Container):
@@ -500,6 +503,7 @@ class PostgresDatabaseConnection:
 
         set_models_schema(None)
         DataSummariesCache.reset_cache()
+        DistributionApproximator.reset_class_level_random()
 
     def close_database(self) -> None:
         """Close the active connection owned by this object and release global model schema state."""
@@ -519,3 +523,4 @@ class PostgresDatabaseConnection:
         self.active_schema = None
         self.path_to_postgresql_database = ""
         DataSummariesCache.reset_cache()
+        DistributionApproximator.reset_class_level_random()

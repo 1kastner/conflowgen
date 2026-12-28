@@ -40,10 +40,16 @@ class ContainerLengthDistributionRepository:
 
     @classmethod
     def get_distribution(cls) -> dict[ContainerLength, float]:
+        entries_by_length = {
+            entry.container_length: entry.fraction
+            for entry in ContainerLengthDistribution.select().order_by(  # pylint: disable=not-an-iterable
+                ContainerLengthDistribution.container_length
+            )
+        }
         return {
-            container_length_distribution_entry.container_length:  # pylint: disable=undefined-variable
-            container_length_distribution_entry.fraction  # pylint: disable=undefined-variable
-            for container_length_distribution_entry in ContainerLengthDistribution.select()
+            container_length: entries_by_length[container_length]
+            for container_length in ContainerLength
+            if container_length in entries_by_length
         }
 
     @classmethod

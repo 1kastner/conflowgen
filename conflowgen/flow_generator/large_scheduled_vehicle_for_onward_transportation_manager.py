@@ -66,6 +66,9 @@ class LargeScheduledVehicleForOnwardTransportationManager:
             | None
         ) = None
 
+    def reload_random_number_generator(self) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__)
+
     def reload_properties(
         self,
         transportation_buffer: float,

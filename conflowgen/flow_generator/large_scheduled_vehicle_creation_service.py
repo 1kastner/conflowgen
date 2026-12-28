@@ -12,7 +12,7 @@ from conflowgen.domain_models.vehicle import AbstractLargeScheduledVehicle
 
 
 class LargeScheduledVehicleCreationService:
-    def __init__(self):
+    def __init__(self, container_factory: ContainerFactory | None = None):
         self.logger = logging.getLogger("conflowgen")
         fleet_factory = FleetFactory()
         self.vehicle_factory = fleet_factory.vehicle_factory
@@ -22,9 +22,14 @@ class LargeScheduledVehicleCreationService:
             ModeOfTransport.deep_sea_vessel: fleet_factory.create_deep_sea_vessel_fleet,
             ModeOfTransport.barge: fleet_factory.create_barge_fleet,
         }
-        self.container_factory = ContainerFactory()
+        self.container_factory = (
+            container_factory if container_factory is not None else ContainerFactory()
+        )
         self.container_flow_start_date = None
         self.container_flow_end_date = None
+
+    def reload_random_number_generator(self) -> None:
+        self.container_factory.reload_random_number_generator()
 
     def reload_properties(
         self,

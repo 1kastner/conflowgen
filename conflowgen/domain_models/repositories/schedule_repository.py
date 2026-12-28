@@ -68,6 +68,7 @@ class ScheduleRepository:
                     <= end
                 )
             )
+            .order_by(large_scheduled_vehicle_as_subtype.id)
         )
 
         # Check for each of the vehicles how much it has already loaded

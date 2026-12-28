@@ -51,11 +51,13 @@ class ContainerDestinationDistributionRepository:
                     schedule,  # pylint: disable=undefined-variable
                     destination.destination_name,  # pylint: disable=undefined-variable
                 )
-                for destination in Destination.select().where(  # pylint: disable=not-an-iterable
+                for destination in Destination.select()
+                .where(  # pylint: disable=not-an-iterable
                     Destination.belongs_to_schedule == schedule
                 )
+                .order_by(Destination.sequence_id)
             }
-            for schedule in Schedule.select()
+            for schedule in Schedule.select().order_by(Schedule.id)  # pylint: disable=not-an-iterable
         }
 
         # clean all entries for which no distribution exists

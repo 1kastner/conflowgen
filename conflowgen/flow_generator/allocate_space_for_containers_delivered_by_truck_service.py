@@ -25,7 +25,7 @@ from conflowgen.domain_models.vehicle import AbstractLargeScheduledVehicle
 class AllocateSpaceForContainersDeliveredByTruckService:
     ignored_capacity = ContainerLength.get_teu_factor(ContainerLength.other)
 
-    def __init__(self):
+    def __init__(self, container_factory: ContainerFactory | None = None):
         self.seeded_random = get_initialised_random_object(self.__class__.__name__)
 
         self.logger = logging.getLogger("conflowgen")
@@ -37,7 +37,15 @@ class AllocateSpaceForContainersDeliveredByTruckService:
         ) = None
         self.large_scheduled_vehicle_repository = LargeScheduledVehicleRepository()
         self.vehicle_capacity_manager = VehicleCapacityManager()
-        self.container_factory = ContainerFactory()
+        self._owns_container_factory = container_factory is None
+        self.container_factory = (
+            container_factory if container_factory is not None else ContainerFactory()
+        )
+
+    def reload_random_number_generator(self) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__)
+        if self._owns_container_factory:
+            self.container_factory.reload_random_number_generator()
 
     def reload_distribution(self, transportation_buffer: float):
         self.mode_of_transport_distribution = (
