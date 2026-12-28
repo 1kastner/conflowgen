@@ -1,6 +1,6 @@
-from collections import defaultdict
 import datetime
 import unittest
+from collections import defaultdict
 from unittest import mock
 
 from conflowgen.application.services.average_container_dwell_time_calculator_service import (
