@@ -37,10 +37,17 @@ def write_table(
         )
         column_index_cell.font = openpyxl.styles.Font(bold=True)
 
+    percentage_columns = {
+        column_index
+        for column_index, header in enumerate(headers, start=2)
+        if header.lower().endswith(("fraction", "percentage"))
+    }
     for row_index, row in enumerate(rows, start=DEFAULT_ROW_OFFSET_OF_TABLE + 1):
         for column_index, value in enumerate(row, start=2):
             value_cell = sheet.cell(row=row_index, column=column_index, value=value)
             value_cell.protection = openpyxl.styles.Protection(locked=False)
+            if column_index in percentage_columns:
+                value_cell.number_format = "0.0%"
 
     configure_editable_columns(sheet, 2, len(headers) + 1)
 

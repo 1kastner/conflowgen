@@ -6,6 +6,9 @@ from conflowgen.cli.spreadsheet.sheet_builders.container_flow_properties import 
 from conflowgen.cli.spreadsheet.sheet_builders.distribution_sheets import (
     create_distribution_sheets,
 )
+from conflowgen.cli.spreadsheet.sheet_builders.distribution_sum_checks import (
+    add_distribution_sum_checks,
+)
 from conflowgen.cli.spreadsheet.sheet_builders.distribution_visualizations import (
     add_distribution_visualizations,
 )
@@ -19,6 +22,7 @@ from conflowgen.cli.spreadsheet.sheet_builders.scheduled_vehicles import (
 )
 
 __all__ = [
+    "add_distribution_sum_checks",
     "add_distribution_visualizations",
     "add_example_vehicles",
     "create_container_flow_properties_sheet",

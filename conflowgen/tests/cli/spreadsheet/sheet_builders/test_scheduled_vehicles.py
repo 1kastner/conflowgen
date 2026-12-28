@@ -14,6 +14,9 @@ class TestScheduledVehicles(SpreadsheetTestCase):
             ]
 
             self.assertEqual(len(rows), 5)
+            sheet = workbook[SCHEDULED_VEHICLES_SHEET]
+            self.assertEqual(sheet["J4"].value, "Destination percentage")
+            self.assertEqual(sheet["J5"].number_format, "0.0%")
             self.assertEqual(
                 {str(row[1]) for row in rows},
                 {
