@@ -88,7 +88,7 @@ pylint conflowgen.tests || (
 )
 
 ECHO.Linting ConFlowGen spreadsheet interface
-pylint conflowgen.command_line_interface.spreadsheet_interface || (
+pylint conflowgen.cli.spreadsheet || (
     ECHO.While linting the conflowgen spreadsheet interface, pylint failed!
     EXIT /B
 )
