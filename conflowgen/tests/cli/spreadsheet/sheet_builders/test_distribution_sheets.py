@@ -28,6 +28,21 @@ from conflowgen.tests.cli.spreadsheet.spreadsheet_test_case import SpreadsheetTe
 
 
 class TestDistributionSheets(SpreadsheetTestCase):
+    def test_percentage_columns_have_percentage_headers_and_formats(self):
+        sheet_columns = {
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET: "C",
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET: "D",
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: "D",
+            MODE_OF_TRANSPORT_DISTRIBUTION_SHEET: "D",
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET: "C",
+        }
+        with self._temporary_workbook() as workbook:
+            for sheet_name, column in sheet_columns.items():
+                with self.subTest(sheet=sheet_name):
+                    sheet = workbook[sheet_name]
+                    self.assertEqual(sheet[f"{column}4"].value, "Percentage")
+                    self.assertEqual(sheet[f"{column}5"].number_format, "0.0%")
+
     def test_container_length_sheet_contains_default_values(self):
         expected_rows = [
             (str(container_length), fraction)

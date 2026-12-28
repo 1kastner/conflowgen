@@ -29,9 +29,10 @@ class TestWorkbookUtils(unittest.TestCase):
         workbook = openpyxl.Workbook()
         try:
             sheet = workbook.active
-            write_table(sheet, ["Name", "Fraction"], [("feeder", 0.75), ("", None)])
+            write_table(sheet, ["Name", "Percentage"], [("feeder", 0.75), ("", None)])
 
-            self.assertEqual((sheet["B4"].value, sheet["C4"].value), ("Name", "Fraction"))
+            self.assertEqual((sheet["B4"].value, sheet["C4"].value), ("Name", "Percentage"))
+            self.assertEqual(sheet["C5"].number_format, "0.0%")
             self.assertEqual(
                 list(read_table_rows(sheet, 2)),
                 [("feeder", 0.75), ("", None)],

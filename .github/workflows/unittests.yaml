@@ -50,7 +50,7 @@ jobs:
         mv demo_poc.sqlite docs/notebooks/data/prepared_dbs/
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -65,7 +65,7 @@ jobs:
         pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --junitxml=junit.xml -o junit_family=legacy
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
 

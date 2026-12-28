@@ -40,7 +40,7 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
     )
     write_table(
         length_distribution_sheet,
-        ["Container length", "Fraction"],
+        ["Container length", "Percentage"],
         [
             (str(container_length), proportion)
             for container_length, proportion in container_length_distribution.items()
@@ -55,7 +55,7 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
     )
     write_table(
         weight_distribution_sheet,
-        ["Container length", "Weight category", "Fraction"],
+        ["Container length", "Weight category", "Percentage"],
         [
             (str(container_length), weight_category, proportion)
             for container_length, weights in weight_distribution.items()
@@ -71,7 +71,7 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
     )
     write_table(
         storage_requirement_sheet,
-        ["Container length", "Storage requirement", "Fraction"],
+        ["Container length", "Storage requirement", "Percentage"],
         [
             (str(container_length), str(storage_requirement), proportion)
             for container_length, requirements in storage_requirement_distribution.items()
@@ -87,7 +87,7 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
     )
     write_table(
         mode_of_transport_sheet,
-        ["Delivered by", "Picked up by", "Fraction"],
+        ["Delivered by", "Picked up by", "Percentage"],
         [
             (str(delivered_by), str(picked_up_by), proportion)
             for delivered_by, destinations in mode_of_transport_distribution.items()
@@ -101,7 +101,7 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
     )
     write_table(
         truck_arrival_sheet,
-        ["Hour in week", "Fraction"],
+        ["Hour in week", "Percentage"],
         list(truck_arrival_distribution.items()),
     )
 

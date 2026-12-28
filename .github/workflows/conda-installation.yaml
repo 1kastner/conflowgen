@@ -27,7 +27,7 @@ jobs:
       with:
         lfs: false
 
-    - uses: conda-incubator/setup-miniconda@v2
+    - uses: conda-incubator/setup-miniconda@v4
       with:
         auto-update-conda: true
         auto-activate-base: true

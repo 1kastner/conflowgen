@@ -59,7 +59,7 @@ def set_common_bar_chart_properties(chart: BarChart, title: str) -> None:
     chart.style = 10
     chart.height = 12
     chart.width = 20
-    chart.y_axis.title = "Fraction"
+    chart.y_axis.title = "Percentage"
     chart.y_axis.numFmt = "0%"
     chart.y_axis.scaling.min = 0
     chart.gapWidth = 50
