@@ -9,6 +9,8 @@ import openpyxl.worksheet.worksheet
 from conflowgen import metadata
 from conflowgen.cli.spreadsheet.workbook_utils import create_sheet
 
+SPREADSHEET_TEMPLATE_VERSION = 1
+
 
 def _get_latest_commit_metadata() -> tuple[str, str, str]:
     unavailable = ("Unavailable", "Unavailable", "Unavailable")
@@ -47,4 +49,6 @@ def create_metadata_sheet(
     metadata_sheet["C7"] = commit_date
     metadata_sheet["B8"] = "Commit subject"
     metadata_sheet["C8"] = commit_subject
+    metadata_sheet["B9"] = "Template format version"
+    metadata_sheet["C9"] = SPREADSHEET_TEMPLATE_VERSION
     return metadata_sheet
