@@ -68,4 +68,7 @@ docs/notebooks/data/prepared_dbs/
 
 # Ignore output of spreadsheet interface
 examples/Spreadsheet_Interface/SpreadsheetInterface.sqlite
+examples/Spreadsheet_Interface/SpreadsheetInterface_previews.pdf
+examples/Spreadsheet_Interface/SpreadsheetInterface_analyses.pdf
 examples/Spreadsheet_Interface/SpreadsheetInterface_CSV_Export/
+examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline*

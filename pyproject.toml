@@ -13,7 +13,7 @@ dynamic = [
 authors = [
   {name = "Marvin Kastner", email = "marvin.kastner@tuhh.de"},
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     # working with distributions and statistics
     "scipy >=1.10.0-rc1",  # used for, e.g., the lognorm distribution, version fixed due to CVE-2023-25399
@@ -23,6 +23,8 @@ dependencies = [
     'pandas >=1',  # CSV/Excel export
     'openpyxl',  # optional dependency of pandas that is compulsory for xlsx export
     'PyYAML',  # export of metadata
+    'pypdf',  # merging pages in PDF reports
+    'reportlab',  # creating page-number overlays in PDF reports
 
     # internal data keeping
     'peewee >=3',  # ORM mapper
@@ -71,6 +73,7 @@ dev = [
     'ruff',  # lint Python code, also inside Jupyter notebooks
 
     # publish at PyPI
+    'setuptools',  # required for setup.py
     'build',  # create pypi package using `python -m build`
     'twine',  # check and upload package to PyPI
 
@@ -88,3 +91,6 @@ jupyterlab = [
 
 [project.scripts]
 conflowgen = "conflowgen.cli.spreadsheet:command_line_interface"
+
+[tool.setuptools.package-data]
+conflowgen = ["data/conflowgen_logo_large.png"]

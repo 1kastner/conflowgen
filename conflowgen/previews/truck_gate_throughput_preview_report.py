@@ -130,7 +130,7 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         return table_string
 
     def get_report_as_graph(
-        self, inbound: bool = True, outbound: bool = True, **kwargs
+        self, inbound: bool = True, outbound: bool = True, figsize: tuple[float, float] | None = None, **kwargs
     ) -> matplotlib.axes.Axes:
         # Retrieve the truck distribution
         truck_distribution = self.preview.get_weekly_truck_arrivals(inbound, outbound)
@@ -139,7 +139,9 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         hour_in_week, value = zip(*sorted(truck_distribution.items()))
         weekday_in_week = [x / 24 + 1 for x in hour_in_week]
 
-        _fig, ax = plt.subplots(figsize=(15, 3))
+        if figsize is None:
+            figsize = (15, 3)
+        _fig, ax = plt.subplots(figsize=figsize)
         plt.plot(weekday_in_week, value)
         plt.xlim([1, 7])  # plot from Monday to Sunday
         ax.xaxis.grid(True, which="minor", color="lightgray")  # every hour

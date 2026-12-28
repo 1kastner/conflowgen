@@ -153,7 +153,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
                     (df["mode_of_transport"] == mode_of_transport)
                     & (df["journey_direction"] == journey_direction)
                 ].groupby("flow_direction")["handled_volume"].plot(
-                    ax=ax, linestyle=":", marker="."
+                    ax=ax, linestyle="None", marker="."
                 )
                 ax.set_ylabel("")
 

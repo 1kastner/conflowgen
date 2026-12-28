@@ -13,6 +13,10 @@ jobs:
   build:
     name: Windows conda installation
     runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
 
     steps:
 
@@ -28,6 +32,12 @@ jobs:
         Invoke-WebRequest -OutFile miniconda.exe -Uri `
         https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe
         .\miniconda.exe /InstallationType=JustMe /RegisterPython=0
+
+    - name: Select environment Python version
+      working-directory: .\examples\Jupyter_Notebook\
+      shell: pwsh
+      run: |
+        (Get-Content environment.yml) -replace 'python=[0-9.]+', 'python=${{ matrix.python-version }}' | Set-Content environment.yml
 
     - name: Create and update environment (miniconda is not in PATH)
       working-directory: .\examples\Jupyter_Notebook\

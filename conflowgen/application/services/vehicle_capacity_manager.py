@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 import logging
-from typing import Callable
+from collections.abc import Callable
 
 from conflowgen.application.services.vehicle_container_volume_calculator import (
     VehicleContainerVolumeCalculator,

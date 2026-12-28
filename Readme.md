@@ -69,8 +69,17 @@ database_chooser.create_new_sqlite_database("new_example.sqlite")
 ...
 ```
 
-PostgreSQL is available as an optional backend. Install its driver and pass either a connection URL or a
-`PostgresConnectionConfig` to the database chooser:
+The next steps are described
+[in the documentation](https://conflowgen.readthedocs.io/latest/notebooks/first_steps.html).
+
+If you use ConFlowGen and decide to publish your results, we would be glad if you mention our work as defined at
+https://conflowgen.readthedocs.io/latest/background.html#presentation-of-conflowgen.
+
+## Alternative to SQLite
+
+In case you want to use ConFlowGen in a multi-user or multi-threaded setup, you might favor a proper SQL server
+instead of SQLite. For that case, PostgreSQL is available as an alternative. Install its driver and pass either
+a connection URL or a `PostgresConnectionConfig` to the database chooser:
 
 ```bash
 pip install conflowgen[postgres]
@@ -91,13 +100,6 @@ database_chooser.create_new_postgresql_database("new_example")
 By default, each scenario is stored in its own PostgreSQL schema inside the configured database. Set
 `isolation_mode="database"` in `PostgresConnectionConfig` to use one database per scenario instead.
 
-The next steps are described
-[in the documentation](https://conflowgen.readthedocs.io/latest/notebooks/first_steps.html).
-
-If you use ConFlowGen and decide to publish your results, we would be glad if you mention our work as defined at
-https://conflowgen.readthedocs.io/latest/background.html#presentation-of-conflowgen.
-
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=1kastner/conflowgen&type=Date)](https://star-history.com/#1kastner/conflowgen&Date)
-

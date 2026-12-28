@@ -1,0 +1,102 @@
+name: Spreadsheet Interface Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, edited, synchronize]
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Run spreadsheet pipeline
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+    env:
+      MPLBACKEND: agg
+      WORKBOOK: SpreadsheetInterface_Pipeline.xlsx
+      DATABASE: SpreadsheetInterface_Pipeline.sqlite
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ConFlowGen
+        run: pip install --user .
+
+      - name: Install PDF report tools
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Install Chrome for Plotly
+        run: plotly_get_chrome -y
+
+      - name: Create fresh input workbook
+        run: conflowgen create_input_spreadsheet "${WORKBOOK}" --overwrite
+
+      - name: Set scenario dates
+        run: |
+          python - <<'PY'
+          import datetime
+          import os
+
+          from openpyxl import load_workbook
+
+          workbook_path = os.environ["WORKBOOK"]
+          start_date = datetime.date.today()
+          end_date = start_date + datetime.timedelta(days=30)
+          workbook = load_workbook(workbook_path)
+          sheet = workbook["Container flow generation"]
+          values = {"start_date": start_date, "end_date": end_date}
+          found = set()
+          for row in range(1, sheet.max_row + 1):
+              key = sheet.cell(row=row, column=2).value
+              if key in values:
+                  sheet.cell(row=row, column=3, value=values[key])
+                  found.add(key)
+          missing = set(values) - found
+          if missing:
+              raise RuntimeError(f"Missing generation properties: {sorted(missing)}")
+          workbook.save(workbook_path)
+          workbook.close()
+          print(f"Set scenario dates: {start_date} to {end_date}")
+          PY
+
+      - name: Run previews
+        run: conflowgen create_previews "${WORKBOOK}" "${DATABASE}" --overwrite
+
+      - name: Generate container flow, CSV export, and analyses
+        run: conflowgen create_container_flow "${WORKBOOK}" "${DATABASE}" --analyses --overwrite
+
+      - name: Verify workbook
+        run: test -s "${WORKBOOK}"
+
+      - name: Verify database
+        run: test -s "${DATABASE}"
+
+      - name: Verify previews
+        run: test -s SpreadsheetInterface_Pipeline_previews.pdf
+
+      - name: Verify analyses
+        run: test -s SpreadsheetInterface_Pipeline_analyses.pdf
+
+      - name: Verify CSV export
+        run: test -d SpreadsheetInterface_Pipeline_CSV_Export
+
+      - name: Upload pipeline outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: spreadsheet-interface-pipeline-py${{ matrix.python-version }}
+          path: |
+            SpreadsheetInterface_Pipeline.xlsx
+            SpreadsheetInterface_Pipeline_previews.pdf
+            SpreadsheetInterface_Pipeline_analyses.pdf

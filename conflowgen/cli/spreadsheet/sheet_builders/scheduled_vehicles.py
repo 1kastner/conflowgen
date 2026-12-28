@@ -13,13 +13,7 @@ from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedul
 
 def add_example_vehicles() -> None:
     example_vehicles = [
-        (
-            ModeOfTransport.deep_sea_vessel,
-            "Example deep-sea service",
-            12000,
-            1200,
-            7,
-        ),
+        (ModeOfTransport.deep_sea_vessel, "Example deep-sea service", 12000, 1200, 7),
         (ModeOfTransport.feeder, "Example feeder service", 800, 500, 7),
         (ModeOfTransport.barge, "Example barge service", 150, 75, 7),
         (ModeOfTransport.train, "Example train service 1", 90, 75, 7),

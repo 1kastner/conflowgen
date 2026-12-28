@@ -423,7 +423,9 @@ class PostgresDatabaseConnection:
                     seed_all_distributions(**seeder_options)
             elif not self._conflowgen_tables_exist(target_db, PUBLIC_SCHEMA):
                 raise PostgresDatabaseIsMissingException(
-                    f"PostgreSQL database '{database_name}' exists but does not contain ConFlowGen tables."
+                    f"PostgreSQL database '{database_name}' exists but does not contain ConFlowGen tables. "
+                    "Please check whether schema isolation was used to create the scenario, "
+                    "and use a schema URL (using #schema at the end) instead of a database URL."
                 )
             self._initialise_random_order(target_db)
         except Exception:

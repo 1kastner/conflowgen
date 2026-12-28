@@ -4,7 +4,8 @@ import datetime
 import os
 import sys
 
-import openpyxl
+import openpyxl.worksheet.worksheet
+from openpyxl.reader.excel import SUPPORTED_FORMATS
 
 from conflowgen.api.container_flow_generation_manager import (
     ContainerFlowGenerationManager,
@@ -12,43 +13,37 @@ from conflowgen.api.container_flow_generation_manager import (
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.api.export_container_flow_manager import ExportContainerFlowManager
 from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
+from conflowgen.cli.spreadsheet.create_reports import (
+    create_analyses_pdf,
+    create_previews_pdf,
+)
+from conflowgen.cli.spreadsheet.database_connector import (
+    ConnectedDatabase,
+    connect_to_existing_database,
+    create_new_database,
+    get_postgres_scenario_and_config,
+)
 from conflowgen.cli.spreadsheet.distribution_reader import read_distributions
 from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.postgres_database_connection import (
+    PostgresDatabaseAlreadyExistsException,
+    PostgresDatabaseIsMissingException,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Schedule
+from conflowgen.flow_generator.container_flow_generation_service import (
+    ContainerFlowGenerationService,
+)
 
 
-def create_container_flow(file_path: str, overwrite: bool) -> None:
-    """Read an input workbook and generate container flow data."""
-    print(f"Read XLSX file at {file_path} to create container flows")
-
-    if not os.path.isfile(file_path):
-        print(f"The file {file_path} does not exists!")
-        return
-
-    workbook = openpyxl.load_workbook(file_path)
-    file_path_without_ending = ".".join(file_path.split(".")[:-1])
-    path_to_sqlite_file = os.path.join(
-        os.path.dirname(file_path),
-        file_path_without_ending + ".sqlite",
-    )
-    if os.path.isfile(path_to_sqlite_file):
-        if not overwrite:
-            print(f"The file {path_to_sqlite_file} already exists!")
-            return
-        print(f"The file {path_to_sqlite_file} will be overwritten")
-
-    DatabaseChooser().create_new_sqlite_database(
-        path_to_sqlite_file,
-        overwrite=overwrite,
-    )
-    print(f"Create container flow database: {path_to_sqlite_file}")
-
-    container_flow_generation_manager = ContainerFlowGenerationManager()
-    container_flow_generation_sheet = workbook["Container flow generation"]
+def _read_generation_properties(
+    container_flow_generation_sheet: openpyxl.worksheet.worksheet.Worksheet,
+) -> dict:
     container_flow_generation_properties = {}
     for row_index in range(
-        DEFAULT_ROW_OFFSET_OF_TABLE,
+        DEFAULT_ROW_OFFSET_OF_TABLE + 1,
         container_flow_generation_sheet.max_row + 1,
     ):
         key = container_flow_generation_sheet[f"B{row_index}"].value
@@ -84,7 +79,12 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
             "Please specify valid start and end dates for the container flow generation in the input spreadsheet!"
         )
         sys.exit(1)
+    return container_flow_generation_properties
 
+
+def _parse_ramp_periods(
+    container_flow_generation_properties: dict,
+) -> None:
     try:
         container_flow_generation_properties["ramp_up_period"] = int(container_flow_generation_properties["ramp_up_period"])
         container_flow_generation_properties["ramp_down_period"] = int(container_flow_generation_properties["ramp_down_period"])
@@ -110,9 +110,44 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
                 sys.exit(1)
         except (TypeError, ValueError):
             print(
-                "Please specify valid ramp-up and ramp-down durations for the container flow generation in the input spreadsheet!"
+                "Please specify valid ramp-up and ramp-down durations in the input spreadsheet!"
             )
             sys.exit(1)
+
+
+def _load_workbook_into_database(
+    source: str,
+    to: str | None = None,
+    overwrite: bool = False,
+) -> ConnectedDatabase | bool:
+
+    pathname, extension = os.path.splitext(source)
+
+    if extension not in SUPPORTED_FORMATS:
+        print(
+            f"The source file {source} has an unsupported file extension '{extension}'. "
+            f"Supported extensions are: {SUPPORTED_FORMATS}"
+        )
+        print("Trying to guess the related file extension by appending '.xlsx' to the source path...")
+        extension = ".xlsx"
+        source = pathname + extension
+
+    try:
+        workbook = openpyxl.load_workbook(source)
+    except FileNotFoundError:
+        print(f"The source file {source} does not exist!")
+        sys.exit(1)
+
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
+
+    connected_database = connect_to_database_helper(to, overwrite)
+    print("Preparing container flow generation properties...")
+    container_flow_generation_manager = ContainerFlowGenerationManager()
+    container_flow_generation_properties = _read_generation_properties(
+        workbook["Container flow generation"]
+    )
+    _parse_ramp_periods(container_flow_generation_properties)
     print(
         "Updated container flow generation properties: "
         f"{container_flow_generation_properties}"
@@ -125,12 +160,153 @@ def create_container_flow(file_path: str, overwrite: bool) -> None:
         f"{container_flow_generation_manager.get_properties()}"
     )
 
+    if overwrite:
+        print("Clearing previous container flow data...")
+        ContainerFlowGenerationService.clear_previous_container_flow()
+        Schedule.delete().execute()
+        DataSummariesCache.reset_cache()
+    else:
+        if container_flow_generation_manager.container_flow_data_exists():
+            connected_database.container_flow_data_exists = True
+
     read_distributions(workbook)
     add_scheduled_vehicles(workbook)
     workbook.close()
+    return connected_database
+
+
+def connect_to_database_helper(
+        resource: str,
+        overwrite: bool,
+) -> ConnectedDatabase:
+    try:
+        connected_database = connect_to_existing_database(resource)
+    except FileNotFoundError:
+        print(f"No existing SQLite database {resource} found. Preparing a new one...")
+        connected_database = create_new_database(resource, overwrite=overwrite)
+    except PostgresDatabaseIsMissingException:
+        print(f"No existing PostgreSQL scenario {resource} found. Preparing a new one...")
+        connected_database = create_new_database(resource, overwrite=overwrite)
+    except PostgresDatabaseAlreadyExistsException:
+        if overwrite:
+            scenario_name, postgres_config = get_postgres_scenario_and_config(resource)
+            if scenario_name is None:
+                print(
+                    "Please specify a scenario name in the PostgreSQL URL to overwrite an existing scenario."
+                )
+                sys.exit(1)
+            print(f"Overwriting scenario '{scenario_name}' in existing PostgreSQL database at {resource}...")
+            database_chooser = DatabaseChooser(
+                database=DatabaseChooser.DatabaseType.POSTGRESQL,
+                postgres_connection_config=postgres_config,
+            )
+            database_chooser.create_new_postgresql_database(
+                scenario_name, overwrite=True
+            )
+            connected_database = connect_to_existing_database(resource)
+        else:
+            print(
+                f"A PostgreSQL database already exists at {resource}. "
+                "Please use a different path or URL, or use --overwrite to overwrite it."
+            )
+            sys.exit(1)
+
+    print(f"Connected to database {connected_database}.")
+    print(ContainerFlowGenerationManager().get_properties())
+    return connected_database
+
+
+def create_previews(
+    source: str,
+    to: str | None = None,
+    overwrite: bool = False,
+) -> None:
+    """
+    Prepare a workbook scenario and create previews without generating containers.
+
+    Args:
+        source: The path to the XLSX file.
+        to: The destination of the preview PDF file (based on the SQL backend). The file ending will be added automatically.
+        overwrite: Whether to overwrite existing previews.
+    """
+    to = _derive_to_from_source(source, to)
+
+    connected_database = _load_workbook_into_database(source, to, overwrite=overwrite)
+
+    create_previews_pdf(
+        connected_database.output_path_without_ending, overwrite=overwrite
+    )
+    print(
+        "Previews have been created. Please review them before running "
+        "'create_container_flow'."
+    )
+
+
+def _derive_to_from_source(source, to):
+    if to is None:
+        to = os.path.splitext(source)[0] + ".sqlite"
+    return to
+
+
+def create_analyses(
+    source: str,
+    to: str | None = None,
+    overwrite: bool = False,
+) -> None:
+    """
+    Prepare a workbook scenario and create analyses without generating containers.
+
+    Args:
+        source: The path to the XLSX file.
+        to: The destination of the analysis PDF file (based on the SQL backend). The file ending will be added automatically.
+        overwrite: Whether to overwrite existing analyses.
+    """
+    to = _derive_to_from_source(source, to)
+
+    connected_database = connect_to_database_helper(source, overwrite=False)
+
+    create_analyses_pdf(
+        connected_database.output_path_without_ending, overwrite=overwrite
+    )
+
+
+def create_container_flow(
+    source: str,
+    to: str | None = None,
+    overwrite: bool = False,
+    analyses: bool = False,
+) -> None:
+    """
+    Generate container flow data, optionally reusing current prepared previews.
+
+    Args:
+        source: The path to the XLSX file.
+        to: The path where the container flow data will be saved.
+        overwrite: Whether to overwrite existing container flow data.
+        analyses: Whether to create analysis reports after generating the container flow.
+    """
+    to = _derive_to_from_source(source, to)
+
+    connected_database = _load_workbook_into_database(source, to, overwrite=True)
+    if not connected_database:
+        print("Container flow data already exists in the database. Use --overwrite to generate it again.")
+    container_flow_generation_manager = ContainerFlowGenerationManager()
+    if (
+        container_flow_generation_manager.container_flow_data_exists()
+        and not overwrite
+    ):
+        print(
+            "Container flow data already exists in the prepared database. "
+            "Use --overwrite to generate it again."
+        )
+        return
 
     print("Generating container flow data...")
     container_flow_generation_manager.generate()
+
+    file_path_without_ending = connected_database.output_path_without_ending
+    if analyses:
+        create_analyses_pdf(file_path_without_ending, overwrite=overwrite)
 
     print("Exporting container flow data to CSV...")
     path_to_export_folder = os.path.dirname(file_path_without_ending)

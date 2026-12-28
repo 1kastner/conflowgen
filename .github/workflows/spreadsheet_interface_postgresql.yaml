@@ -1,0 +1,135 @@
+name: Spreadsheet Interface PostgreSQL Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, edited, synchronize]
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Run spreadsheet pipeline with PostgreSQL
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+    env:
+      MPLBACKEND: agg
+      WORKBOOK: SpreadsheetInterface_PostgreSQL_Pipeline.xlsx
+      POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/conflowgen
+      DATABASE: postgresql://postgres:postgres@localhost:5432/conflowgen#spreadsheet_interface_pipeline
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: conflowgen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d conflowgen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ConFlowGen with PostgreSQL support
+        run: pip install --user ".[postgres]"
+
+      - name: Install PDF report tools
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Install Chrome for Plotly
+        run: plotly_get_chrome -y
+
+      - name: Create fresh input workbook
+        run: conflowgen create_input_spreadsheet "${WORKBOOK}" --overwrite
+
+      - name: Set scenario dates
+        run: |
+          python - <<'PY'
+          import datetime
+          import os
+
+          from openpyxl import load_workbook
+
+          workbook_path = os.environ["WORKBOOK"]
+          start_date = datetime.date.today()
+          end_date = start_date + datetime.timedelta(days=30)
+          workbook = load_workbook(workbook_path)
+          sheet = workbook["Container flow generation"]
+          values = {"start_date": start_date, "end_date": end_date}
+          found = set()
+          for row in range(1, sheet.max_row + 1):
+              key = sheet.cell(row=row, column=2).value
+              if key in values:
+                  sheet.cell(row=row, column=3, value=values[key])
+                  found.add(key)
+          missing = set(values) - found
+          if missing:
+              raise RuntimeError(f"Missing generation properties: {sorted(missing)}")
+          workbook.save(workbook_path)
+          workbook.close()
+          print(f"Set scenario dates: {start_date} to {end_date}")
+          PY
+
+      - name: Run previews
+        run: conflowgen create_previews "${WORKBOOK}" "${DATABASE}" --overwrite
+
+      - name: Generate container flow, CSV export, and analyses
+        run: conflowgen create_container_flow "${WORKBOOK}" "${DATABASE}" --analyses --overwrite
+
+      - name: Verify workbook
+        run: test -s "${WORKBOOK}"
+
+      - name: Verify PostgreSQL scenario
+        run: |
+          python - <<'PY'
+          import os
+
+          import psycopg2
+
+          connection = psycopg2.connect(os.environ["POSTGRES_URL"])
+          try:
+              with connection.cursor() as cursor:
+                  cursor.execute('SELECT COUNT(*) FROM spreadsheet_interface_pipeline.container')
+                  container_count = cursor.fetchone()[0]
+          finally:
+              connection.close()
+          if container_count == 0:
+              raise RuntimeError("The PostgreSQL scenario contains no generated containers")
+          print(f"PostgreSQL scenario contains {container_count} generated containers")
+          PY
+
+      - name: Verify previews
+        run: test -s spreadsheet_interface_pipeline_previews.pdf
+
+      - name: Verify analyses
+        run: test -s spreadsheet_interface_pipeline_analyses.pdf
+
+      - name: Verify CSV export
+        run: test -s spreadsheet_interface_pipeline_CSV_Export/containers.csv
+
+      - name: Upload pipeline outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: spreadsheet-interface-postgresql-pipeline-py${{ matrix.python-version }}
+          path: |
+            SpreadsheetInterface_PostgreSQL_Pipeline.xlsx
+            spreadsheet_interface_pipeline_previews.pdf
+            spreadsheet_interface_pipeline_analyses.pdf
+            spreadsheet_interface_pipeline_CSV_Export/

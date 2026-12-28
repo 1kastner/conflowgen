@@ -196,6 +196,7 @@ def add_scheduled_vehicles(workbook: openpyxl.workbook.Workbook) -> None:
             f"with a TEU capacity of {capacity} and an inbound container volume "
             f"of {inbound_volume}."
         )
+
         port_call_manager.add_service_that_calls_terminal(
             vehicle_type=vehicle_type,
             service_name=service_name,

@@ -20,18 +20,18 @@ Command examples use Git Bash syntax. In Windows PowerShell, replace `MPLBACKEND
 - **Current version:** Defined in `conflowgen/metadata.py` and mirrored in `CITATION.cff`; bump both together when releasing.
 - **Distribution:** PyPI (`pip install conflowgen`) and conda-forge (`conda install conda-forge::conflowgen`).
 - **Usage model:** ConFlowGen is a **stateful Python library**, not a CLI application or web service. There are no console entry points; users import `conflowgen`, open or create a SQLite database, configure schedules and statistical distributions, generate vehicle/container movements, inspect previews/analyses, and export tabular data (CSV/XLS/XLSX) for downstream simulation or optimization models (e.g., Siemens Plant Simulation).
-- **Supported Python:** `>=3.9` (`pyproject.toml`), while CI runs tests, linting, docs, and demos only on Python 3.12, 3.13, and 3.14. Write code compatible with 3.9+: no `match` statements, no PEP 604 (`X | Y`) unions at runtime, and use `from __future__ import annotations` for new-style type hints.
+- **Supported Python:** `>=3.11` (`pyproject.toml`), while CI runs tests, linting, docs, and demos on Python 3.11, 3.13, and 3.15. Write code compatible with 3.11+ and use `from __future__ import annotations` for new-style type hints.
 
 ## Technology Stack
 
 - **Packaging:** `setuptools` via `pyproject.toml` (dependencies and metadata) plus a thin `setup.py` that dynamically loads version/license/author/description from `conflowgen/metadata.py` and `Readme.md`. `requirements.txt` only contains `.` (installs the local package).
 - **Database / ORM:** `peewee >=3` with SQLite (`journal_mode=wal`, `foreign_keys=1`). Models share a `peewee.DatabaseProxy` (`conflowgen/domain_models/base_model.py`).
 - **Statistics & numerics:** `scipy >=1.10.0-rc1` (minimum pinned for CVE-2023-25399; continuous distributions), `numpy`.
-- **Export:** `pandas >=1`, `openpyxl` (Excel), `PyYAML` (column/scenario metadata export).
+- **Export:** `pandas >=1`, `openpyxl` (Excel), `PyYAML` (column/scenario metadata export), `pypdf` + `reportlab` (PDF page numbers); report figures are embedded as SVG.
 - **Plotting:** `matplotlib` (static charts), `plotly` + `kaleido>=1.0` (interactive Sankey diagrams and static image export). Kaleido 1.x requires a local Chrome installation (`plotly_get_chrome -y`).
 - **In-source docs tooling:** `enum_tools >=0.7` (`@document_enum` decorators on enums are imported at runtime for Sphinx).
 - **Dev tooling (`pip install -e .[dev]`):** `pytest`, `pytest-cov`, `pytest-xdist`, `pytest-github-actions-annotate-failures`, `parameterized`, `seaborn`, `nbconvert`, `nbformat`, `sphinx >=6.2,<9`, `sphinx-rtd-theme`, `sphinx-toolbox`, `myst-parser`, `sphinxcontrib-bibtex`, `sphinx-last-updated-by-git`, `nbsphinx`, `ipython`, `ipykernel`, `pylint`, `flake8`, `ruff`, `build`, `twine`, `sphinx-tabs`.
-- **External tools:** `pandoc` (documentation/notebook builds), `git-lfs` (tracks `*.sqlite`, `*.xlsx`, `*.spp`), Google Chrome (static Plotly rendering in docs).
+- **External tools:** `pandoc` (Markdown-to-HTML reports and documentation), `git-lfs` (tracks `*.sqlite`, `*.xlsx`, `*.spp`), Google Chrome/Chromium (HTML-to-PDF reports and static Plotly rendering).
 
 ## Repository & Module Organization
 
@@ -71,7 +71,7 @@ conflowgen/                  # Main Python package
 ├── tools/                   # ContinuousDistribution (ClippedLogNormal, Uniform), DistributionApproximator,
 │                            #   WeeklyDistribution, docstring_parameter, hashable
 ├── logger/                  # setup_logger for the "conflowgen" logger
-├── data/                    # Default runtime folders: databases/, exports/, logs/, tools/ (gitignored contents)
+├── data/                    # Default runtime folders plus packaged resources such as the report title-page logo
 └── tests/                   # Test suite mirroring the package layout (unittest.TestCase classes run by pytest)
 docs/                        # Sphinx docs (conf.py, api.rst, background.rst, references.bib, notebooks/*.ipynb)
 examples/
@@ -102,7 +102,7 @@ python -m venv .venv
 pip install -e .[dev]
 ```
 
-Also install `pandoc` (for docs) and `git-lfs` (for `.sqlite`, `.xlsx`, `.spp` files).
+Also install `pandoc` (for HTML reports and docs), Chrome/Chromium (for PDF reports and Plotly), and `git-lfs` (for `.sqlite`, `.xlsx`, `.spp` files).
 
 ### Prepared SQLite databases
 
@@ -166,6 +166,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 - **Docs build or notebook tests fail:** The prepared SQLite databases are missing — download them as described in "Prepared SQLite databases". Notebooks in `docs/notebooks/` are executed on every docs build.
 - **Plotly static image export fails:** Kaleido 1.x requires a local Chrome installation — run `plotly_get_chrome -y`.
+- **PDF report generation fails:** Install `pandoc` and Chrome/Chromium. The exporter builds temporary Markdown and A4-styled HTML, prints it with headless Chromium, and uses `pypdf`/`reportlab` for the TOC and page numbers. Failed Plotly figures are replaced with installation warnings so the remaining report is still produced.
 - **`zmq` event-loop / `setDaemon` warnings during tests:** Known benign noise on Windows, filtered in `pytest.ini`.
 
 ## Code Style Guidelines & Conventions
@@ -188,7 +189,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 ## Testing Instructions & Strategy
 
-- **Framework:** Standard-library `unittest.TestCase` classes discovered and run by `pytest`, using `unittest.mock` and `parameterized` where appropriate. There is no `conftest.py`.
+- **Framework:** Standard-library `unittest.TestCase` classes discovered and run by `pytest`, using `unittest.mock` and `parameterized` where appropriate. The root `conftest.py` suppresses Plotly figure display during tests.
 - **Placement:** Tests live in `conflowgen/tests/` and mirror the source tree (`tests/api/`, `tests/domain_models/`, `tests/flow_generator/`, `tests/analyses/`, `tests/previews/`, etc.). 
 - **Database isolation:** Use an in-memory SQLite database so tests have no filesystem side effects:
   - Call `setup_sqlite_in_memory_db()` from `conflowgen/tests/substitute_peewee_database.py` in `setUp`, create only the required tables, and seed needed distributions.
@@ -200,15 +201,16 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 ## CI, Release, and Deployment Processes
 
 - **GitHub Actions (`.github/workflows/`):**
-  - `unittests.yaml`: Python 3.12 on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
-  - `linting.yml`: Python 3.12/3.13/3.14 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
-  - `docs.yaml`: Python 3.12/3.13/3.14; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
-  - `demo.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install; runs `demo_poc.py`.
-  - `demo_postgresql.yaml`: Python 3.12/3.13/3.14 × editable/non-editable pip install with a PostgreSQL 16 service; installs `.[postgres]` and runs `demo_poc_postgresql.py`.
+  - `unittests.yaml`: Python 3.11/3.13/3.15 matrix on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
+  - `linting.yml`: Python 3.11/3.13/3.15 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `flake8`, and `ruff check`.
+  - `docs.yaml`: Python 3.11/3.13/3.15; installs pandoc, downloads prepared DBs, builds HTML docs with `-W --keep-going`, and runs Sphinx `linkcheck`.
+  - `demo.yaml`: Python 3.11/3.13/3.15 × editable/non-editable pip install; runs `demo_poc.py`.
+  - `demo_postgresql.yaml`: Python 3.11/3.13/3.15 × editable/non-editable pip install with a PostgreSQL 16 service; installs `.[postgres]` and runs `demo_poc_postgresql.py`.
   - `installation-from-remote.yaml`: Weekly and on PRs; installs the published `conflowgen` package from conda-forge (Linux/Windows) and PyPI (Ubuntu/Windows) and runs `python -m pytest --pyargs conflowgen`.
   - `conda-installation.yaml` / `conda-installation-not-in-path.yaml`: Verify Windows conda environment setup from `examples/Jupyter_Notebook/`.
-  - `citation.yml`: Validates `CITATION.cff` with `cffconvert`.
-  - `codeql-analysis.yml`: GitHub CodeQL analysis for Python.
+  - `citation.yml`: Validates `CITATION.cff` with `cffconvert` on Python 3.11.
+  - `codeql-analysis.yml`: GitHub CodeQL analysis for Python 3.11.
+  - `spreadsheet_interface*.yaml`: Python 3.11/3.13/3.15 matrices running the spreadsheet pipelines, with versioned artifact names.
 - **Read the Docs (`.readthedocs.yaml`):** Ubuntu with latest Python; installs `.[dev]` and builds `docs/conf.py`. When `IS_RTD` is set, `docs/conf.py` downloads all three prepared databases and installs Chrome via `plotly_get_chrome -y` for Kaleido.
 - **Publishing a release:**
   1. Manually bump `__version__` in `conflowgen/metadata.py` and `version` in `CITATION.cff`.

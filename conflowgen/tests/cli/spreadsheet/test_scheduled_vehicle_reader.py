@@ -31,7 +31,7 @@ class TestScheduledVehicleReader(unittest.TestCase):
             1.1,
         )
         for column_index, value in enumerate(row, start=2):
-            sheet.cell(row=4, column=column_index, value=value)
+            sheet.cell(row=5, column=column_index, value=value)
         try:
             with self.assertRaisesRegex(ValueError, "Invalid destination fraction"):
                 add_scheduled_vehicles(workbook)

@@ -1,7 +1,6 @@
 """Command-line entry point for the spreadsheet interface."""
 
 import argparse
-import os
 
 from conflowgen.cli.spreadsheet.constants import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
@@ -13,7 +12,11 @@ from conflowgen.cli.spreadsheet.constants import (
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
 )
-from conflowgen.cli.spreadsheet.create_container_flow import create_container_flow
+from conflowgen.cli.spreadsheet.create_container_flow import (
+    create_analyses,
+    create_container_flow,
+    create_previews,
+)
 from conflowgen.cli.spreadsheet.create_input_spreadsheet import create_input_spreadsheet
 
 __all__ = [
@@ -26,8 +29,10 @@ __all__ = [
     "STORAGE_REQUIREMENT_DISTRIBUTION_SHEET",
     "TRUCK_ARRIVAL_DISTRIBUTION_SHEET",
     "command_line_interface",
+    "create_analyses",
     "create_container_flow",
     "create_input_spreadsheet",
+    "create_previews",
 ]
 
 
@@ -37,27 +42,53 @@ def command_line_interface() -> None:
             "ConFlowGen Spreadsheet Interface -- "
             "the command line tool allows to create an XLSX file with all input "
             "distributions which the user can change and then read in again to "
-            "create synthetic container flows."
+            "create synthetic container flows and PDF reports."
         ),
     )
     parser.add_argument(
         "action",
-        choices=["create_input_spreadsheet", "create_container_flow"],
+        choices=[
+            "create_input_spreadsheet",
+            "create_previews",
+            "create_container_flow",
+            "create_analyses",
+        ],
         help="The action to perform",
     )
-    parser.add_argument("filepath", help="The path to the XLSX file")
+    parser.add_argument(
+        "source",
+        help="The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action.",
+    )
+    parser.add_argument(
+        "to",
+        help=(
+            "The path (e.g., XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. "
+            "If omitted, the source path will be used as destination and SQLite will be used as the default backend."
+        ),
+        nargs="?",
+        default=None,
+    )
     parser.add_argument(
         "--overwrite",
         help="Whether existing files shall be overwritten",
         default=False,
         action="store_true",
     )
+    parser.add_argument(
+        "--analyses",
+        help="Whether an analysis PDF shall be created after generation",
+        default=False,
+        action="store_true",
+    )
     args = parser.parse_args()
-    filepath = os.path.abspath(os.path.join(os.curdir, args.filepath))
     if args.action == "create_input_spreadsheet":
-        create_input_spreadsheet(filepath, args.overwrite)
+        create_input_spreadsheet(args.source, args.overwrite)
+    elif args.action == "create_previews":
+        create_previews(args.source, args.to, args.overwrite)
     elif args.action == "create_container_flow":
-        create_container_flow(filepath, args.overwrite)
+        create_container_flow(args.source, args.to, args.overwrite, args.analyses)
+    elif args.action == "create_analyses":
+        create_analyses(args.source, args.to, args.overwrite)
     else:
         raise RuntimeError(f"Invalid action: {args.action}")
 
