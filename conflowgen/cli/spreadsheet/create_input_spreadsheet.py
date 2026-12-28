@@ -6,6 +6,7 @@ import openpyxl
 
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.cli.spreadsheet.sheet_builders import (
+    add_distribution_sum_checks,
     add_distribution_visualizations,
     add_example_vehicles,
     create_container_flow_properties_sheet,
@@ -43,6 +44,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
     container_flow_generation_sheet = workbook["Container flow generation"]
     create_distribution_sheets(workbook)
     add_distribution_visualizations(workbook)
+    add_distribution_sum_checks(workbook)
     create_scheduled_vehicles_sheet(workbook)
     create_metadata_sheet(workbook)
 

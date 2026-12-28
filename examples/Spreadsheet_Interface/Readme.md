@@ -106,12 +106,16 @@ Each visualization starts in the second row next to the populated data, with one
 and sample points are stored in the hidden `_chart_data` worksheet. The visualizations recalculate when the workbook is
 opened and after input cells are edited.
 
+Starting in row 30, the distribution sheets show live sums of the entered percentages. Container lengths and truck
+arrivals have one total each; container weights, storage requirements, and modes of transport have one total per
+conditional group. A sum below 95% or above 105% is highlighted yellow, and a warning appears in the adjacent cell.
+
 The `Scheduled Vehicles` worksheet starts with five example services across deep-sea vessels, feeders, barges, and
 trains. Edit or remove them as needed, and add scheduled services before running `create_container_flow`.
 
 In `Scheduled Vehicles`, enter one row for each destination of a service and repeat the service details on each row.
 For a service without destination-specific assignments, enter one row and leave `Next destination` and
-`Destination fraction` blank. Destination fractions for a service must sum to 1. Arrival intervals are in days; use
+`Destination percentage` blank. Destination percentages for a service must sum to 100%. Arrival intervals are in days; use
 `-1` for a one-time arrival. Supported vehicle types are `train`, `barge`, `feeder`, and `deep_sea_vessel`. Trucks are
 not scheduled through this worksheet; their arrivals are controlled by the truck arrival distribution.
 

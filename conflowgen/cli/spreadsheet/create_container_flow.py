@@ -119,7 +119,7 @@ def _load_workbook_into_database(
     source: str,
     to: str | None = None,
     overwrite: bool = False,
-) -> ConnectedDatabase | bool:
+) -> ConnectedDatabase:
 
     pathname, extension = os.path.splitext(source)
 

@@ -14,8 +14,11 @@ from conflowgen.cli.spreadsheet.constants import (
 from conflowgen.cli.spreadsheet.sheet_builders.distribution_visualizations import (
     CHART_DATA_SHEET,
 )
+from conflowgen.cli.spreadsheet.sheet_builders.distribution_visualizations.common import (
+    unique_column_values,
+)
 from conflowgen.domain_models.base_model import database_proxy
-from openpyxl import load_workbook  # pylint: disable=wrong-import-order
+from openpyxl import load_workbook
 from openpyxl.chart import BarChart, ScatterChart
 from openpyxl.utils.cell import range_boundaries
 
@@ -52,25 +55,91 @@ class TestDistributionVisualizations(unittest.TestCase):
                 self.assertIsInstance(charts[0], chart_type)
 
         mode_sheet = self.workbook[MODE_OF_TRANSPORT_DISTRIBUTION_SHEET]
-        self.assertEqual(len(mode_sheet.conditional_formatting), 1)
+        conditional_ranges = [
+            str(conditional_format.sqref)
+            for conditional_format in mode_sheet.conditional_formatting
+        ]
+        self.assertIn("G4:K8", conditional_ranges)
         self.assertEqual(self.workbook[CHART_DATA_SHEET].sheet_state, "veryHidden")
 
     def test_charts_start_in_second_row_with_one_empty_column(self):
-        sheet_names = (
-            CONTAINER_LENGTH_DISTRIBUTION_SHEET,
-            CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
-            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
-            TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
-            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
-        )
-        for sheet_name in sheet_names:
+        expected_anchor_columns = {
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET: 5,
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET: 6,
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: 6,
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET: 5,
+            CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET: 14,
+        }
+        for sheet_name, expected_column in expected_anchor_columns.items():
             with self.subTest(sheet=sheet_name):
                 sheet = self.workbook[sheet_name]
                 anchor = sheet._charts[0].anchor._from
                 self.assertEqual(anchor.row, 1)
-                self.assertEqual(anchor.col, sheet.max_column + 1)
+                self.assertEqual(anchor.col + 1, expected_column)
                 empty_column = anchor.col
                 self.assertIsNone(sheet.cell(row=2, column=empty_column).value)
+
+    def test_probability_sum_checks_cover_unconditional_and_conditional_distributions(self):
+        configurations = (
+            (CONTAINER_LENGTH_DISTRIBUTION_SHEET, 6, None, "C"),
+            (CONTAINER_WEIGHT_DISTRIBUTION_SHEET, 7, 2, "D"),
+            (STORAGE_REQUIREMENT_DISTRIBUTION_SHEET, 7, 2, "D"),
+            (MODE_OF_TRANSPORT_DISTRIBUTION_SHEET, 7, 2, "D"),
+            (TRUCK_ARRIVAL_DISTRIBUTION_SHEET, 6, None, "C"),
+        )
+        for sheet_name, sum_column, group_column, fraction_column in configurations:
+            with self.subTest(sheet=sheet_name):
+                sheet = self.workbook[sheet_name]
+                groups = (
+                    [None]
+                    if group_column is None
+                    else unique_column_values(sheet, group_column)
+                )
+                for row, group in enumerate(groups, start=30):
+                    expected_label = "All entries" if group is None else group
+                    label_cell = sheet.cell(row=row, column=sum_column - 1)
+                    sum_cell = sheet.cell(row=row, column=sum_column)
+                    warning_cell = sheet.cell(row=row, column=sum_column + 1)
+                    self.assertEqual(label_cell.value, expected_label)
+                    if group_column is None:
+                        expected_formula = f"=SUM(${fraction_column}:${fraction_column})"
+                    else:
+                        expected_formula = (
+                            f"=SUMIF($B:$B,{label_cell.coordinate},"
+                            f"${fraction_column}:${fraction_column})"
+                        )
+                    self.assertEqual(sum_cell.value, expected_formula)
+                    self.assertEqual(sum_cell.number_format, "0.0%")
+                    self.assertEqual(
+                        warning_cell.value,
+                        f'=IF({sum_cell.coordinate}<0.95,'
+                        '"Please increase the percentages in the input area",'
+                        f'IF({sum_cell.coordinate}>1.05,'
+                        '"Please decrease the percentages in the input area",""))',
+                    )
+                    rules = [
+                        rule
+                        for conditional_format in sheet.conditional_formatting
+                        if str(conditional_format.sqref) == sum_cell.coordinate
+                        for rule in conditional_format.rules
+                    ]
+                    self.assertEqual(len(rules), 2)
+                    self.assertEqual(
+                        {rule.operator for rule in rules}, {"lessThan", "greaterThan"}
+                    )
+                    self.assertEqual(
+                        {rule.formula[0] for rule in rules}, {"0.95", "1.05"}
+                    )
+                    for rule in rules:
+                        self.assertEqual(rule.dxf.fill.start_color.rgb, "FFFFFF00")
+
+                if sheet_name != MODE_OF_TRANSPORT_DISTRIBUTION_SHEET:
+                    chart_column = sheet._charts[0].anchor._from.col + 1
+                    self.assertEqual(chart_column + 1, sum_column)
+                self.assertEqual(
+                    sheet.cell(row=29, column=sum_column).value, "Sum of percentages"
+                )
+                self.assertIsNone(sheet.cell(row=29, column=sum_column + 1).value)
 
     def test_conditional_chart_helper_ranges_do_not_overlap(self):
         weight_chart = self.workbook[CONTAINER_WEIGHT_DISTRIBUTION_SHEET]._charts[0]
@@ -102,7 +171,7 @@ class TestDistributionVisualizations(unittest.TestCase):
 
     def test_mode_of_transport_heatmap_uses_live_formulas(self):
         sheet = self.workbook[MODE_OF_TRANSPORT_DISTRIBUTION_SHEET]
-        self.assertEqual(sheet["F2"].value, "Mode of transport fractions")
+        self.assertEqual(sheet["F2"].value, "Mode of transport percentages")
         self.assertIsNone(sheet["E2"].value)
         self.assertTrue(sheet["G4"].value.startswith("=SUMIFS("))
         self.assertEqual(sheet["G4"].number_format, "0.0%")

@@ -85,7 +85,7 @@ def create_scheduled_vehicles_sheet(
             "Inbound volume (TEU)",
             "Arrival interval (days)",
             "Next destination",
-            "Destination fraction",
+            "Destination percentage",
         ],
         vehicle_schedule_rows,
     )

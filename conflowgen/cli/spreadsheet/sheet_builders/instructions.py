@@ -31,7 +31,7 @@ _INSTRUCTION_ROWS = [
     (
         (
             "In the tab 'Scheduled Vehicles', enter one row for each destination of a service and repeat the service details. "
-            "Destination fractions of a service must sum to 1. Arrival intervals are in days; use -1 for a one-time "
+            "Destination percentages of a service must sum to 100%. Arrival intervals are in days; use -1 for a one-time "
             "arrival. Supported scheduled vehicle types are 'train', 'barge', 'feeder', and 'deep_sea_vessel'."
         ),
         "text",

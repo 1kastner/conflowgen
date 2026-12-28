@@ -135,7 +135,7 @@ def add_mode_of_transport_heatmap(
     first_column = sheet.max_column + 2
     first_column_letter = get_column_letter(first_column)
     title_cell = sheet.cell(
-        row=2, column=first_column, value="Mode of transport fractions"
+        row=2, column=first_column, value="Mode of transport percentages"
     )
     title_cell.font = openpyxl.styles.Font(bold=True)
     header_cell = sheet.cell(row=3, column=first_column, value="Delivered by")
@@ -194,7 +194,7 @@ def add_truck_arrival_chart(workbook: openpyxl.workbook.Workbook) -> None:
     chart.x_axis.title = "Hour in week"
     chart.x_axis.scaling.min = 0
     chart.x_axis.majorUnit = 24
-    chart.y_axis.title = "Fraction"
+    chart.y_axis.title = "Percentage"
     chart.y_axis.numFmt = "0.0%"
     chart.y_axis.scaling.min = 0
     hours = unique_column_values(sheet, 2)
