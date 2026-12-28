@@ -40,6 +40,10 @@ jobs:
       uses: fkirc/skip-duplicate-actions@v5
 
     - uses: actions/checkout@v7
+
+    - name: Install Pandoc
+      run: sudo apt-get update && sudo apt-get install -y pandoc
+
     - run: |
         curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
         mkdir -p docs/notebooks/data/prepared_dbs
