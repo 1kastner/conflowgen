@@ -6,7 +6,7 @@ Domain datatypes
 
 .. autonamedtuple:: conflowgen.ContainerFlowAdjustedToVehicleType
 
-.. autoenum:: conflowgen.ContainerLength
+.. autoclass:: conflowgen.ContainerLength
     :members:
 
 .. autonamedtuple:: conflowgen.ContainersTransportedByTruck
@@ -17,7 +17,7 @@ Domain datatypes
 
 .. autonamedtuple:: conflowgen.HinterlandModalSplit
 
-.. autoenum:: conflowgen.ModeOfTransport
+.. autoclass:: conflowgen.ModeOfTransport
     :members:
 
 .. autonamedtuple:: conflowgen.OutboundUsedAndMaximumCapacity
@@ -25,7 +25,7 @@ Domain datatypes
 
 .. autonamedtuple:: conflowgen.RequiredAndMaximumCapacityComparison
 
-.. autoenum:: conflowgen.StorageRequirement
+.. autoclass:: conflowgen.StorageRequirement
     :members:
 
 .. autonamedtuple:: conflowgen.TransshipmentAndHinterlandSplit
@@ -234,5 +234,5 @@ Exporting data
 .. autoclass:: conflowgen.ExportContainerFlowManager
     :members:
 
-.. autoenum:: conflowgen.ExportFileFormat
+.. autoclass:: conflowgen.ExportFileFormat
     :members:
