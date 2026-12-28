@@ -73,6 +73,7 @@ dev = [
     'ruff',  # lint Python code, also inside Jupyter notebooks
 
     # publish at PyPI
+    'setuptools',  # required for setup.py
     'build',  # create pypi package using `python -m build`
     'twine',  # check and upload package to PyPI
 
