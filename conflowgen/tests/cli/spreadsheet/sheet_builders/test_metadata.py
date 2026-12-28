@@ -3,7 +3,6 @@ from unittest.mock import patch
 import openpyxl
 from conflowgen import metadata
 from conflowgen.cli.spreadsheet.sheet_builders.metadata import (
-    SPREADSHEET_TEMPLATE_VERSION,
     create_metadata_sheet,
 )
 from conflowgen.tests.cli.spreadsheet.spreadsheet_test_case import SpreadsheetTestCase
@@ -19,7 +18,7 @@ class TestMetadata(SpreadsheetTestCase):
             self.assertEqual(sheet["B5"].value, "Description")
             self.assertEqual(sheet["C5"].value, metadata.__description__)
             self.assertEqual(sheet["B9"].value, "Template format version")
-            self.assertEqual(sheet["C9"].value, SPREADSHEET_TEMPLATE_VERSION)
+            self.assertEqual(sheet["C9"].value, "0.0.1")
             self.assertTrue(sheet["C4"].protection.locked)
 
     @patch(
