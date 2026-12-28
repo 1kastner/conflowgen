@@ -81,6 +81,10 @@ Generated workbooks protect their worksheet structure and lock headings and meta
 distribution tables, container flow generation properties, and scheduled-vehicle data remain editable. Protection is
 not password-protected. The `Container flow generation` worksheet includes an explanation for every property, including
 the accepted date formats and the alternative duration/date inputs for the ramp-up and ramp-down periods.
+The `ConFlowGen metadata` worksheet records the package version and description, along with the latest source commit's
+short hash, date, and subject when Git metadata is available. Commit details are marked unavailable for installations
+without Git history. It also includes a template format version, which identifies the workbook structure independently
+of the package version.
 
 The workbook opens on the `How to use` worksheet. This first worksheet summarizes the complete configuration,
 preview, generation, CSV export, and PDF reporting workflows, including example commands and a reference to this README.
