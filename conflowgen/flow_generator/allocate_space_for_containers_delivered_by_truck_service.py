@@ -39,6 +39,10 @@ class AllocateSpaceForContainersDeliveredByTruckService:
         self.vehicle_capacity_manager = VehicleCapacityManager()
         self.container_factory = ContainerFactory()
 
+    def reseed(self, seed: int | None = None) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__, seed=seed)
+        self.container_factory.reseed(seed)
+
     def reload_distribution(self, transportation_buffer: float):
         self.mode_of_transport_distribution = (
             self.mode_of_transport_distribution_repository.get_distribution()

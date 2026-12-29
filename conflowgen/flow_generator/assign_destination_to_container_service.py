@@ -27,6 +27,9 @@ class AssignDestinationToContainerService:
         ) = None
         self.reload_distributions()
 
+    def reseed(self, seed: int | None = None) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__, seed=seed)
+
     def reload_distributions(self):
         self.distribution = self.repository.get_distribution()
         self.logger.debug("Loading destination distribution...")

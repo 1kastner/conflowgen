@@ -17,12 +17,18 @@ class SamplerExhaustedException(Exception):
 
 class DistributionApproximator:
     class_level_seeded_random: None | random.Random = None
+    seed_override: None | int = None
+
+    @classmethod
+    def reseed(cls, seed: int | None = None) -> None:
+        cls.seed_override = seed
+        cls.class_level_seeded_random = None
 
     def __init__(
         self, number_instances_per_category: dict[typing.Any, int], context_of_usage: str = ""
     ) -> None:
         self.seeded_random = get_initialised_random_object(
-            self.__class__.__name__ + "__" + context_of_usage, log_loading_process=False
+            self.__class__.__name__ + "__" + context_of_usage, log_loading_process=False, seed=self.seed_override
         )
         self.target_distribution = np.array(
             list(number_instances_per_category.values()), dtype=np.int64
@@ -41,7 +47,7 @@ class DistributionApproximator:
 
         if cls.class_level_seeded_random is None:
             cls.class_level_seeded_random = get_initialised_random_object(
-                "DistributionApproximator__class", log_loading_process=False
+                "DistributionApproximator__class", log_loading_process=False, seed=cls.seed_override
             )
 
         assert math.isclose(sum(distribution.values()), 1, abs_tol=0.001), (

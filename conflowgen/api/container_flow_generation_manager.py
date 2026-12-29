@@ -117,7 +117,7 @@ class ContainerFlowGenerationManager:
         """
         return self.container_flow_generation_service.container_flow_data_exists()
 
-    def generate(self, overwrite: bool = True) -> None:
+    def generate(self, overwrite: bool = True, seed: int | None = None) -> None:
         """
         Generate the synthetic container flow according to all the information stored in the database so far.
         This triggers a multistep procedure of generating vehicles and the containers which are delivered or picked up
@@ -133,10 +133,15 @@ class ContainerFlowGenerationManager:
             overwrite:
                 Whether to overwrite existing container flow data.
                 Defaults to :py:obj:`True`.
+            seed:
+                Overrides all random seeds for this invocation only, so that the same inputs and the same seed result in
+                the same container flow (apart from database-generated IDs).
+                The stored random seeds are neither used nor changed.
+                Defaults to :py:obj:`None`, i.e., the stored random seeds apply.
         """
         if not overwrite and self.container_flow_data_exists():
             self.logger.debug(
                 "Data already exists and it was not asked to overwrite existent data, skip this."
             )
             return
-        self.container_flow_generation_service.generate()
+        self.container_flow_generation_service.generate(seed=seed)
