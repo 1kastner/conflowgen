@@ -20,11 +20,6 @@ jobs:
     - name: Skip Duplicate Actions
       uses: fkirc/skip-duplicate-actions@v5
 
-    - name: Update Ubuntu and install pandoc
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y pandoc
-
     - uses: actions/checkout@v7
       with:
         lfs: false
