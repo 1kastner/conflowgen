@@ -1,6 +1,8 @@
 import datetime
 import unittest
 
+from peewee import Model
+
 from conflowgen import PortCallManager
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
@@ -8,6 +10,9 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.models.random_seed_store import RandomSeedStore
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
+)
+from conflowgen.application.repositories.random_seed_store_repository import (
+    RandomSeedStoreRepository,
 )
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.database_connection.random_order import set_random_order_seed
@@ -165,10 +170,6 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             "DistributionApproximator__",
             "DistributionApproximator__class",
         )
-        from conflowgen.application.repositories.random_seed_store_repository import (
-            RandomSeedStoreRepository,
-        )
-
         seed_repository = RandomSeedStoreRepository()
         for seed_name in seed_names:
             seed_repository.fix_random_seed(seed_name, 42)
@@ -205,6 +206,19 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             DistributionApproximator.class_level_seeded_random = None
             service = ContainerFlowGenerationService()
             service.generate()
+
+            def snapshot_record(record):
+                return tuple(
+                    (field.name, snapshot_value(getattr(record, field.name)))
+                    for field in record._meta.sorted_fields
+                    if not field.primary_key
+                )
+
+            def snapshot_value(value):
+                if isinstance(value, Model):
+                    return snapshot_record(value)
+                return value
+
             models = (
                 Container,
                 LargeScheduledVehicle,
@@ -212,8 +226,10 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             )
             return tuple(
                 tuple(
-                    tuple(row.values())
-                    for row in model.select().order_by(model.id).dicts()
+                    sorted(
+                        (snapshot_record(record) for record in model.select()),
+                        key=repr,
+                    )
                 )
                 for model in models
             )
