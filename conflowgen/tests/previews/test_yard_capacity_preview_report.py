@@ -1,12 +1,10 @@
 import datetime
-import unittest
 
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
-from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.yard_capacity_preview_report import (
     YardCapacityPreviewReport,
 )
