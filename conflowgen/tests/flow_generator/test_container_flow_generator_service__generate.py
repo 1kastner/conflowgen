@@ -5,8 +5,6 @@ from unittest.mock import patch
 
 from peewee import Model
 
-from peewee import Model
-
 from conflowgen import PortCallManager
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
