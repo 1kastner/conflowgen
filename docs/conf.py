@@ -275,12 +275,21 @@ def move_imprint_in_latex(app: Sphinx, doctree: nodes.document) -> None:
             entries.insert(0, imprint)
 
 
+def reread_root_document(
+    app: Sphinx, env: BuildEnvironment, added: set[str], changed: set[str], removed: set[str]
+) -> list[str]:
+    del added, changed
+    root = app.config.root_doc
+    return [root] if root in env.found_docs and root not in removed else []
+
+
 def setup(app: Sphinx) -> None:
     """
     Force sphinx to fix additional things on setup.
     """
     app.connect("missing-reference", fix_reference)
     app.connect("doctree-read", move_imprint_in_latex, priority=400)
+    app.connect("env-get-outdated", reread_root_document)
 
 
 if os.environ.get("IS_RTD", None):
