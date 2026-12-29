@@ -190,10 +190,12 @@ class TestDistributionVisualizations(unittest.TestCase):
         })
 
     def test_check_and_warning_colors_are_distinct_and_override_gray(self):
-        colors = set()
+        first_check_colors = []
         for sheet in self.workbook.worksheets:
             if sheet.sheet_state != "visible":
                 continue
+            colors = set()
+            first_color = None
             formats = list(sheet.conditional_formatting)
             gray = next(item.rules[0] for item in formats if str(item.sqref) == "A1:XFD1048576")
             for item in formats:
@@ -201,10 +203,19 @@ class TestDistributionVisualizations(unittest.TestCase):
                     if rule.type != "expression" or not rule.formula[0].startswith("_xlfn.ISFORMULA("):
                         continue
                     color = rule.dxf.fill.fgColor.rgb
+                    if first_color is None:
+                        first_color = color
                     self.assertNotIn(color, colors)
                     colors.add(color)
                     self.assertLess(rule.priority, gray.priority)
-        self.assertGreater(len(colors), 2)
+            if sheet.title in (
+                MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
+                TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+            ):
+                first_check_colors.append(first_color)
+            if colors:
+                self.assertGreaterEqual(len(colors), 2)
+        self.assertEqual(first_check_colors[0], first_check_colors[1])
 
     def test_conditional_chart_helper_ranges_do_not_overlap(self):
         weight_chart = self.workbook[CONTAINER_WEIGHT_DISTRIBUTION_SHEET]._charts[0]

@@ -108,9 +108,10 @@ opened and after input cells are edited.
 
 Starting in row 30, the distribution sheets show live sums of the entered percentages. Container lengths and truck
 arrivals have one total each; container weights, storage requirements, and modes of transport have one total per
-conditional group. Each check and its matching input cells share a color; the colors update when group values change or
-rows are added. Protected cells are light gray unless a check or the heatmap gives them another color. Warning formulas
-have their own colors. A sum below 95% or above 105% appears in bold red, and a warning appears in the adjacent cell.
+conditional group. Each check has a worksheet-specific color shared with its matching input cells; the colors update
+when group values change or rows are added. Protected cells are light gray unless a check or the heatmap gives them
+another color. Warning formulas have their own colors. A sum below 95% or above 105% appears in bold red, and a
+warning appears in the adjacent cell.
 
 The `Scheduled Vehicles` worksheet starts with five example services across deep-sea vessels, feeders, barges, and
 trains. Edit or remove them as needed, and add scheduled services before running `create_container_flow`.

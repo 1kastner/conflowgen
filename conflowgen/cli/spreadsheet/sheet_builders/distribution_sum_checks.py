@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import colorsys
-import itertools
 
 import openpyxl.styles
 import openpyxl.utils
@@ -119,7 +118,6 @@ def _add_sum_check(
 
 
 def add_distribution_sum_checks(workbook: openpyxl.workbook.Workbook) -> None:
-    color_indices = itertools.count(step=2)
     sheet_configurations = (
         (CONTAINER_LENGTH_DISTRIBUTION_SHEET, None, 3),
         (CONTAINER_WEIGHT_DISTRIBUTION_SHEET, 2, 4),
@@ -129,6 +127,7 @@ def add_distribution_sum_checks(workbook: openpyxl.workbook.Workbook) -> None:
     )
     for sheet_name, group_column, fraction_column in sheet_configurations:
         sheet = workbook[sheet_name]
+        color_index = 0
         sum_column = _visualization_column(sheet) + 1
         sheet.cell(
             row=SUM_CHECK_HEADER_ROW, column=sum_column - 1, value="Distribution group"
@@ -144,5 +143,6 @@ def add_distribution_sum_checks(workbook: openpyxl.workbook.Workbook) -> None:
         for row, group in enumerate(groups, start=SUM_CHECK_FIRST_ROW):
             _add_sum_check(
                 sheet, row, sum_column, group, group_column, fraction_column,
-                next(color_indices),
+                color_index,
             )
+            color_index += 2
