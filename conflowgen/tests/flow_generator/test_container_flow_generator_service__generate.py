@@ -10,6 +10,7 @@ from conflowgen.application.repositories.container_flow_generation_properties_re
     ContainerFlowGenerationPropertiesRepository,
 )
 from conflowgen.database_connection.create_tables import create_tables
+from conflowgen.database_connection.random_order import set_random_order_seed
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
@@ -33,7 +34,6 @@ from conflowgen.flow_generator.container_flow_generation_service import (
 )
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 from conflowgen.tools.distribution_approximator import DistributionApproximator
-from conflowgen.database_connection.random_order import set_random_order_seed
 
 
 class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint: disable=invalid-name
