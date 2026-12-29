@@ -6,6 +6,7 @@ import openpyxl.styles
 import openpyxl.utils
 import openpyxl.workbook
 import openpyxl.worksheet.worksheet
+from openpyxl.formatting.rule import FormulaRule
 
 from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 
@@ -76,6 +77,16 @@ def protect_workbook(workbook: openpyxl.workbook.Workbook) -> None:
         sheet.protection.selectLockedCells = False
         sheet.protection.selectUnlockedCells = False
         sheet.protection.insertRows = False
+        if sheet.sheet_state == "visible":
+            sheet.conditional_formatting.add(
+                "A1:XFD1048576",
+                FormulaRule(
+                    formula=['CELL("protect",A1)=1'],
+                    fill=openpyxl.styles.PatternFill(
+                        fill_type="solid", fgColor="FFE7E6E6"
+                    ),
+                ),
+            )
 
 
 def read_table_rows(
