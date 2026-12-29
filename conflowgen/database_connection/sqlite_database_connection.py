@@ -152,6 +152,21 @@ class SqliteDatabaseConnection:
 
         return self.sqlite_db_connection
 
+    def close_database(self) -> None:
+        """Close the active SQLite connection and release global model state."""
+        if self.sqlite_db_connection is None:
+            raise RuntimeError(
+                "You must first create a connection to a SQLite database before closing it."
+            )
+        current = self.sqlite_db_connection
+        self.sqlite_db_connection = None
+        if not current.is_closed():
+            current.close()
+        if database_proxy.obj is current:
+            database_proxy.initialize(None)
+        set_models_schema(None)
+        self.path_to_sqlite_database = ""
+
     def delete_database(self, database_name: str) -> None:
         path_to_sqlite_database = self._get_path_to_database(database_name)
         if os.path.isfile(path_to_sqlite_database):
