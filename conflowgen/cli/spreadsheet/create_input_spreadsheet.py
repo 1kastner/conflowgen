@@ -18,7 +18,6 @@ from conflowgen.cli.spreadsheet.sheet_builders import (
 )
 from conflowgen.cli.spreadsheet.workbook_utils import protect_workbook
 
-
 DEFAULT_EXTENSION = ".xlsx"
 
 
