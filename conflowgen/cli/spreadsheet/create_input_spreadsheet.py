@@ -35,7 +35,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
 
     if not extension:
         print(
-            f"The source file {file_path} does not have a file extension."
+            f"The source file {file_path} does not have a file extension. Adding '{DEFAULT_EXTENSION}' as the default extension."
         )
         file_path = pathname + DEFAULT_EXTENSION
     if extension not in SUPPORTED_FORMATS:
@@ -43,7 +43,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
             f"The source file {file_path} has an unsupported file extension '{extension}'. "
             f"Supported extensions are: {SUPPORTED_FORMATS}"
         )
-        print("Trying to guess the related file extension by appending '.xlsx' to the source path...")
+        print(f"Trying to guess the related file extension by appending '{DEFAULT_EXTENSION}' to the source path...")
         file_path = pathname + DEFAULT_EXTENSION
 
     print(f"Create XLSX file at {file_path}")
