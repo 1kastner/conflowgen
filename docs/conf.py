@@ -117,6 +117,10 @@ html_logo = "../logos/conflowgen_logo_small.png"
 
 html_favicon = "../logos/conflowgen_logo_favicon.png"
 
+# -- Options for LaTeX output ------------------------------------------------
+
+latex_elements = {"preamble": r"\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}"}
+
 # -- Options for formula -----------------------------------------------------
 
 
