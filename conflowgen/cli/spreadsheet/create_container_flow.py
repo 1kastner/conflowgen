@@ -10,7 +10,7 @@ from openpyxl.reader.excel import SUPPORTED_FORMATS
 from conflowgen.api.container_flow_generation_manager import (
     ContainerFlowGenerationManager,
 )
-from conflowgen.api.database_chooser import DatabaseChooser
+from conflowgen.api.database_chooser import DatabaseChooser, DatabaseType
 from conflowgen.api.export_container_flow_manager import ExportContainerFlowManager
 from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
 from conflowgen.cli.spreadsheet.create_reports import (
@@ -203,7 +203,7 @@ def connect_to_database_helper(
                 sys.exit(1)
             print(f"Overwriting scenario '{scenario_name}' in existing PostgreSQL database at {resource}...")
             database_chooser = DatabaseChooser(
-                database=DatabaseChooser.DatabaseType.POSTGRESQL,
+                database=DatabaseType.POSTGRESQL,
                 postgres_connection_config=postgres_config,
             )
             database_chooser.create_new_postgresql_database(

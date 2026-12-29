@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from conflowgen.api.database_chooser import DatabaseType
 from conflowgen.cli.spreadsheet.database_connector import (
     _create_new_sqlite_database,
     connect_to_existing_database,
@@ -63,7 +64,7 @@ class TestDatabaseConnector(unittest.TestCase):
 
         config.from_url.assert_called_once_with(url, isolation_mode="schema")
         database_chooser.assert_called_once_with(
-            database=database_chooser.DatabaseType.POSTGRESQL,
+            database=DatabaseType.POSTGRESQL,
             postgres_connection_config=config.from_url.return_value,
         )
         database_chooser.return_value.load_existing_postgresql_database.assert_called_once_with(

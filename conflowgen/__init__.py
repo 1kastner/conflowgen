@@ -75,7 +75,7 @@ from conflowgen.api.container_length_distribution_manager import (
 from conflowgen.api.container_weight_distribution_manager import (
     ContainerWeightDistributionManager,
 )
-from conflowgen.api.database_chooser import DatabaseChooser
+from conflowgen.api.database_chooser import DatabaseChooser, DatabaseType
 from conflowgen.api.export_container_flow_manager import ExportContainerFlowManager
 from conflowgen.api.mode_of_transport_distribution_manager import (
     ModeOfTransportDistributionManager,

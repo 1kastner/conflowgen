@@ -13,7 +13,7 @@ import plotly.graph_objects
 from conflowgen.api.container_flow_generation_manager import (
     ContainerFlowGenerationManager,
 )
-from conflowgen.api.database_chooser import DatabaseChooser
+from conflowgen.api.database_chooser import DatabaseChooser, DatabaseType
 from conflowgen.api.port_call_manager import PortCallManager
 from conflowgen.cli.spreadsheet.create_reports import (
     create_analyses_pdf,
@@ -42,7 +42,7 @@ class TestCreatePostgresqlReportsIntegration(UnitTestCaseWithMatplotlib):
         self.scenario_name = f"test_reports_{uuid.uuid4().hex}"
         postgres_config = PostgresConnectionConfig.from_url(POSTGRES_TEST_URL)
         self.database_chooser = DatabaseChooser(
-            database=DatabaseChooser.DatabaseType.POSTGRESQL,
+            database=DatabaseType.POSTGRESQL,
             postgres_connection_config=postgres_config,
         )
         self.database_chooser.create_new_postgresql_database(self.scenario_name)

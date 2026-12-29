@@ -92,6 +92,7 @@ postgres_config = conflowgen.PostgresConnectionConfig.from_url(
     "postgresql://user:password@localhost/conflowgen"
 )
 database_chooser = conflowgen.DatabaseChooser(
+    database=conflowgen.DatabaseType.POSTGRESQL,
     postgres_connection_config=postgres_config
 )
 database_chooser.create_new_postgresql_database("new_example")

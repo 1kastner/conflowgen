@@ -2,13 +2,13 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from conflowgen import DatabaseChooser, PostgresConnectionConfig
-from conflowgen.api.database_chooser import NoCurrentConnectionException
+from conflowgen.api.database_chooser import DatabaseType, NoCurrentConnectionException
 
 
 class TestPostgresDatabaseChooser(unittest.TestCase):
     def setUp(self):
         self.chooser = DatabaseChooser(
-            database=DatabaseChooser.DatabaseType.POSTGRESQL,
+            database=DatabaseType.POSTGRESQL,
             postgres_connection_config=PostgresConnectionConfig(database="conflowgen_testing"),
         )
         self.chooser.postgres_database_connection = MagicMock()
