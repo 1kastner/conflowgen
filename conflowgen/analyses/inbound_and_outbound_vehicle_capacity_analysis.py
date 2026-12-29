@@ -5,7 +5,9 @@ import datetime
 
 import numpy as np
 
-from conflowgen.analyses.abstract_analysis import AbstractAnalysisWithTransportationBuffer
+from conflowgen.analyses.abstract_analysis import (
+    AbstractAnalysisWithTransportationBuffer,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
     ContainerVolumeByVehicleType,
