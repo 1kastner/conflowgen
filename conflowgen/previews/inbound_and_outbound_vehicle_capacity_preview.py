@@ -17,10 +17,10 @@ from conflowgen.domain_models.distribution_repositories.mode_of_transport_distri
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 
 
-class InboundAndOutboundVehicleCapacityPreview(AbstractPreview):
+class InboundAndOutboundVehicleCapacityPreview(AbstractPreviewWithTransportationBuffer):
     """
     This preview examines how much the inbound vehicles deliver to the terminal and how it is redistributed to the
     outbound journeys of the other vehicles according to the mode of transport distribution.

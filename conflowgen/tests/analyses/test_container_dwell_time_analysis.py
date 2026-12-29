@@ -45,7 +45,7 @@ class TestContainerDwellTimeAnalysis(unittest.TestCase):
         )
         mode_of_transport_distribution_seeder.seed()
         container_dwell_time_distribution_seeder.seed()
-        self.analysis = ContainerDwellTimeAnalysis(transportation_buffer=0.2)
+        self.analysis = ContainerDwellTimeAnalysis()
 
     def test_with_no_data(self):
         """If no schedules are provided, no capacity is needed"""

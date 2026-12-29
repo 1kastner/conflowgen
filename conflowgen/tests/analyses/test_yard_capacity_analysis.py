@@ -39,7 +39,7 @@ class TestYardCapacityAnalysis(unittest.TestCase):
             ]
         )
         mode_of_transport_distribution_seeder.seed()
-        self.analysis = YardCapacityAnalysis(transportation_buffer=0.2)
+        self.analysis = YardCapacityAnalysis()
 
     def test_with_no_data(self):
         """If no schedules are provided, no capacity is needed"""

@@ -30,8 +30,8 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysis(AbstractAnalysis):
     as it is the case with :class:`.InboundToOutboundCapacityUtilizationAnalysisReport`.
     """
 
-    def __init__(self, transportation_buffer: float):
-        super().__init__(transportation_buffer=transportation_buffer)
+    def __init__(self):
+        super().__init__()
 
     @DataSummariesCache.cache_result
     def get_inbound_and_outbound_capacity_of_each_vehicle(
