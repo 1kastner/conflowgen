@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 
 from conflowgen.api.container_length_distribution_manager import (
@@ -23,14 +25,28 @@ from conflowgen.domain_models.distribution_repositories.container_dwell_time_dis
 class AverageContainerDwellTimeCalculatorService:
     @staticmethod
     def get_average_container_dwell_time(
-        start_date: datetime.date, end_date: datetime.date
+        start_date: datetime.date,
+        end_date: datetime.date,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ] | None = None,
     ) -> float:
         inbound_vehicle_capacity = InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
             start_date=start_date, end_date=end_date
         )
-        mode_of_transport_distribution = (
-            ModeOfTransportDistributionManager().get_mode_of_transport_distribution()
-        )
+        inbound_containers = inbound_vehicle_capacity.containers
+        if mode_of_transport_distribution is None:
+            mode_of_transport_distribution = (
+                ModeOfTransportDistributionManager().get_mode_of_transport_distribution()
+            )
+        else:
+            # The number of inbound trucks depends on the distribution, so it needs to be derived again.
+            inbound_containers = dict(inbound_containers)
+            inbound_containers[ModeOfTransport.truck] = sum(
+                inbound_containers[vehicle_type]
+                * mode_of_transport_distribution[vehicle_type][ModeOfTransport.truck]
+                for vehicle_type in ModeOfTransport.get_scheduled_vehicles()
+            )
         container_length_distribution = (
             ContainerLengthDistributionManager().get_container_length_distribution()
         )
@@ -45,7 +61,7 @@ class AverageContainerDwellTimeCalculatorService:
                 for container_length in ContainerLength:
                     for storage_requirement in StorageRequirement:
                         num_containers = (
-                            inbound_vehicle_capacity.containers[delivering_vehicle_type]
+                            inbound_containers[delivering_vehicle_type]
                             * mode_of_transport_distribution[delivering_vehicle_type][
                                 picking_up_vehicle_type
                             ]
@@ -62,5 +78,7 @@ class AverageContainerDwellTimeCalculatorService:
                             * num_containers
                         )
 
+        if total_containers == 0:
+            return 0
         average_container_dwell_time /= total_containers
         return average_container_dwell_time
