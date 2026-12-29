@@ -122,6 +122,7 @@ html_favicon = "../logos/conflowgen_logo_favicon.png"
 latex_elements = {
     "preamble": r"""
 \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\usepackage[columns=1]{idxlayout}
 % Let Sphinx split long verbatim blocks nested in nbsphinx output frames.
 \makeatletter
 \AtBeginEnvironment{nbsphinxfancyoutput}{\spx@inframedtrue}

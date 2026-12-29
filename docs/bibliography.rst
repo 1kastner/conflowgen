@@ -1,5 +1,7 @@
-Bibliography
-------------
+.. only:: html
+
+   Bibliography
+   ------------
 
 .. bibliography::
-    :all:
+   :all:
