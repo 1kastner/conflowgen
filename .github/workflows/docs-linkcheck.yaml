@@ -13,6 +13,8 @@ jobs:
   linkcheck:
     name: Check documentation links
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
     - name: Skip Duplicate Actions
