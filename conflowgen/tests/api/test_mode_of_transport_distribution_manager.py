@@ -1,266 +1,73 @@
 import unittest
+from typing import ClassVar
+from unittest.mock import patch
 
-from conflowgen import ContainerLength, ModeOfTransportDistributionManager
+from conflowgen.api.mode_of_transport_distribution_manager import (
+    ModeOfTransportDistributionManager,
+)
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
-    ModeOfTransportDistribution,
-)
-from conflowgen.domain_models.distribution_seeders import (
-    mode_of_transport_distribution_seeder,
-)
-from conflowgen.domain_models.distribution_validators import (
-    DistributionElementIsInvalidException,
-    DistributionElementIsMissingException,
-    validate_distribution_with_one_dependent_variable,
-)
-from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
 class TestModeOfTransportDistributionManager(unittest.TestCase):
+    SAMPLE_DISTRIBUTION: ClassVar[
+        dict[ModeOfTransport, dict[ModeOfTransport, float]]
+    ] = {
+        delivered_by: {
+            picked_up_by: 0.2
+            for picked_up_by in ModeOfTransport
+        }
+        for delivered_by in ModeOfTransport
+    }
+
     def setUp(self) -> None:
-        """Create container database in memory"""
-        sqlite_db = setup_sqlite_in_memory_db()
-        sqlite_db.create_tables([ModeOfTransportDistribution])
-        mode_of_transport_distribution_seeder.seed()
-        self.mode_of_transport_distribution_manager = (
-            ModeOfTransportDistributionManager()
+        repository_patcher = patch(
+            "conflowgen.api.mode_of_transport_distribution_manager."
+            "ModeOfTransportDistributionRepository"
         )
+        self.addCleanup(repository_patcher.stop)
+        repository_class = repository_patcher.start()
+        self.repository = repository_class.return_value
+        self.manager = ModeOfTransportDistributionManager()
 
-    def test_get(self):
-        distribution = self.mode_of_transport_distribution_manager.get_mode_of_transport_distribution()
-        for delivered_by in ModeOfTransport:
-            self.assertIn(delivered_by, distribution.keys())
-            for picked_up_by in ModeOfTransport:
-                self.assertIn(picked_up_by, distribution[delivered_by].keys())
-                mode_of_transport_proportion = distribution[delivered_by][picked_up_by]
-                self.assertLessEqual(mode_of_transport_proportion, 1)
-                self.assertGreaterEqual(mode_of_transport_proportion, 0)
-            sum_of_all_proportions = sum(distribution[delivered_by].values())
-            self.assertAlmostEqual(sum_of_all_proportions, 1)
+    def test_get_mode_of_transport_distribution(self) -> None:
+        self.repository.get_distribution.return_value = self.SAMPLE_DISTRIBUTION
 
-    def test_set_with_missing_keys_first_level(self) -> None:
-        with self.assertRaises(DistributionElementIsMissingException) as context:
-            self.mode_of_transport_distribution_manager.set_mode_of_transport_distribution(
-                {
-                    ModeOfTransport.feeder: {
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    }
-                    # other entries missing
-                }
-            )
+        distribution = self.manager.get_mode_of_transport_distribution()
 
-        expected_message = (
-            "The distribution {'feeder': {...}} was expected to have the following "
-            "elements: ['truck', 'train', 'feeder', 'deep_sea_vessel', 'barge'] but it "
-            "provided the following elements: ['feeder']."
-        )
-        self.assertEqual(expected_message, str(context.exception))
+        self.repository.get_distribution.assert_called_once_with()
+        self.assertEqual(distribution, self.SAMPLE_DISTRIBUTION)
 
-    def test_set_with_missing_keys_second_level(self) -> None:
-        with self.assertRaises(DistributionElementIsMissingException) as context:
-            self.mode_of_transport_distribution_manager.set_mode_of_transport_distribution(
-                {
-                    ModeOfTransport.feeder: {
-                        ModeOfTransport.train: 0.2,
-                        # other entries missing
-                    },
-                    ModeOfTransport.truck: {
-                        ModeOfTransport.train: 0.2,
-                        # other entries missing
-                    },
-                    ModeOfTransport.barge: {
-                        ModeOfTransport.train: 0.2,
-                        # other entries missing
-                    },
-                    ModeOfTransport.deep_sea_vessel: {
-                        ModeOfTransport.train: 0.2,
-                        # other entries missing
-                    },
-                    ModeOfTransport.train: {
-                        ModeOfTransport.train: 0.2,
-                        # other entries missing
-                    },
-                }
-            )
-        expected_message = (
-            "The distribution {'train': 1.00000} was expected to have the following "
-            "elements: ['truck', 'train', 'feeder', 'deep_sea_vessel', 'barge'] but it "
-            "provided the following elements: ['train']. This is error occurred while "
-            "examining the dependent variable 'feeder'."
-        )
-        self.assertEqual(expected_message, str(context.exception))
-
-    def test_happy_path(self) -> None:
-        self.mode_of_transport_distribution_manager.set_mode_of_transport_distribution(
-            {
-                ModeOfTransport.feeder: {
-                    ModeOfTransport.train: 0.2,
-                    ModeOfTransport.truck: 0.2,
-                    ModeOfTransport.barge: 0.2,
-                    ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2,
-                },
-                ModeOfTransport.truck: {
-                    ModeOfTransport.train: 0.2,
-                    ModeOfTransport.truck: 0.2,
-                    ModeOfTransport.barge: 0.2,
-                    ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2,
-                },
-                ModeOfTransport.barge: {
-                    ModeOfTransport.train: 0.2,
-                    ModeOfTransport.truck: 0.2,
-                    ModeOfTransport.barge: 0.2,
-                    ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2,
-                },
-                ModeOfTransport.deep_sea_vessel: {
-                    ModeOfTransport.train: 0.2,
-                    ModeOfTransport.truck: 0.2,
-                    ModeOfTransport.barge: 0.2,
-                    ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2,
-                },
-                ModeOfTransport.train: {
-                    ModeOfTransport.train: 0.2,
-                    ModeOfTransport.truck: 0.2,
-                    ModeOfTransport.barge: 0.2,
-                    ModeOfTransport.feeder: 0.2,
-                    ModeOfTransport.deep_sea_vessel: 0.2,
-                },
+    def test_set_mode_of_transport_distribution(self) -> None:
+        sanitized_distribution = {
+            delivered_by: {
+                picked_up_by: 0.25
+                for picked_up_by in ModeOfTransport
             }
-        )
+            for delivered_by in ModeOfTransport
+        }
 
-    def test_set_distribution_with_wrongly_typed_distribution(self) -> None:
-        with self.assertRaises(DistributionElementIsInvalidException) as context:
-            self.mode_of_transport_distribution_manager.set_mode_of_transport_distribution(
-                {
-                    ContainerLength.twenty_feet: {  # the culprit
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    },
-                    ModeOfTransport.truck: {
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    },
-                    ModeOfTransport.barge: {
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    },
-                    ModeOfTransport.deep_sea_vessel: {
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    },
-                    ModeOfTransport.train: {
-                        ModeOfTransport.train: 0.2,
-                        ModeOfTransport.truck: 0.2,
-                        ModeOfTransport.barge: 0.2,
-                        ModeOfTransport.feeder: 0.2,
-                        ModeOfTransport.deep_sea_vessel: 0.2,
-                    },
-                }
+        with (
+            patch.object(
+                self.manager,
+                "_normalize_and_validate_distribution_with_one_dependent_variable",
+                return_value=sanitized_distribution,
+            ) as normalize_and_validate,
+            patch(
+                "conflowgen.api.mode_of_transport_distribution_manager."
+                "DataSummariesCache.reset_cache"
+            ) as reset_cache,
+        ):
+            self.manager.set_mode_of_transport_distribution(
+                self.SAMPLE_DISTRIBUTION
             )
-        expected_message = (
-            "Element '20 feet' could not be casted to type '<enum 'ModeOfTransport'>'"
-        )
-        self.assertEqual(expected_message, str(context.exception))
 
-    def test_set_distribution_with_dirty_distribution(self) -> None:
-        clean_distribution = {
-            ModeOfTransport.feeder: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.truck: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.barge: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.deep_sea_vessel: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.train: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-        }
-
-        dirty_distribution = {
-            "feeder": {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                "barge": 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.truck: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.barge: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.deep_sea_vessel: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-            ModeOfTransport.train: {
-                ModeOfTransport.train: 0.2,
-                ModeOfTransport.truck: 0.2,
-                ModeOfTransport.barge: 0.2,
-                ModeOfTransport.feeder: 0.2,
-                ModeOfTransport.deep_sea_vessel: 0.2,
-            },
-        }
-        sanitized_distribution = validate_distribution_with_one_dependent_variable(
-            dirty_distribution,
+        normalize_and_validate.assert_called_once_with(
+            self.SAMPLE_DISTRIBUTION,
             ModeOfTransport,
             ModeOfTransport,
             values_are_frequencies=True,
         )
-        self.assertDictEqual(sanitized_distribution, clean_distribution)
+        self.repository.set_mode_of_transport_distributions.assert_called_once_with(
+            sanitized_distribution
+        )
+        reset_cache.assert_called_once_with()
