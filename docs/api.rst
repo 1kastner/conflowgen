@@ -41,6 +41,9 @@ Setting up ConFlowGen
 .. autoclass:: conflowgen.DatabaseChooser
     :members:
 
+.. autoclass:: conflowgen.DatabaseType
+    :members:
+
 .. autoclass:: conflowgen.PostgresConnectionConfig
     :members:
 

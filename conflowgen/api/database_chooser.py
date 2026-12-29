@@ -19,16 +19,19 @@ class NoCurrentConnectionException(Exception):
     pass
 
 
+class DatabaseType(enum.Enum):
+    """Supported database backends for :class:`DatabaseChooser`."""
+
+    SQLITE = "sqlite"  # doc: Local SQLite databases
+    POSTGRESQL = "postgresql"  # doc: PostgreSQL databases or schemas
+
+
 class DatabaseChooser:
     """
     This is a stateful library. For the purpose of reproducibility, the current input distributions are all stored in
     the database, likewise the generated vehicles etc. Thus, different scenarios can be stored in different SQLite
     databases, PostgreSQL schemas, or PostgreSQL databases.
     """
-
-    class DatabaseType(enum.Enum):
-        SQLITE = "sqlite"
-        POSTGRESQL = "postgresql"
 
     def __init__(
         self,
@@ -49,11 +52,18 @@ class DatabaseChooser:
         self.logger = logging.getLogger("conflowgen")
         self.sqlite_database_connection = None
         self.postgres_database_connection = None
-        if database == self.DatabaseType.SQLITE:
+        if not isinstance(database, DatabaseType):
+            try:
+                database = DatabaseType[database.lower()]
+            except KeyError:
+                raise ValueError(
+                    f"Invalid database type: {database!r}. Please choose from {', '.join([e.value for e in list(DatabaseType)])}."
+                )
+        if database == DatabaseType.SQLITE:
             self.sqlite_database_connection = SqliteDatabaseConnection(
                 sqlite_databases_directory=sqlite_databases_directory
             )
-        elif database == self.DatabaseType.POSTGRESQL:
+        elif database == DatabaseType.POSTGRESQL:
             self.postgres_database_connection = PostgresDatabaseConnection(
                 config=postgres_connection_config
             )
@@ -186,9 +196,9 @@ class DatabaseChooser:
 
     def close_current_connection(self) -> None:
         """Close the current SQLite or PostgreSQL connection."""
-        if self.database == self.DatabaseType.POSTGRESQL and self.postgres_database_connection is None:
+        if self.database == DatabaseType.POSTGRESQL and self.postgres_database_connection is None:
             raise RuntimeError("No PostgreSQL database connection available.")
-        if self.database == self.DatabaseType.SQLITE and self.sqlite_database_connection is None:
+        if self.database == DatabaseType.SQLITE and self.sqlite_database_connection is None:
             raise RuntimeError("No SQLite database connection available.")
         if self.peewee_sqlite_db is not None or self.peewee_postgres_db is not None:
             self._close_and_reset_db()

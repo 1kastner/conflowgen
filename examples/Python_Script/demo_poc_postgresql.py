@@ -45,7 +45,7 @@ if postgres_url:
 else:
     postgres_config = conflowgen.PostgresConnectionConfig(database="conflowgen")
 database_chooser = conflowgen.DatabaseChooser(
-    database=conflowgen.DatabaseChooser.DatabaseType.POSTGRESQL,
+    database=conflowgen.DatabaseType.POSTGRESQL,
     postgres_connection_config=postgres_config,
 )
 demo_schema_name = "demo_poc"

@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 from conflowgen.api.container_flow_generation_manager import (
     ContainerFlowGenerationManager,
 )
-from conflowgen.api.database_chooser import DatabaseChooser
+from conflowgen.api.database_chooser import DatabaseChooser, DatabaseType
 from conflowgen.database_connection.postgres_database_connection import (
     DATABASE_ISOLATION,
     SCHEMA_ISOLATION,
@@ -74,7 +74,7 @@ def connect_to_existing_database(source: str) -> ConnectedDatabase:
     if is_postgresql_url(source):
         scenario_name, postgres_config = get_postgres_scenario_and_config(source)
         database_chooser = DatabaseChooser(
-            database=DatabaseChooser.DatabaseType.POSTGRESQL,
+            database=DatabaseType.POSTGRESQL,
             postgres_connection_config=postgres_config,
         )
         database_chooser.load_existing_postgresql_database(scenario_name)
@@ -135,7 +135,7 @@ def _create_new_postgresql_database(
     """Create a PostgreSQL scenario and return its initialized database chooser."""
     scenario_name, postgres_config = get_postgres_scenario_and_config(postgres_url)
     database_chooser = DatabaseChooser(
-        database=DatabaseChooser.DatabaseType.POSTGRESQL,
+        database=DatabaseType.POSTGRESQL,
         postgres_connection_config=postgres_config,
     )
     database_chooser.create_new_postgresql_database(scenario_name, overwrite=overwrite)
