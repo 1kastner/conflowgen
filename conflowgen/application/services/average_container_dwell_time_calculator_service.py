@@ -62,5 +62,7 @@ class AverageContainerDwellTimeCalculatorService:
                             * num_containers
                         )
 
+        if total_containers == 0:
+            return 0
         average_container_dwell_time /= total_containers
         return average_container_dwell_time

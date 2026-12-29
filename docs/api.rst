@@ -121,6 +121,12 @@ Generating previews
 .. autoclass:: conflowgen.TruckGateThroughputPreviewReport
     :members:
 
+.. autoclass:: conflowgen.YardCapacityPreview
+    :members:
+
+.. autoclass:: conflowgen.YardCapacityPreviewReport
+    :members:
+
 
 Running analyses
 ================

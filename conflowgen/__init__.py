@@ -140,6 +140,8 @@ from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughpu
 from conflowgen.previews.truck_gate_throughput_preview_report import (
     TruckGateThroughputPreviewReport,
 )
+from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
+from conflowgen.previews.yard_capacity_preview_report import YardCapacityPreviewReport
 
 # List of named tuples
 from conflowgen.previews.vehicle_capacity_exceeded_preview import (
