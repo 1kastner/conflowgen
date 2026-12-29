@@ -119,7 +119,15 @@ html_favicon = "../logos/conflowgen_logo_favicon.png"
 
 # -- Options for LaTeX output ------------------------------------------------
 
-latex_elements = {"preamble": r"\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}"}
+latex_elements = {
+    "preamble": r"""
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+% Let Sphinx split long verbatim blocks nested in nbsphinx output frames.
+\makeatletter
+\AtBeginEnvironment{nbsphinxfancyoutput}{\spx@inframedtrue}
+\makeatother
+"""
+}
 
 # -- Options for formula -----------------------------------------------------
 
