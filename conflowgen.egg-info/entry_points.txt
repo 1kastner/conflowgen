@@ -1,0 +1,2 @@
+[console_scripts]
+conflowgen = conflowgen.cli.spreadsheet:command_line_interface

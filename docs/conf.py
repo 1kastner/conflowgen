@@ -18,7 +18,7 @@ import sys
 
 from docutils import nodes
 from matplotlib.font_manager import fontManager
-from sphinx.addnodes import pending_xref
+from sphinx.addnodes import pending_xref, toctree
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.ext.intersphinx import missing_reference
@@ -261,11 +261,26 @@ def fix_reference(
     return None
 
 
+def move_imprint_in_latex(app: Sphinx, doctree: nodes.document) -> None:
+    if app.builder.format != "latex" or app.env.docname != app.config.root_doc:
+        return
+
+    for tree in doctree.findall(toctree):
+        if "imprint" in tree["includefiles"]:
+            tree["includefiles"].remove("imprint")
+            tree["includefiles"].insert(0, "imprint")
+            entries = tree["entries"]
+            imprint = next(entry for entry in entries if entry[1] == "imprint")
+            entries.remove(imprint)
+            entries.insert(0, imprint)
+
+
 def setup(app: Sphinx) -> None:
     """
     Force sphinx to fix additional things on setup.
     """
     app.connect("missing-reference", fix_reference)
+    app.connect("doctree-read", move_imprint_in_latex, priority=400)
 
 
 if os.environ.get("IS_RTD", None):
