@@ -4,6 +4,7 @@ import unittest
 from conflowgen.analyses.container_flow_by_vehicle_instance_analysis import (
     ContainerFlowByVehicleInstanceAnalysis,
 )
+from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
@@ -54,6 +55,17 @@ class TestContainerFlowByVehicleInstanceAnalysis(unittest.TestCase):
         return self.analysis.get_container_flow_by_vehicle(
             vehicle_types=(ModeOfTransport.feeder,),
             **time_window,
+        )
+
+    def test_feeder_to_feeder_container_is_counted_inbound_and_outbound(self):
+        container_flow = self._get_feeder_flow()
+
+        feeder_flows = container_flow[ModeOfTransport.feeder]
+        self.assertEqual(len(feeder_flows), 1)
+        flow_by_direction = next(iter(feeder_flows.values()))
+        self.assertEqual(
+            flow_by_direction[FlowDirection.transshipment_flow],
+            {"inbound": 1, "outbound": 1},
         )
 
     def test_container_before_start_time_is_excluded(self):

@@ -13,6 +13,7 @@ class TestScheduleFactory(unittest.TestCase):
     def setUp(self) -> None:
         """Create container database in memory"""
         sqlite_db = setup_sqlite_in_memory_db()
+        self.addCleanup(sqlite_db.close)
         sqlite_db.create_tables([Schedule, Destination])
         self.schedule_factory = ScheduleFactory()
 
@@ -89,3 +90,10 @@ class TestScheduleFactory(unittest.TestCase):
         self.assertEqual(len(next_destinations), 2)
         next_destination_names = (destination.destination_name for destination in next_destinations)
         self.assertSetEqual(set(next_destination_names), {"DEBRV", "CNSHG"})
+
+    def test_get_schedule_returns_none_when_service_does_not_exist(self) -> None:
+        self.assertIsNone(
+            self.schedule_factory.get_schedule(
+                "MissingService", ModeOfTransport.feeder
+            )
+        )

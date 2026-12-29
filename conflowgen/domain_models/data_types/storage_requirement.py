@@ -3,10 +3,7 @@ from __future__ import annotations
 import enum
 from collections.abc import Collection
 
-import enum_tools.documentation
 
-
-@enum_tools.documentation.document_enum
 class StorageRequirement(enum.Enum):
     """
     A container is stored in different areas of the yard depending on its requirements.

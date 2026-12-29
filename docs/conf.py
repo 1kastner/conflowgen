@@ -29,6 +29,7 @@ from sphinx.ext.intersphinx import missing_reference
 fontManager.get_default_size()
 
 # include conflowgen from source code, avoid being served an outdated installation
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 sys.path.insert(0, os.path.abspath(os.path.join(os.pardir, "conflowgen")))
 
 # -- Project information -----------------------------------------------------
@@ -55,7 +56,7 @@ extensions = [
     # sphinx extensions from other Python packages
     "sphinxcontrib.bibtex",  # allow bib style citation
     "myst_parser",  # allow Markdown text, e.g., for documents from the GitHub repository
-    "enum_tools.autoenum",  # automatically document enums
+    "enum_autodoc",  # document enum members alongside autodoc class documentation
     "sphinx_toolbox.more_autodoc.autonamedtuple",  # automatically document namedtuples
     "nbsphinx",  # use Jupyter notebooks to add programmatically created visuals
     "sphinx_last_updated_by_git",  # Extension to display the last update timestamp and author in the documentation

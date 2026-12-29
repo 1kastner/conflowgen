@@ -2,10 +2,7 @@ from __future__ import annotations
 
 import enum
 
-import enum_tools.documentation
 
-
-@enum_tools.documentation.document_enum
 class ContainerLength(enum.Enum):
     """
     The container length is one of the most important factors of how much space a container occupies. Here, the most
