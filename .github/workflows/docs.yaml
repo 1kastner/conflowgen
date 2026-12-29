@@ -64,6 +64,14 @@ jobs:
       run: |
         python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck
 
+    - name: Upload LaTeX source for failed PDF builds
+      if: ${{ failure() && steps.build_pdf.outcome == 'failure' }}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: documentation-latex-source-python-${{ matrix.python-version }}
+        path: docs/_build/latex/conflowgen.tex
+        if-no-files-found: error
+
     - name: Upload PDF documentation
       if: ${{ !cancelled() && steps.build_pdf.outcome == 'success' }}
       uses: actions/upload-artifact@v7.0.2
