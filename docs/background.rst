@@ -164,6 +164,10 @@ Further, for each container two vehicle IDs are provided -
 one for the vehicle that delivers the container and one for the vehicle that picks it up.
 As a result, the container's journey-specific attributes are collected from these two vehicles.
 
+Database-generated IDs are used to link records within a generated data set.
+They may change when a flow is regenerated, even when fixed random seeds are reused.
+When comparing generated flows, compare the data and relationships rather than assuming that IDs remain the same.
+
 Academic Discussion
 ===================
 
