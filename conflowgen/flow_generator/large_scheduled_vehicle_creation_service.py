@@ -26,6 +26,9 @@ class LargeScheduledVehicleCreationService:
         self.container_flow_start_date = None
         self.container_flow_end_date = None
 
+    def reseed(self, seed: int | None = None) -> None:
+        self.container_factory.reseed(seed)
+
     def reload_properties(
         self,
         container_flow_start_date: datetime.date,

@@ -7,7 +7,11 @@ from conflowgen.application.reports.container_flow_statistics_report import (
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
 )
+from conflowgen.application.repositories.random_seed_store_repository import (
+    get_initialised_random_object,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.random_order import overridden_random_order_seed
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Truck
 from conflowgen.flow_generator.allocate_space_for_containers_delivered_by_truck_service import (
@@ -28,6 +32,7 @@ from conflowgen.flow_generator.truck_for_export_containers_manager import (
 from conflowgen.flow_generator.truck_for_import_containers_manager import (
     TruckForImportContainersManager,
 )
+from conflowgen.tools.distribution_approximator import DistributionApproximator
 
 
 class ContainerFlowGenerationService:
@@ -98,6 +103,19 @@ class ContainerFlowGenerationService:
 
         self.assign_destination_to_container_service.reload_distributions()
 
+    def _reseed_random_number_generators(self, seed: int | None = None) -> None:
+        # The services live longer than a single run, so each run must restart from the stored or passed seed
+        DistributionApproximator.reseed(seed)
+        for component in (
+            self.truck_for_import_containers_manager,
+            self.truck_for_export_containers_manager,
+            self.large_scheduled_vehicle_creation_service,
+            self.large_scheduled_vehicle_for_onward_transportation_manager,
+            self.allocate_space_for_containers_delivered_by_truck_service,
+            self.assign_destination_to_container_service,
+        ):
+            component.reseed(seed)
+
     @staticmethod
     def clear_previous_container_flow():
         Container.delete().execute()
@@ -111,9 +129,21 @@ class ContainerFlowGenerationService:
     def container_flow_data_exists() -> bool:
         return len(Container.select().limit(1)) == 1
 
-    def generate(self):
+    def generate(self, seed: int | None = None):
         self.logger.info("Resetting preview and analysis cache...")
         DataSummariesCache.reset_cache()
+        self._reseed_random_number_generators(seed)
+        random_order_bits = None
+        if seed is not None:
+            self.logger.info(f"Use seed {seed} for this run instead of the stored random seeds")
+            random_order_bits = get_initialised_random_object("random_order", seed=seed).getrandbits(100)
+        try:
+            with overridden_random_order_seed(random_order_bits):
+                self._generate_container_flow()
+        finally:
+            DistributionApproximator.seed_override = None
+
+    def _generate_container_flow(self) -> None:
         self.logger.info("Remove previous data...")
         self.clear_previous_container_flow()
         self.logger.info("Reloading properties and distributions...")

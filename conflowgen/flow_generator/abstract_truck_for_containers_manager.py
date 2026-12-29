@@ -81,6 +81,9 @@ class AbstractTruckForContainersManager(abc.ABC):
     def is_reversed(self) -> bool:
         pass
 
+    def reseed(self, seed: int | None = None) -> None:
+        self.seeded_random = get_initialised_random_object(self.__class__.__name__, seed=seed)
+
     def reload_distributions(self) -> None:
         # noinspection PyTypeChecker
         hour_of_the_week_fraction_pairs: list[

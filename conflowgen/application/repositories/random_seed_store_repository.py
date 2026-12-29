@@ -78,8 +78,12 @@ _random_seed_store_repository = RandomSeedStoreRepository()
 
 
 def get_initialised_random_object(
-    seed_name: str, log_loading_process: bool = True
+    seed_name: str, log_loading_process: bool = True, seed: int | None = None
 ) -> random.Random:
+    """If a seed is passed, it takes precedence over the seed store, which then remains untouched."""
+    if seed is not None:
+        # Mix in the name so that the different consumers do not draw identical sequences
+        return random.Random(x=f"{seed}:{seed_name}")
     random_seed = RandomSeedStoreRepository().get_random_seed(
         seed_name, log_loading_process=log_loading_process
     )

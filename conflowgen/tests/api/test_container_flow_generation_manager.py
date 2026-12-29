@@ -40,8 +40,8 @@ class TestContainerFlowGenerationManager(unittest.TestCase):
             "generate",
             return_value=None,
         ) as mock_method:
-            self.container_flow_generation_manager.generate(overwrite=True)
-        mock_method.assert_called_once()
+            self.container_flow_generation_manager.generate(overwrite=True, seed=7)
+        mock_method.assert_called_once_with(seed=7)
 
     def test_generate_without_overwrite_and_no_previous_data(self):
         with (
