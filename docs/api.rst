@@ -133,7 +133,7 @@ an estimate of peak yard capacity.
     :members:
 
 The graph includes the hourly estimate and a horizontal line showing the faster
-average estimate for all storage requirements.
+average estimate. Both respect the ``storage_requirement`` filter.
 
 
 Running analyses

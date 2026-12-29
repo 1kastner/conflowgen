@@ -75,7 +75,10 @@ class YardCapacityPreview(AbstractPreview):
         """
 
     @DataSummariesCache.cache_result
-    def get_average_used_yard_capacity(self) -> float:
+    def get_average_used_yard_capacity(
+        self,
+        storage_requirement: str | typing.Collection | StorageRequirement = "all",
+    ) -> float:
         """
         Estimate average yard occupancy in TEU without constructing an hourly time series.
 
@@ -85,6 +88,12 @@ class YardCapacityPreview(AbstractPreview):
         previews. Unscheduled truck deliveries are excluded from the scheduled volume;
         the dwell-time average uses the existing distribution-weighted calculation.
         This is an average estimate, not the peak capacity needed by the yard.
+
+        Args:
+            storage_requirement: ``"all"``, a collection of storage requirements,
+                or one storage requirement. The scheduled TEU are scaled by the expected
+                share of the selection; the dwell time is averaged over all requirements,
+                consistent with :meth:`get_used_yard_capacity_over_time`.
 
         Returns:
             Expected average occupied yard capacity in TEU, or zero when no TEU are scheduled.
@@ -104,7 +113,10 @@ class YardCapacityPreview(AbstractPreview):
             self.start_date, self.end_date
         )
         duration_hours = (self.end_date - self.start_date).total_seconds() / 3600
-        return scheduled_teu * dwell_hours / duration_hours
+        storage_fraction = self._get_storage_fraction(
+            self._get_selected_storage_requirements(storage_requirement)
+        )
+        return scheduled_teu * storage_fraction * dwell_hours / duration_hours
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(

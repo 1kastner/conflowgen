@@ -21,8 +21,8 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
     report_description = """
     Preview the used capacity in the yard based on scheduled arrivals and the average container dwell time.
     This estimate does not use generated container instances and can differ from the post-generation analysis.
-    The graph also shows a horizontal line with the average estimate for all storage requirements, based on the
-    total scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
+    The graph also shows a horizontal line with the average estimate for the selected storage requirements, based on
+    the scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
     """
 
     def __init__(self):
@@ -64,7 +64,9 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
         storage_requirement, yard_capacity = (
             self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
         )
-        average_capacity = self.preview.get_average_used_yard_capacity()
+        average_capacity = self.preview.get_average_used_yard_capacity(
+            storage_requirement=storage_requirement
+        )
         _fig, ax = plt.subplots()
         if not yard_capacity:
             no_data_text(ax)
@@ -75,7 +77,7 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
                 average_capacity,
                 color="tab:orange",
                 linestyle="--",
-                label=f"Average estimate, all storage requirements ({average_capacity:.1f} TEU)",
+                label=f"Average estimate ({average_capacity:.1f} TEU)",
             )
             ax.set_ylim(top=ax.get_ylim()[1] * 1.25)  # keep the legend clear of the peaks
             ax.legend(loc="upper center")

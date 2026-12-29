@@ -47,7 +47,7 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
             ax = self.report.get_report_as_graph(storage_requirement=StorageRequirement.standard)
 
         hourly_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
-        average_preview.assert_called_once_with()
+        average_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
         self.assertEqual(list(ax.lines[0].get_ydata()), [100.0])
         self.assertEqual(len(ax.figure.axes), 1)
         self.assertEqual(list(ax.lines[1].get_ydata()), [42.5, 42.5])

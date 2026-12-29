@@ -4,6 +4,7 @@ from unittest import mock
 
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
     ContainerDwellTimeDistribution,
 )
@@ -125,6 +126,13 @@ class TestYardCapacityPreview(unittest.TestCase):
         ).execute()
 
         self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), 48)
+
+        by_requirement = [
+            self.preview.get_average_used_yard_capacity(storage_requirement=requirement)
+            for requirement in StorageRequirement
+        ]
+        self.assertTrue(all(0 <= value < 48 for value in by_requirement))
+        self.assertAlmostEqual(sum(by_requirement), 48)
 
     def test_single_schedule(self):
         arrival = datetime.datetime.now() + datetime.timedelta(days=2)
