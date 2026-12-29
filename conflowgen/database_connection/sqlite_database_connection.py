@@ -70,7 +70,8 @@ class SqliteDatabaseConnection:
 
         if not os.path.isdir(self.sqlite_databases_directory):
             self.logger.debug(
-                f"Creating SQLite directory at {sqlite_databases_directory}"
+                "Creating SQLite directory at %s",
+                sqlite_databases_directory,
             )
             os.makedirs(self.sqlite_databases_directory, exist_ok=True)
 
@@ -101,7 +102,7 @@ class SqliteDatabaseConnection:
                 )
             )
 
-        self.logger.debug(f"Opening file {self.path_to_sqlite_database}")
+        self.logger.debug("Opening file %s", self.path_to_sqlite_database)
         set_models_schema(None)
         self.sqlite_db_connection = SqliteDatabase(
             self.path_to_sqlite_database, pragmas=self.SQLITE_DEFAULT_SETTINGS
@@ -109,41 +110,47 @@ class SqliteDatabaseConnection:
         database_proxy.initialize(self.sqlite_db_connection)
         self.sqlite_db_connection.connect()
 
-        self.logger.debug(f"journal_mode: {self.sqlite_db_connection.journal_mode}")
-        self.logger.debug(f"cache_size: {self.sqlite_db_connection.cache_size}")
-        self.logger.debug(f"page_size: {self.sqlite_db_connection.page_size}")
-        self.logger.debug(f"foreign_keys: {self.sqlite_db_connection.foreign_keys}")
+        self.logger.debug("journal_mode: %s", self.sqlite_db_connection.journal_mode)
+        self.logger.debug("cache_size: %s", self.sqlite_db_connection.cache_size)
+        self.logger.debug("page_size: %s", self.sqlite_db_connection.page_size)
+        self.logger.debug("foreign_keys: %s", self.sqlite_db_connection.foreign_keys)
 
         if not sqlite_database_existed_before or reset:
             self.logger.debug(
-                f"Creating new database at {self.path_to_sqlite_database}"
+                "Creating new database at %s",
+                self.path_to_sqlite_database,
             )
             create_tables(self.sqlite_db_connection)
             self.logger.debug("Seed with default values...")
             seed_all_distributions(**seeder_options)
         else:
             self.logger.debug(
-                f"Open existing database at {self.path_to_sqlite_database}"
+                "Open existing database at %s",
+                self.path_to_sqlite_database,
             )
 
         container_flow_properties: ContainerFlowGenerationProperties | None = (
             ContainerFlowGenerationProperties.get_or_none()
         )
         if container_flow_properties is not None:
-            self.logger.debug(f"name: {container_flow_properties.name}")
-            self.logger.debug(f"start_date: {container_flow_properties.start_date}")
-            self.logger.debug(f"end_date: {container_flow_properties.end_date}")
-            self.logger.debug(f"generated_at: {container_flow_properties.generated_at}")
+            self.logger.debug("name: %s", container_flow_properties.name)
+            self.logger.debug("start_date: %s", container_flow_properties.start_date)
+            self.logger.debug("end_date: %s", container_flow_properties.end_date)
+            self.logger.debug("generated_at: %s", container_flow_properties.generated_at)
             self.logger.debug(
-                f"last_updated_at: {container_flow_properties.last_updated_at}"
+                "last_updated_at: %s",
+                container_flow_properties.last_updated_at,
             )
             self.logger.debug(
-                f"transportation_buffer: {container_flow_properties.transportation_buffer}"
+                "transportation_buffer: %s",
+                container_flow_properties.transportation_buffer,
             )
 
         for vehicle in (DeepSeaVessel, Feeder, Barge, Train, Truck, Container):
             self.logger.debug(
-                f"Number entries in table '{vehicle.__name__}': {vehicle.select().count()}"
+                "Number entries in table '%s': %s",
+                vehicle.__name__,
+                vehicle.select().count(),
             )
 
         self.seeded_random = get_initialised_random_object(self.__class__.__name__)
@@ -170,7 +177,7 @@ class SqliteDatabaseConnection:
     def delete_database(self, database_name: str) -> None:
         path_to_sqlite_database = self._get_path_to_database(database_name)
         if os.path.isfile(path_to_sqlite_database):
-            self.logger.debug(f"Deleting database at {path_to_sqlite_database}")
+            self.logger.debug("Deleting database at %s", path_to_sqlite_database)
             os.remove(path_to_sqlite_database)
         else:
             raise SqliteDatabaseIsMissingException(path_to_sqlite_database)
@@ -184,14 +191,15 @@ class SqliteDatabaseConnection:
             if create and not reset:
                 raise SqliteDatabaseAlreadyExistsException(path_to_sqlite_database)
             if reset:
-                self.logger.debug(f"Deleting old database at {path_to_sqlite_database}")
+                self.logger.debug("Deleting old database at %s", path_to_sqlite_database)
                 os.remove(path_to_sqlite_database)
         else:
             if not create:
                 raise SqliteDatabaseIsMissingException(path_to_sqlite_database)
             if create:
                 self.logger.debug(
-                    f"No previous database detected, creating new at {path_to_sqlite_database}"
+                    "No previous database detected, creating new at %s",
+                    path_to_sqlite_database,
                 )
         return path_to_sqlite_database, sqlite_database_existed_before
 

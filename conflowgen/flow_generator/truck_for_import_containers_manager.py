@@ -118,7 +118,8 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
         )
         number_containers = containers.count()
         self.logger.info(
-            f"In total {number_containers} containers are picked up by truck, creating these trucks now..."
+            "In total %s containers are picked up by truck, creating these trucks now...",
+            number_containers,
         )
         container: Container
         teu_total = 0
@@ -126,8 +127,11 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
             i += 1
             if i % 1000 == 0 or i == 1 or i == number_containers:
                 self.logger.info(
-                    f"Progress: {i} / {number_containers} ({i / number_containers:.2%}) trucks "
-                    f"generated to pick up containers at the terminal."
+                    "Progress: %s / %s (%.2f%%) trucks generated to pick up containers at "
+                    "the terminal.",
+                    i,
+                    number_containers,
+                    i / number_containers * 100,
                 )
             delivered_by: LargeScheduledVehicle = (
                 container.delivered_by_large_scheduled_vehicle
@@ -157,6 +161,7 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
             container.save()
             teu_total += ContainerLength.get_teu_factor(container.length)
         self.logger.info(
-            f"All {number_containers} trucks that pick up a container have been generated, moving "
-            f"{teu_total} TEU."
+            "All %s trucks that pick up a container have been generated, moving %s TEU.",
+            number_containers,
+            teu_total,
         )

@@ -84,8 +84,9 @@ class LargeScheduledVehicleForOnwardTransportationManager:
         )
 
         self.logger.debug(
-            f"Using transportation buffer of {transportation_buffer} when choosing the departing "
-            f"vehicles that adhere a schedule."
+            "Using transportation buffer of %s when choosing the departing vehicles that "
+            "adhere a schedule.",
+            transportation_buffer,
         )
 
         self.container_dwell_time_distributions = (
@@ -161,16 +162,20 @@ class LargeScheduledVehicleForOnwardTransportationManager:
         )
 
         self.logger.info(
-            f"In total, {len(preloaded_containers)} containers continue their journey on a vehicle that "
-            f"adhere to a schedule, assigning these containers to their respective vehicles..."
+            "In total, %s containers continue their journey on a vehicle that adhere to a "
+            "schedule, assigning these containers to their respective vehicles...",
+            len(preloaded_containers),
         )
         container: Container
         for i, container in enumerate(preloaded_containers):
             i += 1
             if i % 1000 == 0 or i == 1 or i == selected_containers_count:
                 self.logger.info(
-                    f"Progress: {i} / {selected_containers_count} ({i / selected_containers_count:.2%}) "
-                    f"containers have been assigned to a scheduled vehicle to leave the terminal again."
+                    "Progress: %s / %s (%.2f%%) containers have been assigned to a "
+                    "scheduled vehicle to leave the terminal again.",
+                    i,
+                    selected_containers_count,
+                    i / selected_containers_count * 100,
                 )
 
             container_arrival = self._get_arrival_time_of_container(container)
@@ -229,8 +234,8 @@ class LargeScheduledVehicleForOnwardTransportationManager:
             assigned_as_fraction = number_assigned_containers / number_containers
             self.logger.info(
                 "Containers for which no outgoing vehicle adhering to a schedule could be found: "
-                f"{assigned_as_fraction:.2%}. These will be re-assigned to another vehicle type, "
-                "such as a truck."
+                "%.2f%%. These will be re-assigned to another vehicle type, such as a truck.",
+                assigned_as_fraction * 100,
             )
 
         self.logger.info(

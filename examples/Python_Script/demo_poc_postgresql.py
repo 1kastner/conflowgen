@@ -66,7 +66,7 @@ port_call_manager = conflowgen.PortCallManager()
 
 # Add vehicles that frequently visit the terminal.
 feeder_service_name = "LX050"
-logger.info(f"Add feeder service '{feeder_service_name}' to database")
+logger.info("Add feeder service '%s' to database", feeder_service_name)
 port_call_manager.add_service_that_calls_terminal(
     vehicle_type=conflowgen.ModeOfTransport.feeder,
     service_name=feeder_service_name,
@@ -81,7 +81,7 @@ port_call_manager.add_service_that_calls_terminal(
 )
 
 train_service_name = "JR03A"
-logger.info(f"Add train service '{train_service_name}' to database")
+logger.info("Add train service '%s' to database", train_service_name)
 port_call_manager.add_service_that_calls_terminal(
     vehicle_type=conflowgen.ModeOfTransport.train,
     service_name=train_service_name,
@@ -93,7 +93,7 @@ port_call_manager.add_service_that_calls_terminal(
 )
 
 deep_sea_service_name = "LX050"
-logger.info(f"Add deep sea vessel service '{deep_sea_service_name}' to database")
+logger.info("Add deep sea vessel service '%s' to database", deep_sea_service_name)
 port_call_manager.add_service_that_calls_terminal(
     vehicle_type=conflowgen.ModeOfTransport.deep_sea_vessel,
     service_name=deep_sea_service_name,
@@ -147,7 +147,7 @@ export_container_flow_manager.export(
 
 # Gracefully close everything
 database_chooser.close_current_connection()
-logger.info(f"ConFlowGen {conflowgen.__version__} from {conflowgen.__file__} was used.")
+logger.info("ConFlowGen %s from %s was used.", conflowgen.__version__, conflowgen.__file__)
 try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])

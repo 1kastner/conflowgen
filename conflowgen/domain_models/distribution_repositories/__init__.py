@@ -20,7 +20,8 @@ def ensure_all_frequencies_sum_up_to_one(
     if not math.isclose(sum_of_fractions, 1):
         context_text = f"for '{context}' " if context else ""
         logger.debug(
-            f"Sum of fractions was not 1 {context_text}and was automatically normalized."
+            "Sum of fractions was not 1 %sand was automatically normalized.",
+            context_text,
         )
         fractions = [fraction / sum_of_fractions for fraction in fractions]
         for fraction in fractions:

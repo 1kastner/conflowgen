@@ -51,8 +51,9 @@ class AllocateSpaceForContainersDeliveredByTruckService:
             transportation_buffer=transportation_buffer
         )
         self.logger.info(
-            f"Use transport buffer of {transportation_buffer} for allocating containers delivered by "
-            "trucks."
+            "Use transport buffer of %s for allocating containers delivered by "
+            "trucks.",
+            transportation_buffer,
         )
 
     @staticmethod
@@ -116,8 +117,11 @@ class AllocateSpaceForContainersDeliveredByTruckService:
         for i in range(1, number_containers_to_allocate + 1):
             if i % 1000 == 0 or i == 1 or i == number_containers_to_allocate:
                 self.logger.info(
-                    f"Progress: {i} / {number_containers_to_allocate} ({i / number_containers_to_allocate:.2%}) "
-                    f"of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule"
+                    "Progress: %s / %s (%.2f%%) of the containers which are delivered by "
+                    "truck are allocated on a vehicle adhering to a schedule",
+                    i,
+                    number_containers_to_allocate,
+                    i / number_containers_to_allocate * 100,
                 )
             while True:
                 selected_mode_of_transport = self._pick_vehicle_type(
@@ -128,8 +132,10 @@ class AllocateSpaceForContainersDeliveredByTruckService:
                 if selected_mode_of_transport is None:
                     self.logger.warning(
                         "No vehicles left at all! Aborting allocation process. "
-                        f"This happened at container number {i} of {number_containers_to_allocate} (i.e., at "
-                        f"{(i / number_containers_to_allocate * 100):.2f}%)."
+                        "This happened at container number %s of %s (i.e., at %.2f%%).",
+                        i,
+                        number_containers_to_allocate,
+                        i / number_containers_to_allocate * 100,
                     )
                     return
 
@@ -139,10 +145,12 @@ class AllocateSpaceForContainersDeliveredByTruckService:
                 if len(vehicles_of_type) == 0:
                     del truck_to_other_vehicle_distribution[selected_mode_of_transport]
                     self.logger.info(
-                        f"Vehicle type '{selected_mode_of_transport}' does not offer any capacities "
-                        f"anymore and is thus dropped. "
-                        f"This happened at container number {i} of {number_containers_to_allocate} (i.e., "
-                        f"at {(i / number_containers_to_allocate * 100):.2f}%)."
+                        "Vehicle type '%s' does not offer any capacities anymore and is thus "
+                        "dropped. This happened at container number %s of %s (i.e., at %.2f%%).",
+                        selected_mode_of_transport,
+                        i,
+                        number_containers_to_allocate,
+                        i / number_containers_to_allocate * 100,
                     )
                     continue  # try again with another vehicle type (refers to while loop)
 
@@ -174,9 +182,12 @@ class AllocateSpaceForContainersDeliveredByTruckService:
                     vehicle_name: str = large_scheduled_vehicle.vehicle_name
 
                     self.logger.debug(
-                        f"Vehicle '{vehicle_name}' of type '{selected_mode_of_transport}' has no "
-                        f"remaining capacity. The free capacity of {free_capacity_of_vehicle:.2f} "
-                        f"TEU is less than the required {self.ignored_capacity} TEU."
+                        "Vehicle '%s' of type '%s' has no remaining capacity. The free capacity "
+                        "of %.2f TEU is less than the required %s TEU.",
+                        vehicle_name,
+                        selected_mode_of_transport,
+                        free_capacity_of_vehicle,
+                        self.ignored_capacity,
                     )
                     continue  # try again (possibly new vehicle type, definitely not same vehicle again)
 
@@ -196,8 +207,10 @@ class AllocateSpaceForContainersDeliveredByTruckService:
             "Allocate all containers!"
         )
         self.logger.info(
-            f"All {successful_assignment} containers that need to be delivered by truck have been "
-            f"assigned to a vehicle that adheres to a schedule, corresponding to {teu_total} TEU."
+            "All %s containers that need to be delivered by truck have been assigned to a "
+            "vehicle that adheres to a schedule, corresponding to %s TEU.",
+            successful_assignment,
+            teu_total,
         )
 
     def _pick_vehicle_type(

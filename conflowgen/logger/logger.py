@@ -78,10 +78,10 @@ def setup_logger(
         logger.addHandler(stream_handler)
 
     if not os.path.isdir(logging_directory):
-        logger.debug(f"Creating log directory at {logging_directory}")
+        logger.debug("Creating log directory at %s", logging_directory)
         os.makedirs(logging_directory, exist_ok=True)
     path_to_log_file = os.path.join(logging_directory, time_prefix + ".log")
-    logger.debug(f"Creating log file at {path_to_log_file}")
+    logger.debug("Creating log file at %s", path_to_log_file)
     file_handler = logging.FileHandler(path_to_log_file)
     file_handler.setFormatter(formatter)
     file_handler.setLevel(logging.DEBUG)

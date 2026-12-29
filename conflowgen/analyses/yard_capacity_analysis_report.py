@@ -124,8 +124,8 @@ class YardCapacityAnalysisReport(AbstractReportWithMatplotlib):
         end_date = kwargs.pop("end_date", internal_none)
         if start_date is not internal_none or end_date is not internal_none:
             self.logger.debug(
-                f"{self.__class__.__name__} does not support start or end date, always the whole time "
-                f"range is shown."
+                "%s does not support start or end date, always the whole time range is shown.",
+                self.__class__.__name__,
             )
 
         storage_requirement = kwargs.pop("storage_requirement", None)

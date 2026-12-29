@@ -135,7 +135,9 @@ class ContainerFlowGenerationService:
         self._reseed_random_number_generators(seed)
         random_order_bits = None
         if seed is not None:
-            self.logger.info(f"Use seed {seed} for this run instead of the stored random seeds")
+            self.logger.info(
+                "Use seed %s for this run instead of the stored random seeds", seed
+            )
             random_order_bits = get_initialised_random_object("random_order", seed=seed).getrandbits(100)
         try:
             with overridden_random_order_seed(random_order_bits):
