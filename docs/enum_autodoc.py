@@ -76,7 +76,7 @@ def add_enum_member_docs(
     if not member_docs:
         return
 
-    lines.extend(["", "Members", "-------", ""])
+    lines.extend(["", ".. rubric:: Members", ""])
     for member_name, member in obj.__members__.items():
         lines.append(f"``{member_name}`` = ``{member.value!r}``")
         description = member_docs.get(member_name)

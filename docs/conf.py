@@ -29,6 +29,7 @@ from sphinx.ext.intersphinx import missing_reference
 fontManager.get_default_size()
 
 # include conflowgen from source code, avoid being served an outdated installation
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 sys.path.insert(0, os.path.abspath(os.path.join(os.pardir, "conflowgen")))
 
 # -- Project information -----------------------------------------------------
