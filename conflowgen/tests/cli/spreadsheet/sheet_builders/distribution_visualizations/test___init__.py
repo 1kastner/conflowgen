@@ -131,7 +131,8 @@ class TestDistributionVisualizations(unittest.TestCase):
                         {rule.formula[0] for rule in rules}, {"0.95", "1.05"}
                     )
                     for rule in rules:
-                        self.assertEqual(rule.dxf.fill.start_color.rgb, "FFFFFF00")
+                        self.assertEqual(rule.dxf.font.color.rgb, "FF9C0006")
+                        self.assertTrue(rule.dxf.font.bold)
 
                 if sheet_name != MODE_OF_TRANSPORT_DISTRIBUTION_SHEET:
                     chart_column = sheet._charts[0].anchor._from.col + 1
@@ -140,6 +141,85 @@ class TestDistributionVisualizations(unittest.TestCase):
                     sheet.cell(row=29, column=sum_column).value, "Sum of percentages"
                 )
                 self.assertIsNone(sheet.cell(row=29, column=sum_column + 1).value)
+
+    def test_check_colors_follow_group_inputs_and_leave_heatmap_intact(self):
+        sheet = self.workbook[MODE_OF_TRANSPORT_DISTRIBUTION_SHEET]
+
+        def rules_for(cell_range):
+            return next(
+                item.rules for item in sheet.conditional_formatting
+                if str(item.sqref) == cell_range
+            )
+
+        first_check = rules_for("F30:G30")[0]
+        second_check = rules_for("F31:G31")[0]
+        self.assertNotEqual(first_check.dxf.fill.fgColor.rgb, second_check.dxf.fill.fgColor.rgb)
+        self.assertEqual(first_check.formula, ["_xlfn.ISFORMULA($G$30)"])
+        for column in ("B", "C", "D"):
+            input_rules = rules_for(f"{column}5:{column}1048576")
+            for row, check in ((30, first_check), (31, second_check)):
+                input_rule = input_rules[row - 30]
+                self.assertEqual(input_rule.dxf.fill.fgColor.rgb, check.dxf.fill.fgColor.rgb)
+                self.assertEqual(
+                    input_rule.formula,
+                    [f"AND(_xlfn.ISFORMULA($G${row}),NOT(ISBLANK({column}5)),$B5=$F${row})"],
+                )
+
+        warning = rules_for("H30")[0]
+        self.assertEqual(warning.formula, ["_xlfn.ISFORMULA(H30)"])
+        self.assertNotEqual(warning.dxf.fill.fgColor.rgb, first_check.dxf.fill.fgColor.rgb)
+        gray = rules_for("A1:XFD1048576")[0]
+        self.assertEqual(gray.formula, ['CELL("protect",A1)=1'])
+        self.assertEqual(gray.dxf.fill.fgColor.rgb, "FFE7E6E6")
+        self.assertLess(first_check.priority, gray.priority)
+        self.assertLess(rules_for("G4:K8")[0].priority, gray.priority)
+        self.assertEqual(rules_for("G4:K8")[0].type, "colorScale")
+
+    def test_ungrouped_check_colors_all_populated_distribution_inputs(self):
+        sheet = self.workbook[TRUCK_ARRIVAL_DISTRIBUTION_SHEET]
+        rules = {
+            str(item.sqref): item.rules
+            for item in sheet.conditional_formatting
+        }
+        check = rules["E30:F30"][0]
+        for column in ("B", "C"):
+            inputs = rules[f"{column}5:{column}1048576"][0]
+            self.assertEqual(
+                inputs.formula,
+                [f"AND(_xlfn.ISFORMULA($F$30),NOT(ISBLANK({column}5)))"],
+            )
+            self.assertEqual(inputs.dxf.fill.fgColor.rgb, check.dxf.fill.fgColor.rgb)
+        self.assertNotIn("A1:XFD1048576", {
+            str(item.sqref) for item in self.workbook[CHART_DATA_SHEET].conditional_formatting
+        })
+
+    def test_check_and_warning_colors_are_distinct_and_override_gray(self):
+        first_check_colors = []
+        for sheet in self.workbook.worksheets:
+            if sheet.sheet_state != "visible":
+                continue
+            colors = set()
+            first_color = None
+            formats = list(sheet.conditional_formatting)
+            gray = next(item.rules[0] for item in formats if str(item.sqref) == "A1:XFD1048576")
+            for item in formats:
+                for rule in item.rules:
+                    if rule.type != "expression" or not rule.formula[0].startswith("_xlfn.ISFORMULA("):
+                        continue
+                    color = rule.dxf.fill.fgColor.rgb
+                    if first_color is None:
+                        first_color = color
+                    self.assertNotIn(color, colors)
+                    colors.add(color)
+                    self.assertLess(rule.priority, gray.priority)
+            if sheet.title in (
+                MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
+                TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+            ):
+                first_check_colors.append(first_color)
+            if colors:
+                self.assertGreaterEqual(len(colors), 2)
+        self.assertEqual(first_check_colors[0], first_check_colors[1])
 
     def test_conditional_chart_helper_ranges_do_not_overlap(self):
         weight_chart = self.workbook[CONTAINER_WEIGHT_DISTRIBUTION_SHEET]._charts[0]

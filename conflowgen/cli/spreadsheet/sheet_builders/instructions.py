@@ -23,7 +23,8 @@ _INSTRUCTION_ROWS = [
         (
             "Edit the distribution tables for container lengths, weights, storage requirements, transport modes, "
             "truck arrivals, and container dwell times. Each sheet contains a visualization. The dwell-time chart can be "
-            "adjusted with the three dropdown selectors next to it."
+            "adjusted with the three dropdown selectors next to it. Percentage checks and their inputs share colors; "
+            "protected cells are gray unless another color takes priority."
         ),
         "text",
     ),
