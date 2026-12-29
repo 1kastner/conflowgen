@@ -93,10 +93,7 @@ def _add_sum_check(
         f"{label_cell.coordinate}:{sum_reference}",
         FormulaRule(formula=[f"_xlfn.ISFORMULA({absolute_sum})"], fill=check_fill),
     )
-    input_columns = [fraction_column]
-    if group_column is not None:
-        input_columns.insert(0, group_column)
-    for column in input_columns:
+    for column in range(2, fraction_column + 1):
         letter = openpyxl.utils.get_column_letter(column)
         first_row = DEFAULT_ROW_OFFSET_OF_TABLE + 1
         first_input = f"{letter}{first_row}"

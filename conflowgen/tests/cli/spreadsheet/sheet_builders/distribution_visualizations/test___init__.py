@@ -155,7 +155,7 @@ class TestDistributionVisualizations(unittest.TestCase):
         second_check = rules_for("F31:G31")[0]
         self.assertNotEqual(first_check.dxf.fill.fgColor.rgb, second_check.dxf.fill.fgColor.rgb)
         self.assertEqual(first_check.formula, ["_xlfn.ISFORMULA($G$30)"])
-        for column in ("B", "D"):
+        for column in ("B", "C", "D"):
             input_rules = rules_for(f"{column}5:{column}1048576")
             for row, check in ((30, first_check), (31, second_check)):
                 input_rule = input_rules[row - 30]
@@ -175,16 +175,20 @@ class TestDistributionVisualizations(unittest.TestCase):
         self.assertLess(rules_for("G4:K8")[0].priority, gray.priority)
         self.assertEqual(rules_for("G4:K8")[0].type, "colorScale")
 
-    def test_ungrouped_check_colors_all_populated_fraction_inputs(self):
+    def test_ungrouped_check_colors_all_populated_distribution_inputs(self):
         sheet = self.workbook[TRUCK_ARRIVAL_DISTRIBUTION_SHEET]
         rules = {
             str(item.sqref): item.rules
             for item in sheet.conditional_formatting
         }
         check = rules["E30:F30"][0]
-        inputs = rules["C5:C1048576"][0]
-        self.assertEqual(inputs.formula, ["AND(_xlfn.ISFORMULA($F$30),NOT(ISBLANK(C5)))"])
-        self.assertEqual(inputs.dxf.fill.fgColor.rgb, check.dxf.fill.fgColor.rgb)
+        for column in ("B", "C"):
+            inputs = rules[f"{column}5:{column}1048576"][0]
+            self.assertEqual(
+                inputs.formula,
+                [f"AND(_xlfn.ISFORMULA($F$30),NOT(ISBLANK({column}5)))"],
+            )
+            self.assertEqual(inputs.dxf.fill.fgColor.rgb, check.dxf.fill.fgColor.rgb)
         self.assertNotIn("A1:XFD1048576", {
             str(item.sqref) for item in self.workbook[CHART_DATA_SHEET].conditional_formatting
         })
