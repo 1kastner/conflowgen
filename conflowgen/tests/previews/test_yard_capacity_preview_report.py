@@ -33,12 +33,10 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
 
     def test_no_data_as_graph(self):
         axes = self.report.get_report_as_graph()
-        self.assertEqual(len(axes.figure.axes), 2)
-        average_ax = axes.figure.axes[1]
-        self.assertEqual(average_ax.patches[0].get_width(), 0)
+        self.assertEqual(len(axes.lines), 0)
         self.assertTrue(any(text.get_text() == "No data" for text in axes.texts))
 
-    def test_graph_shows_average_as_separate_horizontal_bar(self):
+    def test_graph_shows_average_as_horizontal_line(self):
         time = datetime.datetime(2025, 1, 1)
         hourly = UsedYardCapacityOverTime(teu={time: 100.0}, containers={time: 50})
         with mock.patch.object(
@@ -51,7 +49,5 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
         hourly_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
         average_preview.assert_called_once_with()
         self.assertEqual(list(ax.lines[0].get_ydata()), [100.0])
-        average_ax = ax.figure.axes[1]
-        self.assertEqual(average_ax.patches[0].get_width(), 42.5)
-        self.assertEqual(average_ax.get_xlabel(), "Estimated average yard capacity (TEU)")
-        self.assertEqual(average_ax.get_yticklabels()[0].get_text(), "All storage requirements")
+        self.assertEqual(len(ax.figure.axes), 1)
+        self.assertEqual(list(ax.lines[1].get_ydata()), [42.5, 42.5])

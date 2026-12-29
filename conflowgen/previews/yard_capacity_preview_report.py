@@ -21,8 +21,8 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
     report_description = """
     Preview the used capacity in the yard based on scheduled arrivals and the average container dwell time.
     This estimate does not use generated container instances and can differ from the post-generation analysis.
-    The graph also shows a separate average estimate for all storage requirements, based on the total scheduled
-    inbound volume and the scenario duration; it is not an estimate of peak capacity.
+    The graph also shows a horizontal line with the average estimate for all storage requirements, based on the
+    total scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
     """
 
     def __init__(self):
@@ -65,23 +65,24 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
             self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
         )
         average_capacity = self.preview.get_average_used_yard_capacity()
-        fig, (ax, average_ax) = plt.subplots(
-            2, 1, figsize=(9, 5), gridspec_kw={"height_ratios": [4, 1]}
-        )
+        _fig, ax = plt.subplots()
         if not yard_capacity:
             no_data_text(ax)
         else:
             self._series = pd.Series(yard_capacity)
-            self._series.plot(ax=ax)
+            self._series.plot(ax=ax, label="Hourly estimate")
+            ax.axhline(
+                average_capacity,
+                color="tab:orange",
+                linestyle="--",
+                label=f"Average estimate, all storage requirements ({average_capacity:.1f} TEU)",
+            )
+            ax.set_ylim(top=ax.get_ylim()[1] * 1.25)  # keep the legend clear of the peaks
+            ax.legend(loc="upper center")
         x_label = f"storage requirement = {self._get_storage_requirement_representation(storage_requirement)}"
         ax.set_xlabel(x_label)
         ax.set_ylabel("Used yard capacity (in TEU)")
         ax.set_title("Yard capacity preview")
-        bars = average_ax.barh(["All storage requirements"], [average_capacity])
-        average_ax.bar_label(bars, fmt="%.1f", padding=3)
-        average_ax.set_xlabel("Estimated average yard capacity (TEU)")
-        average_ax.margins(x=0.15)
-        fig.tight_layout()
         return ax
 
     def _get_used_yard_capacity_based_on_storage_requirement(

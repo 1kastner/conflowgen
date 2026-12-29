@@ -132,7 +132,7 @@ an estimate of peak yard capacity.
 .. autoclass:: conflowgen.YardCapacityPreviewReport
     :members:
 
-The graph includes the hourly estimate and a separate bar showing the faster
+The graph includes the hourly estimate and a horizontal line showing the faster
 average estimate for all storage requirements.
 
 
