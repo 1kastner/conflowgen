@@ -1,0 +1,51 @@
+name: Docs link check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, edited, synchronize]
+
+jobs:
+  linkcheck:
+    name: Check documentation links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - name: Skip Duplicate Actions
+      uses: fkirc/skip-duplicate-actions@v5
+
+    - name: Update Ubuntu and install pandoc
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y pandoc
+
+    - uses: actions/checkout@v7
+      with:
+        lfs: false
+        fetch-depth: 0
+
+    - run: |
+        curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
+        curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_deham_cta.sqlite"
+        mkdir -p docs/notebooks/data/prepared_dbs
+        mv demo_poc.sqlite docs/notebooks/data/prepared_dbs/
+        mv demo_deham_cta.sqlite docs/notebooks/data/prepared_dbs/
+
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.11"
+
+    - name: Install Python dependencies including sphinx
+      run: |
+        pip3 install --user -e .[dev]
+
+    - name: Check links
+      run: |
+        python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck

@@ -11,8 +11,12 @@ on:
 
 jobs:
   build:
-    name: Build documentation and check for warnings
+    name: Build documentation
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MPLBACKEND: module://matplotlib_inline.backend_inline
 
     strategy:
       fail-fast: false
@@ -26,7 +30,9 @@ jobs:
 
     - name: Update Ubuntu and install pandoc
       run: |
-        sudo apt-get update && sudo apt-get install pandoc
+        sudo apt-get update
+        sudo apt-get install -y pandoc texlive texlive-publishers texlive-science texlive-latex-recommended \
+            texlive-fonts-extra latexmk
 
     - uses: actions/checkout@v7
       with:
@@ -49,10 +55,27 @@ jobs:
       run: |
         pip3 install --user -e .[dev]
 
-    - name: Build documentation and check for warnings
+    - name: Build HTML documentation
       run: |
         cd ./docs/ && make html SPHINXOPTS="-W --keep-going"
 
-    - name: Check links
+    - name: Build PDF documentation
+      id: build_pdf
       run: |
-        python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck
+        cd ./docs/ && make latexpdf SPHINXOPTS="-W --keep-going"
+
+    - name: Upload LaTeX source for failed PDF builds
+      if: ${{ failure() && steps.build_pdf.outcome == 'failure' }}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: documentation-latex-source-python-${{ matrix.python-version }}
+        path: docs/_build/latex/conflowgen.tex
+        if-no-files-found: error
+
+    - name: Upload PDF documentation
+      if: ${{ !cancelled() && steps.build_pdf.outcome == 'success' }}
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: documentation-pdf-python-${{ matrix.python-version }}
+        path: docs/_build/latex/conflowgen.pdf
+        if-no-files-found: error

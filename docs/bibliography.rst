@@ -1,5 +1,7 @@
-Bibliography
-------------
+.. only:: not latex
+
+   Bibliography
+   ------------
 
 .. bibliography::
-    :all:
+   :all:

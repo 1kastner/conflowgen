@@ -18,7 +18,7 @@ import sys
 
 from docutils import nodes
 from matplotlib.font_manager import fontManager
-from sphinx.addnodes import pending_xref
+from sphinx.addnodes import pending_xref, toctree
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.ext.intersphinx import missing_reference
@@ -54,6 +54,7 @@ extensions = [
     "sphinx.ext.autosectionlabel",  # create reference for each section
     "sphinx.ext.viewcode",  # create html page for each source file and link between it and the docs
     # sphinx extensions from other Python packages
+    "sphinxcontrib.cairosvgconverter",  # convert SVG images to PDF for LaTeX output
     "sphinxcontrib.bibtex",  # allow bib style citation
     "myst_parser",  # allow Markdown text, e.g., for documents from the GitHub repository
     "enum_autodoc",  # document enum members alongside autodoc class documentation
@@ -115,6 +116,21 @@ html_css_files = [
 html_logo = "../logos/conflowgen_logo_small.png"
 
 html_favicon = "../logos/conflowgen_logo_favicon.png"
+
+# -- Options for LaTeX output ------------------------------------------------
+
+latex_elements = {
+    "preamble": r"""
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\usepackage[columns=1]{idxlayout}
+\renewcommand{\_}{\textunderscore\allowbreak}
+\emergencystretch=3em
+% Let Sphinx split long verbatim blocks nested in nbsphinx output frames.
+\makeatletter
+\AtBeginEnvironment{nbsphinxfancyoutput}{\spx@inframedtrue}
+\makeatother
+"""
+}
 
 # -- Options for formula -----------------------------------------------------
 
@@ -247,11 +263,36 @@ def fix_reference(
     return None
 
 
+def move_imprint_in_latex(app: Sphinx, doctree: nodes.document) -> None:
+    if app.builder.format != "latex" or app.env.docname != app.config.root_doc:
+        return
+
+    for tree in doctree.findall(toctree):
+        if "imprint" in tree["includefiles"]:
+            tree["includefiles"].remove("imprint")
+            tree["includefiles"].insert(0, "imprint")
+            entries = tree["entries"]
+            imprint = next(entry for entry in entries if entry[1] == "imprint")
+            entries.remove(imprint)
+            entries.insert(0, imprint)
+
+
+def reread_root_document(
+    app: Sphinx, env: BuildEnvironment, added: set[str], changed: set[str], removed: set[str]
+) -> list[str]:
+    del added, changed
+    root = app.config.root_doc
+    return [root] if root in env.found_docs and root not in removed else []
+
+
 def setup(app: Sphinx) -> None:
     """
     Force sphinx to fix additional things on setup.
     """
+    os.environ.setdefault("MPLBACKEND", "module://matplotlib_inline.backend_inline")
     app.connect("missing-reference", fix_reference)
+    app.connect("doctree-read", move_imprint_in_latex, priority=400)
+    app.connect("env-get-outdated", reread_root_document)
 
 
 if os.environ.get("IS_RTD", None):

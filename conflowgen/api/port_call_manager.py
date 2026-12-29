@@ -69,8 +69,8 @@ class PortCallManager:
                 .. math::
 
                     min(
-                        \text{average_inbound_container_volume} \cdot \text{transportation_buffer},
-                        \text{average_vehicle_capacity}
+                        \text{average\_inbound\_container\_volume} \cdot \text{transportation\_buffer},
+                        \text{average\_vehicle\_capacity}
                     )
 
                 If you have calibrated the aforementioned distribution accordingly, the actual number of containers on
@@ -155,8 +155,8 @@ class PortCallManager:
                 .. math::
 
                     min(
-                        \text{average_inbound_container_volume} \cdot \text{transportation_buffer},
-                        \text{average_vehicle_capacity}
+                        \text{average\_inbound\_container\_volume} \cdot \text{transportation\_buffer},
+                        \text{average\_vehicle\_capacity}
                     )
 
                 If you have calibrated the aforementioned distribution accordingly, the actual number of containers on
