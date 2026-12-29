@@ -48,9 +48,7 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
     def __init__(self):
         super().__init__()
         self._df = None
-        self.analysis = ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis(
-            transportation_buffer=self.transportation_buffer
-        )
+        self.analysis = ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysis()
 
     def get_report_as_text(self, **kwargs) -> str:
         """

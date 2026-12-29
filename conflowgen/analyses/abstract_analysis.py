@@ -51,31 +51,6 @@ def get_week_based_range(
 
 
 class AbstractAnalysis(abc.ABC):
-    def __init__(self, transportation_buffer: float | None = None):
-        """
-
-        Args:
-            transportation_buffer:
-                The buffer, e.g. 0.2 means that 20% more containers (in TEU) can be put on a vessel
-                compared to the amount of containers it had on its inbound journey - as long as the total vehicle
-                capacity would not be exceeded.
-        """
-        self.transportation_buffer: float | None = None
-        self.update(transportation_buffer=transportation_buffer)
-
-    def update(self, transportation_buffer: float | None):
-        """
-        For some analyses, the transportation buffer needs to be provided.
-
-        Args:
-            transportation_buffer: The buffer, e.g. 0.2 means that 20% more containers (in TEU) can be put on a vessel
-                compared to the amount of containers it had on its inbound journey - as long as the total vehicle
-                capacity would not be exceeded.
-        """
-        if transportation_buffer is not None:
-            assert transportation_buffer > -1
-            self.transportation_buffer = transportation_buffer
-
     @staticmethod
     def _restrict_storage_requirement(
         selected_containers: ModelSelect, storage_requirement: typing.Any
@@ -86,7 +61,7 @@ class AbstractAnalysis(abc.ABC):
             selected_containers = selected_containers.where(
                 Container.storage_requirement == storage_requirement
             )
-        else:  # assume it is some kind of collection (list, set, ...)
+        else:
             selected_containers = selected_containers.where(
                 Container.storage_requirement << storage_requirement
             )
@@ -104,7 +79,7 @@ class AbstractAnalysis(abc.ABC):
                 Container.delivered_by == container_delivered_by_vehicle_type
             )
             list_of_vehicle_types = [container_delivered_by_vehicle_type]
-        else:  # assume it is some kind of collection (list, set, ...)
+        else:
             selected_containers = selected_containers.where(
                 Container.delivered_by << container_delivered_by_vehicle_type
             )
@@ -117,9 +92,7 @@ class AbstractAnalysis(abc.ABC):
         container_picked_up_by_vehicle_type: typing.Any,
     ) -> (ModelSelect, list[ModeOfTransport]):
         if container_picked_up_by_vehicle_type == "scheduled vehicles":
-            container_picked_up_by_vehicle_type = (
-                ModeOfTransport.get_scheduled_vehicles()
-            )
+            container_picked_up_by_vehicle_type = ModeOfTransport.get_scheduled_vehicles()
             list_of_vehicle_types = container_picked_up_by_vehicle_type
         elif hashable(
             container_picked_up_by_vehicle_type
@@ -128,7 +101,7 @@ class AbstractAnalysis(abc.ABC):
                 Container.picked_up_by == container_picked_up_by_vehicle_type
             )
             list_of_vehicle_types = [container_picked_up_by_vehicle_type]
-        else:  # assume it is some kind of collection (list, set, ...)
+        else:
             selected_containers = selected_containers.where(
                 Container.picked_up_by << container_picked_up_by_vehicle_type
             )
@@ -140,23 +113,17 @@ class AbstractAnalysis(abc.ABC):
         selected_containers: ModelSelect,
         container_picked_up_by_initial_vehicle_type: typing.Any,
     ) -> ModelSelect:
-
         if container_picked_up_by_initial_vehicle_type == "scheduled vehicles":
-            container_picked_up_by_initial_vehicle_type = (
-                ModeOfTransport.get_scheduled_vehicles()
-            )
-
+            container_picked_up_by_initial_vehicle_type = ModeOfTransport.get_scheduled_vehicles()
         if hashable(
             container_picked_up_by_initial_vehicle_type
         ) and container_picked_up_by_initial_vehicle_type in set(ModeOfTransport):
             selected_containers = selected_containers.where(
-                Container.picked_up_by_initial
-                == container_picked_up_by_initial_vehicle_type
+                Container.picked_up_by_initial == container_picked_up_by_initial_vehicle_type
             )
-        else:  # assume it is some kind of collection (list, set, ...)
+        else:
             selected_containers = selected_containers.where(
-                Container.picked_up_by_initial
-                << container_picked_up_by_initial_vehicle_type
+                Container.picked_up_by_initial << container_picked_up_by_initial_vehicle_type
             )
         return selected_containers
 
@@ -172,8 +139,26 @@ class AbstractAnalysis(abc.ABC):
             selected_vehicles = selected_vehicles.where(
                 LargeScheduledVehicle.schedule.vehicle_type == vehicle_type
             )
-        else:  # assume it is some kind of collection (list, set, ...)
+        else:
             selected_vehicles = selected_vehicles.where(
                 LargeScheduledVehicle.schedule.vehicle_type << vehicle_type
             )
         return selected_vehicles
+
+
+class AbstractAnalysisWithTransportationBuffer(AbstractAnalysis):
+    def __init__(self, transportation_buffer: float):
+        self.transportation_buffer: float | None = None
+        self.update(transportation_buffer=transportation_buffer)
+
+    def update(self, transportation_buffer: float):
+        """
+        For some analyses, the transportation buffer needs to be provided.
+
+        Args:
+            transportation_buffer: The buffer, e.g. 0.2 means that 20% more containers (in TEU) can be put on a vessel
+                compared to the amount of containers it had on its inbound journey - as long as the total vehicle
+                capacity would not be exceeded.
+        """
+        assert transportation_buffer > -1
+        self.transportation_buffer = transportation_buffer

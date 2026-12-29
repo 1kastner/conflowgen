@@ -36,9 +36,7 @@ class TestInboundToOutboundCapacityUtilizationAnalysis(unittest.TestCase):
             ]
         )
         mode_of_transport_distribution_seeder.seed()
-        self.analysis = OutboundToInboundVehicleCapacityUtilizationAnalysis(
-            transportation_buffer=0.2
-        )
+        self.analysis = OutboundToInboundVehicleCapacityUtilizationAnalysis()
 
     def test_with_no_data(self):
         """If no schedules are provided, no capacity is needed"""

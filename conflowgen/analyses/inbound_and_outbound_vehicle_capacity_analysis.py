@@ -5,7 +5,9 @@ import datetime
 
 import numpy as np
 
-from conflowgen.analyses.abstract_analysis import AbstractAnalysis
+from conflowgen.analyses.abstract_analysis import (
+    AbstractAnalysisWithTransportationBuffer,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
     ContainerVolumeByVehicleType,
@@ -16,7 +18,7 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle
 
 
-class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysis):
+class InboundAndOutboundVehicleCapacityAnalysis(AbstractAnalysisWithTransportationBuffer):
     """
     This analysis can be run after the synthetic data has been generated.
     The analysis returns a data structure that can be used for generating reports (e.g., in text or as a figure)

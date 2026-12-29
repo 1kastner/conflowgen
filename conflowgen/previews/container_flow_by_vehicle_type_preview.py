@@ -10,13 +10,13 @@ from conflowgen.domain_models.distribution_repositories.mode_of_transport_distri
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
     InboundAndOutboundVehicleCapacityPreview,
 )
 
 
-class ContainerFlowByVehicleTypePreview(AbstractPreview):
+class ContainerFlowByVehicleTypePreview(AbstractPreviewWithTransportationBuffer):
     """
     This preview tells the user how many containers are planned to be transshipped between which types of vehicles.
 
