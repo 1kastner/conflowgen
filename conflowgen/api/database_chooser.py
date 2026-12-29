@@ -56,9 +56,9 @@ class DatabaseChooser:
             try:
                 database = DatabaseType[database.lower()]
             except KeyError:
-                raise ValueError(
+                raise ValueError(  # noqa: R59 raise-missing-from
                     f"Invalid database type: {database!r}. Please choose from {', '.join([e.value for e in list(DatabaseType)])}."
-                )  # noqa: raise-missing-from
+                )
         if database == DatabaseType.SQLITE:
             self.sqlite_database_connection = SqliteDatabaseConnection(
                 sqlite_databases_directory=sqlite_databases_directory
