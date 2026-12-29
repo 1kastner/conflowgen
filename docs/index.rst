@@ -9,7 +9,6 @@ Its source code hosted
    :maxdepth: 2
    :caption: Contents:
 
-   imprint
    background
    notebooks/first_steps.ipynb
    notebooks/input_distributions.ipynb
@@ -20,3 +19,4 @@ Its source code hosted
    api
    contributing
    bibliography
+   imprint

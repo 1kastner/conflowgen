@@ -130,6 +130,8 @@ latex_elements = {
 """
 }
 
+latex_documents = [("latex_index", "conflowgen.tex", project, author, "manual")]
+
 # -- Options for formula -----------------------------------------------------
 
 
