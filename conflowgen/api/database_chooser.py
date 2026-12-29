@@ -6,6 +6,7 @@ import logging
 from peewee import PostgresqlDatabase, SqliteDatabase
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.create_tables import set_models_schema
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresConnectionConfig,
     PostgresDatabaseConnection,
@@ -13,6 +14,7 @@ from conflowgen.database_connection.postgres_database_connection import (
 from conflowgen.database_connection.sqlite_database_connection import (
     SqliteDatabaseConnection,
 )
+from conflowgen.domain_models.base_model import database_proxy
 
 
 class NoCurrentConnectionException(Exception):
@@ -211,7 +213,16 @@ class DatabaseChooser:
         if self.peewee_sqlite_db is not None:
             path_to_sqlite_database = self.sqlite_database_connection.path_to_sqlite_database
             self.logger.debug("Closing current database connection %s.", path_to_sqlite_database)
-            self.peewee_sqlite_db.close()
+            sqlite_db = self.peewee_sqlite_db
+            if self.sqlite_database_connection.sqlite_db_connection is sqlite_db:
+                self.sqlite_database_connection.close_database()
+            else:
+                sqlite_db.close()
+                if database_proxy.obj is sqlite_db:
+                    database_proxy.initialize(None)
+                set_models_schema(None)
+                self.sqlite_database_connection.sqlite_db_connection = None
+                self.sqlite_database_connection.path_to_sqlite_database = ""
             self.peewee_sqlite_db = None
         if self.peewee_postgres_db is not None:
             self.logger.debug(

@@ -5,6 +5,7 @@ from conflowgen.api.database_chooser import (
     DatabaseChooser,
     NoCurrentConnectionException,
 )
+from conflowgen.domain_models.base_model import database_proxy
 
 
 class TestSqliteDatabaseChooser(unittest.TestCase):
@@ -74,6 +75,19 @@ class TestSqliteDatabaseChooser(unittest.TestCase):
         self.mock_db.close.assert_called_once_with()
         self.assertIsNone(self.chooser.peewee_sqlite_db)
         mock_reset_cache.assert_called_once_with()
+
+    def test_close_current_connection_resets_global_model_state(self):
+        mock_db = MagicMock()
+        self.chooser.sqlite_database_connection.sqlite_db_connection = None
+        self.chooser.peewee_sqlite_db = mock_db
+        database_proxy.initialize(mock_db)
+
+        self.chooser.close_current_connection()
+
+        mock_db.close.assert_called_once_with()
+        self.assertIsNone(database_proxy.obj)
+        self.assertIsNone(self.chooser.sqlite_database_connection.sqlite_db_connection)
+        self.assertEqual(self.chooser.sqlite_database_connection.path_to_sqlite_database, "")
 
     def test_close_current_connection_without_connection(self):
         with self.assertRaises(NoCurrentConnectionException):
