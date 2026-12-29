@@ -10,9 +10,13 @@ from conflowgen.analyses.abstract_analysis import (
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
+from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
+    InboundAndOutboundVehicleCapacityCalculatorService,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
 from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
@@ -69,6 +73,38 @@ class YardCapacityPreview(AbstractPreview):
         This preview estimates occupancy from the stored dwell-time distribution.
         A custom mode-of-transport distribution is not required by the preview.
         """
+
+    @DataSummariesCache.cache_result
+    def get_average_used_yard_capacity(self) -> float:
+        """
+        Estimate average yard occupancy in TEU without constructing an hourly time series.
+
+        The estimate is scheduled inbound TEU multiplied by the weighted average dwell
+        time in hours, divided by the scenario duration in hours (end date minus start
+        date). Scheduled arrivals on both dates are included, consistent with other
+        previews. Unscheduled truck deliveries are excluded from the scheduled volume;
+        the dwell-time average uses the existing distribution-weighted calculation.
+        This is an average estimate, not the peak capacity needed by the yard.
+
+        Returns:
+            Expected average occupied yard capacity in TEU, or zero when no TEU are scheduled.
+        """
+        assert self.start_date is not None
+        assert self.end_date is not None
+        inbound = InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
+            self.start_date, self.end_date
+        )
+        scheduled_teu = sum(
+            inbound.teu[vehicle_type]
+            for vehicle_type in ModeOfTransport.get_scheduled_vehicles()
+        )
+        if scheduled_teu == 0:
+            return 0.0
+        dwell_hours = ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
+            self.start_date, self.end_date
+        )
+        duration_hours = (self.end_date - self.start_date).total_seconds() / 3600
+        return scheduled_teu * dwell_hours / duration_hours
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(

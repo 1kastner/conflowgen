@@ -124,8 +124,16 @@ Generating previews
 .. autoclass:: conflowgen.YardCapacityPreview
     :members:
 
+``YardCapacityPreview.get_average_used_yard_capacity()`` provides a faster average
+estimate without calculating an hourly series. It multiplies scheduled inbound TEU
+by the weighted average dwell time and divides by the scenario duration. It is not
+an estimate of peak yard capacity.
+
 .. autoclass:: conflowgen.YardCapacityPreviewReport
     :members:
+
+The graph includes the hourly estimate and a separate bar showing the faster
+average estimate for all storage requirements.
 
 
 Running analyses

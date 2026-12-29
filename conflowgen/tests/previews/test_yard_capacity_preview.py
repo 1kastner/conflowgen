@@ -4,6 +4,9 @@ from unittest import mock
 
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
+    ContainerDwellTimeDistribution,
+)
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
 )
@@ -29,6 +32,99 @@ class TestYardCapacityPreview(unittest.TestCase):
         result = self.preview.get_used_yard_capacity_over_time()
         self.assertEqual(result.teu, {})
         self.assertEqual(result.containers, {})
+
+    def test_average_capacity_without_scheduled_volume(self):
+        self.assertEqual(self.preview.get_average_used_yard_capacity(), 0.0)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Empty",
+            vehicle_arrives_at=self.preview.start_date,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=0,
+            vehicle_arrives_every_k_days=-1,
+        )
+        self.preview.update(
+            start_date=self.preview.start_date,
+            end_date=self.preview.end_date,
+            transportation_buffer=0.2,
+        )
+        self.assertEqual(self.preview.get_average_used_yard_capacity(), 0.0)
+
+    def test_average_capacity_uses_scheduled_volume_and_scenario_duration(self):
+        start = datetime.date(2025, 1, 1)
+        end = datetime.date(2025, 1, 15)
+        self.preview.update(start_date=start, end_date=end, transportation_buffer=0.2)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Weekly",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=100,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=7,
+        )
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="Last day",
+            vehicle_arrives_at=end,
+            vehicle_arrives_at_time=datetime.time(23),
+            average_vehicle_capacity=200,
+            average_inbound_container_volume=200,
+            vehicle_arrives_every_k_days=-1,
+        )
+        Schedule.create(
+            vehicle_type=ModeOfTransport.barge,
+            service_name="Outside",
+            vehicle_arrives_at=end + datetime.timedelta(days=1),
+            vehicle_arrives_at_time=datetime.time(0),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=1000,
+            vehicle_arrives_every_k_days=-1,
+        )
+
+        with mock.patch(
+            "conflowgen.previews.yard_capacity_preview."
+            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            return_value=48,
+        ) as average_dwell_time, mock.patch.object(
+            self.preview, "get_used_yard_capacity_over_time",
+            side_effect=AssertionError("Hourly preview must not be used"),
+        ):
+            result = self.preview.get_average_used_yard_capacity()
+            self.assertAlmostEqual(result, 500 * 48 / (14 * 24))
+            average_dwell_time.assert_called_once_with(start, end)
+
+            self.preview.update(
+                start_date=start,
+                end_date=start + datetime.timedelta(days=7),
+                transportation_buffer=0.2,
+            )
+            result = self.preview.get_average_used_yard_capacity()
+            self.assertAlmostEqual(result, 200 * 48 / (7 * 24))
+
+    def test_average_capacity_with_stored_dwell_distributions(self):
+        start = datetime.date(2025, 1, 1)
+        end = datetime.date(2025, 1, 11)
+        self.preview.update(start_date=start, end_date=end, transportation_buffer=0.2)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="One arrival",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=240,
+            average_inbound_container_volume=240,
+            vehicle_arrives_every_k_days=-1,
+        )
+        ContainerDwellTimeDistribution.update(
+            distribution_name="lognormal",
+            average_number_of_hours=48,
+            minimum_number_of_hours=0,
+            maximum_number_of_hours=96,
+            variance=100,
+        ).execute()
+
+        self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), 48)
 
     def test_single_schedule(self):
         arrival = datetime.datetime.now() + datetime.timedelta(days=2)

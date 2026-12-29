@@ -4,22 +4,25 @@ import datetime
 import statistics
 import typing
 
-import matplotlib.axis
+import matplotlib.axes
+import matplotlib.pyplot as plt
 import pandas as pd
 
 from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_graph
+from conflowgen.reporting.no_data_plot import no_data_text
 
 
 class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
     """
-    Report the yard capacity preview as text or a time-series graph.
+    Report the yard capacity preview as text or a graph with hourly and average estimates.
     """
 
     report_description = """
     Preview the used capacity in the yard based on scheduled arrivals and the average container dwell time.
     This estimate does not use generated container instances and can differ from the post-generation analysis.
+    The graph also shows a separate average estimate for all storage requirements, based on the total scheduled
+    inbound volume and the scenario duration; it is not an estimate of peak capacity.
     """
 
     def __init__(self):
@@ -57,19 +60,28 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
         report += "(rounding errors might exist)\n"
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         storage_requirement, yard_capacity = (
             self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
         )
+        average_capacity = self.preview.get_average_used_yard_capacity()
+        fig, (ax, average_ax) = plt.subplots(
+            2, 1, figsize=(9, 5), gridspec_kw={"height_ratios": [4, 1]}
+        )
         if not yard_capacity:
-            _fig, ax = no_data_graph()
+            no_data_text(ax)
         else:
             self._series = pd.Series(yard_capacity)
-            ax = self._series.plot()
+            self._series.plot(ax=ax)
         x_label = f"storage requirement = {self._get_storage_requirement_representation(storage_requirement)}"
         ax.set_xlabel(x_label)
         ax.set_ylabel("Used yard capacity (in TEU)")
         ax.set_title("Yard capacity preview")
+        bars = average_ax.barh(["All storage requirements"], [average_capacity])
+        average_ax.bar_label(bars, fmt="%.1f", padding=3)
+        average_ax.set_xlabel("Estimated average yard capacity (TEU)")
+        average_ax.margins(x=0.15)
+        fig.tight_layout()
         return ax
 
     def _get_used_yard_capacity_based_on_storage_requirement(
