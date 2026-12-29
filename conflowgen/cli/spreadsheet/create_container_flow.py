@@ -115,6 +115,9 @@ def _parse_ramp_periods(
             sys.exit(1)
 
 
+DEFAULT_EXTENSION = ".xlsx"
+
+
 def _load_workbook_into_database(
     source: str,
     to: str | None = None,
@@ -122,15 +125,18 @@ def _load_workbook_into_database(
 ) -> ConnectedDatabase:
 
     pathname, extension = os.path.splitext(source)
-
+    if not extension:
+        print(
+            f"The source file {pathname} does not have a file extension."
+        )
+        source = source + DEFAULT_EXTENSION
     if extension not in SUPPORTED_FORMATS:
         print(
             f"The source file {source} has an unsupported file extension '{extension}'. "
             f"Supported extensions are: {SUPPORTED_FORMATS}"
         )
         print("Trying to guess the related file extension by appending '.xlsx' to the source path...")
-        extension = ".xlsx"
-        source = pathname + extension
+        source = source + extension
 
     try:
         workbook = openpyxl.load_workbook(source)
@@ -254,7 +260,7 @@ def create_analyses(
     overwrite: bool = False,
 ) -> None:
     """
-    Prepare a workbook scenario and create analyses without generating containers.
+    Create analyses without generating containers.
 
     Args:
         source: The path to the XLSX file.
@@ -289,7 +295,7 @@ def create_container_flow(
 
     connected_database = _load_workbook_into_database(source, to, overwrite=True)
     if not connected_database:
-        print("Container flow data already exists in the database. Use --overwrite to generate it again.")
+        print("Container flow data already exists in the database. Use '--overwrite' to generate it again.")
     container_flow_generation_manager = ContainerFlowGenerationManager()
     if (
         container_flow_generation_manager.container_flow_data_exists()
