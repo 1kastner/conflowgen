@@ -12,12 +12,13 @@ DOCS = Path(__file__).resolve().parents[3] / "docs"
 
 @unittest.skipUnless((DOCS / "conf.py").is_file(), "Documentation sources are not installed")
 class TestDocumentationStructure(unittest.TestCase):
-    def test_html_and_latex_share_cache_without_changing_document_order(self):
+    def test_builders_share_cache_without_changing_document_order(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source"
             source.mkdir()
             index = (DOCS / "index.rst").read_text(encoding="utf-8").replace(".ipynb", "")
+            index = index.replace("`on GitHub <https://github.com/1kastner/conflowgen>`_", "on GitHub")
             (source / "index.rst").write_text(index, encoding="utf-8")
             (source / "bibliography.rst").write_text(
                 (DOCS / "bibliography.rst").read_text(encoding="utf-8"), encoding="utf-8"
@@ -44,7 +45,7 @@ class TestDocumentationStructure(unittest.TestCase):
                 encoding="utf-8",
             )
             env = dict(os.environ, IS_RTD="")
-            for builder in ("html", "latex", "html", "latex"):
+            for builder in ("linkcheck", "html", "latex", "html", "latex"):
                 result = subprocess.run(
                     [sys.executable, "-m", "sphinx", "-q", "-W", "-b", builder, "-d", str(root / "doctrees"),
                      str(source), str(root / builder)],
@@ -56,8 +57,9 @@ class TestDocumentationStructure(unittest.TestCase):
                     content = html.split('<div class="toctree-wrapper', 1)[1].split("</div>", 1)[0]
                     self.assertEqual(content.count('href="background.html"'), 1)
                     self.assertEqual(content.count('href="imprint.html"'), 1)
+                    self.assertEqual(content.count('href="bibliography.html"'), 1)
                     self.assertLess(content.index('href="background.html"'), content.index('href="imprint.html"'))
-                else:
+                elif builder == "latex":
                     latex = (root / "latex" / "conflowgen.tex").read_text(encoding="utf-8")
                     self.assertEqual(latex.count(r"\chapter{Imprint}"), 1)
                     self.assertEqual(latex.count(r"\chapter{Background}"), 1)
