@@ -10,6 +10,9 @@ from conflowgen.analyses.abstract_analysis import (
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
+from conflowgen.application.services.average_container_dwell_time_calculator_service import (
+    AverageContainerDwellTimeCalculatorService,
+)
 from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
     InboundAndOutboundVehicleCapacityCalculatorService,
 )
@@ -23,6 +26,9 @@ from conflowgen.domain_models.distribution_repositories.container_length_distrib
 )
 from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
     StorageRequirementDistributionRepository,
+)
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
 )
 from conflowgen.domain_models.factories.fleet_factory import (
     create_arrivals_within_time_range,
@@ -46,6 +52,9 @@ class YardCapacityPreview(AbstractPreview):
         end_date: datetime.date,
         transportation_buffer: float,
     ):
+        self._mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ] | None = None
         super().__init__(
             start_date=start_date,
             end_date=end_date,
@@ -67,12 +76,37 @@ class YardCapacityPreview(AbstractPreview):
 
     def hypothesize_with_mode_of_transport_distribution(
         self,
-        mode_of_transport_distribution: typing.Any,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ],
     ) -> None:
         """
-        This preview estimates occupancy from the stored dwell-time distribution.
-        A custom mode-of-transport distribution is not required by the preview.
+        Use a different mode of transport distribution for weighting the container dwell times.
+        The stored distribution remains unchanged.
+
+        Args:
+            mode_of_transport_distribution: A mode of transport distribution to try out
         """
+        self._mode_of_transport_distribution = validate_distribution_with_one_dependent_variable(
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
+        )
+        DataSummariesCache.reset_cache()
+
+    def _get_average_container_dwell_time(self) -> float:
+        assert self.start_date is not None
+        assert self.end_date is not None
+        if self._mode_of_transport_distribution is None:
+            return ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
+                self.start_date, self.end_date
+            )
+        return AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time(
+            self.start_date,
+            self.end_date,
+            mode_of_transport_distribution=self._mode_of_transport_distribution,
+        )
 
     @DataSummariesCache.cache_result
     def get_average_used_yard_capacity(
@@ -92,7 +126,7 @@ class YardCapacityPreview(AbstractPreview):
         Args:
             storage_requirement: ``"all"``, a collection of storage requirements,
                 or one storage requirement. The scheduled TEU are scaled by the expected
-                share of the selection; the dwell time is averaged over all requirements,
+                TEU share of the selection; the dwell time is averaged over all requirements,
                 consistent with :meth:`get_used_yard_capacity_over_time`.
 
         Returns:
@@ -109,14 +143,12 @@ class YardCapacityPreview(AbstractPreview):
         )
         if scheduled_teu == 0:
             return 0.0
-        dwell_hours = ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
-            self.start_date, self.end_date
-        )
+        dwell_hours = self._get_average_container_dwell_time()
         duration_hours = (self.end_date - self.start_date).total_seconds() / 3600
-        storage_fraction = self._get_storage_fraction(
+        teu_fraction, _ = self._get_storage_fractions(
             self._get_selected_storage_requirements(storage_requirement)
         )
-        return scheduled_teu * storage_fraction * dwell_hours / duration_hours
+        return scheduled_teu * teu_fraction * dwell_hours / duration_hours
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(
@@ -129,18 +161,14 @@ class YardCapacityPreview(AbstractPreview):
 
         Args:
             storage_requirement: ``"all"``, a collection of storage requirements,
-                or one storage requirement. This argument is currently used to describe
-                the requested result and is retained for comparison with the analysis API.
+                or one storage requirement. The result is restricted to the expected share
+                of TEU and containers with the selected storage requirements.
             smoothen_peaks: Whether to omit the final departure time window.
         """
         if not Schedule.select().exists():
             return UsedYardCapacityOverTime(teu={}, containers={})
 
-        average_dwell_time = ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
-            self.start_date,
-            self.end_date,
-        )
-        average_dwell_time = max(average_dwell_time, 0)
+        average_dwell_time = max(self._get_average_container_dwell_time(), 0)
 
         container_stays: list[
             tuple[datetime.datetime, datetime.datetime, float]
@@ -148,7 +176,9 @@ class YardCapacityPreview(AbstractPreview):
         selected_storage_requirements = self._get_selected_storage_requirements(
             storage_requirement
         )
-        storage_fraction = self._get_storage_fraction(selected_storage_requirements)
+        teu_fraction, container_fraction = self._get_storage_fractions(
+            selected_storage_requirements
+        )
         for schedule in Schedule.select():
             arrivals = create_arrivals_within_time_range(
                 self.start_date,
@@ -165,8 +195,7 @@ class YardCapacityPreview(AbstractPreview):
                     (
                         arrival,
                         departure,
-                        float(schedule.average_inbound_container_volume)
-                        * storage_fraction,
+                        float(schedule.average_inbound_container_volume),
                     )
                 )
 
@@ -200,7 +229,11 @@ class YardCapacityPreview(AbstractPreview):
                     used_teu[time_window] += teu
 
         used_containers = {
-            time_window: round(teu / teu_factor)
+            time_window: round(teu / teu_factor * container_fraction)
+            for time_window, teu in used_teu.items()
+        }
+        used_teu = {
+            time_window: teu * teu_fraction
             for time_window, teu in used_teu.items()
         }
 
@@ -220,24 +253,32 @@ class YardCapacityPreview(AbstractPreview):
         return set(storage_requirement)
 
     @staticmethod
-    def _get_storage_fraction(
+    def _get_storage_fractions(
         selected_storage_requirements: set[StorageRequirement],
-    ) -> float:
+    ) -> tuple[float, float]:
+        """
+        Returns:
+            The share of the TEU and the share of the containers with the selected storage requirements.
+        """
         if selected_storage_requirements == set(StorageRequirement):
-            return 1.0
+            return 1.0, 1.0
         container_length_distribution = (
             ContainerLengthDistributionRepository().get_distribution()
         )
         storage_requirement_distribution = (
             StorageRequirementDistributionRepository().get_distribution()
         )
-        fraction = 0.0
+        teu_fraction = 0.0
+        container_fraction = 0.0
         for container_length in ContainerLength:
             for storage_requirement in selected_storage_requirements:
-                fraction += (
+                fraction = (
                     container_length_distribution[container_length]
                     * storage_requirement_distribution[container_length][
                         storage_requirement
                     ]
                 )
-        return fraction
+                container_fraction += fraction
+                teu_fraction += fraction * ContainerLength.get_teu_factor(container_length)
+        teu_fraction /= ContainerLengthDistributionRepository.get_teu_factor()
+        return teu_fraction, container_fraction

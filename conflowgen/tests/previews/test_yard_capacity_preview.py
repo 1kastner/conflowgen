@@ -2,7 +2,9 @@ import datetime
 import unittest
 from unittest import mock
 
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import create_tables
+from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
@@ -10,6 +12,9 @@ from conflowgen.domain_models.distribution_models.container_dwell_time_distribut
 )
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
+)
+from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
+    StorageRequirementDistributionRepository,
 )
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
@@ -190,3 +195,79 @@ class TestYardCapacityPreview(unittest.TestCase):
                 600 / ContainerLengthDistributionRepository.get_teu_factor()
             )
             self.assertEqual(result.containers[hour], expected_containers)
+
+    def test_storage_requirement_shares_account_for_container_length(self):
+        start = datetime.date(2025, 1, 1)
+        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 15), transportation_buffer=0.2)
+        ContainerLengthDistributionRepository.set_distribution({
+            ContainerLength.twenty_feet: 0.5,
+            ContainerLength.forty_feet: 0.5,
+            ContainerLength.forty_five_feet: 0,
+            ContainerLength.other: 0,
+        })
+        StorageRequirementDistributionRepository().set_distribution({
+            container_length: {
+                storage_requirement: float(storage_requirement == (
+                    StorageRequirement.reefer
+                    if container_length == ContainerLength.forty_feet
+                    else StorageRequirement.standard
+                ))
+                for storage_requirement in StorageRequirement
+            }
+            for container_length in ContainerLength
+        })
+        DataSummariesCache.reset_cache()
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Mixed lengths",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=150,
+            average_inbound_container_volume=150,
+            vehicle_arrives_every_k_days=-1,
+        )
+
+        result = self.preview.get_used_yard_capacity_over_time(
+            storage_requirement=StorageRequirement.reefer
+        )
+
+        self.assertAlmostEqual(max(result.teu.values()), 100)
+        self.assertEqual(max(result.containers.values()), 50)
+        self.assertAlmostEqual(
+            self.preview.get_average_used_yard_capacity(storage_requirement=StorageRequirement.reefer),
+            self.preview.get_average_used_yard_capacity() * 2 / 3,
+        )
+
+    def test_hypothesis_changes_dwell_time_weighting(self):
+        start = datetime.date(2025, 1, 1)
+        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 11), transportation_buffer=0.2)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="One arrival",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=240,
+            average_inbound_container_volume=240,
+            vehicle_arrives_every_k_days=-1,
+        )
+        for picked_up_by, hours in ((ModeOfTransport.train, 24), (ModeOfTransport.barge, 72)):
+            ContainerDwellTimeDistribution.update(
+                distribution_name="lognormal",
+                average_number_of_hours=hours,
+                minimum_number_of_hours=0,
+                maximum_number_of_hours=96,
+                variance=100,
+            ).where(ContainerDwellTimeDistribution.picked_up_by == picked_up_by).execute()
+
+        for picked_up_by, hours in ((ModeOfTransport.train, 24), (ModeOfTransport.barge, 72)):
+            self.preview.hypothesize_with_mode_of_transport_distribution({
+                delivered_by: {
+                    mode_of_transport: float(mode_of_transport == picked_up_by)
+                    for mode_of_transport in ModeOfTransport
+                }
+                for delivered_by in ModeOfTransport
+            })
+            self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), hours)
+            result = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
+            occupied_hours = sum(teu > 0 for teu in result.teu.values())
+            self.assertEqual(occupied_hours, hours + 1)
