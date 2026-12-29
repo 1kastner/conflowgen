@@ -29,7 +29,8 @@ class ContainerFlowStatisticsReport:
     def set_transportation_buffer(self, transportation_buffer: float) -> None:
         self.vehicle_capacity_manager.set_transportation_buffer(transportation_buffer)
         self.logger.info(
-            f"Use transportation buffer of {transportation_buffer} for reporting statistics."
+            "Use transportation buffer of %s for reporting statistics.",
+            transportation_buffer,
         )
 
     def generate(self) -> None:

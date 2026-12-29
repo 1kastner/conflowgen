@@ -29,13 +29,16 @@ class RandomSeedStoreRepository:
                 random_seed_store.save()
                 if log_loading_process:
                     self.logger.debug(
-                        f"Replace seed {previous_seed} with {random_seed} for '{seed_name}' for the new round."
+                        "Replace seed %s with %s for '%s' for the new round.",
+                        previous_seed,
+                        random_seed,
+                        seed_name,
                     )
             else:
                 # there is a previous seed and we should re-use it
                 random_seed = random_seed_store.random_seed
                 if log_loading_process:
-                    self.logger.debug(f"Re-use seed {random_seed} for '{seed_name}'")
+                    self.logger.debug("Re-use seed %s for '%s'", random_seed, seed_name)
         else:
             # there is no previous seed available, enter the current seed and return its value
             random_seed = self._get_random_seed()
@@ -43,7 +46,7 @@ class RandomSeedStoreRepository:
                 name=seed_name, random_seed=random_seed, is_random=True
             )
             if log_loading_process:
-                self.logger.debug(f"Randomly set seed {random_seed} for '{seed_name}'")
+                self.logger.debug("Randomly set seed %s for '%s'", random_seed, seed_name)
         return random_seed
 
     @classmethod
@@ -70,7 +73,7 @@ class RandomSeedStoreRepository:
             random_seed_store.random_seed = random_seed
             random_seed_store.is_random = False
         if log_loading_process:
-            self.logger.debug(f"Set seed {random_seed} for '{seed_name}'")
+            self.logger.debug("Set seed %s for '%s'", random_seed, seed_name)
         random_seed_store.save()
 
 

@@ -53,9 +53,13 @@ class LargeScheduledVehicleCreationService:
         for i, schedule in enumerate(schedules):
             i += 1
             self.logger.debug(
-                f"Create vehicles and containers for service '{schedule.service_name}' of type "
-                f"'{schedule.vehicle_type}', "
-                f"progress: {i} / {number_schedules} ({i / number_schedules:.2%})"
+                "Create vehicles and containers for service '%s' of type '%s', progress: "
+                "%s / %s (%.2f%%)",
+                schedule.service_name,
+                schedule.vehicle_type,
+                i,
+                number_schedules,
+                i / number_schedules * 100,
             )
 
             # noinspection PyArgumentList,PyTypeChecker

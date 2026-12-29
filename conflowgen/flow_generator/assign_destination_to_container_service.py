@@ -35,8 +35,10 @@ class AssignDestinationToContainerService:
         self.logger.debug("Loading destination distribution...")
         for schedule, distribution_for_schedule in self.distribution.items():
             self.logger.debug(
-                f"Load destination distribution for service '{schedule.service_name}' by "
-                f"{schedule.vehicle_type} with {len(distribution_for_schedule)} destinations"
+                "Load destination distribution for service '%s' by %s with %s destinations",
+                schedule.service_name,
+                schedule.vehicle_type,
+                len(distribution_for_schedule),
             )
 
     def assign(self) -> None:
@@ -57,9 +59,13 @@ class AssignDestinationToContainerService:
         number_iterations = len(schedules)
         for i, schedule in enumerate(schedules):
             self.logger.debug(
-                f"Assign destinations to containers that leave the terminal with the service "
-                f"'{schedule.service_name}' of the vehicle type {schedule.vehicle_type}, "
-                f"progress: {i + 1} / {number_iterations} ({100 * (i + 1) / number_iterations:.2f}%)"
+                "Assign destinations to containers that leave the terminal with the service "
+                "'%s' of the vehicle type %s, progress: %s / %s (%.2f%%)",
+                schedule.service_name,
+                schedule.vehicle_type,
+                i + 1,
+                number_iterations,
+                100 * (i + 1) / number_iterations,
             )
             containers_moving_according_to_schedule: typing.Iterable[Container] = (
                 Container.select()

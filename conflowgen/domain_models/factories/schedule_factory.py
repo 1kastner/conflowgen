@@ -59,8 +59,12 @@ class ScheduleFactory:
                 )
                 if destination:
                     cls.logger.debug(
-                        f"Updating destination '{destination_name}' for schedule '{schedule.service_name}' at "
-                        f"the position {sequence_id} with a frequency of {fraction:.2%}"
+                        "Updating destination '%s' for schedule '%s' at the position %s "
+                        "with a frequency of %.2f%%",
+                        destination_name,
+                        schedule.service_name,
+                        sequence_id,
+                        fraction * 100,
                     )
                     # these values might differ
                     destination.fraction = fraction
@@ -68,8 +72,12 @@ class ScheduleFactory:
                     destination.save()
                 else:
                     cls.logger.debug(
-                        f"Adding destination '{destination_name}' for schedule '{schedule.service_name}' at "
-                        f"the position {sequence_id} with a frequency of {fraction:.2%}"
+                        "Adding destination '%s' for schedule '%s' at the position %s "
+                        "with a frequency of %.2f%%",
+                        destination_name,
+                        schedule.service_name,
+                        sequence_id,
+                        fraction * 100,
                     )
                     Destination.create(
                         destination_name=destination_name,

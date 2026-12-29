@@ -117,13 +117,15 @@ for i, row in df_feeders.iterrows():
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it arrives before the start"
+            "Skipping feeder '%s' because it arrives before the start",
+            feeder_vehicle_name,
         )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it arrives after the end"
+            "Skipping feeder '%s' because it arrives after the end",
+            feeder_vehicle_name,
         )
         continue
 
@@ -131,11 +133,12 @@ for i, row in df_feeders.iterrows():
         feeder_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.feeder
     ):
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it already exists"
+            "Skipping feeder '%s' because it already exists",
+            feeder_vehicle_name,
         )
         continue
 
-    logger.info(f"Add feeder '{feeder_vehicle_name}' to database")
+    logger.info("Add feeder '%s' to database", feeder_vehicle_name)
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
@@ -174,13 +177,15 @@ for i, row in df_deep_sea_vessels.iterrows():
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
         logger.info(
-            f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives before the start"
+            "Skipping deep sea vessel '%s' because it arrives before the start",
+            deep_sea_vessel_vehicle_name,
         )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
         logger.info(
-            f"Skipping deep sea vessel '{deep_sea_vessel_vehicle_name}' because it arrives after the end"
+            "Skipping deep sea vessel '%s' because it arrives after the end",
+            deep_sea_vessel_vehicle_name,
         )
         continue
 
@@ -189,11 +194,12 @@ for i, row in df_deep_sea_vessels.iterrows():
         vehicle_type=conflowgen.ModeOfTransport.deep_sea_vessel,
     ):
         logger.info(
-            f"Skipping deep sea service '{deep_sea_vessel_vehicle_name}' because it already exists"
+            "Skipping deep sea service '%s' because it already exists",
+            deep_sea_vessel_vehicle_name,
         )
         continue
 
-    logger.info(f"Add deep sea vessel '{deep_sea_vessel_vehicle_name}' to database")
+    logger.info("Add deep sea vessel '%s' to database", deep_sea_vessel_vehicle_name)
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
@@ -233,23 +239,25 @@ for i, row in df_barges.iterrows():
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
         logger.info(
-            f"Skipping barge '{barge_vehicle_name}' because it arrives before the start"
+            "Skipping barge '%s' because it arrives before the start",
+            barge_vehicle_name,
         )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
         logger.info(
-            f"Skipping barge '{barge_vehicle_name}' because it arrives after the end"
+            "Skipping barge '%s' because it arrives after the end",
+            barge_vehicle_name,
         )
         continue
 
     if port_call_manager.has_schedule(
         barge_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.barge
     ):
-        logger.info(f"Skipping barge '{barge_vehicle_name}' because it already exists")
+        logger.info("Skipping barge '%s' because it already exists", barge_vehicle_name)
         continue
 
-    logger.info(f"Add barge '{barge_vehicle_name}' to database")
+    logger.info("Add barge '%s' to database", barge_vehicle_name)
     # assume that the barge approaches 2 or more terminals, thus not the whole barge is available for CTA
     moved_capacity = round(capacity * seeded_random.uniform(0.3, 0.6))
     port_call_manager.add_vehicle(
@@ -273,7 +281,7 @@ for i, row in df_trains.iterrows():
     if port_call_manager.has_schedule(
         train_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.train
     ):
-        logger.info(f"Train service '{train_vehicle_name}' already exists")
+        logger.info("Train service '%s' already exists", train_vehicle_name)
         continue
 
     capacity = 96  # in TEU, see https://www.intermodal-info.com/verkehrstraeger/
@@ -296,7 +304,7 @@ for i, row in df_trains.iterrows():
     vehicle_arrives_at_time = (
         datetime.datetime.min + vehicle_arrives_at_time_as_delta
     ).time()
-    logger.info(f"Add train '{train_vehicle_name}' to database")
+    logger.info("Add train '%s' to database", train_vehicle_name)
     port_call_manager.add_service_that_calls_terminal(
         vehicle_type=conflowgen.ModeOfTransport.train,
         service_name=train_vehicle_name,
@@ -350,7 +358,7 @@ export_container_flow_manager.export(
 
 # Gracefully close everything
 database_chooser.close_current_connection()
-logger.info(f"ConFlowGen {conflowgen.__version__} from {conflowgen.__file__} was used.")
+logger.info("ConFlowGen %s from %s was used.", conflowgen.__version__, conflowgen.__file__)
 try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])

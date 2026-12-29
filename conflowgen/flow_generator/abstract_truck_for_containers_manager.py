@@ -121,10 +121,13 @@ class AbstractTruckForContainersManager(abc.ABC):
                 container_dwell_time_distribution.maximum = math.floor(container_dwell_time_distribution.maximum)
 
                 self.logger.info(
-                    f"For vehicle type {vehicle_type} and storage requirement {storage_requirement}, "
+                    "For vehicle type %s and storage requirement %s, "
                     "the container dwell times need to range from "
-                    f"{container_dwell_time_distribution.minimum}h to "
-                    f"{container_dwell_time_distribution.maximum}h"
+                    "%sh to %sh",
+                    vehicle_type,
+                    storage_requirement,
+                    container_dwell_time_distribution.minimum,
+                    container_dwell_time_distribution.maximum,
                 )
                 self.truck_arrival_distributions[vehicle_type][storage_requirement] = (
                     WeeklyDistribution(

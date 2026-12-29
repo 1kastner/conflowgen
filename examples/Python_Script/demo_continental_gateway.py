@@ -129,13 +129,15 @@ for i, row in df_feeders.iterrows():
 
     if vessel_arrives_at_as_datetime_type.date() < container_flow_start_date:
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it arrives before the start"
+            "Skipping feeder '%s' because it arrives before the start",
+            feeder_vehicle_name,
         )
         continue
 
     if vessel_arrives_at_as_datetime_type.date() > container_flow_end_date:
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it arrives after the end"
+            "Skipping feeder '%s' because it arrives after the end",
+            feeder_vehicle_name,
         )
         continue
 
@@ -143,11 +145,12 @@ for i, row in df_feeders.iterrows():
         feeder_vehicle_name, vehicle_type=conflowgen.ModeOfTransport.feeder
     ):
         logger.info(
-            f"Skipping feeder '{feeder_vehicle_name}' because it already exists"
+            "Skipping feeder '%s' because it already exists",
+            feeder_vehicle_name,
         )
         continue
 
-    logger.info(f"Add feeder '{feeder_vehicle_name}' to database")
+    logger.info("Add feeder '%s' to database", feeder_vehicle_name)
     # The estimate is based on the reported lifts per call in "Tendency toward Mega Containerships and the Constraints
     # of Container Terminals" of Park and Suh (2019) J. Mar. Sci. Eng, URL: https://www.mdpi.com/2077-1312/7/5/131/htm
     # lifts per call refer to both the inbound and outbound journey of the vessel
@@ -200,7 +203,7 @@ logger.info(
 # Gracefully close everything
 database_chooser.close_current_connection()
 
-logger.info(f"ConFlowGen {conflowgen.__version__} from {conflowgen.__file__} was used.")
+logger.info("ConFlowGen %s from %s was used.", conflowgen.__version__, conflowgen.__file__)
 try:
     last_git_commit = str(subprocess.check_output(["git", "log", "-1"]).strip())  # nosec B607
     logger.info("Used git commit: " + last_git_commit[2:-1])

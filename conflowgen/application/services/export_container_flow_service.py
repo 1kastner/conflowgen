@@ -271,14 +271,16 @@ class ExportContainerFlowService:
             large_schedule_vehicle_as_subtype,
         ) in cls.large_schedule_vehicles_as_subtype.items():
             cls.logger.debug(
-                f"Gathering data for generating the '{vehicle_type_name}' table..."
+                "Gathering data for generating the '%s' table...",
+                vehicle_type_name,
             )
             df = cls._convert_table_to_pandas_dataframe(
                 large_schedule_vehicle_as_subtype
             )
             if len(df) == 0:
                 cls.logger.info(
-                    f"No content found for the {vehicle_type_name} table, the file will be empty."
+                    "No content found for the %s table, the file will be empty.",
+                    vehicle_type_name,
                 )
             result[vehicle_type_name] = df
 
@@ -364,34 +366,36 @@ class ExportContainerFlowService:
             path_to_export_folder = EXPORTS_DEFAULT_DIR
 
         if not os.path.isdir(path_to_export_folder):
-            self.logger.info(f"Creating export folder {path_to_export_folder}")
+            self.logger.info("Creating export folder %s", path_to_export_folder)
             os.makedirs(path_to_export_folder, exist_ok=True)
         else:
-            self.logger.info(f"Using existing export folder at {path_to_export_folder}")
+            self.logger.info("Using existing export folder at %s", path_to_export_folder)
 
         path_to_target_folder = os.path.join(path_to_export_folder, folder_name)
         if os.path.isdir(path_to_target_folder):
             if overwrite:
                 self.logger.info(
-                    f"The folder {path_to_target_folder} already exists, potentially overwriting files."
+                    "The folder %s already exists, potentially overwriting files.",
+                    path_to_target_folder,
                 )
             else:
                 raise ExportOnlyAllowedToNotExistingFolderException(
                     path_to_target_folder
                 )
         else:
-            self.logger.info(f"Creating folder at {path_to_target_folder}")
+            self.logger.info("Creating folder at %s", path_to_target_folder)
             os.mkdir(path_to_target_folder)
 
         file_format_str_repr = str(file_format.value)
         self.logger.info(
-            f"Converting SQL database into file format '.{file_format_str_repr}'"
+            "Converting SQL database into file format '.%s'",
+            file_format_str_repr,
         )
         dfs = self._convert_sql_database_to_pandas_dataframe()
         for file_name, df in dfs.items():
             full_file_name = file_name + "." + file_format_str_repr
             path_to_file = os.path.join(path_to_target_folder, full_file_name)
-            self.logger.debug(f"Saving file {full_file_name}")
+            self.logger.debug("Saving file %s", full_file_name)
             # noinspection PyArgumentList
             self.save_as_file_format_mapping[file_format](df, path_to_file)
 
