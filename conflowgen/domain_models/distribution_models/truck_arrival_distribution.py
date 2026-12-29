@@ -1,4 +1,4 @@
-from peewee import FloatField
+from peewee import DoubleField
 
 from conflowgen.domain_models.base_model import BaseModel
 
@@ -6,8 +6,8 @@ from conflowgen.domain_models.base_model import BaseModel
 class TruckArrivalDistribution(BaseModel):
     """The truck arrival distribution (both inbound and outbound journeys)"""
 
-    hour_in_the_week = FloatField(null=False, primary_key=True, unique=True)
-    fraction = FloatField(null=False)
+    hour_in_the_week = DoubleField(null=False, primary_key=True, unique=True)
+    fraction = DoubleField(null=False)
 
     def __repr__(self):
         return (

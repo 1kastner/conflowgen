@@ -56,6 +56,9 @@ If you prefer to also check the test coverage, you can run
 from the project root directory.
 After the execution, the test coverage report is located in `<project-root>/htmlcov/index.html`.
 Each new feature should be covered by tests unless there are very good reasons why this is not fruitful.
+Please make sure to also run the PostgreSQL-related tests by setting the environment variable `CONFLOWGEN_POSTGRES_TEST_URL`.
+More information on this you find in the test `<project-root>/conflowgen/tests/database_connection/test_postgres_database_connection.py`.
+For an end-to-end smoke test, please have a look at `<project-root>/examples/Python_Script/demo_poc_postgresql.py`
 
 ## Generate the documentation
 

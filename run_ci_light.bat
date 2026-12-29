@@ -48,7 +48,7 @@ python -m pip install -e .[dev] || (
     EXIT /B
 )
 
-REM run tests
+REM run tests; conftest.py suppresses Plotly figure display
 set MPLBACKEND=agg
 python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || (
     ECHO.Tests failed!
@@ -88,7 +88,7 @@ pylint conflowgen.tests || (
 )
 
 ECHO.Linting ConFlowGen spreadsheet interface
-pylint conflowgen.command_line_interface.spreadsheet_interface || (
+pylint conflowgen.cli.spreadsheet || (
     ECHO.While linting the conflowgen spreadsheet interface, pylint failed!
     EXIT /B
 )

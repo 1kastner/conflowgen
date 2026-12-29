@@ -1,9 +1,6 @@
 import enum
 
-import enum_tools
 
-
-@enum_tools.documentation.document_enum
 class ExportFileFormat(enum.Enum):
     """
     The export file format supports tables.

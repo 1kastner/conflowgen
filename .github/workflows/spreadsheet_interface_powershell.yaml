@@ -1,0 +1,78 @@
+name: Spreadsheet Interface PowerShell Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, reopened, edited, synchronize]
+  workflow_dispatch:
+
+jobs:
+  pipeline:
+    name: Run spreadsheet PowerShell pipeline
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: examples/Spreadsheet_Interface
+    env:
+      MPLBACKEND: agg
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install ConFlowGen
+        run: pip install --user .
+        working-directory: .
+
+      - name: Install PDF report tools
+        shell: pwsh
+        working-directory: .
+        run: |
+          if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) { choco install pandoc --no-progress -y }
+
+      - name: Install Chrome for Plotly
+        run: plotly_get_chrome -y
+        working-directory: .
+
+      - name: Run PowerShell pipeline
+        run: .\run_pipeline.ps1
+
+      - name: Verify pipeline outputs
+        run: |
+          $Outputs = @(
+              "SpreadsheetInterface_Pipeline.xlsx",
+              "SpreadsheetInterface_Pipeline.sqlite",
+              "SpreadsheetInterface_Pipeline_previews.pdf",
+              "SpreadsheetInterface_Pipeline_analyses.pdf",
+              "SpreadsheetInterface_Pipeline_CSV_Export/containers.csv"
+          )
+          foreach ($Output in $Outputs) {
+              if (-not (Test-Path $Output -PathType Leaf)) {
+                  throw "Missing pipeline output: $Output"
+              }
+              if ((Get-Item $Output).Length -eq 0) {
+                  throw "Empty pipeline output: $Output"
+              }
+          }
+
+      - name: Upload pipeline outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: spreadsheet-interface-powershell-pipeline-py${{ matrix.python-version }}
+          path: |
+            examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline.xlsx
+            examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_previews.pdf
+            examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_analyses.pdf

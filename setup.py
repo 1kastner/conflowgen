@@ -28,5 +28,5 @@ setup(
     license=metadata["__license__"],
     author=metadata["__author__"],
     author_email=metadata["__email__"],
-    description=metadata["__description__"],
+    description=metadata["__description__"].replace("\n", ""),
 )

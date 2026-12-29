@@ -90,8 +90,8 @@ Concept of Data Generation
 
 The software is a conceptional elaboration of :cite:t:`hartmann2004generating`.
 In :numref:`generation-process`, the process diagram of the software is shown.
-First, an SQLite database is picked for persisting the user input and the generated container flow data.
-The SQLite database file can be easily shared between users.
+First, an SQLite or PostgreSQL database is picked for persisting the user input and the generated container flow data.
+The SQLite database file can be easily shared between users, while PostgreSQL supports scenarios on a shared database server.
 Second, the input data is added and the default values are replaced with the specific assumptions of the user.
 In the third step, the data is generated.
 This is further elaborated in the lower part of the process diagram colored in green.
@@ -163,6 +163,10 @@ Each row in the respective vehicle table represents a single vehicle including i
 Further, for each container two vehicle IDs are provided -
 one for the vehicle that delivers the container and one for the vehicle that picks it up.
 As a result, the container's journey-specific attributes are collected from these two vehicles.
+
+Database-generated IDs are used to link records within a generated data set.
+They may change when a flow is regenerated, even when fixed random seeds are reused.
+When comparing generated flows, compare the data and relationships rather than assuming that IDs remain the same.
 
 Academic Discussion
 ===================

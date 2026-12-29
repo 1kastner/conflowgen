@@ -13,7 +13,7 @@ dynamic = [
 authors = [
   {name = "Marvin Kastner", email = "marvin.kastner@tuhh.de"},
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
     # working with distributions and statistics
     "scipy >=1.10.0-rc1",  # used for, e.g., the lognorm distribution, version fixed due to CVE-2023-25399
@@ -23,12 +23,11 @@ dependencies = [
     'pandas >=1',  # CSV/Excel export
     'openpyxl',  # optional dependency of pandas that is compulsory for xlsx export
     'PyYAML',  # export of metadata
+    'pypdf',  # merging pages in PDF reports
+    'reportlab',  # creating page-number overlays in PDF reports
 
     # internal data keeping
     'peewee >=3',  # ORM mapper
-
-    # documentation - decorators used for sphinx but are part of the source code delivered to customers
-    'enum_tools >=0.7',  # used for documenting enums via decorators - previous versions are not compatible
 
     # for creating the visuals
     'matplotlib',  # default plots such as bar charts, pie charts, etc.
@@ -37,6 +36,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+postgres = [
+    'psycopg2-binary',  # PostgreSQL driver used by peewee
+]
+
 # Only needed to run the unittests and generate the documentation
 dev = [
     # testing
@@ -50,9 +53,9 @@ dev = [
     'nbformat',  # used to run tests in Jupyter notebooks
 
     # build documentation
-    'sphinx >=6.2,<9',  # build the documentation - restrict version to improve pip version resolution
+    'sphinx >=6.2',  # build the documentation
     'sphinx-rtd-theme',  # adding the nice sphinx theme
-    'sphinx-toolbox >=3',  # additional dependency of enum_tools - restrict version to improve pip resolution
+    'sphinx-toolbox >=3',  # named tuple autodocumentation
     'myst-parser',  # for Contributing.md
     'sphinxcontrib-bibtex >=2.4',  # a good help for citing - restrict version to improve pip resolution
     'sphinxcontrib-svg2pdfconverter[CairoSVG]',  # creating a PDF
@@ -69,6 +72,7 @@ dev = [
     'ruff',  # lint Python code, also inside Jupyter notebooks
 
     # publish at PyPI
+    'setuptools',  # required for setup.py
     'build',  # create pypi package using `python -m build`
     'twine',  # check and upload package to PyPI
 
@@ -86,3 +90,6 @@ jupyterlab = [
 
 [project.scripts]
 conflowgen = "conflowgen.cli.spreadsheet:command_line_interface"
+
+[tool.setuptools.package-data]
+conflowgen = ["data/conflowgen_logo_large.png"]

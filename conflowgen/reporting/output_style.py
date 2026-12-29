@@ -1,6 +1,6 @@
 import abc
+from collections.abc import Callable
 from textwrap import dedent, fill
-from typing import Callable
 
 
 def _remove_unnecessary_spaces(text):

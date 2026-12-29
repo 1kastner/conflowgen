@@ -2,10 +2,7 @@ from __future__ import annotations
 
 import enum
 
-import enum_tools.documentation
 
-
-@enum_tools.documentation.document_enum
 class ModeOfTransport(enum.Enum):
     """
     The mode of transport describes the vehicle type of the vehicle which either drops off or picks up a container.

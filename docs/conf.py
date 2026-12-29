@@ -17,19 +17,19 @@ import os
 import sys
 
 from docutils import nodes
-
-# import matplotlib here to avoid that the cache is built while the Jupyter Notebooks that are part of this
-# documentation are executed. Because whenever matplotlib is imported in a Jupyter Notebook for the first time,
-# it leaves the message "Matplotlib is building the font cache; this may take a moment." which is not looking nice.
 from matplotlib.font_manager import fontManager
 from sphinx.addnodes import pending_xref
 from sphinx.application import Sphinx
 from sphinx.environment import BuildEnvironment
 from sphinx.ext.intersphinx import missing_reference
 
-fontManager.get_default_size()  # just some random action so that the import is not flagged as unnecessary
+# Interact with matplotlibfonts here to avoid that the cache is built while the Jupyter Notebooks that are part of this
+# documentation are executed. Because whenever matplotlib is imported in a Jupyter Notebook for the first time,
+# it leaves the message "Matplotlib is building the font cache; this may take a moment." which is not looking nice.
+fontManager.get_default_size()
 
 # include conflowgen from source code, avoid being served an outdated installation
+sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 sys.path.insert(0, os.path.abspath(os.path.join(os.pardir, "conflowgen")))
 
 # -- Project information -----------------------------------------------------
@@ -57,7 +57,7 @@ extensions = [
     "sphinxcontrib.cairosvgconverter",  # convert SVG images to PDF for LaTeX output
     "sphinxcontrib.bibtex",  # allow bib style citation
     "myst_parser",  # allow Markdown text, e.g., for documents from the GitHub repository
-    "enum_tools.autoenum",  # automatically document enums
+    "enum_autodoc",  # document enum members alongside autodoc class documentation
     "sphinx_toolbox.more_autodoc.autonamedtuple",  # automatically document namedtuples
     "nbsphinx",  # use Jupyter notebooks to add programmatically created visuals
     "sphinx_last_updated_by_git",  # Extension to display the last update timestamp and author in the documentation

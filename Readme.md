@@ -75,7 +75,31 @@ The next steps are described
 If you use ConFlowGen and decide to publish your results, we would be glad if you mention our work as defined at
 https://conflowgen.readthedocs.io/latest/background.html#presentation-of-conflowgen.
 
+## Alternative to SQLite
+
+In case you want to use ConFlowGen in a multi-user or multi-threaded setup, you might favor a proper SQL server
+instead of SQLite. For that case, PostgreSQL is available as an alternative. Install its driver and pass either
+a connection URL or a `PostgresConnectionConfig` to the database chooser:
+
+```bash
+pip install conflowgen[postgres]
+```
+
+```python
+import conflowgen
+
+postgres_config = conflowgen.PostgresConnectionConfig.from_url(
+    "postgresql://user:password@localhost/conflowgen"
+)
+database_chooser = conflowgen.DatabaseChooser(
+    postgres_connection_config=postgres_config
+)
+database_chooser.create_new_postgresql_database("new_example")
+```
+
+By default, each scenario is stored in its own PostgreSQL schema inside the configured database. Set
+`isolation_mode="database"` in `PostgresConnectionConfig` to use one database per scenario instead.
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=1kastner/conflowgen&type=Date)](https://star-history.com/#1kastner/conflowgen&Date)
-

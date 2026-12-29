@@ -43,6 +43,15 @@ class TestRandomSeedStoreRepository(unittest.TestCase):
         random_seed = self.repository.get_random_seed("reuse_existing", False)
         self.assertNotEqual(random_seed, seed)
 
+    def test_fix_existing_random_entry(self):
+        RandomSeedStore.create(name="fix_existing", random_seed=1, is_random=True)
+
+        self.repository.fix_random_seed("fix_existing", 42)
+
+        random_seed_store = RandomSeedStore.get(RandomSeedStore.name == "fix_existing")
+        self.assertFalse(random_seed_store.is_random)
+        self.assertEqual(self.repository.get_random_seed("fix_existing"), 42)
+
     def test_fix_and_reuse_journey(self):
         for _ in range(10):
             seed = int(time.time())

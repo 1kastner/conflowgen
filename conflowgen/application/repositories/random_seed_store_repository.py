@@ -68,6 +68,7 @@ class RandomSeedStoreRepository:
             )
         else:
             random_seed_store.random_seed = random_seed
+            random_seed_store.is_random = False
         if log_loading_process:
             self.logger.debug(f"Set seed {random_seed} for '{seed_name}'")
         random_seed_store.save()

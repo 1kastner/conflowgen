@@ -1,8 +1,3 @@
-import os
-import tempfile
-import unittest
-from contextlib import contextmanager
-
 from conflowgen.cli.spreadsheet import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
@@ -10,9 +5,7 @@ from conflowgen.cli.spreadsheet import (
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
-    create_input_spreadsheet,
 )
-from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.distribution_seeders.container_dwell_time_distribution_seeder import (
     DEFAULT_CONTAINER_DWELL_TIME_DISTRIBUTIONS,
 )
@@ -31,63 +24,24 @@ from conflowgen.domain_models.distribution_seeders.storage_requirement_distribut
 from conflowgen.domain_models.distribution_seeders.truck_arrival_distribution_seeder import (
     DEFAULT_TRUCK_ARRIVAL_DISTRIBUTION_WITH_NO_ARRIVAL_MANAGEMENT,
 )
-from openpyxl import load_workbook
+from conflowgen.tests.cli.spreadsheet.spreadsheet_test_case import SpreadsheetTestCase
 
 
-class TestSpreadsheetInterface(unittest.TestCase):
-    @contextmanager
-    def _temporary_workbook(self):
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            spreadsheet_path = os.path.join(
-                temporary_directory, "input_distributions.xlsx"
-            )
-            workbook = None
-            try:
-                create_input_spreadsheet(spreadsheet_path, overwrite=False)
-                workbook = load_workbook(spreadsheet_path, data_only=True)
-                yield workbook
-            finally:
-                if workbook is not None:
-                    workbook.close()
-                if database_proxy.obj is not None:
-                    database_proxy.obj.close()
-
-    def _assert_sheet_matches(
-        self, workbook, sheet_name, expected_rows, key_column_count
-    ):
-        sheet = workbook[sheet_name]
-        column_count = len(expected_rows[0])
-        actual_rows = [
-            row
-            for row in sheet.iter_rows(
-                min_row=4,
-                min_col=2,
-                max_col=column_count + 1,
-                values_only=True,
-            )
-            if any(value is not None for value in row)
-        ]
-        actual = {
-            tuple(row[:key_column_count]): tuple(row[key_column_count:])
-            for row in actual_rows
+class TestDistributionSheets(SpreadsheetTestCase):
+    def test_percentage_columns_have_percentage_headers_and_formats(self):
+        sheet_columns = {
+            CONTAINER_LENGTH_DISTRIBUTION_SHEET: "C",
+            CONTAINER_WEIGHT_DISTRIBUTION_SHEET: "D",
+            STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: "D",
+            MODE_OF_TRANSPORT_DISTRIBUTION_SHEET: "D",
+            TRUCK_ARRIVAL_DISTRIBUTION_SHEET: "C",
         }
-        expected = {
-            tuple(row[:key_column_count]): tuple(row[key_column_count:])
-            for row in expected_rows
-        }
-
-        self.assertEqual(len(actual_rows), len(expected_rows))
-        self.assertEqual(actual.keys(), expected.keys())
-        for key, expected_values in expected.items():
-            for actual_value, expected_value in zip(actual[key], expected_values):
-                if isinstance(expected_value, (int, float)):
-                    if not isinstance(actual_value, (int, float)):
-                        self.fail(
-                            f"Expected a numeric value for {key}, got {actual_value!r}"
-                        )
-                    self.assertAlmostEqual(actual_value, expected_value, delta=0.001)
-                else:
-                    self.assertEqual(actual_value, expected_value)
+        with self._temporary_workbook() as workbook:
+            for sheet_name, column in sheet_columns.items():
+                with self.subTest(sheet=sheet_name):
+                    sheet = workbook[sheet_name]
+                    self.assertEqual(sheet[f"{column}4"].value, "Percentage")
+                    self.assertEqual(sheet[f"{column}5"].number_format, "0.0%")
 
     def test_container_length_sheet_contains_default_values(self):
         expected_rows = [

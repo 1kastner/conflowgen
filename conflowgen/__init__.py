@@ -93,6 +93,9 @@ from conflowgen.application.data_types.export_file_format import ExportFileForma
 
 # Cache for analyses and previews
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.database_connection.postgres_database_connection import (
+    PostgresConnectionConfig,
+)
 from conflowgen.descriptive_datatypes import (
     ContainersTransportedByTruck,
     ContainerVolumeByVehicleType,

@@ -14,32 +14,58 @@ jobs:
     name: Run unittests
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: conflowgen
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d conflowgen"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
 
     - name: Skip Duplicate Actions
       uses: fkirc/skip-duplicate-actions@v5
 
     - uses: actions/checkout@v7
+
+    - name: Install Pandoc
+      run: sudo apt-get update && sudo apt-get install -y pandoc
+
     - run: |
         curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
         mkdir -p docs/notebooks/data/prepared_dbs
         mv demo_poc.sqlite docs/notebooks/data/prepared_dbs/
 
-    - name: Set up Python 3.12
-      uses: actions/setup-python@v5
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v7
       with:
-        python-version: "3.12"
+        python-version: ${{ matrix.python-version }}
 
     - name: Install Python dependencies
       run: |
-        pip3 install --user -e .[dev]
+        pip3 install --user -e ".[dev,postgres]"
 
     - name: Test with pytest
+      env:
+        CONFLOWGEN_POSTGRES_TEST_URL: postgresql://postgres:postgres@localhost:5432/conflowgen
       run: |
         pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --junitxml=junit.xml -o junit_family=legacy
 
     - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v5
+      uses: codecov/codecov-action@v7
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
 

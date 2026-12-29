@@ -8,7 +8,7 @@ from peewee import (
     AutoField,
     CharField,
     DateField,
-    FloatField,
+    DoubleField,
     ForeignKeyField,
     IntegerField,
     TimeField,
@@ -84,7 +84,7 @@ class Destination(BaseModel):
         help_text="A human-readable name of the destination. While a distinguishable ID is also sufficient, human-"
         "readable destination names make it easier to make sense of the generated data.",
     )
-    fraction = FloatField(
+    fraction = DoubleField(
         null=True,
         help_text="The frequency of the given destination. All fractions for the destinations of the same schedule "
         "need to add up to 1. The fractions can be set later, thus it can be null at creation.",
@@ -96,8 +96,9 @@ class Destination(BaseModel):
     class Meta:
         indexes = (
             (("belongs_to_schedule", "sequence_id"), True),  # ensure uniqueness
+            (("belongs_to_schedule", "destination_name"), True),
         )
 
     @classmethod
     def initialize_index(cls):
-        cls.index(cls.belongs_to_schedule, cls.destination_name, unique=True)
+        cls._schema.create_indexes(safe=True)  # pylint: disable=protected-access,no-member
