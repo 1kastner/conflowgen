@@ -11,8 +11,10 @@ on:
 
 jobs:
   build:
-    name: Build documentation and check for warnings
+    name: Build documentation
     runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: module://matplotlib_inline.backend_inline
 
     strategy:
       fail-fast: false
@@ -51,11 +53,11 @@ jobs:
       run: |
         pip3 install --user -e .[dev]
 
-    - name: Build HTML documentation and check for warnings
+    - name: Build HTML documentation
       run: |
         cd ./docs/ && make html SPHINXOPTS="-W --keep-going"
 
-    - name: Build PDF documentation and check for warnings
+    - name: Build PDF documentation
       id: build_pdf
       run: |
         cd ./docs/ && make latexpdf SPHINXOPTS="-W --keep-going"

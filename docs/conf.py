@@ -123,6 +123,8 @@ latex_elements = {
     "preamble": r"""
 \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
 \usepackage[columns=1]{idxlayout}
+\renewcommand{\_}{\textunderscore\allowbreak}
+\emergencystretch=3em
 % Let Sphinx split long verbatim blocks nested in nbsphinx output frames.
 \makeatletter
 \AtBeginEnvironment{nbsphinxfancyoutput}{\spx@inframedtrue}
@@ -287,6 +289,7 @@ def setup(app: Sphinx) -> None:
     """
     Force sphinx to fix additional things on setup.
     """
+    os.environ.setdefault("MPLBACKEND", "module://matplotlib_inline.backend_inline")
     app.connect("missing-reference", fix_reference)
     app.connect("doctree-read", move_imprint_in_latex, priority=400)
     app.connect("env-get-outdated", reread_root_document)

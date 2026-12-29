@@ -12,6 +12,12 @@ DOCS = Path(__file__).resolve().parents[3] / "docs"
 
 @unittest.skipUnless((DOCS / "conf.py").is_file(), "Documentation sources are not installed")
 class TestDocumentationStructure(unittest.TestCase):
+    def test_docs_config_sets_inline_backend_and_breakable_index_underscores(self):
+        config = (DOCS / "conf.py").read_text(encoding="utf-8")
+        self.assertIn("module://matplotlib_inline.backend_inline", config)
+        self.assertIn(r"\renewcommand{\_}{\textunderscore\allowbreak}", config)
+        self.assertIn(r"\emergencystretch=3em", config)
+
     def test_builders_share_cache_without_changing_document_order(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
