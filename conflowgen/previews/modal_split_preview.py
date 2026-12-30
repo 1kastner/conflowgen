@@ -9,13 +9,13 @@ from conflowgen.descriptive_datatypes import (
     TransshipmentAndHinterlandSplit,
 )
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.container_flow_by_vehicle_type_preview import (
     ContainerFlowByVehicleTypePreview,
 )
 
 
-class ModalSplitPreview(AbstractPreview):
+class ModalSplitPreview(AbstractPreviewWithTransportationBuffer):
     """
     This preview examines the inbound and/or outbound journeys and estimates the modal split. This is separated into
     two different aspects. First, the transshipment share is indicated. For the hinterland, the modal split is reported.

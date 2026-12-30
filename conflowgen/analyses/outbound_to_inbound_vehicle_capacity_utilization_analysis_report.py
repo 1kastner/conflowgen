@@ -48,9 +48,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         self._start_date = None
         self._vehicle_type_description = None
         self.vehicle_type_description = None
-        self.analysis = OutboundToInboundVehicleCapacityUtilizationAnalysis(
-            transportation_buffer=self.transportation_buffer
-        )
+        self.analysis = OutboundToInboundVehicleCapacityUtilizationAnalysis()
         self._df = None
 
     def get_report_as_text(self, **kwargs) -> str:

@@ -12,7 +12,7 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
     InboundAndOutboundVehicleCapacityPreview,
 )
@@ -26,7 +26,7 @@ class NumberTrucksPerWeek(typing.NamedTuple):
     outbound: float
 
 
-class TruckGateThroughputPreview(AbstractPreview, ABC):
+class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
     """
     This preview shows the distribution of truck traffic throughout a given week
 

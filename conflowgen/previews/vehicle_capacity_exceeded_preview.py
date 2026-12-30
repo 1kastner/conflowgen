@@ -8,7 +8,7 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.container_flow_by_vehicle_type_preview import (
     ContainerFlowByVehicleTypePreview,
 )
@@ -36,7 +36,7 @@ class RequiredAndMaximumCapacityComparison(NamedTuple):
     exceeded: bool
 
 
-class VehicleCapacityExceededPreview(AbstractPreview):
+class VehicleCapacityExceededPreview(AbstractPreviewWithTransportationBuffer):
     """
     The preview examines the outbound traffic and checks if the intended transportation demands can be satisfied by the
     existing transport capacities (per vehicle type).

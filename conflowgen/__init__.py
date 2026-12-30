@@ -149,6 +149,8 @@ from conflowgen.previews.vehicle_capacity_exceeded_preview import (
 from conflowgen.previews.vehicle_capacity_exceeded_preview_report import (
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
 )
+from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
+from conflowgen.previews.yard_capacity_preview_report import YardCapacityPreviewReport
 
 # Specific classes for reports
 from conflowgen.reporting.output_style import (

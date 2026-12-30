@@ -14,13 +14,13 @@ from conflowgen.domain_models.distribution_repositories.container_length_distrib
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.container_flow_by_vehicle_type_preview import (
     ContainerFlowByVehicleTypePreview,
 )
 
 
-class QuaySideThroughputPreview(AbstractPreview, ABC):
+class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
     """
     This preview calculates the quayside throughput based on the schedules.
 
