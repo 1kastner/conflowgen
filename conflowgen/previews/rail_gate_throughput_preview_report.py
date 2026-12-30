@@ -55,9 +55,10 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed"
         daily_teu = self._get_updated_preview().get_daily_teu()
-        _fig, ax = plt.subplots()
+        _fig, ax = plt.subplots(figsize=figsize)
         ax.bar(["inbound", "outbound"], [daily_teu.inbound, daily_teu.outbound])
         ax.set_ylabel("Average TEU per 24 hours")
         ax.set_title("Expected rail gate throughput")
