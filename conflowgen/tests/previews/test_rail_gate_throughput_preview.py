@@ -119,6 +119,30 @@ class TestRailGateThroughputPreview(unittest.TestCase):
         self.assertAlmostEqual(daily_teu.inbound, 100 / 14)
         self.assertAlmostEqual(daily_teu.outbound, 100 / 14)
 
+    def test_get_daily_teu_over_time(self):
+        now = datetime.datetime.now()
+        two_days_later = now + datetime.timedelta(days=2)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="TestTrainService",
+            vehicle_arrives_at=two_days_later.date(),
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=two_days_later.time(),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=100,
+        )
+        daily_teu_over_time = self.preview.get_daily_teu_over_time()
+        # The single train arrives two days later with 100 TEU inbound and outbound
+        arrival_date = two_days_later.date()
+        self.assertIn(arrival_date, daily_teu_over_time)
+        self.assertAlmostEqual(daily_teu_over_time[arrival_date].inbound, 100)
+        self.assertAlmostEqual(daily_teu_over_time[arrival_date].outbound, 100)
+        # All other days should have 0 TEU
+        for date, teu in daily_teu_over_time.items():
+            if date != arrival_date:
+                self.assertAlmostEqual(teu.inbound, 0)
+                self.assertAlmostEqual(teu.outbound, 0)
+
     def test_report_as_text(self):
         report = RailGateThroughputPreviewReport().get_report_as_text()
         self.assertIn("average inbound rail gate throughput", report)

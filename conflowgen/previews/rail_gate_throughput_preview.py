@@ -8,6 +8,10 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
+from conflowgen.domain_models.factories.fleet_factory import (
+    create_arrivals_within_time_range,
+)
+from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
     InboundAndOutboundVehicleCapacityPreview,
@@ -15,10 +19,10 @@ from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
 
 
 class TeuPerDay(typing.NamedTuple):
-    #: The average TEU arriving by train per 24 hours
+    #: The TEU arriving by train
     inbound: float
 
-    #: The average TEU departing by train per 24 hours
+    #: The TEU departing by train
     outbound: float
 
 
@@ -71,3 +75,38 @@ class RailGateThroughputPreview(AbstractPreviewWithTransportationBuffer):
         num_days = (self.end_date - self.start_date).days
         assert num_days > 0, "The scenario must span at least one day"
         return TeuPerDay(inbound=inbound_teu / num_days, outbound=outbound_teu / num_days)
+
+    @DataSummariesCache.cache_result
+    def get_daily_teu_over_time(self) -> dict[datetime.date, TeuPerDay]:
+        """
+        Returns:
+            The TEU arriving and departing by train for each day, keyed by date.
+            Based on the train schedules and assumes balanced container flows.
+        """
+        inbound_daily: dict[datetime.date, float] = {}
+        outbound_daily: dict[datetime.date, float] = {}
+
+        current_date = self.start_date
+        while current_date <= self.end_date:
+            inbound_daily[current_date] = 0.0
+            outbound_daily[current_date] = 0.0
+            current_date += datetime.timedelta(days=1)
+
+        schedule: Schedule
+        for schedule in Schedule.select().where(Schedule.vehicle_type == ModeOfTransport.train):
+            arrivals = create_arrivals_within_time_range(
+                self.start_date,
+                schedule.vehicle_arrives_at,
+                self.end_date,
+                schedule.vehicle_arrives_every_k_days,
+                schedule.vehicle_arrives_at_time,
+            )
+            for arrival in arrivals:
+                arrival_date = arrival.date()
+                inbound_daily[arrival_date] += schedule.average_inbound_container_volume
+                outbound_daily[arrival_date] += schedule.average_inbound_container_volume
+
+        return {
+            date: TeuPerDay(inbound=inbound_teu, outbound=outbound_daily[date])
+            for date, inbound_teu in inbound_daily.items()
+        }
