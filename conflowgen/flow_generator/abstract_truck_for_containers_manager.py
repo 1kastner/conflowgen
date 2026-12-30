@@ -129,10 +129,15 @@ class AbstractTruckForContainersManager(abc.ABC):
                     container_dwell_time_distribution.minimum,
                     container_dwell_time_distribution.maximum,
                 )
+                maximum_time_window_length = (
+                    container_dwell_time_distribution.maximum
+                )
+                if self.is_reversed:
+                    maximum_time_window_length -= 1
                 self.truck_arrival_distributions[vehicle_type][storage_requirement] = (
                     WeeklyDistribution(
                         hour_fraction_pairs=hour_of_the_week_fraction_pairs,
-                        size_of_time_window_in_hours=container_dwell_time_distribution.maximum,
+                        size_of_time_window_in_hours=maximum_time_window_length,
                     )
                 )
 
