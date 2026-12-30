@@ -113,6 +113,7 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
                 total_average = average_teu.inbound + average_teu.outbound
                 ax.axhline(
                     total_average,
+                    color="tab:orange",
                     linestyle="--",
                     label=f"Average total ({total_average:.1f} TEU)",
                 )
@@ -121,6 +122,7 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
                 inbound_series.plot(ax=ax, label="inbound")
                 ax.axhline(
                     average_teu.inbound,
+                    color="tab:orange",
                     linestyle="--",
                     label=f"Average inbound ({average_teu.inbound:.1f} TEU)",
                 )
@@ -129,13 +131,14 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
                 outbound_series.plot(ax=ax, label="outbound")
                 ax.axhline(
                     average_teu.outbound,
+                    color="tab:orange",
                     linestyle="--",
                     label=f"Average outbound ({average_teu.outbound:.1f} TEU)",
                 )
             plt.xticks(rotation=45)
             ax.set_xlabel("Date")
             ax.set_ylabel("TEU (daily count)")
-            ax.legend()
+            ax.legend(loc="upper right")
 
         current_title = "Expected rail gate throughput"
         if direction == "inbound":
