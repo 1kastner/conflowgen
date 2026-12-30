@@ -1,5 +1,4 @@
 import datetime
-import unittest
 
 from conflowgen import ContainerLength, ModeOfTransport
 from conflowgen.application.models.container_flow_generation_properties import (
@@ -22,10 +21,11 @@ from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputP
 from conflowgen.previews.rail_gate_throughput_preview_report import (
     RailGateThroughputPreviewReport,
 )
+from conflowgen.tests.autoclose_matplotlib import UnitTestCaseWithMatplotlib
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
-class TestRailGateThroughputPreview(unittest.TestCase):
+class TestRailGateThroughputPreview(UnitTestCaseWithMatplotlib):
     def setUp(self) -> None:
         """Create container database in memory"""
         self.sqlite_db = setup_sqlite_in_memory_db()
@@ -146,3 +146,89 @@ class TestRailGateThroughputPreview(unittest.TestCase):
     def test_report_as_text(self):
         report = RailGateThroughputPreviewReport().get_report_as_text()
         self.assertIn("average inbound rail gate throughput", report)
+        self.assertIn("average outbound rail gate throughput", report)
+        self.assertIn("average total rail gate throughput", report)
+
+    def test_report_as_text_direction_inbound(self):
+        report = RailGateThroughputPreviewReport().get_report_as_text(direction="inbound")
+        self.assertIn("average inbound rail gate throughput", report)
+        self.assertNotIn("average outbound rail gate throughput", report)
+        self.assertNotIn("average total rail gate throughput", report)
+
+    def test_report_as_text_direction_outbound(self):
+        report = RailGateThroughputPreviewReport().get_report_as_text(direction="outbound")
+        self.assertNotIn("average inbound rail gate throughput", report)
+        self.assertIn("average outbound rail gate throughput", report)
+        self.assertNotIn("average total rail gate throughput", report)
+
+    def test_report_as_text_invalid_direction(self):
+        with self.assertRaises(AssertionError):
+            RailGateThroughputPreviewReport().get_report_as_text(direction="invalid")
+
+    def test_report_as_graph_no_data(self):
+        report = RailGateThroughputPreviewReport()
+        ax = report.get_report_as_graph()
+        self.assertEqual(len(ax.lines), 0)
+        self.assertTrue(any(text.get_text() == "No data" for text in ax.texts))
+
+    def test_report_as_graph_direction_both(self):
+        now = datetime.datetime.now()
+        arrival_date = (now + datetime.timedelta(days=2)).date()
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="TestTrainService",
+            vehicle_arrives_at=arrival_date,
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=100,
+        )
+        report = RailGateThroughputPreviewReport()
+        ax = report.get_report_as_graph(direction="both")
+        # Should have 2 lines: the total daily series + the average horizontal line
+        self.assertEqual(len(ax.lines), 2)
+        # The average line should be at the total average (100/14 + 100/14 = 200/14)
+        avg_line = ax.lines[1]
+        self.assertAlmostEqual(avg_line.get_ydata()[0], 200 / 14, places=5)
+        self.assertEqual("Expected rail gate throughput", ax.get_title())
+
+    def test_report_as_graph_direction_inbound(self):
+        now = datetime.datetime.now()
+        arrival_date = (now + datetime.timedelta(days=2)).date()
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="TestTrainService",
+            vehicle_arrives_at=arrival_date,
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=100,
+        )
+        report = RailGateThroughputPreviewReport()
+        ax = report.get_report_as_graph(direction="inbound")
+        # Should have 2 lines: the inbound daily series + the average horizontal line
+        self.assertEqual(len(ax.lines), 2)
+        self.assertIn("(inbound)", ax.get_title())
+
+    def test_report_as_graph_direction_outbound(self):
+        now = datetime.datetime.now()
+        arrival_date = (now + datetime.timedelta(days=2)).date()
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="TestTrainService",
+            vehicle_arrives_at=arrival_date,
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=100,
+        )
+        report = RailGateThroughputPreviewReport()
+        ax = report.get_report_as_graph(direction="outbound")
+        # Should have 2 lines: the outbound daily series + the average horizontal line
+        self.assertEqual(len(ax.lines), 2)
+        self.assertIn("(outbound)", ax.get_title())
+
+    def test_report_as_graph_invalid_direction(self):
+        report = RailGateThroughputPreviewReport()
+        with self.assertRaises(AssertionError):
+            report.get_report_as_graph(direction="invalid")

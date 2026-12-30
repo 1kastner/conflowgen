@@ -82,7 +82,12 @@ class RailGateThroughputPreview(AbstractPreviewWithTransportationBuffer):
         Returns:
             The TEU arriving and departing by train for each day, keyed by date.
             Based on the train schedules and assumes balanced container flows.
+            Returns an empty dict if no train schedules exist.
         """
+        train_schedules = list(Schedule.select().where(Schedule.vehicle_type == ModeOfTransport.train))
+        if not train_schedules:
+            return {}
+
         inbound_daily: dict[datetime.date, float] = {}
         outbound_daily: dict[datetime.date, float] = {}
 
@@ -93,7 +98,7 @@ class RailGateThroughputPreview(AbstractPreviewWithTransportationBuffer):
             current_date += datetime.timedelta(days=1)
 
         schedule: Schedule
-        for schedule in Schedule.select().where(Schedule.vehicle_type == ModeOfTransport.train):
+        for schedule in train_schedules:
             arrivals = create_arrivals_within_time_range(
                 self.start_date,
                 schedule.vehicle_arrives_at,
