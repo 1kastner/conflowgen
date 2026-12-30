@@ -1,0 +1,103 @@
+import datetime
+import unittest
+
+from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughputAnalysis
+from conflowgen.analyses.rail_gate_throughput_analysis_report import (
+    RailGateThroughputAnalysisReport,
+)
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
+from conflowgen.domain_models.container import Container
+from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
+from conflowgen.domain_models.vehicle import LargeScheduledVehicle, Train, Truck
+from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
+
+
+class TestRailGateThroughputAnalysis(unittest.TestCase):
+    def setUp(self) -> None:
+        self.sqlite_db = setup_sqlite_in_memory_db()
+        self.sqlite_db.create_tables([Schedule, Container, LargeScheduledVehicle, Train, Truck, Destination])
+        self.sqlite_db.create_tables([ContainerFlowGenerationProperties])
+        ContainerFlowGenerationProperties.create(
+            start_date=datetime.datetime(2021, 12, 1), end_date=datetime.datetime(2021, 12, 6)
+        )
+        self.analysis = RailGateThroughputAnalysis()
+
+    def _create_train(self, arrival: datetime.datetime) -> LargeScheduledVehicle:
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name=f"TestTrainService{arrival.isoformat()}",
+            vehicle_arrives_at=arrival.date(),
+            vehicle_arrives_at_time=arrival.time(),
+            average_vehicle_capacity=90,
+            average_inbound_container_volume=90,
+        )
+        lsv = LargeScheduledVehicle.create(
+            vehicle_name="TestTrain",
+            capacity_in_teu=90,
+            inbound_container_volume=90,
+            scheduled_arrival=arrival,
+            schedule=schedule,
+        )
+        Train.create(large_scheduled_vehicle=lsv)
+        return lsv
+
+    @staticmethod
+    def _create_container(length, **kwargs) -> None:
+        Container.create(
+            weight=20,
+            length=length,
+            storage_requirement=StorageRequirement.standard,
+            **kwargs,
+        )
+
+    def test_with_no_data(self):
+        self.assertEqual({}, self.analysis.get_throughput_over_time())
+
+    def test_teu_per_24_hours_inbound_and_outbound(self):
+        day_1 = datetime.datetime(2021, 12, 1, 22, 0)
+        day_3 = datetime.datetime(2021, 12, 3, 6, 0)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+        self._create_container(
+            ContainerLength.forty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+        self._create_container(
+            ContainerLength.twenty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.feeder,
+            picked_up_by_initial=ModeOfTransport.feeder,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+
+        both = self.analysis.get_throughput_over_time()
+        self.assertEqual(
+            {
+                datetime.datetime(2021, 12, 1): 3,
+                datetime.datetime(2021, 12, 2): 0,
+                datetime.datetime(2021, 12, 3): 2,
+            },
+            both,
+        )
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 1): 3},
+            self.analysis.get_throughput_over_time(outbound=False),
+        )
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 3): 2},
+            self.analysis.get_throughput_over_time(inbound=False),
+        )
+
+    def test_report_as_text(self):
+        report = RailGateThroughputAnalysisReport().get_report_as_text()
+        self.assertIn("maximum daily rail gate throughput", report)

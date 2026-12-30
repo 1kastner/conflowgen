@@ -55,6 +55,10 @@ from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughput
 from conflowgen.analyses.quay_side_throughput_analysis_report import (
     QuaySideThroughputAnalysisReport,
 )
+from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughputAnalysis
+from conflowgen.analyses.rail_gate_throughput_analysis_report import (
+    RailGateThroughputAnalysisReport,
+)
 from conflowgen.analyses.truck_gate_throughput_analysis import (
     TruckGateThroughputAnalysis,
 )

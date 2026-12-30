@@ -201,6 +201,12 @@ Running analyses
 
 .. autofunction:: conflowgen.run_all_analyses
 
+.. autoclass:: conflowgen.RailGateThroughputAnalysis
+    :members:
+
+.. autoclass:: conflowgen.RailGateThroughputAnalysisReport
+    :members:
+
 .. autoclass:: conflowgen.TruckGateThroughputAnalysis
     :members:
 
