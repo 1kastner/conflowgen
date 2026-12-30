@@ -197,3 +197,41 @@ class TestVehicleCapacityExceededPreview(unittest.TestCase):
             vehicle_type_capacity_is_exceeded,
             msg=f"mode_of_transport_from: {mode_of_transport_from}",
         )
+
+    def test_compare_with_unlimited_maximum_capacity(self):
+        """Test the special case where maximum_capacity == -1 (unlimited capacity)."""
+        from unittest import mock
+
+        from conflowgen.descriptive_datatypes import (
+            ContainerVolumeByVehicleType,
+            OutboundUsedAndMaximumCapacity,
+        )
+
+        # Mock the inbound/outbound capacity preview to return -1 as maximum capacity for feeder
+        mock_outbound = OutboundUsedAndMaximumCapacity(
+            used=ContainerVolumeByVehicleType(
+                containers={mt: 0 for mt in ModeOfTransport},
+                teu={mt: 0 for mt in ModeOfTransport},
+            ),
+            maximum=ContainerVolumeByVehicleType(
+                containers={mt: 0 for mt in ModeOfTransport},
+                teu={
+                    ModeOfTransport.feeder: -1,  # Unlimited capacity
+                    ModeOfTransport.truck: np.nan,
+                    ModeOfTransport.train: 100,
+                    ModeOfTransport.barge: 100,
+                    ModeOfTransport.deep_sea_vessel: 100,
+                },
+            ),
+        )
+
+        with mock.patch.object(
+            self.preview.inbound_and_outbound_vehicle_capacity_preview,
+            "get_outbound_capacity_of_vehicles",
+            return_value=mock_outbound,
+        ):
+            comparison = self.preview.compare()
+
+        feeder_comparison = comparison[ModeOfTransport.feeder]
+        # Even if planned capacity exceeds -1, it should not be marked as exceeded
+        self.assertFalse(feeder_comparison.exceeded)

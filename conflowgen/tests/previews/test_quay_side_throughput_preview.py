@@ -131,3 +131,33 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         self.assertAlmostEqual(volume_i_box, 75)
         self.assertAlmostEqual(volume_o_teu, 72)
         self.assertAlmostEqual(volume_o_box, 36)
+
+    def test_multiple_quayside_vehicles(self):
+        """Test with both deep_sea_vessel and feeder (both are quayside vehicles)."""
+        one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
+        # Deep sea vessel (quayside)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.deep_sea_vessel,
+            service_name="TestDeepSeaService",
+            vehicle_arrives_at=one_week_later.date(),
+            vehicle_arrives_at_time=one_week_later.time(),
+            average_vehicle_capacity=1000,
+            average_inbound_container_volume=500,
+            vehicle_arrives_every_k_days=-1,
+        )
+        # Feeder (also quayside)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=one_week_later.date(),
+            vehicle_arrives_at_time=one_week_later.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=150,
+            vehicle_arrives_every_k_days=-1,
+        )
+        volume = self.preview.get_quay_side_throughput()
+        # Both deep_sea_vessel and feeder are in QUAY_SIDE_VEHICLES
+        # Total inbound TEU from quayside vehicles should be 500 + 150 = 650
+        self.assertAlmostEqual(volume.inbound.teu, 650)
+        # Outbound depends on the mode of transport distribution
+        self.assertGreater(volume.outbound.teu, 0)
