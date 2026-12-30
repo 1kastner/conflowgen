@@ -30,7 +30,6 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
         self.preview = YardCapacityPreview(
             start_date=self.start_date,
             end_date=self.end_date,
-            transportation_buffer=self.transportation_buffer,
         )
         self._series: pd.Series | None = None
 
@@ -93,11 +92,9 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
         storage_requirement = kwargs.pop("storage_requirement", None)
         assert self.start_date is not None
         assert self.end_date is not None
-        assert self.transportation_buffer is not None
         self.preview.update(
             start_date=self.start_date,
             end_date=self.end_date,
-            transportation_buffer=self.transportation_buffer,
         )
         result = self.preview.get_used_yard_capacity_over_time(
             storage_requirement=storage_requirement

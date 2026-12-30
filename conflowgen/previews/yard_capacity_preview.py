@@ -34,10 +34,10 @@ from conflowgen.domain_models.factories.fleet_factory import (
     create_arrivals_within_time_range,
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
-from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
+from conflowgen.previews.abstract_preview import AbstractPreview
 
 
-class YardCapacityPreview(AbstractPreviewWithTransportationBuffer):
+class YardCapacityPreview(AbstractPreview):
     """
     Preview the yard capacity required by the scheduled container flow.
 
@@ -50,7 +50,6 @@ class YardCapacityPreview(AbstractPreviewWithTransportationBuffer):
         self,
         start_date: datetime.date,
         end_date: datetime.date,
-        transportation_buffer: float,
     ):
         self._mode_of_transport_distribution: dict[
             ModeOfTransport, dict[ModeOfTransport, float]
@@ -58,19 +57,16 @@ class YardCapacityPreview(AbstractPreviewWithTransportationBuffer):
         super().__init__(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer,
         )
 
     def update(
         self,
         start_date: datetime.date,
         end_date: datetime.date,
-        transportation_buffer: float,
     ) -> None:
         super().update(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer,
         )
         DataSummariesCache.reset_cache()
 
