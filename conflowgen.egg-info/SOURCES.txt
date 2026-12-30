@@ -167,6 +167,8 @@ conflowgen/previews/truck_gate_throughput_preview.py
 conflowgen/previews/truck_gate_throughput_preview_report.py
 conflowgen/previews/vehicle_capacity_exceeded_preview.py
 conflowgen/previews/vehicle_capacity_exceeded_preview_report.py
+conflowgen/previews/yard_capacity_preview.py
+conflowgen/previews/yard_capacity_preview_report.py
 conflowgen/reporting/__init__.py
 conflowgen/reporting/auto_reporter.py
 conflowgen/reporting/modal_split_report.py
@@ -296,6 +298,8 @@ conflowgen/tests/previews/test_truck_gate_throughput_preview.py
 conflowgen/tests/previews/test_truck_gate_throughput_preview_report.py
 conflowgen/tests/previews/test_vehicle_capacity_exceeded_preview.py
 conflowgen/tests/previews/test_vehicle_capacity_exceeded_preview_report.py
+conflowgen/tests/previews/test_yard_capacity_preview.py
+conflowgen/tests/previews/test_yard_capacity_preview_report.py
 conflowgen/tests/reporting/__init__.py
 conflowgen/tests/reporting/test_auto_reporter.py
 conflowgen/tests/reporting/test_output_style.py
