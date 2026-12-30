@@ -140,6 +140,10 @@ from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputP
 from conflowgen.previews.quay_side_throughput_preview_report import (
     QuaySideThroughputPreviewReport,
 )
+from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
+from conflowgen.previews.rail_gate_throughput_preview_report import (
+    RailGateThroughputPreviewReport,
+)
 from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
 from conflowgen.previews.truck_gate_throughput_preview_report import (
     TruckGateThroughputPreviewReport,

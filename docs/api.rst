@@ -115,6 +115,12 @@ Generating previews
 .. autoclass:: conflowgen.VehicleCapacityUtilizationOnOutboundJourneyPreviewReport
     :members:
 
+.. autoclass:: conflowgen.RailGateThroughputPreview
+    :members:
+
+.. autoclass:: conflowgen.RailGateThroughputPreviewReport
+    :members:
+
 .. autoclass:: conflowgen.TruckGateThroughputPreview
     :members:
 

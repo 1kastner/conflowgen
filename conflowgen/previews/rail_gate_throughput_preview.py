@@ -1,0 +1,73 @@
+from __future__ import annotations
+
+import datetime
+import typing
+
+from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
+from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
+from conflowgen.previews.inbound_and_outbound_vehicle_capacity_preview import (
+    InboundAndOutboundVehicleCapacityPreview,
+)
+
+
+class TeuPerDay(typing.NamedTuple):
+    #: The average TEU arriving by train per 24 hours
+    inbound: float
+
+    #: The average TEU departing by train per 24 hours
+    outbound: float
+
+
+class RailGateThroughputPreview(AbstractPreviewWithTransportationBuffer):
+    """
+    This preview estimates the average number of TEU that arrive and depart by train every 24 hours.
+    It is based on the schedules and the input distributions and does not consider all factors that may impact the
+    actual rail gate throughput.
+    """
+
+    def __init__(
+        self,
+        start_date: datetime.date,
+        end_date: datetime.date,
+        transportation_buffer: float,
+    ):
+        super().__init__(start_date, end_date, transportation_buffer)
+        self.inbound_and_outbound_vehicle_capacity_preview = (
+            InboundAndOutboundVehicleCapacityPreview(
+                self.start_date,
+                self.end_date,
+                self.transportation_buffer,
+            )
+        )
+
+    @DataSummariesCache.cache_result
+    def hypothesize_with_mode_of_transport_distribution(
+        self,
+        mode_of_transport_distribution: dict[ModeOfTransport, dict[ModeOfTransport, float]],
+    ):
+        validate_distribution_with_one_dependent_variable(
+            mode_of_transport_distribution,
+            ModeOfTransport,
+            ModeOfTransport,
+            values_are_frequencies=True,
+        )
+        self.inbound_and_outbound_vehicle_capacity_preview.hypothesize_with_mode_of_transport_distribution(
+            mode_of_transport_distribution
+        )
+
+    @DataSummariesCache.cache_result
+    def get_daily_teu(self) -> TeuPerDay:
+        """
+        Returns:
+            The average TEU per 24 hours for containers arriving and departing by train.
+        """
+        capacity_preview = self.inbound_and_outbound_vehicle_capacity_preview
+        inbound_teu = capacity_preview.get_inbound_capacity_of_vehicles().teu[ModeOfTransport.train]
+        outbound_teu = capacity_preview.get_outbound_capacity_of_vehicles().used.teu[ModeOfTransport.train]
+        num_days = (self.end_date - self.start_date).days
+        assert num_days > 0, "The scenario must span at least one day"
+        return TeuPerDay(inbound=inbound_teu / num_days, outbound=outbound_teu / num_days)
