@@ -38,7 +38,9 @@ class TruckArrivalDistributionRepository:
         return {
             truck_arrival_entry.hour_in_the_week:  # pylint: disable=undefined-variable
             truck_arrival_entry.fraction  # pylint: disable=undefined-variable
-            for truck_arrival_entry in TruckArrivalDistribution.select()
+            for truck_arrival_entry in TruckArrivalDistribution.select().order_by(  # pylint: disable=not-an-iterable
+                TruckArrivalDistribution.hour_in_the_week
+            )
         }
 
     @classmethod

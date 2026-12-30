@@ -493,6 +493,45 @@ class TestTruckForExportContainersManager(unittest.TestCase):
         self.assertGreaterEqual(dwell_time, distribution.minimum)
         self.assertLessEqual(dwell_time, distribution.maximum)
 
+    def test_delivery_time_excludes_slots_past_cutoff(self):
+        container = Container.create(
+            delivered_by=ModeOfTransport.truck,
+            picked_up_by=ModeOfTransport.feeder,
+            picked_up_by_initial=ModeOfTransport.feeder,
+            storage_requirement=StorageRequirement.standard,
+            weight=23,
+            length=ContainerLength.twenty_feet,
+        )
+        distribution = self.manager.container_dwell_time_distributions[
+            ModeOfTransport.truck
+        ][ModeOfTransport.feeder][StorageRequirement.standard]
+        self.assertEqual(distribution.maximum, 257)
+
+        with unittest.mock.patch.object(
+            distribution,
+            "get_probabilities",
+            side_effect=lambda xs, reversed_distribution: np.ones(len(xs)),
+        ):
+            for slot_length in (0.5, 1, 2):
+                arrivals = WeeklyDistribution(
+                    [(i * slot_length, 1) for i in range(int(168 / slot_length))],
+                    size_of_time_window_in_hours=256,
+                )
+                self.manager.time_window_length_in_hours = slot_length
+                with unittest.mock.patch.object(
+                    self.manager, "_get_distributions", return_value=(distribution, arrivals)
+                ):
+                    for minute in (0, 30, 59):
+                        with self.subTest(slot_length=slot_length, minute=minute):
+                            departure = datetime.datetime(2021, 8, 6, 12, minute)
+                            # pylint: disable=protected-access
+                            delivery = self.manager._get_container_delivery_time(
+                                container, departure, _debug_check_distribution_property="maximum"
+                            )
+                            dwell_time = (departure - delivery).total_seconds() / 3600
+                            self.assertGreaterEqual(dwell_time, distribution.minimum)
+                            self.assertLessEqual(dwell_time, distribution.maximum)
+
     def test_delivery_time_maximum(self):
         container_departure_time = datetime.datetime(
             year=2021,

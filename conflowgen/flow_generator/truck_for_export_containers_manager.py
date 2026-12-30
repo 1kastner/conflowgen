@@ -68,14 +68,26 @@ class TruckForExportContainersManager(AbstractTruckForContainersManager):
         # Instead, just check for the truck arrival rate at 10:00 and earlier. This is done because the truck arrival
         # rate is provided for the whole hour. If we only had 30 minutes of that hour, we would need to scale the rate
         # accordingly. This feature could be implemented in the future.
+        earliest_window_start = (
+            container_departure_time.replace(minute=0, second=0, microsecond=0)
+            - datetime.timedelta(hours=maximum_dwell_time_in_hours - 1)
+        )
         truck_arrival_distribution_slice = (
             truck_arrival_distribution.get_distribution_slice(
-                start_as_datetime=(
-                    container_departure_time.replace(minute=0, second=0, microsecond=0)
-                    - datetime.timedelta(hours=maximum_dwell_time_in_hours)
-                )
+                start_as_datetime=earliest_window_start
             )
         )
+
+        close_to_time_window_length = self.time_window_length_in_hours - (1 / 60)
+        latest_delivery_time = container_departure_time - datetime.timedelta(
+            hours=minimum_dwell_time_in_hours
+        )
+        for window_start in truck_arrival_distribution_slice:
+            window_end = earliest_window_start + datetime.timedelta(
+                hours=window_start + close_to_time_window_length
+            )
+            if window_end > latest_delivery_time:
+                truck_arrival_distribution_slice[window_start] = 0
 
         delivery_time_window_start = self._get_time_window_of_truck_arrival(
             container_dwell_time_distribution,
@@ -84,7 +96,6 @@ class TruckForExportContainersManager(AbstractTruckForContainersManager):
         )
 
         # arrival within the last time slot
-        close_to_time_window_length = self.time_window_length_in_hours - (1 / 60)
         random_time_component: float = self.seeded_random.uniform(
             0, close_to_time_window_length
         )
@@ -103,8 +114,7 @@ class TruckForExportContainersManager(AbstractTruckForContainersManager):
 
         truck_arrival_time = (
             # go back to the earliest time window
-            container_departure_time.replace(minute=0, second=0, microsecond=0)
-            - datetime.timedelta(hours=maximum_dwell_time_in_hours - 1)
+            earliest_window_start
             # add the selected time window identifier
             + datetime.timedelta(hours=delivery_time_window_start)
             # spread the truck arrivals withing the time window.
