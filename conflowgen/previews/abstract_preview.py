@@ -11,6 +11,8 @@ class AbstractPreview(abc.ABC):
         self,
         start_date: datetime.date,
         end_date: datetime.date,
+        *args,
+        **kwargs,
     ):
         """
         Args:
@@ -27,6 +29,8 @@ class AbstractPreview(abc.ABC):
         self,
         start_date: datetime.date,
         end_date: datetime.date,
+        *args,
+        **kwargs,
     ) -> None:
         """
         A preview needs to be updated if the user has input new data since the initialization of this class.
@@ -62,6 +66,8 @@ class AbstractPreviewWithTransportationBuffer(AbstractPreview):
         start_date: datetime.date,
         end_date: datetime.date,
         transportation_buffer: float,
+        *args,
+        **kwargs,
     ):
         super().__init__(start_date=start_date, end_date=end_date)
         self.transportation_buffer: float | None = None
@@ -76,6 +82,8 @@ class AbstractPreviewWithTransportationBuffer(AbstractPreview):
         start_date: datetime.date,
         end_date: datetime.date,
         transportation_buffer: float,
+        *args,
+        **kwargs,
     ) -> None:
         super().update(start_date=start_date, end_date=end_date)
         assert -1 < transportation_buffer

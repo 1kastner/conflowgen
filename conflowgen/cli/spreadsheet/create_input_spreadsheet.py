@@ -37,7 +37,7 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
             f"The source file {file_path} does not have a file extension. Adding '{DEFAULT_EXTENSION}' as the default extension."
         )
         file_path = pathname + DEFAULT_EXTENSION
-    if extension not in SUPPORTED_FORMATS:
+    elif extension not in SUPPORTED_FORMATS:
         print(
             f"The source file {file_path} has an unsupported file extension '{extension}'. "
             f"Supported extensions are: {SUPPORTED_FORMATS}"
@@ -79,5 +79,5 @@ def create_input_spreadsheet(file_path: str, overwrite: bool) -> None:
     workbook.active = instructions_sheet
     protect_workbook(workbook)
     del workbook["Sheet"]
-    print(f"Save XLSX file at {file_path}")
+    print(f"Save XLSX file at {os.path.abspath(file_path)}")
     workbook.save(file_path)

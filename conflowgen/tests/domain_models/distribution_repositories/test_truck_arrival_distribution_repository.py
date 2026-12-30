@@ -548,6 +548,10 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         self.repository.set_distribution(self.half_hourly_data)
         self.assertDictEqual(self.half_hourly_data, self.repository.get_distribution())
 
+    def test_get_distribution_orders_hours(self):
+        self.repository.set_distribution({2: 0.3, 0: 0.4, 1: 0.3})
+        self.assertEqual(list(self.repository.get_distribution()), [0, 1, 2])
+
     def test_set_twice(self):
         """e.g., no exception is thrown while refreshing the data in the database."""
         self.repository.set_distribution(self.default_data)
