@@ -34,10 +34,10 @@ from conflowgen.domain_models.factories.fleet_factory import (
     create_arrivals_within_time_range,
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
-from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
 
 
-class YardCapacityPreview(AbstractPreview):
+class YardCapacityPreview(AbstractPreviewWithTransportationBuffer):
     """
     Preview the yard capacity required by the scheduled container flow.
 
