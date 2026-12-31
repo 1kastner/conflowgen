@@ -142,7 +142,10 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         if figsize is None:
             figsize = (15, 3)
         _fig, ax = plt.subplots(figsize=figsize)
-        plt.plot(weekday_in_week, value)
+        ax.plot(weekday_in_week, value)
+        average = sum(value) / len(value)
+        ax.axhline(average, color="orange", linestyle="--", label="Average")
+        ax.legend()
         plt.xlim([1, 7])  # plot from Monday to Sunday
         ax.xaxis.grid(True, which="minor", color="lightgray")  # every hour
         ax.xaxis.grid(True, which="major", color="k")  # every day
@@ -150,10 +153,10 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
             matplotlib.ticker.MultipleLocator(1 / 24)
         )  # every hour
 
-        plt.title("Expected truck arrival pattern")
+        ax.set_title("Expected truck arrival pattern")
         ax.set_xticks(list(range(1, 8)))  # every day
         ax.set_xticklabels(self.days_of_the_week)
-        plt.xlabel("Week day")
-        plt.ylabel("Number of trucks")
+        ax.set_xlabel("Week day")
+        ax.set_ylabel("Number of trucks")
 
         return ax
