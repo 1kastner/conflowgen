@@ -19,7 +19,7 @@ class ContainerLengthDistributionRepository:
 
     @classmethod
     def set_distribution(cls, container_lengths: dict[ContainerLength, float]):
-        validate_distribution_with_no_dependent_variables(
+        container_lengths = validate_distribution_with_no_dependent_variables(
             container_lengths, ContainerLength, values_are_frequencies=True
         )
         ContainerLengthDistribution.delete().execute()
