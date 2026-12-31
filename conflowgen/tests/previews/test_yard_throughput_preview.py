@@ -389,3 +389,127 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
             width, height = ax.figure.get_size_inches()
             self.assertAlmostEqual(10, width)
             self.assertAlmostEqual(5, height)
+
+    def test_get_average_throughput_no_schedules(self):
+        self.assertEqual(0.0, self.preview.get_average_throughput())
+
+    def test_get_average_throughput_daily(self):
+        # Scenario: 2025-01-01 to 2025-01-15 = 14 days
+        # One arrival on day 1 with 100 TEU (= 100 boxes with 20-foot containers)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        # Average = 100 boxes / 14 days = 7.14... boxes/day
+        self.assertAlmostEqual(100.0 / 14, self.preview.get_average_throughput(period="day"))
+
+    def test_get_average_throughput_weekly(self):
+        # Scenario: 2025-01-01 to 2025-01-15 = 14 days = 2 weeks
+        # One arrival on day 1 with 100 TEU (= 100 boxes)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        # Average = 100 boxes / 2 weeks = 50 boxes/week
+        self.assertAlmostEqual(50.0, self.preview.get_average_throughput(period="week"))
+
+    def test_get_average_throughput_monthly(self):
+        # Scenario: 2025-01-01 to 2025-01-15 = 14 days
+        # One arrival on day 1 with 100 TEU (= 100 boxes)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        # Average = 100 boxes / (14/30.44) months ≈ 217.4 boxes/month
+        expected = 100.0 / (14 / 30.44)
+        self.assertAlmostEqual(expected, self.preview.get_average_throughput(period="month"))
+
+    def test_get_average_throughput_multiple_arrivals(self):
+        # Scenario: 2025-01-01 to 2025-01-15 = 14 days
+        # Arrival 1: day 1, 100 TEU
+        # Arrival 2: day 8, 50 TEU
+        # Total: 150 TEU = 150 boxes
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="FeederService1",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="TrainService1",
+            vehicle_arrives_at=datetime.date(2025, 1, 8),
+            vehicle_arrives_at_time=datetime.time(14, 0),
+            average_vehicle_capacity=90,
+            average_inbound_container_volume=50,
+            vehicle_arrives_every_k_days=-1,
+        )
+        # Average = 150 boxes / 14 days = 10.71... boxes/day
+        self.assertAlmostEqual(150.0 / 14, self.preview.get_average_throughput(period="day"))
+
+    def test_get_average_throughput_recurring_schedule(self):
+        # Scenario: 2025-01-01 to 2025-01-15 = 14 days
+        # Feeder arrives every 7 days starting day 1: Jan 1, Jan 8, Jan 15 = 3 arrivals
+        # Each brings 100 TEU = 100 boxes
+        # Total: 300 boxes
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="WeeklyFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=7,
+        )
+        # Average = 300 boxes / 14 days = 21.43... boxes/day
+        self.assertAlmostEqual(300.0 / 14, self.preview.get_average_throughput(period="day"))
+
+    def test_get_average_throughput_invalid_period(self):
+        with self.assertRaises(ValueError):
+            self.preview.get_average_throughput(period="year")
+
+    def test_report_as_graph_has_average_line(self):
+        """The graph should have 2 lines: the time series and the average horizontal line."""
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        with mock.patch(
+            "conflowgen.previews.yard_throughput_preview."
+            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            return_value=24,
+        ):
+            report = YardThroughputPreviewReport()
+            ax = report.get_report_as_graph()
+            # Should have 2 lines: time series + average horizontal line
+            self.assertEqual(2, len(ax.lines))
+            # The second line should be the average (horizontal line)
+            avg_line = ax.lines[1]
+            # Average = 100 boxes / 14 days ≈ 7.14
+            expected_average = 100.0 / 14
+            y_data = avg_line.get_ydata()
+            self.assertAlmostEqual(expected_average, y_data[0])
+            self.assertAlmostEqual(expected_average, y_data[1])

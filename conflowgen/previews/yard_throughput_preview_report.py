@@ -35,7 +35,8 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
     The estimate is based on the schedules and input distributions and does not consider all factors
     that may impact the actual yard throughput.
     In the text version of the report, only the statistics are reported.
-    In the visual version of the report, the time series is plotted.
+    In the visual version of the report, the time series is plotted together with a horizontal line
+    showing the average estimate based on the scheduled inbound volume and the scenario duration.
     """
 
     plot_title = "Preview of yard throughput"
@@ -129,7 +130,8 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
-        throughput = self._get_updated_preview().get_throughput_over_time(
+        preview = self._get_updated_preview()
+        throughput = preview.get_throughput_over_time(
             direction=direction,
             period=period,
         )
@@ -137,15 +139,23 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         if len(throughput) == 0:
             ax = no_data_text(ax)
         else:
+            average = preview.get_average_throughput(period=period)
             series = pd.Series(throughput)
             if ax is None:
                 if figsize is not None:
                     _fig, ax = plt.subplots(figsize=figsize)
-                    series.plot(ax=ax)
+                    series.plot(ax=ax, label="Time series")
                 else:
-                    ax = series.plot()
+                    ax = series.plot(label="Time series")
             else:
-                series.plot(ax=ax)
+                series.plot(ax=ax, label="Time series")
+            ax.axhline(
+                average,
+                color="tab:orange",
+                linestyle="--",
+                label=f"Average estimate ({average:.1f} boxes)",
+            )
+            ax.legend(loc="upper center")
             plt.xticks(rotation=45)
             ax.set_xlabel("Date")
             ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "Number of boxes"))
