@@ -193,6 +193,12 @@ Generating previews
 .. autoclass:: conflowgen.YardCapacityPreviewReport
     :members:
 
+.. autoclass:: conflowgen.YardThroughputPreview
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputPreviewReport
+    :members:
+
 
 Running analyses
 ================
@@ -275,6 +281,12 @@ Running analyses
     :members:
 
 .. autoclass:: conflowgen.YardCapacityAnalysisReport
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputAnalysis
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputAnalysisReport
     :members:
 
 Using distributions

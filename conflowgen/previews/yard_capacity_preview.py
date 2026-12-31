@@ -3,10 +3,6 @@ from __future__ import annotations
 import datetime
 import typing
 
-from conflowgen.analyses.abstract_analysis import (
-    get_hour_based_range,
-    get_hour_based_time_window,
-)
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
@@ -35,6 +31,10 @@ from conflowgen.domain_models.factories.fleet_factory import (
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.abstract_preview import AbstractPreview
+from conflowgen.tools.time_windows import (
+    get_hour_based_range,
+    get_hour_based_time_window,
+)
 
 
 class YardCapacityPreview(AbstractPreview):

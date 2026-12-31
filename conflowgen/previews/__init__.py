@@ -19,6 +19,7 @@ from .vehicle_capacity_exceeded_preview_report import (
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
 )
 from .yard_capacity_preview_report import YardCapacityPreviewReport
+from .yard_throughput_preview_report import YardThroughputPreviewReport
 
 reports: Iterable[type[AbstractReport]] = [
     InboundAndOutboundVehicleCapacityPreviewReport,
@@ -29,6 +30,7 @@ reports: Iterable[type[AbstractReport]] = [
     TruckGateThroughputPreviewReport,
     RailGateThroughputPreviewReport,
     YardCapacityPreviewReport,
+    YardThroughputPreviewReport,
 ]
 
 

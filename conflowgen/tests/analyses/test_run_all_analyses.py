@@ -24,11 +24,11 @@ class TestRunAllAnalyses(UnitTestCaseWithMatplotlib):
     def test_with_no_data(self):
         with self.assertLogs("conflowgen", level="INFO") as context:
             run_all_analyses()
-        self.assertEqual(len(context.output), 41)
+        self.assertEqual(len(context.output), 44)
 
     def test_with_no_data_as_graph(self):
         with unittest.mock.patch("matplotlib.pyplot.show"):
             with self.assertLogs("conflowgen", level="INFO") as context:
                 print("Before run_all_analyses")
                 run_all_analyses(as_text=False, as_graph=True)
-                self.assertEqual(len(context.output), 31)
+                self.assertEqual(len(context.output), 33)

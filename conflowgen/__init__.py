@@ -69,6 +69,10 @@ from conflowgen.analyses.truck_gate_throughput_analysis_report import (
 )
 from conflowgen.analyses.yard_capacity_analysis import YardCapacityAnalysis
 from conflowgen.analyses.yard_capacity_analysis_report import YardCapacityAnalysisReport
+from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
+from conflowgen.analyses.yard_throughput_analysis_report import (
+    YardThroughputAnalysisReport,
+)
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
@@ -216,6 +220,10 @@ from conflowgen.previews.vehicle_capacity_exceeded_preview_report import (
 )
 from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
 from conflowgen.previews.yard_capacity_preview_report import YardCapacityPreviewReport
+from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
+from conflowgen.previews.yard_throughput_preview_report import (
+    YardThroughputPreviewReport,
+)
 
 # Specific classes for reports
 from conflowgen.reporting.output_style import (

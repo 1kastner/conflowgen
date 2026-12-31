@@ -1,7 +1,7 @@
 import datetime
 import unittest
 
-from conflowgen.analyses.abstract_analysis import get_hour_based_range
+from conflowgen.tools.time_windows import get_hour_based_range
 
 
 class TestHelpers(unittest.TestCase):
