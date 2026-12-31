@@ -417,9 +417,13 @@ class PdfReportExporter:
     def _write_plotly_graph(
         cls, figure_path: Path, graph: plotly.graph_objects.Figure
     ) -> None:
+        graph = copy.deepcopy(graph)
+        graph.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
         width, height = cls._get_plotly_pixel_size(graph)
         if any(isinstance(trace, plotly.graph_objects.Sankey) for trace in graph.data):
-            graph = copy.deepcopy(graph)
             title = graph.layout.title.text
             if title:
                 wrapped_title = "<br>".join(
