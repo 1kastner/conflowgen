@@ -147,16 +147,18 @@ def _load_workbook_into_database(
         sys.exit(1)
 
     logger = logging.getLogger("conflowgen")
-    if "ConFlowGen metadata" in workbook.sheetnames:
-        template_version = workbook["ConFlowGen metadata"]["C9"].value
-    else:
-        template_version = None
-    if template_version != SPREADSHEET_TEMPLATE_VERSION:
+    if "ConFlowGen metadata" not in workbook.sheetnames:
         logger.warning(
-            "Excel template format version mismatch: found %s; expected %s.",
-            template_version,
-            SPREADSHEET_TEMPLATE_VERSION,
+            "The Excel workbook does not contain the required 'ConFlowGen metadata' sheet."
         )
+    else:
+        template_version = workbook["ConFlowGen metadata"]["C9"].value
+        if template_version != SPREADSHEET_TEMPLATE_VERSION:
+            logger.warning(
+                "Excel template format version mismatch: found %s; expected %s.",
+                template_version,
+                SPREADSHEET_TEMPLATE_VERSION,
+            )
 
     if to is None:
         to = os.path.splitext(source)[0] + ".sqlite"
