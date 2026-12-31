@@ -146,8 +146,10 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         self.assertAlmostEqual(0.1, result.quayside.inbound.teu, places=5)
         self.assertAlmostEqual(0.2, result.yard.import_flow.containers, places=5)  # 2/10
         self.assertAlmostEqual(0.2, result.yard.import_flow.teu, places=5)
-        self.assertAlmostEqual(0.1, result.truck_gate.inbound.containers, places=5)
-        self.assertAlmostEqual(0.1, result.truck_gate.inbound.teu, places=5)
+        self.assertEqual(0.0, result.truck_gate.inbound.containers)
+        self.assertEqual(0.0, result.truck_gate.inbound.teu)
+        self.assertAlmostEqual(0.1, result.truck_gate.outbound.containers, places=5)
+        self.assertAlmostEqual(0.1, result.truck_gate.outbound.teu, places=5)
         self.assertEqual(0.0, result.rail_gate.inbound.containers)
         self.assertEqual(0.0, result.rail_gate.inbound.teu)
 
