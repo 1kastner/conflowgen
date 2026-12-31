@@ -11,9 +11,6 @@ from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForPickup,
 )
 from conflowgen.domain_models.container import Container
-from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
     ModeOfTransportDistribution,
 )
