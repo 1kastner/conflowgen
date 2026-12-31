@@ -73,12 +73,19 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
             return getattr(area, unit)
 
         report = "\n"
-        report += f"                                     (reported in {unit} per {period_unit})\\n"
-        report += f"quayside:    {_get_value(comparison.quayside.inbound) + _get_value(comparison.quayside.outbound):>10.1f}\\n"
-        report += f"yard:        {_get_value(comparison.yard.import_flow) + _get_value(comparison.yard.export_flow) + _get_value(comparison.yard.transshipment_flow) + _get_value(comparison.yard.undefined):>10.1f}\\n"
-        report += f"truck gate:  {_get_value(comparison.truck_gate.inbound) + _get_value(comparison.truck_gate.outbound):>10.1f}\\n"
-        report += f"rail gate:   {_get_value(comparison.rail_gate.inbound) + _get_value(comparison.rail_gate.outbound):>10.1f}\\n"
-        report += "(scaled from scenario totals, rounding errors might exist)\\n"
+        report += f"                                     (reported in {unit} per {period_unit})\n"
+        quayside_total = _get_value(comparison.quayside.inbound) + _get_value(comparison.quayside.outbound)
+        yard_total = sum(
+            _get_value(getattr(comparison.yard, category))
+            for category in ("import_flow", "export_flow", "transshipment_flow", "undefined")
+        )
+        truck_total = _get_value(comparison.truck_gate.inbound) + _get_value(comparison.truck_gate.outbound)
+        rail_total = _get_value(comparison.rail_gate.inbound) + _get_value(comparison.rail_gate.outbound)
+        report += f"quayside:    {quayside_total:>10.1f}\n"
+        report += f"yard:        {yard_total:>10.1f}\n"
+        report += f"truck gate:  {truck_total:>10.1f}\n"
+        report += f"rail gate:   {rail_total:>10.1f}\n"
+        report += "(scaled from scenario totals, rounding errors might exist)\n"
 
         return report
 
