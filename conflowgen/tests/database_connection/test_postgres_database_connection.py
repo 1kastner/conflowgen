@@ -100,6 +100,34 @@ class TestPostgresIdentifiers(unittest.TestCase):
                 validate_postgres_identifier(identifier)
 
 
+class TestPostgresVersionWarning(unittest.TestCase):
+    def test_existing_scenario_version_mismatch_logs_warning(self):
+        connection = PostgresDatabaseConnection()
+        properties = MagicMock(conflowgen_version="0.0.0")
+        with patch(
+            "conflowgen.database_connection.postgres_database_connection.ContainerFlowGenerationProperties.get_or_none",
+            return_value=properties,
+        ), self.assertLogs("conflowgen", level="WARNING") as logs:
+            connection._warn_if_version_mismatch()
+
+        self.assertTrue(
+            any("PostgreSQL database was created with ConFlowGen version 0.0.0" in line for line in logs.output)
+        )
+
+    def test_matching_scenario_version_does_not_log_warning(self):
+        from conflowgen.metadata import __version__
+
+        connection = PostgresDatabaseConnection()
+        properties = MagicMock(conflowgen_version=__version__)
+        with patch(
+            "conflowgen.database_connection.postgres_database_connection.ContainerFlowGenerationProperties.get_or_none",
+            return_value=properties,
+        ), patch.object(connection.logger, "warning") as warning:
+            connection._warn_if_version_mismatch()
+
+        warning.assert_not_called()
+
+
 class TestPostgresRandomOrder(unittest.TestCase):
     def tearDown(self):
         database_proxy.initialize(None)

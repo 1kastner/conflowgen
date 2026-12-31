@@ -14,6 +14,9 @@ from peewee import PostgresqlDatabase
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
+from conflowgen.application.models.container_flow_generation_properties import (
+    ContainerFlowGenerationProperties,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import (
     ALL_MODELS,
@@ -25,6 +28,7 @@ from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
+from conflowgen.metadata import __version__
 
 SCHEMA_ISOLATION = "schema"
 DATABASE_ISOLATION = "database"
@@ -328,6 +332,7 @@ class PostgresDatabaseConnection:
             target_db = self._choose_schema_mode(database_name, create, reset, **seeder_options)
 
         self.database = target_db
+        self._warn_if_version_mismatch()
         self.active_scenario_name = database_name
         self.path_to_postgresql_database = (
             f"postgresql://{self.config.host or 'localhost'}/{self.active_pg_database}"
@@ -432,6 +437,16 @@ class PostgresDatabaseConnection:
             self._close_failed_target(target_db)
             raise
         return target_db
+
+    def _warn_if_version_mismatch(self) -> None:
+        properties = ContainerFlowGenerationProperties.get_or_none()
+        if properties is not None and properties.conflowgen_version != __version__:
+            self.logger.warning(
+                "The PostgreSQL database was created with ConFlowGen version %s, "
+                "but the current version is %s. Consider recreating the database.",
+                properties.conflowgen_version,
+                __version__,
+            )
 
     @staticmethod
     def _initialise_random_order(target_db: PostgresqlDatabase) -> None:
