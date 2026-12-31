@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import logging
 import os
 import sys
 
@@ -27,6 +28,7 @@ from conflowgen.cli.spreadsheet.distribution_reader import read_distributions
 from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
+from conflowgen.cli.spreadsheet.sheet_builders.metadata import SPREADSHEET_TEMPLATE_VERSION
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresDatabaseAlreadyExistsException,
@@ -143,6 +145,17 @@ def _load_workbook_into_database(
     except FileNotFoundError:
         print(f"The source file {source} does not exist!")
         sys.exit(1)
+
+    logger = logging.getLogger("conflowgen")
+    if "ConFlowGen metadata" in workbook.sheetnames:
+        template_version = workbook["ConFlowGen metadata"]["C9"].value
+        if template_version != SPREADSHEET_TEMPLATE_VERSION:
+            logger.warning(
+                "The Excel template uses format version %s, but the current version is %s. "
+                "Consider using an up-to-date template.",
+                template_version,
+                SPREADSHEET_TEMPLATE_VERSION,
+            )
 
     if to is None:
         to = os.path.splitext(source)[0] + ".sqlite"
