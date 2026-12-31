@@ -5,8 +5,8 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionElementIsInvalidException,
     DistributionElementIsMissingException,
     DistributionHasNoElementsException,
-    DistributionProbabilitiesUnequalOne,
-    DistributionProbabilityOutOfRange,
+    DistributionProbabilitiesUnequalOneException,
+    DistributionProbabilityOutOfRangeException,
     validate_distribution_with_no_dependent_variables,
     validate_distribution_with_one_dependent_variable,
 )
@@ -97,7 +97,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             StorageRequirement.empty: 0.25,
             StorageRequirement.dangerous_goods: 0.25,
         }
-        with self.assertRaises(DistributionProbabilityOutOfRange) as context:
+        with self.assertRaises(DistributionProbabilityOutOfRangeException) as context:
             validate_distribution_with_one_dependent_variable(
                 {
                     ContainerLength.twenty_feet: default_distribution_without_dependent_variable,
@@ -161,7 +161,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             StorageRequirement.empty: 0.25,
             StorageRequirement.dangerous_goods: 0.25,
         }
-        with self.assertRaises(DistributionProbabilityOutOfRange) as context:
+        with self.assertRaises(DistributionProbabilityOutOfRangeException) as context:
             validate_distribution_with_one_dependent_variable(
                 {
                     ContainerLength.twenty_feet: default_distribution_without_dependent_variable,
@@ -196,7 +196,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             ContainerLength.forty_five_feet: 0.25,
             ContainerLength.other: 0.25,
         }
-        with self.assertRaises(DistributionProbabilitiesUnequalOne) as context:
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException) as context:
             validate_distribution_with_one_dependent_variable(
                 {
                     ContainerLength.twenty_feet: default_distribution_without_dependent_variable,
@@ -283,7 +283,7 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
             ContainerLength.forty_five_feet: 0.25,
             ContainerLength.other: 0.25,
         }
-        with self.assertRaises(DistributionProbabilityOutOfRange) as context:
+        with self.assertRaises(DistributionProbabilityOutOfRangeException) as context:
             validate_distribution_with_no_dependent_variables(
                 variation_of_distribution, ContainerLength, values_are_frequencies=True
             )
@@ -303,7 +303,7 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
             ContainerLength.forty_five_feet: 0.25,
             ContainerLength.other: 0.25,
         }
-        with self.assertRaises(DistributionProbabilityOutOfRange) as context:
+        with self.assertRaises(DistributionProbabilityOutOfRangeException) as context:
             validate_distribution_with_no_dependent_variables(
                 variation_of_distribution, ContainerLength, values_are_frequencies=True
             )
@@ -322,7 +322,7 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
             ContainerLength.forty_five_feet: 0.25,
             ContainerLength.other: 0.25,
         }
-        with self.assertRaises(DistributionProbabilitiesUnequalOne) as context:
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException) as context:
             validate_distribution_with_no_dependent_variables(
                 variation_of_distribution, ContainerLength, values_are_frequencies=True
             )

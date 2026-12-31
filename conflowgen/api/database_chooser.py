@@ -18,7 +18,7 @@ from conflowgen.domain_models.base_model import database_proxy
 
 
 class NoCurrentConnectionException(Exception):
-    pass
+    """Raised when an operation requires an active database connection but none is open."""
 
 
 class DatabaseType(enum.Enum):

@@ -5,22 +5,19 @@ from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
+from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class ContainerLengthDistributionTableWithDuplicatesException(Exception):
-    pass
-
-
-class ContainerLengthMissing(Exception):
-    pass
+    """Raised when the container length distribution contains duplicate entries."""
 
 
 class ContainerLengthProportionOutOfRangeException(Exception):
-    pass
+    """Raised when a container length proportion is not between 0 and 1."""
 
 
 class ContainerLengthProportionsUnequalOneException(Exception):
-    pass
+    """Raised when the container length proportions do not sum to 1."""
 
 
 class ContainerLengthDistributionRepository:
@@ -28,7 +25,7 @@ class ContainerLengthDistributionRepository:
     def _verify_container_lengths(container_lengths: dict[ContainerLength, float]):
         for container_length in ContainerLength:
             if container_length not in container_lengths:
-                raise ContainerLengthMissing(container_length)
+                raise ContainerLengthMissingException(container_length)
             container_length_proportion = container_lengths[container_length]
             if not (0 <= container_length_proportion <= 1):
                 raise ContainerLengthProportionOutOfRangeException(

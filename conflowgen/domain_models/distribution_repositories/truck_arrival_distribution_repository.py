@@ -6,15 +6,15 @@ from conflowgen.domain_models.distribution_models.truck_arrival_distribution imp
 
 
 class TruckArrivalDistributionTableWithDuplicatesException(Exception):
-    pass
+    """Raised when the truck arrival distribution contains duplicate hour-in-week entries."""
 
 
 class TruckArrivalFractionsUnequalOneException(Exception):
-    pass
+    """Raised when the truck arrival fractions do not sum to 1."""
 
 
 class InvalidHourInTheWeekValueException(Exception):
-    pass
+    """Raised when an hour-in-the-week value is outside the valid range [0, 168]."""
 
 
 class TruckArrivalDistributionRepository:

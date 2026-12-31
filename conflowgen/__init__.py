@@ -160,17 +160,15 @@ from conflowgen.domain_models.distribution_repositories.container_dwell_time_dis
 )
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionTableWithDuplicatesException,
-    ContainerLengthMissing,
     ContainerLengthProportionOutOfRangeException,
     ContainerLengthProportionsUnequalOneException,
 )
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
-    ContainerWeightProbabilitiesUnequalOne,
+    ContainerWeightProbabilitiesUnequalOneException,
     ContainerWeightProportionOutOfRangeException,
     MissingContainerWeightDistributionEntryException,
 )
 from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
-    ContainerLengthMissingException,
     StorageRequirementMissingException,
     SumOfProbabilitiesUnequalOneException,
 )
@@ -183,14 +181,15 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionElementIsInvalidException,
     DistributionElementIsMissingException,
     DistributionHasNoElementsException,
-    DistributionProbabilitiesUnequalOne,
-    DistributionProbabilityOutOfRange,
+    DistributionProbabilitiesUnequalOneException,
+    DistributionProbabilityOutOfRangeException,
 )
 from conflowgen.domain_models.factories.vehicle_factory import (
     MissingInformationException,
     UnnecessaryVehicleException,
     UnrealisticValuesException,
 )
+from conflowgen.exceptions import ContainerLengthMissingException
 from conflowgen.flow_generator.abstract_truck_for_containers_manager import (
     SumOfProbabilitiesDoesNotEqualOneException,
     UnknownDistributionPropertyException,

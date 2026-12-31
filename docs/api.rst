@@ -85,8 +85,6 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.ContainerLengthDistributionTableWithDuplicatesException
 
-.. autoclass:: conflowgen.ContainerLengthMissing
-
 .. autoclass:: conflowgen.ContainerLengthProportionOutOfRangeException
 
 .. autoclass:: conflowgen.ContainerLengthProportionsUnequalOneException
@@ -105,7 +103,7 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.MissingContainerWeightDistributionEntryException
 
-.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOne
+.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOneException
 
 .. autoclass:: conflowgen.ContainerWeightProportionOutOfRangeException
 
@@ -116,9 +114,9 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.DistributionElementIsMissingException
 
-.. autoclass:: conflowgen.DistributionProbabilityOutOfRange
+.. autoclass:: conflowgen.DistributionProbabilityOutOfRangeException
 
-.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOne
+.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOneException
 
 .. autoclass:: conflowgen.DistributionElementIsInvalidException
 
@@ -192,16 +190,8 @@ Generating previews
 .. autoclass:: conflowgen.YardCapacityPreview
     :members:
 
-``YardCapacityPreview.get_average_used_yard_capacity()`` provides a faster average
-estimate without calculating an hourly series. It multiplies scheduled inbound TEU
-by the weighted average dwell time and divides by the scenario duration. It is not
-an estimate of peak yard capacity.
-
 .. autoclass:: conflowgen.YardCapacityPreviewReport
     :members:
-
-The graph includes the hourly estimate and a horizontal line showing the faster
-average estimate. Both respect the ``storage_requirement`` filter.
 
 .. autoclass:: conflowgen.YardThroughputPreview
     :members:
