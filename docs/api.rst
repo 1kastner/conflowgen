@@ -94,21 +94,6 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ModeOfTransportDistributionManager
     :members:
 
-.. autoclass:: conflowgen.DistributionHasNoElementsException
-    :no-index:
-
-.. autoclass:: conflowgen.DistributionElementIsMissingException
-    :no-index:
-
-.. autoclass:: conflowgen.DistributionProbabilityOutOfRangeException
-    :no-index:
-
-.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOneException
-    :no-index:
-
-.. autoclass:: conflowgen.DistributionElementIsInvalidException
-    :no-index:
-
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionManager
     :members:
 
