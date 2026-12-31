@@ -19,9 +19,12 @@ class TruckArrivalDistributionRepository:
 
     @classmethod
     def set_distribution(cls, truck_arrivals: dict[float, float]):
-        validate_distribution_with_no_dependent_variables(
+        truck_arrivals = validate_distribution_with_no_dependent_variables(
             truck_arrivals, float, values_are_frequencies=True
         )
+        for hour_in_the_week in truck_arrivals:
+            if not 0 <= hour_in_the_week <= 24 * 7:
+                raise ValueError(f"Truck arrival hour {hour_in_the_week!r} must be between 0 and 168.")
         TruckArrivalDistribution.delete().execute()
         for hour_in_the_week, fraction in truck_arrivals.items():
             TruckArrivalDistribution.create(

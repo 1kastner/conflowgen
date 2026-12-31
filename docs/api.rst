@@ -83,8 +83,6 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerLengthDistributionManager
     :members:
 
-.. autoclass:: conflowgen.ContainerLengthDistributionManager
-    :members:
 
 .. autoclass:: conflowgen.StorageRequirementDistributionManager
     :members:
