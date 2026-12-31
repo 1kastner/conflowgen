@@ -352,6 +352,33 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
         )
         self.assertDictEqual(clean_distribution, sanitized_distribution)
 
+    def test_primitive_keys_that_normalize_to_the_same_value_are_rejected(self):
+        distribution_with_colliding_keys = {
+            1: 0.5,
+            "1": 0.5,
+        }
+
+        with self.assertRaises(DistributionElementIsInvalidException):
+            validate_distribution_with_no_dependent_variables(
+                distribution_with_colliding_keys, int, values_are_frequencies=True
+            )
+
+    def test_enum_keys_that_normalize_to_the_same_value_are_rejected(self):
+        distribution_with_colliding_keys = {
+            "20 feet": 0.25,
+            ContainerLength.twenty_feet: 0.25,
+            ContainerLength.forty_feet: 0.25,
+            ContainerLength.forty_five_feet: 0.25,
+            ContainerLength.other: 0.0,
+        }
+
+        with self.assertRaises(DistributionElementIsInvalidException):
+            validate_distribution_with_no_dependent_variables(
+                distribution_with_colliding_keys,
+                ContainerLength,
+                values_are_frequencies=True,
+            )
+
     def test_distribution_with_ints(self):
         distribution_with_int_keys = {
             10: 0.2,
