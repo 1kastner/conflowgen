@@ -9,7 +9,7 @@ import openpyxl.worksheet.worksheet
 from conflowgen import metadata
 from conflowgen.cli.spreadsheet.workbook_utils import create_sheet
 
-SPREADSHEET_TEMPLATE_VERSION = "0.0.1"
+SPREADSHEET_TEMPLATE_VERSION = "0.0.2"
 
 
 def _get_latest_commit_metadata() -> tuple[str, str, str]:
