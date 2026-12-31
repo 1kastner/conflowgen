@@ -195,4 +195,5 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
             width=900,
             height=700,
         )
+        self._set_transparent_background(fig)
         return fig
