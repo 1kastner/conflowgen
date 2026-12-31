@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import datetime
-
 import matplotlib.axis
 import matplotlib.pyplot as plt
 import numpy as np
@@ -69,7 +67,6 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         comparison = self.analysis.get_throughput_comparison(
             period=period, start_date=start_date, end_date=end_date
         )
-        period_label = scaling.get_period_label(period)
         period_unit = _PERIOD_UNIT_LABELS.get(period, period)
 
         def _get_value(area):
@@ -87,7 +84,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
         """
-        The report as a graph is represented as a grouped bar chart.
+        The report as a graph is represented as a grouped horizontal bar chart.
 
         Keyword Args:
             start_date (datetime.datetime):
@@ -138,21 +135,22 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
             else:
                 _fig, ax = plt.subplots(figsize=(10, 6))
 
-        x = np.arange(len(areas))
-        width = 0.35
+        y = np.arange(len(areas))
+        height = 0.35
 
-        bars_containers = ax.bar(
-            x - width / 2, container_values, width, label="Containers", color="tab:blue"
+        bars_containers = ax.barh(
+            y - height / 2, container_values, height, label="Containers", color="tab:blue"
         )
-        bars_teu = ax.bar(
-            x + width / 2, teu_values, width, label="TEU", color="tab:orange"
+        bars_teu = ax.barh(
+            y + height / 2, teu_values, height, label="TEU", color="tab:orange"
         )
 
-        ax.set_xlabel("Terminal area")
-        ax.set_ylabel(f"Throughput {scaling.get_period_unit_label(period)}")
+        ax.set_xlabel(f"Throughput {scaling.get_period_unit_label(period)}")
+        ax.set_ylabel("Terminal area")
         ax.set_title(f"{self.plot_title} ({period_label})")
-        ax.set_xticks(x)
-        ax.set_xticklabels(areas)
+        ax.set_yticks(y)
+        ax.set_yticklabels(areas)
+        ax.invert_yaxis()
         ax.legend()
 
         # Add value labels on bars

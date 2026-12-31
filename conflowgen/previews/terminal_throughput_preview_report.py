@@ -81,7 +81,7 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
             return getattr(area, unit)
 
         report = "\n"
-        report += f"                                     (reported in {unit} per {period_label[:-2] if period_label.endswith('ly') else period_label})\n"
+        report += f"                                     (reported in {unit} per {period_label.removesuffix('ly')})\n"
         report += f"quayside:    {_get_value(comparison.quayside):>10.1f}\n"
         report += f"yard:        {_get_value(comparison.yard):>10.1f}\n"
         report += f"truck gate:  {_get_value(comparison.truck_gate):>10.1f}\n"
@@ -92,7 +92,7 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
         """
-        The report as a graph is represented as a grouped bar chart.
+        The report as a graph is represented as a grouped horizontal bar chart.
 
         Keyword Args:
             period (str):
@@ -137,21 +137,22 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
             else:
                 _fig, ax = plt.subplots(figsize=(10, 6))
 
-        x = np.arange(len(areas))
-        width = 0.35
+        y = np.arange(len(areas))
+        height = 0.35
 
-        bars_containers = ax.bar(
-            x - width / 2, container_values, width, label="Containers", color="tab:blue"
+        bars_containers = ax.barh(
+            y - height / 2, container_values, height, label="Containers", color="tab:blue"
         )
-        bars_teu = ax.bar(
-            x + width / 2, teu_values, width, label="TEU", color="tab:orange"
+        bars_teu = ax.barh(
+            y + height / 2, teu_values, height, label="TEU", color="tab:orange"
         )
 
-        ax.set_xlabel("Terminal area")
-        ax.set_ylabel(f"Throughput {scaling.get_period_unit_label(period)}")
+        ax.set_xlabel(f"Throughput {scaling.get_period_unit_label(period)}")
+        ax.set_ylabel("Terminal area")
         ax.set_title(f"{self.plot_title} ({period_label})")
-        ax.set_xticks(x)
-        ax.set_xticklabels(areas)
+        ax.set_yticks(y)
+        ax.set_yticklabels(areas)
+        ax.invert_yaxis()
         ax.legend()
 
         # Add value labels on bars
