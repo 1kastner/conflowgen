@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import datetime
+
 import matplotlib.axis
 import matplotlib.pyplot as plt
 import numpy as np
@@ -9,6 +11,13 @@ from conflowgen.analyses.terminal_throughput_analysis import (
 )
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.tools import scaling
+
+_PERIOD_UNIT_LABELS = {
+    "day": "day",
+    "week": "week",
+    "month": "month",
+    "year": "year",
+}
 
 
 class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
@@ -34,6 +43,10 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
     def get_report_as_text(self, **kwargs) -> str:
         """
         Keyword Args:
+            start_date (datetime.datetime):
+                Only include containers that arrive after the given start time.
+            end_date (datetime.datetime):
+                Only include containers that depart before the given end time.
             period (str):
                 The target period for scaling: "day" (default), "week", "month", or "year".
             unit (str):
@@ -42,6 +55,8 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         Returns:
             The report in text format.
         """
+        start_date = kwargs.pop("start_date", None)
+        end_date = kwargs.pop("end_date", None)
         period = kwargs.pop("period", "day")
         unit = kwargs.pop("unit", "containers")
         assert len(kwargs) == 0, (
@@ -51,14 +66,17 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         if unit not in ("containers", "teu"):
             raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
 
-        comparison = self.analysis.get_throughput_comparison(period=period)
+        comparison = self.analysis.get_throughput_comparison(
+            period=period, start_date=start_date, end_date=end_date
+        )
         period_label = scaling.get_period_label(period)
+        period_unit = _PERIOD_UNIT_LABELS.get(period, period)
 
         def _get_value(area):
             return getattr(area, unit)
 
         report = "\n"
-        report += f"                                     (reported in {unit} per {period_label[:-2] if period_label.endswith('ly') else period_label})\n"
+        report += f"                                     (reported in {unit} per {period_unit})\n"
         report += f"quayside:    {_get_value(comparison.quayside):>10.1f}\n"
         report += f"yard:        {_get_value(comparison.yard):>10.1f}\n"
         report += f"truck gate:  {_get_value(comparison.truck_gate):>10.1f}\n"
@@ -72,6 +90,10 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         The report as a graph is represented as a grouped bar chart.
 
         Keyword Args:
+            start_date (datetime.datetime):
+                Only include containers that arrive after the given start time.
+            end_date (datetime.datetime):
+                Only include containers that depart before the given end time.
             period (str):
                 The target period for scaling: "day" (default), "week", "month", or "year".
             ax (matplotlib.axis.Axis):
@@ -80,13 +102,17 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         Returns:
              The matplotlib axis of the bar chart.
         """
+        start_date = kwargs.pop("start_date", None)
+        end_date = kwargs.pop("end_date", None)
         period = kwargs.pop("period", "day")
         ax = kwargs.pop("ax", None)
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
-        comparison = self.analysis.get_throughput_comparison(period=period)
+        comparison = self.analysis.get_throughput_comparison(
+            period=period, start_date=start_date, end_date=end_date
+        )
         period_label = scaling.get_period_label(period)
 
         areas = ["Quayside", "Yard", "Truck gate", "Rail gate"]

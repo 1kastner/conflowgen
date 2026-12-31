@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 import typing
 
 from conflowgen.analyses.abstract_analysis import AbstractAnalysis
@@ -34,6 +35,8 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
     def get_throughput_comparison(
         cls,
         period: str = "day",
+        start_date: datetime.datetime | None = None,
+        end_date: datetime.datetime | None = None,
     ) -> TerminalThroughputComparison:
         """
         Compare the throughput of the four main terminal areas, scaled to the selected period.
@@ -43,6 +46,8 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
 
         Args:
             period: The target period for scaling: "day" (default), "week", "month", or "year".
+            start_date: Only include containers that arrive after the given start time.
+            end_date: Only include containers that depart before the given end time.
 
         Returns:
             A TerminalThroughputComparison with throughput values for each area,
@@ -53,14 +58,28 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
                 f"Invalid period '{period}'. Must be one of {scaling.VALID_PERIODS}."
             )
 
-        properties = ContainerFlowGenerationPropertiesRepository.get_container_flow_generation_properties()
-        assert properties.start_date is not None
-        assert properties.end_date is not None
-        duration_days = scaling.get_scenario_duration_days(
-            properties.start_date, properties.end_date
-        )
+        if start_date is not None and end_date is not None:
+            duration_days = scaling.get_scenario_duration_days(
+                start_date.date(), end_date.date()
+            )
+        else:
+            properties = ContainerFlowGenerationPropertiesRepository.get_container_flow_generation_properties()
+            assert properties.start_date is not None
+            assert properties.end_date is not None
+            duration_days = scaling.get_scenario_duration_days(
+                properties.start_date, properties.end_date
+            )
 
-        all_containers = list(Container.select())
+        def _is_in_range(container: Container) -> bool:
+            arrival = container.get_arrival_time()
+            departure = container.get_departure_time()
+            if start_date is not None and arrival < start_date:
+                return False
+            if end_date is not None and departure > end_date:
+                return False
+            return True
+
+        all_containers = [c for c in Container.select() if _is_in_range(c)]
 
         # Quayside: containers delivered by or picked up by quay-side vehicles
         quayside_containers = 0
