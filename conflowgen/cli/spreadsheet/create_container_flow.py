@@ -149,13 +149,15 @@ def _load_workbook_into_database(
     logger = logging.getLogger("conflowgen")
     if "ConFlowGen metadata" in workbook.sheetnames:
         template_version = workbook["ConFlowGen metadata"]["C9"].value
-        if template_version != SPREADSHEET_TEMPLATE_VERSION:
-            logger.warning(
-                "The Excel template uses format version %s, but the current version is %s. "
-                "Consider using an up-to-date template.",
-                template_version,
-                SPREADSHEET_TEMPLATE_VERSION,
-            )
+    else:
+        template_version = None
+    if template_version != SPREADSHEET_TEMPLATE_VERSION:
+        logger.warning(
+            "The Excel template uses format version %s, but the current version is %s. "
+            "Consider using an up-to-date template.",
+            template_version,
+            SPREADSHEET_TEMPLATE_VERSION,
+        )
 
     if to is None:
         to = os.path.splitext(source)[0] + ".sqlite"
