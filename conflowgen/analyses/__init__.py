@@ -34,6 +34,9 @@ from .quay_side_throughput_analysis_report import QuaySideThroughputAnalysisRepo
 from .rail_gate_throughput_analysis_report import RailGateThroughputAnalysisReport
 from .truck_gate_throughput_analysis_report import TruckGateThroughputAnalysisReport
 from .yard_capacity_analysis_report import YardCapacityAnalysisReport
+from .yard_throughput_analysis_report import (
+    YardThroughputAnalysisReport,
+)
 
 logger = logging.getLogger("conflowgen")
 
@@ -50,6 +53,7 @@ reports: typing.Iterable[type[AbstractReport]] = [
     TruckGateThroughputAnalysisReport,
     RailGateThroughputAnalysisReport,
     YardCapacityAnalysisReport,
+    YardThroughputAnalysisReport,
     OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
 ]
 

@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import datetime
 
-from conflowgen.analyses.abstract_analysis import (
-    AbstractAnalysis,
-    get_hour_based_range,
-    get_hour_based_time_window,
-)
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.tools.time_windows import (
+    get_hour_based_range,
+    get_hour_based_time_window,
+)
 
 
 class TruckGateThroughputAnalysis(AbstractAnalysis):
