@@ -6,13 +6,13 @@ from conflowgen.domain_models.distribution_models.container_length_distribution 
 )
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
-    ContainerLengthMissing,
     ContainerLengthProportionOutOfRangeException,
     ContainerLengthProportionsUnequalOneException,
 )
 from conflowgen.domain_models.distribution_seeders import (
     container_length_distribution_seeder,
 )
+from conflowgen.exceptions import ContainerLengthMissingException
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -92,7 +92,7 @@ class TestContainerLengthDistributionRepository(unittest.TestCase):
         self.assertIsNone(no_return)
 
     def test_set_container_lengths_with_missing_lengths(self) -> None:
-        with self.assertRaises(ContainerLengthMissing):
+        with self.assertRaises(ContainerLengthMissingException):
             ContainerLengthDistributionRepository.set_distribution(
                 {ContainerLength.twenty_feet: 1}
             )

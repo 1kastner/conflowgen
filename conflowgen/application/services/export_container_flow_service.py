@@ -44,11 +44,11 @@ EXPORTS_DEFAULT_DIR = os.path.join(
 
 
 class ExportOnlyAllowedToNotExistingFolderException(Exception):
-    pass
+    """Raised when the export target folder already exists (export requires a new folder)."""
 
 
 class CastingException(Exception):
-    pass
+    """Raised when a value cannot be cast to the expected type during export."""
 
 
 class ExportContainerFlowService:

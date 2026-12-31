@@ -6,15 +6,15 @@ from conflowgen.domain_models.distribution_models.truck_arrival_distribution imp
 
 
 class TruckArrivalDistributionTableWithDuplicatesException(Exception):
-    pass
+    """Raised when the truck arrival distribution contains duplicate hour-in-week entries."""
 
 
 class TruckArrivalFractionsUnequalOneException(Exception):
-    pass
+    """Raised when the truck arrival fractions do not sum to 1."""
 
 
-class InvalidHourInTheWeekValue(Exception):
-    pass
+class InvalidHourInTheWeekValueException(Exception):
+    """Raised when an hour-in-the-week value is outside the valid range [0, 168]."""
 
 
 class TruckArrivalDistributionRepository:
@@ -22,11 +22,11 @@ class TruckArrivalDistributionRepository:
     def _verify_truck_arrival_distribution(truck_arrivals: dict[int, float]):
         hour_in_the_week_values = truck_arrivals.keys()
         if min(hour_in_the_week_values) < 0:
-            raise InvalidHourInTheWeekValue(
+            raise InvalidHourInTheWeekValueException(
                 f"{min(hour_in_the_week_values)} is too small"
             )
         if max(hour_in_the_week_values) > (24 * 7):
-            raise InvalidHourInTheWeekValue(
+            raise InvalidHourInTheWeekValueException(
                 f"{max(hour_in_the_week_values)} is too large"
             )
         sum_of_all_fractions = sum(truck_arrivals.values())

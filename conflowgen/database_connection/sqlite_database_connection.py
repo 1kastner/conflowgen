@@ -24,15 +24,15 @@ from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train
 
 
 class SqliteDatabaseIsMissingException(Exception):
-    pass
+    """Raised when a requested SQLite database file does not exist."""
 
 
 class SqliteDatabaseAlreadyExistsException(Exception):
-    pass
+    """Raised when a SQLite database file already exists and overwrite was not requested."""
 
 
 class AmbiguousParameterException(Exception):
-    pass
+    """Raised when both a file path and a URL are provided, making the target ambiguous."""
 
 
 class SqliteDatabaseConnection:

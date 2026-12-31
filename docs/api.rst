@@ -41,11 +41,27 @@ Setting up ConFlowGen
 .. autoclass:: conflowgen.DatabaseChooser
     :members:
 
+.. autoclass:: conflowgen.NoCurrentConnectionException
+
 .. autoclass:: conflowgen.DatabaseType
     :members:
 
+.. autoclass:: conflowgen.SqliteDatabaseIsMissingException
+
+.. autoclass:: conflowgen.SqliteDatabaseAlreadyExistsException
+
+.. autoclass:: conflowgen.AmbiguousParameterException
+
 .. autoclass:: conflowgen.PostgresConnectionConfig
     :members:
+
+.. autoclass:: conflowgen.PostgresDatabaseIsMissingException
+
+.. autoclass:: conflowgen.PostgresDatabaseAlreadyExistsException
+
+.. autoclass:: conflowgen.PostgresDriverNotInstalledException
+
+.. autoclass:: conflowgen.InvalidPostgresIdentifierException
 
 .. autofunction:: conflowgen.setup_logger
 
@@ -58,26 +74,70 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerFlowGenerationManager
     :members:
 
+.. autoclass:: conflowgen.DuplicatedContainerFlowGenerationPropertiesEntryException
+
+.. autoclass:: conflowgen.InvalidTimeRangeException
+
+.. autoclass:: conflowgen.MinimumNotStrictlySmallerThanMaximumException
+
 .. autoclass:: conflowgen.ContainerLengthDistributionManager
     :members:
+
+.. autoclass:: conflowgen.ContainerLengthDistributionTableWithDuplicatesException
+
+.. autoclass:: conflowgen.ContainerLengthProportionOutOfRangeException
+
+.. autoclass:: conflowgen.ContainerLengthProportionsUnequalOneException
 
 .. autoclass:: conflowgen.StorageRequirementDistributionManager
     :members:
 
+.. autoclass:: conflowgen.StorageRequirementMissingException
+
+.. autoclass:: conflowgen.ContainerLengthMissingException
+
+.. autoclass:: conflowgen.SumOfProbabilitiesUnequalOneException
+
 .. autoclass:: conflowgen.ContainerWeightDistributionManager
     :members:
+
+.. autoclass:: conflowgen.MissingContainerWeightDistributionEntryException
+
+.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOneException
+
+.. autoclass:: conflowgen.ContainerWeightProportionOutOfRangeException
 
 .. autoclass:: conflowgen.ModeOfTransportDistributionManager
     :members:
 
+.. autoclass:: conflowgen.DistributionHasNoElementsException
+
+.. autoclass:: conflowgen.DistributionElementIsMissingException
+
+.. autoclass:: conflowgen.DistributionProbabilityOutOfRangeException
+
+.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOneException
+
+.. autoclass:: conflowgen.DistributionElementIsInvalidException
+
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionManager
     :members:
+
+.. autoclass:: conflowgen.ContainerDwellTimeCouldNotBeCastedException
 
 .. autoclass:: conflowgen.PortCallManager
     :members:
 
+.. autoclass:: conflowgen.ScheduleIsNotUniqueException
+
 .. autoclass:: conflowgen.TruckArrivalDistributionManager
     :members:
+
+.. autoclass:: conflowgen.TruckArrivalDistributionTableWithDuplicatesException
+
+.. autoclass:: conflowgen.TruckArrivalFractionsUnequalOneException
+
+.. autoclass:: conflowgen.InvalidHourInTheWeekValueException
 
 
 Generating previews
@@ -130,16 +190,8 @@ Generating previews
 .. autoclass:: conflowgen.YardCapacityPreview
     :members:
 
-``YardCapacityPreview.get_average_used_yard_capacity()`` provides a faster average
-estimate without calculating an hourly series. It multiplies scheduled inbound TEU
-by the weighted average dwell time and divides by the scenario duration. It is not
-an estimate of peak yard capacity.
-
 .. autoclass:: conflowgen.YardCapacityPreviewReport
     :members:
-
-The graph includes the hourly estimate and a horizontal line showing the faster
-average estimate. Both respect the ``storage_requirement`` filter.
 
 .. autoclass:: conflowgen.YardThroughputPreview
     :members:
@@ -274,6 +326,10 @@ Exporting data
 
 .. autoclass:: conflowgen.ExportContainerFlowManager
     :members:
+
+.. autoclass:: conflowgen.ExportOnlyAllowedToNotExistingFolderException
+
+.. autoclass:: conflowgen.CastingException
 
 .. autoclass:: conflowgen.ExportFileFormat
     :members:
