@@ -194,8 +194,65 @@ class TestCreateContainerFlow(unittest.TestCase):
         ):
             _load_workbook_into_database("input.xlsx", "output.sqlite")
 
-        self.assertTrue(any("Excel template uses format version" in line for line in logs.output))
+        self.assertTrue(any("Excel template format version mismatch" in line for line in logs.output))
         workbook.close.assert_called_once_with()
+
+    def test_generation_sheet_version_mismatch_logs_warning(self):
+        from conflowgen.cli.spreadsheet.create_container_flow import _read_generation_properties
+        from conflowgen.metadata import __version__
+
+        sheet = mock.MagicMock()
+        sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + 3
+        values = {
+            "B5": mock.Mock(value="conflowgen_version"),
+            "C5": mock.Mock(value="different-version"),
+            "B6": mock.Mock(value="start_date"),
+            "C6": mock.Mock(value=datetime.date(2025, 1, 1)),
+            "B7": mock.Mock(value="end_date"),
+            "C7": mock.Mock(value=datetime.date(2025, 1, 31)),
+        }
+        sheet.__getitem__.side_effect = values.__getitem__
+
+        with self.assertLogs("conflowgen", level="WARNING") as logs:
+            _read_generation_properties(sheet)
+
+        self.assertTrue(any("Container flow generation version mismatch" in line for line in logs.output))
+        self.assertNotIn(__version__, logs.output[0])
+
+    def test_missing_expected_sheets_log_warnings(self):
+        workbook = mock.MagicMock()
+        workbook.sheetnames = ["ConFlowGen metadata"]
+        workbook.__getitem__.return_value.__getitem__.return_value.value = "0.0.1"
+        with (
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook",
+                return_value=workbook,
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_database_helper",
+                return_value=mock.MagicMock(),
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._read_generation_properties",
+                return_value=self._valid_properties(),
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._parse_ramp_periods"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.read_distributions"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.add_scheduled_vehicles"
+            ),
+            self.assertLogs("conflowgen", level="WARNING") as logs,
+        ):
+            _load_workbook_into_database("input.xlsx", "output.sqlite")
+
+        self.assertTrue(any("expected 'Container flow generation' sheet" in line for line in logs.output))
 
     @staticmethod
     def _valid_properties():
