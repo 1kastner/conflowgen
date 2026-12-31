@@ -17,6 +17,7 @@ from conflowgen.domain_models.data_types.storage_requirement import StorageRequi
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
 )
+from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import EmptyContainerWeightRepository
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
     ContainerWeightDistributionRepository,
 )
@@ -49,6 +50,7 @@ class ContainerFactory:
         self.container_weight_distribution: (
             dict[ContainerLength, dict[int, float]] | None
         ) = None
+        self.empty_container_weight_distribution: dict[ContainerLength, int] | None = None
         self.storage_requirement_distribution: (
             dict[ContainerLength, dict[StorageRequirement, float]] | None
         ) = None
@@ -81,6 +83,7 @@ class ContainerFactory:
         self.storage_requirement_distribution = (
             StorageRequirementDistributionRepository.get_distribution()
         )
+        self.empty_container_weight_distribution = EmptyContainerWeightRepository.get_distribution()
 
     def create_containers_for_large_scheduled_vehicle(
         self, large_scheduled_vehicle_as_subtype: type[AbstractLargeScheduledVehicle]
@@ -163,20 +166,6 @@ class ContainerFactory:
             ),
         }
 
-    @staticmethod
-    def _update_weight_according_to_container_type(
-        storage_requirement: StorageRequirement, length: ContainerLength
-    ) -> int | None:
-        weight = None
-        # TODO: restructure code so that this translation table can be determined by the user in the
-        # ContainerWeightDistributionManager
-        if storage_requirement == StorageRequirement.empty:
-            if length == ContainerLength.twenty_feet:
-                weight = 2
-            else:
-                weight = 4
-        return weight
-
     def _create_single_container_for_large_scheduled_vehicle(
         self,
         delivered_by_large_scheduled_vehicle_as_subtype: type[
@@ -233,10 +222,8 @@ class ContainerFactory:
             weights=list(self.storage_requirement_distribution[length].values()),
             k=1,
         )[0]
-        new_weight: int = self._update_weight_according_to_container_type(
-            storage_requirement=storage_requirement, length=length
-        )
-        weight = new_weight if new_weight is not None else weight
+        if storage_requirement == StorageRequirement.empty:
+            weight = self.empty_container_weight_distribution[length]
         return length, storage_requirement, weight
 
     def create_container_for_delivering_truck(
