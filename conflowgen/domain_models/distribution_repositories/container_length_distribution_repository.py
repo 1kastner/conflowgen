@@ -1,43 +1,14 @@
-import math
-
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
-
-
-class ContainerLengthDistributionTableWithDuplicatesException(Exception):
-    pass
-
-
-class ContainerLengthMissing(Exception):
-    pass
-
-
-class ContainerLengthProportionOutOfRangeException(Exception):
-    pass
-
-
-class ContainerLengthProportionsUnequalOneException(Exception):
-    pass
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_no_dependent_variables,
+)
 
 
 class ContainerLengthDistributionRepository:
-    @staticmethod
-    def _verify_container_lengths(container_lengths: dict[ContainerLength, float]):
-        for container_length in ContainerLength:
-            if container_length not in container_lengths:
-                raise ContainerLengthMissing(container_length)
-            container_length_proportion = container_lengths[container_length]
-            if not (0 <= container_length_proportion <= 1):
-                raise ContainerLengthProportionOutOfRangeException(
-                    container_length_proportion
-                )
-        sum_of_all_proportions = sum(container_lengths.values())
-        if not math.isclose(sum_of_all_proportions, 1):
-            raise ContainerLengthProportionsUnequalOneException(sum_of_all_proportions)
-
     @classmethod
     def get_distribution(cls) -> dict[ContainerLength, float]:
         return {
@@ -48,7 +19,9 @@ class ContainerLengthDistributionRepository:
 
     @classmethod
     def set_distribution(cls, container_lengths: dict[ContainerLength, float]):
-        cls._verify_container_lengths(container_lengths)
+        validate_distribution_with_no_dependent_variables(
+            container_lengths, ContainerLength, values_are_frequencies=True
+        )
         ContainerLengthDistribution.delete().execute()
         for container_length, fraction in container_lengths.items():
             ContainerLengthDistribution.create(

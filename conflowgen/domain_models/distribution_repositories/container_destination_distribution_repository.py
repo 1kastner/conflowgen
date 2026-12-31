@@ -1,32 +1,9 @@
 from __future__ import annotations
 
-import math
-
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 
 
-class ContainerDestinationFractionsUnequalOneException(Exception):
-    pass
-
-
-class InvalidFractionException(Exception):
-    pass
-
-
 class ContainerDestinationDistributionRepository:
-    @staticmethod
-    def _validate(distributions: dict[Schedule, dict[str, float]]) -> None:
-        for schedule, distribution in distributions.items():
-            fractions = list(distribution.values())
-            for fraction in fractions:
-                if fraction is None:
-                    raise InvalidFractionException("Fraction is None")
-                if not (0 < fraction < 1):
-                    raise InvalidFractionException(f"Fraction out of range: {fraction}")
-            sum_over_all_destinations = sum(fractions)
-            if not math.isclose(sum_over_all_destinations, 1):
-                raise ContainerDestinationFractionsUnequalOneException(schedule)
-
     @staticmethod
     def _get_fraction(belongs_to_schedule: Schedule, destination_name: str) -> float:
         """Loads the fraction of the destination for the given destination if one is associated with the schedule."""
@@ -69,7 +46,6 @@ class ContainerDestinationDistributionRepository:
         self, distribution: dict[Schedule, dict[Destination, float]]
     ) -> None:
         """Sets the distribution for all schedules that have destinations associated with them"""
-        self._validate(distribution)
         for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():
                 destination.fraction = fraction

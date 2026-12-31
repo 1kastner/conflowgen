@@ -1,11 +1,9 @@
-import math
-
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
 )
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
-    ContainerLengthMissing,
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
 )
 
 
@@ -13,45 +11,7 @@ class MissingContainerWeightDistributionEntryException(Exception):
     pass
 
 
-class ContainerWeightProbabilitiesUnequalOne(Exception):
-    pass
-
-
-class ContainerWeightProportionOutOfRangeException(Exception):
-    pass
-
-
 class ContainerWeightDistributionRepository:
-    @staticmethod
-    def _verify_container_weights(
-        container_weights: dict[ContainerLength, dict[int, float]],
-    ):
-        for container_length in ContainerLength:
-            if container_length not in container_weights:
-                raise ContainerLengthMissing(container_length)
-
-            container_weight_distribution_for_container_length = container_weights[
-                container_length
-            ]
-            total_probability_for_container_length = sum(
-                container_weight_distribution_for_container_length.values()
-            )
-            if not math.isclose(total_probability_for_container_length, 1):
-                raise ContainerWeightProbabilitiesUnequalOne(
-                    f"Container length: {container_length}, "
-                    f"sum of all probabilities: {total_probability_for_container_length}"
-                )
-
-            for (
-                key,
-                proportion,
-            ) in container_weight_distribution_for_container_length.items():
-                if not (0 <= proportion <= 1):
-                    raise ContainerWeightProportionOutOfRangeException(
-                        f"Container length: {container_length}, "
-                        f"key: {key}, value: {proportion}"
-                    )
-
     @staticmethod
     def _get_fraction_for_container_type(
         container_length: ContainerLength, container_weight_category: int
@@ -111,7 +71,9 @@ class ContainerWeightDistributionRepository:
     def set_distribution(
         self, distributions: dict[ContainerLength, dict[int, float]]
     ) -> None:
-        self._verify_container_weights(distributions)
+        validate_distribution_with_one_dependent_variable(
+            distributions, ContainerLength, int, values_are_frequencies=True
+        )
         ContainerWeightDistribution.delete().execute()
         for container_length, weight_distribution in distributions.items():
             for container_weight_category, fraction in weight_distribution.items():
