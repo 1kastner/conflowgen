@@ -53,7 +53,7 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         # Set scenario: 10 days
         ContainerFlowGenerationProperties.create(
             start_date=datetime.date(2021, 12, 1),
-            end_date=datetime.date(2021, 12, 11),
+            end_date=datetime.date(2021, 12, 10),
         )
         self.analysis = TerminalThroughputAnalysis()
 
