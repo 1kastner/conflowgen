@@ -117,6 +117,8 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
                 The time period for aggregation: "day" (default), "week", or "month"
             ax (matplotlib.axis.Axis):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the plot over time.
@@ -124,6 +126,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         direction = kwargs.pop("direction", "both")
         period = kwargs.pop("period", "day")
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
         throughput = self._get_updated_preview().get_throughput_over_time(
@@ -136,7 +139,11 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         else:
             series = pd.Series(throughput)
             if ax is None:
-                ax = series.plot()
+                if figsize is not None:
+                    _fig, ax = plt.subplots(figsize=figsize)
+                    series.plot(ax=ax)
+                else:
+                    ax = series.plot()
             else:
                 series.plot(ax=ax)
             plt.xticks(rotation=45)

@@ -337,3 +337,27 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
             report = YardThroughputPreviewReport()
             ax = report.get_report_as_graph(direction="outbound")
             self.assertIn("(outbound)", ax.get_title())
+
+    def test_report_as_graph_with_figsize(self):
+        """figsize kwarg must be consumed, not passed through to the assert."""
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        with mock.patch(
+            "conflowgen.previews.yard_throughput_preview."
+            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            return_value=24,
+        ):
+            report = YardThroughputPreviewReport()
+            ax = report.get_report_as_graph(figsize=(10, 5))
+            self.assertIsNotNone(ax)
+            # Verify the figure has the requested size
+            width, height = ax.figure.get_size_inches()
+            self.assertAlmostEqual(10, width)
+            self.assertAlmostEqual(5, height)

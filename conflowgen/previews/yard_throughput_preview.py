@@ -18,37 +18,7 @@ from conflowgen.domain_models.factories.fleet_factory import (
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
-
-
-def _get_day_based_time_window(point_in_time: datetime.datetime) -> datetime.datetime:
-    return point_in_time.replace(hour=0, minute=0, second=0, microsecond=0)
-
-
-def _get_month_based_time_window(point_in_time: datetime.datetime) -> datetime.datetime:
-    return point_in_time.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-
-def _get_period_start(period: str, point_in_time: datetime.datetime) -> datetime.datetime:
-    if period == "day":
-        return _get_day_based_time_window(point_in_time)
-    if period == "week":
-        monday = point_in_time.date() - datetime.timedelta(days=point_in_time.weekday())
-        return datetime.datetime.combine(monday, datetime.time())
-    if period == "month":
-        return _get_month_based_time_window(point_in_time)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
-
-
-def _get_next_period(period: str, period_start: datetime.datetime) -> datetime.datetime:
-    if period == "day":
-        return period_start + datetime.timedelta(days=1)
-    if period == "week":
-        return period_start + datetime.timedelta(weeks=1)
-    if period == "month":
-        if period_start.month == 12:
-            return period_start.replace(year=period_start.year + 1, month=1)
-        return period_start.replace(month=period_start.month + 1)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+from conflowgen.tools.time_windows import get_next_period, get_period_start
 
 
 class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
@@ -153,16 +123,16 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         first_time = min(movement[0] for movement in movements)
         last_time = max(movement[0] for movement in movements)
 
-        first_window = _get_period_start(period, first_time)
-        last_window = _get_period_start(period, last_time)
+        first_window = get_period_start(period, first_time)
+        last_window = get_period_start(period, last_time)
 
         throughput: dict[datetime.datetime, float] = {}
         window = first_window
         while window <= last_window:
             throughput[window] = 0.0
-            window = _get_next_period(period, window)
+            window = get_next_period(period, window)
 
         for time, boxes in movements:
-            throughput[_get_period_start(period, time)] += boxes
+            throughput[get_period_start(period, time)] += boxes
 
         return throughput

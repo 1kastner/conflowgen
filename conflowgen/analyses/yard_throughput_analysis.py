@@ -3,46 +3,12 @@ from __future__ import annotations
 import datetime
 import typing
 
-from conflowgen.analyses.abstract_analysis import (
-    AbstractAnalysis,
-    get_week_based_time_window,
-)
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.domain_models.container import Container
 from conflowgen.tools import hashable
-
-
-def _get_day_based_time_window(point_in_time: datetime.datetime) -> datetime.datetime:
-    return point_in_time.replace(hour=0, minute=0, second=0, microsecond=0)
-
-
-def _get_month_based_time_window(point_in_time: datetime.datetime) -> datetime.datetime:
-    return point_in_time.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-
-def _get_period_start(period: str, point_in_time: datetime.datetime) -> datetime.datetime:
-    if period == "day":
-        return _get_day_based_time_window(point_in_time)
-    if period == "week":
-        monday = get_week_based_time_window(point_in_time)
-        return datetime.datetime.combine(monday, datetime.time())
-    if period == "month":
-        return _get_month_based_time_window(point_in_time)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
-
-
-def _get_next_period(period: str, period_start: datetime.datetime) -> datetime.datetime:
-    if period == "day":
-        return period_start + datetime.timedelta(days=1)
-    if period == "week":
-        return period_start + datetime.timedelta(weeks=1)
-    if period == "month":
-        # Add one month
-        if period_start.month == 12:
-            return period_start.replace(year=period_start.year + 1, month=1)
-        return period_start.replace(month=period_start.month + 1)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+from conflowgen.tools.time_windows import get_next_period, get_period_start
 
 
 class YardThroughputAnalysis(AbstractAnalysis):
@@ -155,16 +121,16 @@ class YardThroughputAnalysis(AbstractAnalysis):
         if end_date is not None:
             last_time = max(end_date, last_time)
 
-        first_window = _get_period_start(period, first_time)
-        last_window = _get_period_start(period, last_time)
+        first_window = get_period_start(period, first_time)
+        last_window = get_period_start(period, last_time)
 
         throughput: dict[datetime.datetime, int] = {}
         window = first_window
         while window <= last_window:
             throughput[window] = 0
-            window = _get_next_period(period, window)
+            window = get_next_period(period, window)
 
         for time in movements:
-            throughput[_get_period_start(period, time)] += 1
+            throughput[get_period_start(period, time)] += 1
 
         return throughput
