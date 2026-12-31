@@ -37,7 +37,13 @@ def _clone_section_for_toc(section: nodes.section) -> nodes.section | None:
     section_ids = list(section.get("ids", []))
     clone = nodes.section(ids=section_ids)
     clone[_TOC_MARKER] = True
-    clone += section[0].deepcopy()
+    cloned_title = section[0].deepcopy()
+    # autosectionlabel scans every section in doctree-read, including these
+    # temporary TOC copies. Give the copy a private rawsource so it cannot
+    # collide with the real heading's label; the private label is removed
+    # after autosectionlabel has run.
+    cloned_title.rawsource = f"conflowgen-output-toc-{section_ids[0]}"
+    clone += cloned_title
 
     # Keep the original section IDs intact. Sphinx's figure-numbering pass
     # traverses every section in the doctree and expects each one to have an
@@ -94,6 +100,27 @@ def add_output_headings_to_toc(app: Sphinx, doctree: nodes.document) -> None:
         destination += clone
 
 
+def remove_temporary_autosectionlabels(app: Sphinx, doctree: nodes.document) -> None:
+    """Remove private labels created for synthetic TOC-only sections."""
+    domain = app.env.domains.standard_domain
+    docname = app.env.docname
+    for section in doctree.findall(nodes.section):
+        if not section.get(_TOC_MARKER):
+            continue
+        title = section[0]
+        ref_name = getattr(title, "rawsource", title.astext())
+        if app.config.autosectionlabel_prefix_document:
+            name = nodes.fully_normalize_name(docname + ":" + ref_name)
+        else:
+            name = nodes.fully_normalize_name(ref_name)
+        label = domain.labels.get(name)
+        if label is not None and label[0] == docname and label[1] in section.get("ids", []):
+            domain.labels.pop(name, None)
+        anonlabel = domain.anonlabels.get(name)
+        if anonlabel is not None and anonlabel[0] == docname and anonlabel[1] in section.get("ids", []):
+            domain.anonlabels.pop(name, None)
+
+
 def remove_temporary_toc_sections(app: Sphinx, doctree: nodes.document, docname: str) -> None:
     """Remove synthetic sections after Sphinx has collected the document TOC."""
     del app, docname
@@ -104,5 +131,6 @@ def remove_temporary_toc_sections(app: Sphinx, doctree: nodes.document, docname:
 
 def setup(app: Sphinx) -> dict[str, object]:
     app.connect("doctree-read", add_output_headings_to_toc, priority=400)
+    app.connect("doctree-read", remove_temporary_autosectionlabels, priority=600)
     app.connect("doctree-resolved", remove_temporary_toc_sections)
     return {"version": "0.1", "parallel_read_safe": True}
