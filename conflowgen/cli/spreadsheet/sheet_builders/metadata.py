@@ -43,12 +43,12 @@ def create_metadata_sheet(
     metadata_sheet["B5"] = "Description"
     metadata_sheet["C5"] = metadata.__description__
     commit_hash, commit_date, commit_subject = _get_latest_commit_metadata()
-    metadata_sheet["B6"] = "Latest commit"
-    metadata_sheet["C6"] = commit_hash
-    metadata_sheet["B7"] = "Commit date"
-    metadata_sheet["C7"] = commit_date
-    metadata_sheet["B8"] = "Commit subject"
-    metadata_sheet["C8"] = commit_subject
     metadata_sheet["B9"] = "Template format version"
     metadata_sheet["C9"] = SPREADSHEET_TEMPLATE_VERSION
+    metadata_sheet["B10"] = "Latest commit"
+    metadata_sheet["C10"] = commit_hash
+    metadata_sheet["B11"] = "Commit date"
+    metadata_sheet["C11"] = commit_date
+    metadata_sheet["B12"] = "Commit subject"
+    metadata_sheet["C12"] = commit_subject
     return metadata_sheet
