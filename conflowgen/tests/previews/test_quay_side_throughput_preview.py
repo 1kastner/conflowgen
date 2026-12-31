@@ -132,6 +132,67 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         self.assertAlmostEqual(volume_o_teu, 72)
         self.assertAlmostEqual(volume_o_box, 36)
 
+    def test_throughput_over_time_includes_truck_exports(self):
+        self.preview = QuaySideThroughputPreview(
+            start_date=datetime.date(2025, 1, 29),
+            end_date=datetime.date(2025, 2, 7),
+            transportation_buffer=0.0,
+        )
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Feeder",
+            vehicle_arrives_at=datetime.date(2025, 1, 30),
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=150,
+            vehicle_arrives_every_k_days=7,
+        )
+        Schedule.create(
+            vehicle_type=ModeOfTransport.train,
+            service_name="Train",
+            vehicle_arrives_at=datetime.date(2025, 2, 1),
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=100,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        daily = self.preview.get_throughput_over_time()
+        self.assertAlmostEqual(daily[datetime.datetime(2025, 1, 30)], 111)
+        self.assertAlmostEqual(daily[datetime.datetime(2025, 1, 31)], 0)
+        self.assertAlmostEqual(daily[datetime.datetime(2025, 2, 1)], 50)
+        self.assertAlmostEqual(daily[datetime.datetime(2025, 2, 6)], 111)
+        weekly = self.preview.get_throughput_over_time("week")
+        self.assertAlmostEqual(weekly[datetime.datetime(2025, 1, 27)], 161)
+        self.assertAlmostEqual(weekly[datetime.datetime(2025, 2, 3)], 111)
+        monthly = self.preview.get_throughput_over_time("month")
+        self.assertAlmostEqual(monthly[datetime.datetime(2025, 1, 1)], 111)
+        self.assertAlmostEqual(monthly[datetime.datetime(2025, 2, 1)], 161)
+        aggregate = self.preview.get_quay_side_throughput()
+        self.assertAlmostEqual(sum(daily.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
+
+    def test_truck_exports_use_stored_pickup_and_hypothesized_onward_distribution(self):
+        arrival = self.preview.start_date + datetime.timedelta(days=1)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Feeder",
+            vehicle_arrives_at=arrival,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=150,
+            vehicle_arrives_every_k_days=-1,
+        )
+        distribution = ModeOfTransportDistributionRepository().get_distribution()
+        distribution[ModeOfTransport.feeder][ModeOfTransport.truck] = 0.1
+        distribution[ModeOfTransport.feeder][ModeOfTransport.train] = 0.5
+        distribution[ModeOfTransport.truck][ModeOfTransport.truck] = 0.5
+        distribution[ModeOfTransport.truck][ModeOfTransport.deep_sea_vessel] = 0.1
+        self.preview.hypothesize_with_mode_of_transport_distribution(distribution)
+
+        movements = self.preview.get_throughput_over_time()
+        self.assertAlmostEqual(sum(movements.values()), 105)
+        aggregate = self.preview.get_quay_side_throughput()
+        self.assertAlmostEqual(sum(movements.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
+
     def test_multiple_quayside_vehicles(self):
         """Test with both deep_sea_vessel and feeder (both are quayside vehicles)."""
         one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
