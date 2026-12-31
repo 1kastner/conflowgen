@@ -149,23 +149,29 @@ class AreaThroughput(typing.NamedTuple):
     teu: float
 
 
+class DirectionalThroughput(typing.NamedTuple):
+    """Throughput split into inbound and outbound movements."""
+
+    inbound: AreaThroughput
+    outbound: AreaThroughput
+
+
+class YardThroughputByFlowDirection(typing.NamedTuple):
+    """Yard throughput split by container flow direction."""
+
+    import_flow: AreaThroughput
+    export_flow: AreaThroughput
+    transshipment_flow: AreaThroughput
+    undefined: AreaThroughput
+
+
 class TerminalThroughputComparison(typing.NamedTuple):
-    """
-    Compares the throughput of the four main terminal areas: quayside, yard, truck gate, and rail gate.
-    All values are scaled to the selected period (e.g., daily, monthly).
-    """
+    """Throughput of the four terminal areas, split into chart-ready categories."""
 
-    #: Throughput at the quayside (deep-sea vessels and feeders)
-    quayside: AreaThroughput
-
-    #: Throughput at the yard (all container movements in and out of the yard)
-    yard: AreaThroughput
-
-    #: Throughput at the truck gate
-    truck_gate: AreaThroughput
-
-    #: Throughput at the rail gate
-    rail_gate: AreaThroughput
+    quayside: DirectionalThroughput
+    yard: YardThroughputByFlowDirection
+    truck_gate: DirectionalThroughput
+    rail_gate: DirectionalThroughput
 
 
 class FlowDirection(enum.Enum):
