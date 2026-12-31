@@ -207,6 +207,7 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
             figs = [figs]
 
         for fig in figs:
+            self._set_transparent_background(fig)
             if static:  # show as PNG or similar
                 self._show_static_fig(fig)
             if (
@@ -237,8 +238,19 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
         plt.show(block=True)
 
     @staticmethod
+    def _set_transparent_background(fig: plotly.graph_objects.Figure) -> None:
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
+
+    @staticmethod
     def _create_empty_figure() -> plotly.graph_objects.Figure:
         fig = plotly.graph_objects.Figure()
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
         fig.add_annotation(
             text="No data available",
             x=0.5,
