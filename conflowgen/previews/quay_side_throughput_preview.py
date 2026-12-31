@@ -106,7 +106,6 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         return result
 
-    @DataSummariesCache.cache_result
     def get_throughput_over_time(
         self, period: str = "day"
     ) -> dict[datetime, float]:
