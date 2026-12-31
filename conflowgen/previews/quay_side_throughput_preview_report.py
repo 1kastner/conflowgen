@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import matplotlib.axis
-import matplotlib.pyplot as plt
 import pandas as pd
 
 from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume
@@ -103,7 +102,10 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
                 ax = series.plot()
             else:
                 series.plot(ax=ax)
-            plt.xticks(rotation=45)
+            average = series.mean()
+            ax.axhline(average, color="orange", linestyle="--", label="Average")
+            ax.legend()
+            ax.tick_params(axis="x", labelrotation=45)
             ax.set_xlabel("Date")
             ax.set_ylabel(_PERIOD_Y_LABELS[period])
 
