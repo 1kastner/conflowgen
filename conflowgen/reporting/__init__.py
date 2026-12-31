@@ -247,10 +247,7 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
     @staticmethod
     def _create_empty_figure() -> plotly.graph_objects.Figure:
         fig = plotly.graph_objects.Figure()
-        fig.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-        )
+        AbstractReportWithPlotly._set_transparent_background(fig)
         fig.add_annotation(
             text="No data available",
             x=0.5,
