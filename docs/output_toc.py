@@ -6,10 +6,10 @@ output sections are nested inside output containers, so the collector skips
 them. This extension adds temporary, TOC-only section nodes at the appropriate
 document-section level, while leaving the rendered notebook output in place.
 
-The temporary sections are removed after TOC collection. Their IDs are
-transferred to target nodes at the original heading locations, so TOC links
-still jump to the real rendered heading rather than to temporary nodes.
-"""
+The temporary sections are removed after TOC collection. They reuse the
+original heading IDs while present, but the original sections keep those IDs
+throughout the build. This lets Sphinx's figure-numbering traversal safely
+visit every section; the temporary duplicates are gone before writing output."""
 
 from __future__ import annotations
 
@@ -39,12 +39,11 @@ def _clone_section_for_toc(section: nodes.section) -> nodes.section | None:
     clone[_TOC_MARKER] = True
     clone += section[0].deepcopy()
 
-    # The clone exists only while Sphinx collects the TOC. Move the actual
-    # HTML anchor to the original heading location before removing the clone.
-    if section_ids:
-        target = nodes.target("", "", ids=section_ids)
-        section.parent.insert(section.parent.index(section), target)
-        section["ids"] = []
+    # Keep the original section IDs intact. Sphinx's figure-numbering pass
+    # traverses every section in the doctree and expects each one to have an
+    # ID. The temporary clone is removed on doctree-resolved, before the final
+    # document is written, so only the original heading owns the anchor in
+    # the rendered HTML.
 
     def copy_nested_sections(source: nodes.Element, destination: nodes.section) -> None:
         for child in source.children:
