@@ -58,24 +58,31 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
                 f"Invalid period '{period}'. Must be one of {scaling.VALID_PERIODS}."
             )
 
-        if start_date is not None and end_date is not None:
-            duration_days = scaling.get_scenario_duration_days(
-                start_date.date(), end_date.date()
-            )
-        else:
+        if start_date is None or end_date is None:
             properties = ContainerFlowGenerationPropertiesRepository.get_container_flow_generation_properties()
             assert properties.start_date is not None
             assert properties.end_date is not None
-            duration_days = scaling.get_scenario_duration_days(
-                properties.start_date, properties.end_date
+
+            effective_start_date = start_date or datetime.datetime.combine(
+                properties.start_date, datetime.time.min
             )
+            effective_end_date = end_date or datetime.datetime.combine(
+                properties.end_date + datetime.timedelta(days=1), datetime.time.min
+            )
+        else:
+            effective_start_date = start_date
+            effective_end_date = end_date
+
+        duration_days = (
+            effective_end_date - effective_start_date
+        ).total_seconds() / datetime.timedelta(days=1).total_seconds()
 
         def _is_in_range(container: Container) -> bool:
             arrival = container.get_arrival_time()
             departure = container.get_departure_time()
-            if start_date is not None and arrival < start_date:
+            if arrival < effective_start_date:
                 return False
-            if end_date is not None and departure > end_date:
+            if departure > effective_end_date:
                 return False
             return True
 
