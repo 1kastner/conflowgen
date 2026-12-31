@@ -203,6 +203,12 @@ an estimate of peak yard capacity.
 The graph includes the hourly estimate and a horizontal line showing the faster
 average estimate. Both respect the ``storage_requirement`` filter.
 
+.. autoclass:: conflowgen.YardThroughputPreview
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputPreviewReport
+    :members:
+
 
 Running analyses
 ================
@@ -287,6 +293,12 @@ Running analyses
     :members:
 
 .. autoclass:: conflowgen.YardCapacityAnalysisReport
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputAnalysis
+    :members:
+
+.. autoclass:: conflowgen.YardThroughputAnalysisReport
     :members:
 
 Using distributions

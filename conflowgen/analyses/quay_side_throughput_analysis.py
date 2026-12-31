@@ -3,15 +3,12 @@ from __future__ import annotations
 import datetime
 import typing
 
-from conflowgen.analyses.abstract_analysis import (
-    AbstractAnalysis,
-    get_week_based_range,
-    get_week_based_time_window,
-)
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.vehicle import LargeScheduledVehicle
+from conflowgen.tools.time_windows import get_week_based_date, get_week_based_range
 
 
 class QuaySideThroughputAnalysis(AbstractAnalysis):
@@ -96,10 +93,10 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         first_arrival = min(containers_that_pass_quay_side)
         last_pickup = max(containers_that_pass_quay_side)
 
-        first_time_window = get_week_based_time_window(
+        first_time_window = get_week_based_date(
             first_arrival
         ) - datetime.timedelta(weeks=1)
-        last_time_window = get_week_based_time_window(last_pickup) + datetime.timedelta(
+        last_time_window = get_week_based_date(last_pickup) + datetime.timedelta(
             weeks=1
         )
 
@@ -109,7 +106,7 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         }
 
         for time_of_container_crossing_quay_side in containers_that_pass_quay_side:
-            time_window_of_container = get_week_based_time_window(
+            time_window_of_container = get_week_based_date(
                 time_of_container_crossing_quay_side
             )
             quay_side_throughput[time_window_of_container] += 1  # counted in boxes

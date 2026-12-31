@@ -3,15 +3,15 @@ from __future__ import annotations
 import datetime
 import typing
 
-from conflowgen.analyses.abstract_analysis import (
-    AbstractAnalysis,
-    get_hour_based_range,
-    get_hour_based_time_window,
-)
+from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
+from conflowgen.tools.time_windows import (
+    get_hour_based_range,
+    get_hour_based_time_window,
+)
 
 
 class YardCapacityAnalysis(AbstractAnalysis):

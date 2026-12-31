@@ -30,8 +30,18 @@ class DataSummariesCache:
 
         @wraps(func)
         def wrapper(*args, **kwargs):
-            # Create key from function id, name and arguments
-            key = str(id(func)) + repr(args) + repr(kwargs)
+            # Include mutable instance state in the key. Preview instances can be updated
+            # in place, and their repr normally only contains their identity (not their
+            # configuration). Without this, an updated instance could return stale results.
+            instance_state = ""
+            if args and not isinstance(args[0], type):
+                try:
+                    instance_state = repr(vars(args[0]))
+                except TypeError:
+                    pass
+
+            # Create key from function id, name, arguments, and instance state
+            key = str(id(func)) + repr(args) + repr(kwargs) + instance_state
 
             # Adjust hit counter
             function_name = func.__name__
