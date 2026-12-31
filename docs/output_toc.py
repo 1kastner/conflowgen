@@ -103,6 +103,6 @@ def remove_temporary_toc_sections(app: Sphinx, doctree: nodes.document, docname:
 
 
 def setup(app: Sphinx) -> dict[str, object]:
-    app.connect("doctree-read", add_output_headings_to_toc, priority=500)
+    app.connect("doctree-read", add_output_headings_to_toc, priority=400)
     app.connect("doctree-resolved", remove_temporary_toc_sections)
     return {"version": "0.1", "parallel_read_safe": True}
