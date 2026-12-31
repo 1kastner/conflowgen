@@ -100,7 +100,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
     def test_with_no_data(self):
         self.assertEqual({}, self.analysis.get_throughput_over_time())
 
-    def test_daily_throughput_inbound_and_outbound(self):
+    def test_daily_throughput_defaults_to_inbound(self):
         day_1 = datetime.datetime(2021, 12, 1, 22, 0)
         day_3 = datetime.datetime(2021, 12, 3, 6, 0)
         inbound_train = self._create_train(day_1)
@@ -151,7 +151,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         weekly = self.analysis.get_throughput_over_time(period="week")
-        # Both containers are in the same week (week starting Monday 2021-11-29)
+        # The inbound container is counted in the week starting Monday 2021-11-29.
         self.assertEqual(
             {datetime.datetime(2021, 11, 29): 1},
             weekly,
@@ -172,7 +172,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         monthly = self.analysis.get_throughput_over_time(period="month")
-        # Both containers are in December 2021
+        # The inbound container is counted in December 2021.
         self.assertEqual(
             {datetime.datetime(2021, 12, 1): 1},
             monthly,
