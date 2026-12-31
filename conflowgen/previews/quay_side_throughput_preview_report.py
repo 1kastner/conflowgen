@@ -98,10 +98,7 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
             ax = no_data_text(ax)
         else:
             series = pd.Series(throughput)
-            if ax is None:
-                ax = series.plot()
-            else:
-                series.plot(ax=ax)
+            ax = series.plot(ax=ax, label=f"Total ({series.sum():.2f})")
             average = series.mean()
             ax.axhline(average, color="orange", linestyle="--", label="Average")
             ax.legend()
