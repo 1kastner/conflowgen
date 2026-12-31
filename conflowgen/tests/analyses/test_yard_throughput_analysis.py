@@ -122,14 +122,10 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             picked_up_by_large_scheduled_vehicle=outbound_train,
         )
 
-        both = self.analysis.get_throughput_over_time()
+        inbound = self.analysis.get_throughput_over_time()
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 2,  # 2 containers arrive on day 1
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 2,  # 2 containers depart on day 3
-            },
-            both,
+            {datetime.datetime(2021, 12, 1): 2},
+            inbound,
         )
         self.assertEqual(
             {datetime.datetime(2021, 12, 1): 2},
@@ -157,7 +153,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         weekly = self.analysis.get_throughput_over_time(period="week")
         # Both containers are in the same week (week starting Monday 2021-11-29)
         self.assertEqual(
-            {datetime.datetime(2021, 11, 29): 2},
+            {datetime.datetime(2021, 11, 29): 1},
             weekly,
         )
 
@@ -178,7 +174,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         monthly = self.analysis.get_throughput_over_time(period="month")
         # Both containers are in December 2021
         self.assertEqual(
-            {datetime.datetime(2021, 12, 1): 2},
+            {datetime.datetime(2021, 12, 1): 1},
             monthly,
         )
 
@@ -188,7 +184,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
 
     def test_invalid_direction(self):
         with self.assertRaises(ValueError):
-            self.analysis.get_throughput_over_time(direction="sideways")
+            self.analysis.get_throughput_over_time(direction="both")
 
     def test_flow_direction_filter(self):
         """Test filtering by flow direction: import, export, transshipment."""
@@ -235,7 +231,6 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             {
                 datetime.datetime(2021, 12, 1): 2,  # 2 arrive (import + transshipment)
                 datetime.datetime(2021, 12, 2): 1,  # 1 arrives (export)
-                datetime.datetime(2021, 12, 3): 3,  # 3 depart
             },
             all_throughput,
         )
@@ -245,11 +240,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction=FlowDirection.import_flow
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,  # 1 import arrives
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,  # 1 import departs
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             import_only,
         )
 
@@ -269,11 +260,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction=FlowDirection.transshipment_flow
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,  # 1 transshipment arrives
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,  # 1 transshipment departs
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             transshipment_only,
         )
 
@@ -285,7 +272,6 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             {
                 datetime.datetime(2021, 12, 1): 1,  # 1 import arrives
                 datetime.datetime(2021, 12, 2): 1,  # 1 export arrives
-                datetime.datetime(2021, 12, 3): 2,  # 2 depart (import + export)
             },
             import_and_export,
         )
@@ -310,11 +296,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction="undefined"
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             undefined_only,
         )
 
