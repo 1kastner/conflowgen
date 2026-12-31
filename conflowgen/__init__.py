@@ -169,6 +169,7 @@ from conflowgen.domain_models.factories.vehicle_factory import (
     UnnecessaryVehicleException,
     UnrealisticValuesException,
 )
+from conflowgen.exceptions import ContainerLengthMissingException
 from conflowgen.flow_generator.abstract_truck_for_containers_manager import (
     SumOfProbabilitiesDoesNotEqualOneException,
     UnknownDistributionPropertyException,
