@@ -153,8 +153,7 @@ def _load_workbook_into_database(
         template_version = None
     if template_version != SPREADSHEET_TEMPLATE_VERSION:
         logger.warning(
-            "The Excel template uses format version %s, but the current version is %s. "
-            "Consider using an up-to-date template.",
+            "Excel template format version mismatch: found %s; expected %s.",
             template_version,
             SPREADSHEET_TEMPLATE_VERSION,
         )
