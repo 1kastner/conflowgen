@@ -144,7 +144,12 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         _fig, ax = plt.subplots(figsize=figsize)
         ax.plot(weekday_in_week, value)
         average = sum(value) / len(value)
-        ax.axhline(average, color="orange", linestyle="--", label="Average")
+        ax.axhline(
+            average,
+            color="orange",
+            linestyle="--",
+            label=f"Average ({average:.2f})",
+        )
         ax.legend()
         plt.xlim([1, 7])  # plot from Monday to Sunday
         ax.xaxis.grid(True, which="minor", color="lightgray")  # every hour
