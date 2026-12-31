@@ -90,12 +90,14 @@ The workbook opens on the `How to use` worksheet. This first worksheet summarize
 preview, generation, CSV export, and PDF reporting workflows, including example commands and a reference to this README.
 
 The generated workbook contains separate worksheets for each input distribution, i.e., the container length, container
-weight, storage requirement, mode of transport, truck arrival, and container dwell time distributions, 
-as well as a `Scheduled Vehicles` worksheet.
+weight, empty-container weight classes, storage requirement, mode of transport, truck arrival, and container dwell time
+distributions, as well as a `Scheduled Vehicles` worksheet. The `Empty Container Weight` worksheet assigns one fixed
+weight category to each container length; edit these values to change the weight class used for empty containers.
 
 Each distribution sheet includes a native Excel visualization:
 - Container lengths use a horizontal bar chart.
 - Container weights use a clustered bar chart grouped by container length.
+- Empty-container weight classes are configured directly by container length and do not have a percentage chart.
 - Storage requirements use a 100% stacked bar chart for each container length.
 - Modes of transport use a color-scaled delivered-by/picked-up-by matrix.
 - Truck arrivals use a line chart across the 168 hours of the week.
