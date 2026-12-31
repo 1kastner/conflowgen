@@ -168,6 +168,12 @@ Generating previews
 .. autoclass:: conflowgen.RailGateThroughputPreviewReport
     :members:
 
+.. autoclass:: conflowgen.TerminalThroughputPreview
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputPreviewReport
+    :members:
+
 .. autoclass:: conflowgen.TruckGateThroughputPreview
     :members:
 
@@ -258,6 +264,12 @@ Running analyses
     :members:
 
 .. autoclass:: conflowgen.RailGateThroughputAnalysisReport
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputAnalysis
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputAnalysisReport
     :members:
 
 .. autoclass:: conflowgen.TruckGateThroughputAnalysis

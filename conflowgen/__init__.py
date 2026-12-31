@@ -62,6 +62,10 @@ from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughput
 from conflowgen.analyses.rail_gate_throughput_analysis_report import (
     RailGateThroughputAnalysisReport,
 )
+from conflowgen.analyses.terminal_throughput_analysis import TerminalThroughputAnalysis
+from conflowgen.analyses.terminal_throughput_analysis_report import (
+    TerminalThroughputAnalysisReport,
+)
 from conflowgen.analyses.truck_gate_throughput_analysis import (
     TruckGateThroughputAnalysis,
 )
@@ -201,6 +205,10 @@ from conflowgen.previews.quay_side_throughput_preview_report import (
 from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
 from conflowgen.previews.rail_gate_throughput_preview_report import (
     RailGateThroughputPreviewReport,
+)
+from conflowgen.previews.terminal_throughput_preview import TerminalThroughputPreview
+from conflowgen.previews.terminal_throughput_preview_report import (
+    TerminalThroughputPreviewReport,
 )
 from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
 from conflowgen.previews.truck_gate_throughput_preview_report import (
