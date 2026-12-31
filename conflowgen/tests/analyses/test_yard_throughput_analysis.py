@@ -290,6 +290,43 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             import_and_export,
         )
 
+    def test_undefined_flow_direction_filter(self):
+        day_1 = datetime.datetime(2021, 12, 1, 10, 0)
+        day_3 = datetime.datetime(2021, 12, 3, 10, 0)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+
+        # Train-to-train movements do not match import, export, or transshipment.
+        self._create_container(
+            ContainerLength.forty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+
+        undefined_only = self.analysis.get_throughput_over_time(
+            flow_direction="undefined"
+        )
+        self.assertEqual(
+            {
+                datetime.datetime(2021, 12, 1): 1,
+                datetime.datetime(2021, 12, 2): 0,
+                datetime.datetime(2021, 12, 3): 1,
+            },
+            undefined_only,
+        )
+
+        for flow_direction in ("import", "export", "transshipment"):
+            with self.subTest(flow_direction=flow_direction):
+                self.assertEqual(
+                    {},
+                    self.analysis.get_throughput_over_time(
+                        flow_direction=flow_direction
+                    ),
+                )
+
     def test_invalid_flow_direction(self):
         with self.assertRaises(ValueError):
             self.analysis.get_throughput_over_time(flow_direction="sideways")
