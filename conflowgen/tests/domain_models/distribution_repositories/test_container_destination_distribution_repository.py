@@ -5,6 +5,9 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_repositories.container_destination_distribution_repository import (
     ContainerDestinationDistributionRepository,
 )
+from conflowgen.domain_models.distribution_validators import (
+    DistributionProbabilitiesUnequalOneException,
+)
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
@@ -152,3 +155,33 @@ class TestContainerDestinationDistributionRepository(unittest.TestCase):
 
         distribution_retrieved = self.repository.get_distribution()
         self.assertDictEqual(distribution, distribution_retrieved)
+
+    def test_set_distribution_rejects_frequencies_that_do_not_sum_to_one(self):
+        one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=one_week_later.date(),
+            vehicle_arrives_at_time=one_week_later.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+            vehicle_arrives_every_k_days=-1,
+        )
+        destination_1 = Destination.create(
+            belongs_to_schedule=schedule,
+            sequence_id=1,
+            destination_name="TestDestination1",
+        )
+        destination_2 = Destination.create(
+            belongs_to_schedule=schedule,
+            sequence_id=2,
+            destination_name="TestDestination2",
+        )
+
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            self.repository.set_distribution(
+                {schedule: {destination_1: 0.4, destination_2: 0.4}}
+            )
+
+        self.assertIsNone(destination_1.fraction)
+        self.assertIsNone(destination_2.fraction)

@@ -195,6 +195,13 @@ def _check_value_range_of_frequencies_in_distribution(
         raise DistributionProbabilitiesUnequalOneException(msg)
 
 
+def validate_distribution_values_as_frequencies(
+    distribution: dict[Any, Any], context: str | None = None
+) -> None:
+    """Checks that a distribution's frequency values are valid probabilities."""
+    _check_value_range_of_frequencies_in_distribution(distribution, context)
+
+
 def validate_distribution_with_no_dependent_variables(
     distribution: dict[enum.Enum | int, Any],
     key_type: type[enum.Enum | float],
@@ -204,7 +211,7 @@ def validate_distribution_with_no_dependent_variables(
         distribution, key_type
     )
     if values_are_frequencies:
-        _check_value_range_of_frequencies_in_distribution(sanitized_distribution)
+        validate_distribution_values_as_frequencies(sanitized_distribution)
     return sanitized_distribution
 
 
@@ -229,7 +236,7 @@ def validate_distribution_with_one_dependent_variable(
             )
         )
         if values_are_frequencies:
-            _check_value_range_of_frequencies_in_distribution(
+            validate_distribution_values_as_frequencies(
                 sanitized_distribution_of_dependent_variable,
                 context=_format_dependent_variable(dependent_variable),
             )
@@ -276,7 +283,7 @@ def validate_distribution_with_two_dependent_variables(
                 )
             )
             if values_are_frequencies:
-                _check_value_range_of_frequencies_in_distribution(
+                validate_distribution_values_as_frequencies(
                     sanitized_distribution_of_second_dependent_variable,
                     context=_format_dependent_variable(second_dependent_variable),
                 )
