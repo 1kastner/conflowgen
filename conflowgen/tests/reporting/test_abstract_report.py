@@ -243,12 +243,21 @@ class TestAbstractReportWithPlotly(unittest.TestCase):
         mock_fig1.show.assert_called_once()
         mock_fig2.show.assert_called_once()
 
+    def test_set_transparent_background(self):
+        fig = plotly.graph_objects.Figure()
+        AbstractReportWithPlotly._set_transparent_background(fig)
+
+        self.assertEqual(fig.layout.paper_bgcolor, "rgba(0,0,0,0)")
+        self.assertEqual(fig.layout.plot_bgcolor, "rgba(0,0,0,0)")
+
     def test_create_empty_figure(self):
         fig = AbstractReportWithPlotly._create_empty_figure()
         self.assertIsNotNone(fig)
         self.assertEqual(len(fig.data), 0)
         self.assertEqual(len(fig.layout.annotations), 1)
         self.assertEqual(fig.layout.annotations[0].text, "No data available")
+        self.assertEqual(fig.layout.paper_bgcolor, "rgba(0,0,0,0)")
+        self.assertEqual(fig.layout.plot_bgcolor, "rgba(0,0,0,0)")
 
 
 if __name__ == "__main__":
