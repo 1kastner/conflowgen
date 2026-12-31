@@ -10,6 +10,11 @@ from conflowgen.domain_models.distribution_repositories.truck_arrival_distributi
 from conflowgen.domain_models.distribution_seeders import (
     truck_arrival_distribution_seeder,
 )
+from conflowgen.domain_models.distribution_validators import (
+    DistributionElementIsInvalidException,
+    DistributionProbabilitiesUnequalOneException,
+    DistributionProbabilityOutOfRangeException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -536,7 +541,7 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         self.assertTrue(type(distribution), dict)
         hour_in_the_week_values = distribution.keys()
         self.assertGreaterEqual(min(hour_in_the_week_values), 0)
-        self.assertLessEqual(max(hour_in_the_week_values), (24 * 7))
+        self.assertLess(max(hour_in_the_week_values), (24 * 7))
         sum_of_all_fractions = sum(distribution.values())
         self.assertAlmostEqual(sum_of_all_fractions, 1)
 
@@ -551,6 +556,27 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
     def test_get_distribution_orders_hours(self):
         self.repository.set_distribution({2: 0.3, 0: 0.4, 1: 0.3})
         self.assertEqual(list(self.repository.get_distribution()), [0, 1, 2])
+
+    def test_fractional_hours_at_week_boundaries(self):
+        distribution = {0: 0.2, 0.5: 0.3, 167.5: 0.5}
+        self.repository.set_distribution(distribution)
+        self.assertDictEqual(distribution, self.repository.get_distribution())
+
+    def test_reject_out_of_range_hours_without_changing_distribution(self):
+        original = self.repository.get_distribution()
+        for hour in (-0.5, 168, 168.5, float("nan"), float("inf")):
+            with self.subTest(hour=hour):
+                with self.assertRaises(DistributionElementIsInvalidException):
+                    self.repository.set_distribution({0: 0.5, hour: 0.5})
+                self.assertDictEqual(original, self.repository.get_distribution())
+
+    def test_reject_invalid_frequencies_without_changing_distribution(self):
+        original = self.repository.get_distribution()
+        with self.assertRaises(DistributionProbabilityOutOfRangeException):
+            self.repository.set_distribution({0: -0.5, 0.5: 1.5})
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            self.repository.set_distribution({0: 0.2, 0.5: 0.2})
+        self.assertDictEqual(original, self.repository.get_distribution())
 
     def test_set_twice(self):
         """e.g., no exception is thrown while refreshing the data in the database."""
