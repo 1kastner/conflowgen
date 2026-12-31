@@ -46,7 +46,7 @@ class YardThroughputAnalysis(AbstractAnalysis):
     @DataSummariesCache.cache_result
     def get_throughput_over_time(
         cls,
-        direction: str = "both",
+        direction: str = "inbound",
         period: str = "day",
         start_date: datetime.datetime | None = None,
         end_date: datetime.datetime | None = None,
@@ -57,10 +57,9 @@ class YardThroughputAnalysis(AbstractAnalysis):
         Based on this, the yard throughput can be deduced and extrapolated to monthly or annual figures.
 
         Args:
-            direction: Which direction(s) to count: "both" (default), "inbound", or "outbound".
+            direction: Which direction to count: "inbound" (default) or "outbound".
                 "inbound" counts containers entering the yard (arriving at the terminal).
                 "outbound" counts containers leaving the yard (departing from the terminal).
-                "both" counts both inbound and outbound movements.
             period: The time period for aggregation: "day" (default), "week", or "month"
             start_date: When to start recording. Start with the earliest container if no date is provided.
             end_date: When to end recording. Stop with the latest container if no date is provided.
@@ -73,13 +72,13 @@ class YardThroughputAnalysis(AbstractAnalysis):
             The number of containers that pass through the yard for each time period,
             keyed by the beginning of the period.
         """
-        if direction not in ("both", "inbound", "outbound"):
-            raise ValueError(f"Invalid direction '{direction}'. Must be 'both', 'inbound', or 'outbound'.")
+        if direction not in ("inbound", "outbound"):
+            raise ValueError(f"Invalid direction '{direction}'. Must be 'inbound' or 'outbound'.")
         if period not in ("day", "week", "month"):
             raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
 
-        inbound = direction in ("both", "inbound")
-        outbound = direction in ("both", "outbound")
+        inbound = direction == "inbound"
+        outbound = direction == "outbound"
 
         allowed_flow_directions = cls._normalize_flow_direction(flow_direction)
 
