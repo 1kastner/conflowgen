@@ -6,6 +6,7 @@ from conflowgen.cli.spreadsheet.constants import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+    EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
@@ -27,6 +28,7 @@ class TestDistributionReader(unittest.TestCase):
         distribution_rows = {
             CONTAINER_LENGTH_DISTRIBUTION_SHEET: [("20", 0.75)],
             CONTAINER_WEIGHT_DISTRIBUTION_SHEET: [("20", "heavy", 1.0)],
+            EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET: [("20", 2)],
             STORAGE_REQUIREMENT_DISTRIBUTION_SHEET: [("20", "dry", 1.0)],
             MODE_OF_TRANSPORT_DISTRIBUTION_SHEET: [("truck", "feeder", 1.0)],
             TRUCK_ARRIVAL_DISTRIBUTION_SHEET: [(1, 0.5)],
@@ -95,6 +97,9 @@ class TestDistributionReader(unittest.TestCase):
                 },
             ),
         }
+        managers["ContainerWeightDistributionManager"].return_value.set_empty_container_weight_distribution.assert_called_once_with(
+            {"20": 2}
+        )
         for manager_name, (method_name, expected) in expected_calls.items():
             with self.subTest(manager=manager_name):
                 getattr(managers[manager_name].return_value, method_name).assert_called_once_with(
