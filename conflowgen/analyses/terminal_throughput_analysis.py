@@ -10,7 +10,10 @@ from conflowgen.application.repositories.container_flow_generation_properties_re
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
     AreaThroughput,
+    DirectionalThroughput,
+    FlowDirection,
     TerminalThroughputComparison,
+    YardThroughputByFlowDirection,
 )
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
@@ -88,62 +91,56 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
 
         all_containers = [c for c in Container.select() if _is_in_range(c)]
 
-        # Quayside: containers delivered by or picked up by quay-side vehicles
-        quayside_containers = 0
-        quayside_teu = 0.0
-        for container in all_containers:
-            if container.delivered_by in cls.QUAY_SIDE_VEHICLES:
-                quayside_containers += 1
-                quayside_teu += container.occupied_teu
-            if container.picked_up_by in cls.QUAY_SIDE_VEHICLES:
-                quayside_containers += 1
-                quayside_teu += container.occupied_teu
+        def _area_throughput(containers: int, teu: float) -> AreaThroughput:
+            return AreaThroughput(
+                containers=scaling.scale_value(containers, duration_days, period),
+                teu=scaling.scale_value(teu, duration_days, period),
+            )
 
-        # Yard: all containers enter and leave the yard (2 movements per container)
-        yard_containers = 0
-        yard_teu = 0.0
-        for container in all_containers:
-            yard_containers += 2  # entering + leaving
-            yard_teu += 2 * container.occupied_teu
+        def _directional_throughput(
+            inbound_containers: int,
+            inbound_teu: float,
+            outbound_containers: int,
+            outbound_teu: float,
+        ) -> DirectionalThroughput:
+            return DirectionalThroughput(
+                inbound=_area_throughput(inbound_containers, inbound_teu),
+                outbound=_area_throughput(outbound_containers, outbound_teu),
+            )
 
-        # Truck gate: containers delivered by or picked up by trucks
-        truck_gate_containers = 0
-        truck_gate_teu = 0.0
-        for container in all_containers:
-            if container.delivered_by == ModeOfTransport.truck:
-                truck_gate_containers += 1
-                truck_gate_teu += container.occupied_teu
-            if container.picked_up_by == ModeOfTransport.truck:
-                truck_gate_containers += 1
-                truck_gate_teu += container.occupied_teu
+        def _vehicle_throughput(predicate) -> DirectionalThroughput:
+            inbound_count = outbound_count = 0
+            inbound_teu = outbound_teu = 0.0
+            for container in all_containers:
+                if predicate(container.delivered_by):
+                    inbound_count += 1
+                    inbound_teu += container.occupied_teu
+                if predicate(container.picked_up_by):
+                    outbound_count += 1
+                    outbound_teu += container.occupied_teu
+            return _directional_throughput(
+                inbound_count, inbound_teu, outbound_count, outbound_teu
+            )
 
-        # Rail gate: containers delivered by or picked up by trains
-        rail_gate_containers = 0
-        rail_gate_teu = 0.0
-        for container in all_containers:
-            if container.delivered_by == ModeOfTransport.train:
-                rail_gate_containers += 1
-                rail_gate_teu += container.occupied_teu
-            if container.picked_up_by == ModeOfTransport.train:
-                rail_gate_containers += 1
-                rail_gate_teu += container.occupied_teu
+        quayside = _vehicle_throughput(lambda mode: mode in cls.QUAY_SIDE_VEHICLES)
+        truck_gate = _vehicle_throughput(lambda mode: mode == ModeOfTransport.truck)
+        rail_gate = _vehicle_throughput(lambda mode: mode == ModeOfTransport.train)
 
-        # Scale all values to the target period
-        quayside = AreaThroughput(
-            containers=scaling.scale_value(quayside_containers, duration_days, period),
-            teu=scaling.scale_value(quayside_teu, duration_days, period),
-        )
-        yard = AreaThroughput(
-            containers=scaling.scale_value(yard_containers, duration_days, period),
-            teu=scaling.scale_value(yard_teu, duration_days, period),
-        )
-        truck_gate = AreaThroughput(
-            containers=scaling.scale_value(truck_gate_containers, duration_days, period),
-            teu=scaling.scale_value(truck_gate_teu, duration_days, period),
-        )
-        rail_gate = AreaThroughput(
-            containers=scaling.scale_value(rail_gate_containers, duration_days, period),
-            teu=scaling.scale_value(rail_gate_teu, duration_days, period),
+        yard_values: dict[FlowDirection, tuple[int, float]] = {
+            flow_direction: (0, 0.0) for flow_direction in FlowDirection
+        }
+        for container in all_containers:
+            count, teu = yard_values[container.flow_direction]
+            yard_values[container.flow_direction] = (
+                count + 2,
+                teu + 2 * container.occupied_teu,
+            )
+
+        yard = YardThroughputByFlowDirection(
+            import_flow=_area_throughput(*yard_values[FlowDirection.import_flow]),
+            export_flow=_area_throughput(*yard_values[FlowDirection.export_flow]),
+            transshipment_flow=_area_throughput(*yard_values[FlowDirection.transshipment_flow]),
+            undefined=_area_throughput(*yard_values[FlowDirection.undefined]),
         )
 
         return TerminalThroughputComparison(
