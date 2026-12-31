@@ -106,7 +106,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
     @DataSummariesCache.cache_result
     def get_throughput_over_time(
         self, period: str = "day"
-    ) -> dict[datetime.datetime, float]:
+    ) -> dict[datetime, float]:
         """
         Estimate quay-side container movements for each time period.
 
@@ -130,7 +130,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
         distribution = self.container_flow_by_vehicle_type.mode_of_transport_distribution
-        movements: dict[datetime.datetime, tuple[float, float]] = {}
+        movements: dict[datetime, tuple[float, float]] = {}
 
         for schedule in Schedule.select():
             arrivals = create_arrivals_within_time_range(
@@ -160,7 +160,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         first_window = get_period_start(period, min(movements))
         last_window = get_period_start(period, max(movements))
-        result: dict[datetime.datetime, float] = {}
+        result: dict[datetime, float] = {}
         window = first_window
         while window <= last_window:
             discharged, loaded = movements.get(window, (0.0, 0.0))
