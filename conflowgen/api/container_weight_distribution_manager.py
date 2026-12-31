@@ -5,6 +5,9 @@ from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
     ContainerWeightDistributionRepository,
 )
+from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import (
+    EmptyContainerWeightRepository,
+)
 
 
 class ContainerWeightDistributionManager(AbstractDistributionManager):
@@ -17,6 +20,7 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
 
     def __init__(self):
         self.container_weight_repository = ContainerWeightDistributionRepository()
+        self.empty_container_weight_repository = EmptyContainerWeightRepository()
 
     def get_container_weight_distribution(
         self,
@@ -42,4 +46,26 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
             )
         )
         self.container_weight_repository.set_distribution(sanitized_distribution)
+        DataSummariesCache.reset_cache()
+
+    def get_empty_container_weight_distribution(self) -> dict[ContainerLength, int]:
+        """
+        Returns:
+            The weight classes for each container length.
+        """
+        return self.empty_container_weight_repository.get_distribution()
+
+    def set_empty_container_weight_distribution(self, container_weights: dict[ContainerLength, int]) -> None:
+        """
+        Set the (constant) container weight class for each container length.
+
+        Args:
+            container_weights: The weight class for each container length.
+        """
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_without_dependent_variables(
+                container_weights, ContainerLength, values_are_frequencies=False
+            )
+        )
+        self.empty_container_weight_repository.set_distribution(sanitized_distribution)
         DataSummariesCache.reset_cache()

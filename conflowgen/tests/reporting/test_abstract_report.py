@@ -2,6 +2,8 @@ import datetime
 import unittest
 from unittest import mock
 
+import matplotlib.pyplot as plt
+
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
@@ -152,6 +154,28 @@ class TestAbstractReportWithMatplotlib(unittest.TestCase):
             end_date=(now + datetime.timedelta(weeks=2)).date(),
         )
         self.report = _ConcreteMatplotlibReport()
+
+    def test_matplotlib_background_defaults_are_transparent(self):
+        figure, axes = plt.subplots()
+        self.addCleanup(plt.close, figure)
+
+        self.assertEqual(figure.get_facecolor()[-1], 0)
+        self.assertEqual(axes.get_facecolor()[-1], 0)
+        self.assertTrue(plt.rcParams["savefig.transparent"])
+
+    @mock.patch("matplotlib.pyplot.show")
+    def test_show_report_as_graph_preserves_transparent_background(self, _mock_show):
+        figure_colors = []
+
+        def create_figure(**_kwargs):
+            figure, _axes = plt.subplots()
+            figure_colors.append(figure.get_facecolor()[-1])
+            plt.close(figure)
+
+        with mock.patch.object(self.report, "get_report_as_graph", side_effect=create_figure):
+            self.report.show_report_as_graph()
+
+        self.assertEqual(figure_colors, [0])
 
     @mock.patch("matplotlib.pyplot.show")
     def test_show_report_as_graph(self, mock_show):

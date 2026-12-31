@@ -30,7 +30,7 @@ class AbstractDistributionManager(abc.ABC):
             distribution, values_are_frequencies=values_are_frequencies
         )
         validated_distribution = validate_distribution_with_no_dependent_variables(
-            normalized_distribution, key_type, values_are_frequencies=True
+            normalized_distribution, key_type, values_are_frequencies=values_are_frequencies
         )
         return validated_distribution
 

@@ -124,6 +124,7 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         self.assertIn("<svg", svg)
         self.assertEqual(savefig.call_args.kwargs["format"], "svg")
         self.assertEqual(savefig.call_args.kwargs["bbox_inches"], "tight")
+        self.assertTrue(savefig.call_args.kwargs["transparent"])
 
     def test_vehicle_instance_pdf_layout_uses_two_columns(self):
         figure, axes = plt.subplots(8, figsize=(7, 32))

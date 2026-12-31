@@ -9,7 +9,7 @@ import openpyxl.worksheet.worksheet
 from conflowgen import metadata
 from conflowgen.cli.spreadsheet.workbook_utils import create_sheet
 
-SPREADSHEET_TEMPLATE_VERSION = "0.0.1"
+SPREADSHEET_TEMPLATE_VERSION = "0.0.2"
 
 
 def _get_latest_commit_metadata() -> tuple[str, str, str]:
@@ -37,18 +37,21 @@ def create_metadata_sheet(
     workbook: openpyxl.workbook.Workbook,
 ) -> openpyxl.worksheet.worksheet.Worksheet:
     """Append the worksheet describing the ConFlowGen package metadata."""
+
+    commit_hash, commit_date, commit_subject = _get_latest_commit_metadata()
+
     metadata_sheet = create_sheet(workbook, "ConFlowGen metadata")
+    
     metadata_sheet["B4"] = "Version"
     metadata_sheet["C4"] = metadata.__version__
     metadata_sheet["B5"] = "Description"
     metadata_sheet["C5"] = metadata.__description__
-    commit_hash, commit_date, commit_subject = _get_latest_commit_metadata()
-    metadata_sheet["B6"] = "Latest commit"
-    metadata_sheet["C6"] = commit_hash
-    metadata_sheet["B7"] = "Commit date"
-    metadata_sheet["C7"] = commit_date
-    metadata_sheet["B8"] = "Commit subject"
-    metadata_sheet["C8"] = commit_subject
-    metadata_sheet["B9"] = "Template format version"
-    metadata_sheet["C9"] = SPREADSHEET_TEMPLATE_VERSION
+    metadata_sheet["B6"] = "Template format version"
+    metadata_sheet["C6"] = SPREADSHEET_TEMPLATE_VERSION
+    metadata_sheet["B8"] = "Latest commit"
+    metadata_sheet["C8"] = commit_hash
+    metadata_sheet["B9"] = "Commit date"
+    metadata_sheet["C9"] = commit_date
+    metadata_sheet["B10"] = "Commit subject"
+    metadata_sheet["C10"] = commit_subject
     return metadata_sheet

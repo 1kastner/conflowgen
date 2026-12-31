@@ -24,6 +24,7 @@ from conflowgen.cli.spreadsheet.constants import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+    EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
@@ -64,6 +65,24 @@ def read_container_weight_distribution(
     container_weight_distribution_manager = ContainerWeightDistributionManager()
     container_weight_distribution_manager.set_container_weight_distribution(
         container_weight_distribution
+    )
+
+
+def read_empty_container_weight_distribution(
+    workbook: openpyxl.workbook.Workbook,
+    sheet_name: str,
+) -> None:
+    empty_container_weight_sheet = workbook[sheet_name]
+    empty_container_weight_distribution = dict(
+        read_table_rows(empty_container_weight_sheet, 2)
+    )
+    print(
+        "Parsed empty container weight distribution: "
+        f"{empty_container_weight_distribution}"
+    )
+    container_weight_distribution_manager = ContainerWeightDistributionManager()
+    container_weight_distribution_manager.set_empty_container_weight_distribution(
+        empty_container_weight_distribution
     )
 
 
@@ -164,6 +183,10 @@ def read_distributions(workbook: openpyxl.workbook.Workbook) -> None:
     distribution_readers = (
         (CONTAINER_LENGTH_DISTRIBUTION_SHEET, read_container_length_distribution),
         (CONTAINER_WEIGHT_DISTRIBUTION_SHEET, read_container_weight_distribution),
+        (
+            EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+            read_empty_container_weight_distribution,
+        ),
         (STORAGE_REQUIREMENT_DISTRIBUTION_SHEET, read_storage_requirement_distribution),
         (MODE_OF_TRANSPORT_DISTRIBUTION_SHEET, read_mode_of_transport_distribution),
         (TRUCK_ARRIVAL_DISTRIBUTION_SHEET, read_truck_arrival_distribution),

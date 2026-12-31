@@ -368,7 +368,7 @@ class PdfReportExporter:
                     normalized_graph
                 )
                 normalized_graph.savefig(
-                    figure_path, format="svg", bbox_inches="tight"
+                    figure_path, format="svg", bbox_inches="tight", transparent=True
                 )
                 plt.close(normalized_graph)
             width_inches, height_inches = cls._fit_graph_to_page(

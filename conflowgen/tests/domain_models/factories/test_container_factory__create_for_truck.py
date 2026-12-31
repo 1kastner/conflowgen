@@ -1,18 +1,26 @@
 import datetime
 import unittest
 
+from conflowgen.api.container_weight_distribution_manager import (
+    ContainerWeightDistributionManager,
+)
 from conflowgen.application.models.random_seed_store import RandomSeedStore
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
     TruckArrivalInformationForPickup,
 )
 from conflowgen.domain_models.container import Container
+from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
+)
+from conflowgen.domain_models.distribution_models.empty_container_weight import (
+    EmptyContainerWeight,
 )
 from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
     ModeOfTransportDistribution,
@@ -23,6 +31,7 @@ from conflowgen.domain_models.distribution_models.storage_requirement_distributi
 from conflowgen.domain_models.distribution_seeders import (
     container_length_distribution_seeder,
     container_weight_distribution_seeder,
+    empty_container_weight_seeder,
     mode_of_transport_distribution_seeder,
     storage_requirement_distribution_seeder,
 )
@@ -53,6 +62,7 @@ class TestContainerFactory(unittest.TestCase):
                 Schedule,
                 ModeOfTransportDistribution,
                 ContainerWeightDistribution,
+                EmptyContainerWeight,
                 TruckArrivalInformationForDelivery,
                 TruckArrivalInformationForPickup,
                 ContainerLengthDistribution,
@@ -63,6 +73,7 @@ class TestContainerFactory(unittest.TestCase):
         )
         mode_of_transport_distribution_seeder.seed()
         container_weight_distribution_seeder.seed()
+        empty_container_weight_seeder.seed()
         container_length_distribution_seeder.seed()
         storage_requirement_distribution_seeder.seed()
 
@@ -108,3 +119,39 @@ class TestContainerFactory(unittest.TestCase):
         self.assertEqual(
             container.delivered_by_truck, None, msg="Truck is assigned later"
         )
+
+    def test_empty_container_gets_configured_weight_category(self) -> None:
+        configured_weights = {
+            ContainerLength.twenty_feet: 101,
+            ContainerLength.forty_feet: 102,
+            ContainerLength.forty_five_feet: 103,
+            ContainerLength.other: 104,
+        }
+        ContainerWeightDistributionManager().set_empty_container_weight_distribution(configured_weights)
+        self.container_factory.reload_distributions()
+
+        for length, configured_weight in configured_weights.items():
+            with self.subTest(length=length):
+                self.container_factory.container_length_distribution = {length: 1}
+                self.container_factory.storage_requirement_distribution = {length: {StorageRequirement.empty: 1}}
+                # noinspection PyTypeChecker
+                container = self.container_factory.create_container_for_delivering_truck(
+                    picked_up_by_large_scheduled_vehicle_subtype=self.feeder
+                )
+                self.assertEqual(container.storage_requirement, StorageRequirement.empty)
+                self.assertEqual(container.weight, configured_weight)
+
+    def test_laden_container_gets_weight_from_probability_distribution(self) -> None:
+        length = ContainerLength.twenty_feet
+        self.container_factory.container_length_distribution = {length: 1}
+        self.container_factory.container_weight_distribution = {length: {13: 1}}
+
+        for storage_requirement in set(StorageRequirement) - {StorageRequirement.empty}:
+            with self.subTest(storage_requirement=storage_requirement):
+                self.container_factory.storage_requirement_distribution = {length: {storage_requirement: 1}}
+                # noinspection PyTypeChecker
+                container = self.container_factory.create_container_for_delivering_truck(
+                    picked_up_by_large_scheduled_vehicle_subtype=self.feeder
+                )
+                self.assertEqual(container.storage_requirement, storage_requirement)
+                self.assertEqual(container.weight, 13)

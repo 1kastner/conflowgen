@@ -318,6 +318,7 @@ class TestSqliteDatabaseConnection(unittest.TestCase):
         fake_props.generated_at = "Test"
         fake_props.last_updated_at = "Test"
         fake_props.transportation_buffer = 0
+        fake_props.conflowgen_version = "0.0.0"
         mock_get_or_none.return_value = fake_props
 
         with (
@@ -350,7 +351,9 @@ class TestSqliteDatabaseConnection(unittest.TestCase):
                 "conflowgen.database_connection.sqlite_database_connection.DeepSeaVessel.select"
             ),
         ):
-            self.conn.choose_database(":memory:", create=True)
+            with self.assertLogs("conflowgen", level="WARNING") as logs:
+                self.conn.choose_database(":memory:", create=True)
 
+        self.assertTrue(any("SQLite database was created with ConFlowGen version" in line for line in logs.output))
         mock_sqlite_db.assert_called_once()
         mock_get_or_none.assert_called_once()
