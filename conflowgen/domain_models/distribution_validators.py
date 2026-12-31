@@ -26,7 +26,7 @@ class DistributionElementIsInvalidException(Exception):
     """Raised when a distribution element cannot be cast to the expected type."""
 
 
-ABSOLUTE_TOLERANCE = 0.05
+ABSOLUTE_TOLERANCE = 0.01
 """
 The absolute tolerance when comparing the sum of all frequencies with 1.
 """
@@ -94,18 +94,19 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
     desired_element_type: type[enum.Enum],
     context: str | None = None,
 ):
-    sanitized_distribution = copy.deepcopy(distribution)
-    provided_elements_in_distribution = list(distribution.keys())
-    for element in provided_elements_in_distribution:
+    sanitized_distribution = {}
+    for element, value in distribution.items():
         casted_element = _cast_element_type(element, desired_element_type)
         if casted_element is None:
             raise DistributionElementIsInvalidException(
                 f"Element '{element}' could not be casted to type '{desired_element_type}'"
             )
-        if casted_element != element:
-            sanitized_distribution[casted_element] = sanitized_distribution.pop(
-                element
-            )  # update key
+        if casted_element in sanitized_distribution:
+            raise DistributionElementIsInvalidException(
+                f"Multiple distribution keys normalize to '{casted_element}' "
+                f"when cast to type '{desired_element_type}'"
+            )
+        sanitized_distribution[casted_element] = copy.deepcopy(value)
     theoretically_available_elements = [
         desired_element_type(el) for el in desired_element_type.__members__.values()
     ]
@@ -113,10 +114,10 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
         msg = (
             f"The distribution {_format_distribution(distribution)} was expected to have the following elements: "
             f"{_format_entries(theoretically_available_elements)} but it provided the following elements: "
-            f"{_format_entries(provided_elements_in_distribution)}."
+            f"{_format_entries(sanitized_distribution.keys())}."
         )
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionElementIsMissingException(msg)
     return sanitized_distribution
 
@@ -124,19 +125,20 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
 def _check_all_keys_are_of_intended_primitive_type(
     distribution: dict[enum.Enum, Any], desired_element_type: Any
 ):
-    sanitized_distribution = copy.deepcopy(distribution)
-    provided_elements_in_distribution = list(distribution.keys())
-    for element in provided_elements_in_distribution:
+    sanitized_distribution = {}
+    for element, value in distribution.items():
         try:
             casted_element = desired_element_type(element)
-        except ValueError as exception:
+        except (TypeError, ValueError) as exception:
             raise DistributionElementIsInvalidException(
                 f"Element '{element}' could not be casted to type '{desired_element_type}'"
             ) from exception
-        if casted_element != element:
-            sanitized_distribution[casted_element] = sanitized_distribution.pop(
-                element
-            )  # update key
+        if casted_element in sanitized_distribution:
+            raise DistributionElementIsInvalidException(
+                f"Multiple distribution keys normalize to '{casted_element}' "
+                f"when cast to type '{desired_element_type}'"
+            )
+        sanitized_distribution[casted_element] = copy.deepcopy(value)
     return sanitized_distribution
 
 
@@ -152,7 +154,7 @@ def _check_all_required_keys_are_set_in_distribution(
     if len(distribution) == 0:
         msg = "The distribution does not have any elements to draw from."
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionHasNoElementsException(msg)
 
     if desired_element_type in SUPPORTED_PRIMITIVE_KEY_TYPES:
@@ -171,18 +173,33 @@ def _check_all_required_keys_are_set_in_distribution(
 
 
 def _check_value_range_of_frequencies_in_distribution(
-    distribution: dict[enum.Enum, Any], context: str | None = None
+    distribution: dict[enum.Enum, Any], context: str | None = None,
+    exclusive_bounds: bool = False,
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
-        if not (0 <= probability <= 1):
+        try:
+            is_probability_in_range = (
+                0 < probability < 1 if exclusive_bounds else 0 <= probability <= 1
+            )
+        except TypeError as exception:
             msg = (
-                "The probability of an element to be drawn must range between 0 and 1 "
+                "The probability of an element to be drawn must be a number between 0 and 1 "
+                f"but for the element '{element}' the probability was {probability!r} "
+                f"in the distribution {_format_distribution(distribution)}."
+            )
+            if context is not None:
+                msg += f" This error occurred while examining {context}."
+            raise DistributionProbabilityOutOfRangeException(msg) from exception
+        if not is_probability_in_range:
+            msg = (
+                f"The probability of an element to be drawn must range {'strictly ' if exclusive_bounds else ''}"
+                "between 0 and 1 "
                 f"but for the element '{element}' the probability was {probability} in the distribution "
                 f"{_format_distribution(distribution)}."
             )
             if context is not None:
-                msg += f" This is error occurred while examining {context}."
+                msg += f" This error occurred while examining {context}."
             raise DistributionProbabilityOutOfRangeException(msg)
         sum_of_probabilities += probability
     if not math.isclose(sum_of_probabilities, 1, abs_tol=ABSOLUTE_TOLERANCE):
@@ -191,8 +208,18 @@ def _check_value_range_of_frequencies_in_distribution(
             f"but for the distribution {_format_distribution(distribution)} the sum was {sum_of_probabilities:.5f}."
         )
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionProbabilitiesUnequalOneException(msg)
+
+
+def validate_distribution_values_as_frequencies(
+    distribution: dict[Any, Any], context: str | None = None, *,
+    exclusive_bounds: bool = False,
+) -> None:
+    """Checks that a distribution's frequency values are valid probabilities."""
+    _check_value_range_of_frequencies_in_distribution(
+        distribution, context, exclusive_bounds
+    )
 
 
 def validate_distribution_with_no_dependent_variables(
@@ -204,7 +231,7 @@ def validate_distribution_with_no_dependent_variables(
         distribution, key_type
     )
     if values_are_frequencies:
-        _check_value_range_of_frequencies_in_distribution(sanitized_distribution)
+        validate_distribution_values_as_frequencies(sanitized_distribution)
     return sanitized_distribution
 
 
@@ -229,7 +256,7 @@ def validate_distribution_with_one_dependent_variable(
             )
         )
         if values_are_frequencies:
-            _check_value_range_of_frequencies_in_distribution(
+            validate_distribution_values_as_frequencies(
                 sanitized_distribution_of_dependent_variable,
                 context=_format_dependent_variable(dependent_variable),
             )
@@ -276,7 +303,7 @@ def validate_distribution_with_two_dependent_variables(
                 )
             )
             if values_are_frequencies:
-                _check_value_range_of_frequencies_in_distribution(
+                validate_distribution_values_as_frequencies(
                     sanitized_distribution_of_second_dependent_variable,
                     context=_format_dependent_variable(second_dependent_variable),
                 )

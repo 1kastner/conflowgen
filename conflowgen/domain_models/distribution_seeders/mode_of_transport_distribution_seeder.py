@@ -51,8 +51,26 @@ DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION = {
 }
 
 
+def _normalize_probabilities(
+    distribution: dict[ModeOfTransport, dict[ModeOfTransport, float]],
+) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
+    """Normalize each mode of transport so that its probabilities sum to 1.
+    Normalizing here does not change the effective distributions because
+    ModeOfTransportDistributionRepository.get_distribution() normalizes each
+    row when reading anyway.
+    """
+    normalized_distribution = {}
+    for delivered_by, picked_up_by_distribution in distribution.items():
+        total = sum(picked_up_by_distribution.values())
+        normalized_distribution[delivered_by] = {
+            picked_up_by: 0 if fraction == 0 else fraction / total
+            for picked_up_by, fraction in picked_up_by_distribution.items()
+        }
+    return normalized_distribution
+
+
 def seed():
     repository = ModeOfTransportDistributionRepository()
     repository.set_mode_of_transport_distributions(
-        DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION
+        _normalize_probabilities(DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION)
     )

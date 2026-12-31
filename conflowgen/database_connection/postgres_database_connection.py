@@ -11,11 +11,11 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import peewee
 from peewee import PostgresqlDatabase
 
-from conflowgen.application.repositories.random_seed_store_repository import (
-    get_initialised_random_object,
-)
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
+)
+from conflowgen.application.repositories.random_seed_store_repository import (
+    get_initialised_random_object,
 )
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import (

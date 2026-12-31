@@ -1,38 +1,12 @@
-import math
-
 from conflowgen.domain_models.distribution_models.truck_arrival_distribution import (
     TruckArrivalDistribution,
 )
-
-
-class TruckArrivalDistributionTableWithDuplicatesException(Exception):
-    """Raised when the truck arrival distribution contains duplicate hour-in-week entries."""
-
-
-class TruckArrivalFractionsUnequalOneException(Exception):
-    """Raised when the truck arrival fractions do not sum to 1."""
-
-
-class InvalidHourInTheWeekValueException(Exception):
-    """Raised when an hour-in-the-week value is outside the valid range [0, 168]."""
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_no_dependent_variables,
+)
 
 
 class TruckArrivalDistributionRepository:
-    @staticmethod
-    def _verify_truck_arrival_distribution(truck_arrivals: dict[int, float]):
-        hour_in_the_week_values = truck_arrivals.keys()
-        if min(hour_in_the_week_values) < 0:
-            raise InvalidHourInTheWeekValueException(
-                f"{min(hour_in_the_week_values)} is too small"
-            )
-        if max(hour_in_the_week_values) > (24 * 7):
-            raise InvalidHourInTheWeekValueException(
-                f"{max(hour_in_the_week_values)} is too large"
-            )
-        sum_of_all_fractions = sum(truck_arrivals.values())
-        if not math.isclose(1, sum_of_all_fractions):
-            raise TruckArrivalFractionsUnequalOneException(sum_of_all_fractions)
-
     @classmethod
     def get_distribution(cls) -> dict[int, float]:
         return {
@@ -44,8 +18,13 @@ class TruckArrivalDistributionRepository:
         }
 
     @classmethod
-    def set_distribution(cls, truck_arrivals: dict[int, float]):
-        cls._verify_truck_arrival_distribution(truck_arrivals)
+    def set_distribution(cls, truck_arrivals: dict[float, float]):
+        truck_arrivals = validate_distribution_with_no_dependent_variables(
+            truck_arrivals, float, values_are_frequencies=True
+        )
+        for hour_in_the_week in truck_arrivals:
+            if not 0 <= hour_in_the_week <= 24 * 7:
+                raise ValueError(f"Truck arrival hour {hour_in_the_week!r} must be between 0 and 168.")
         TruckArrivalDistribution.delete().execute()
         for hour_in_the_week, fraction in truck_arrivals.items():
             TruckArrivalDistribution.create(

@@ -1,37 +1,14 @@
-import math
-
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.storage_requirement_distribution import (
     StorageRequirementDistribution,
 )
-from conflowgen.exceptions import ContainerLengthMissingException
-
-
-class StorageRequirementMissingException(Exception):
-    """Raised when a storage requirement is missing from the distribution."""
-
-
-class SumOfProbabilitiesUnequalOneException(Exception):
-    """Raised when the storage requirement probabilities do not sum to 1."""
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_with_one_dependent_variable,
+)
 
 
 class StorageRequirementDistributionRepository:
-    @staticmethod
-    def _validate(distribution: dict[ContainerLength, dict[StorageRequirement, float]]):
-        if not set(ContainerLength) == set(distribution.keys()):
-            raise ContainerLengthMissingException(
-                set(ContainerLength) - set(distribution.keys())
-            )
-        for distribution_for_length in distribution.values():
-            if not set(StorageRequirement) == set(distribution_for_length.keys()):
-                raise StorageRequirementMissingException(
-                    set(StorageRequirement) - set(distribution_for_length.keys())
-                )
-            sum_of_probabilities = sum(distribution_for_length.values())
-            if not math.isclose(sum_of_probabilities, 1):
-                raise SumOfProbabilitiesUnequalOneException(sum_of_probabilities)
-
     @staticmethod
     def _get_fraction(
         container_length: ContainerLength, storage_requirement: StorageRequirement
@@ -60,13 +37,14 @@ class StorageRequirementDistributionRepository:
             }
             for container_length in ContainerLength
         }
-        cls._validate(distribution)
         return distribution
 
     def set_distribution(
         self, distributions: dict[ContainerLength, dict[StorageRequirement, float]]
     ) -> None:
-        self._validate(distributions)
+        distributions = validate_distribution_with_one_dependent_variable(
+            distributions, ContainerLength, StorageRequirement, values_are_frequencies=True
+        )
         StorageRequirementDistribution.delete().execute()
         for container_length, storage_requirement_distribution in distributions.items():
             for (

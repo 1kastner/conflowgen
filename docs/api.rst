@@ -83,29 +83,14 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerLengthDistributionManager
     :members:
 
-.. autoclass:: conflowgen.ContainerLengthDistributionTableWithDuplicatesException
-
-.. autoclass:: conflowgen.ContainerLengthProportionOutOfRangeException
-
-.. autoclass:: conflowgen.ContainerLengthProportionsUnequalOneException
 
 .. autoclass:: conflowgen.StorageRequirementDistributionManager
     :members:
-
-.. autoclass:: conflowgen.StorageRequirementMissingException
-
-.. autoclass:: conflowgen.ContainerLengthMissingException
-
-.. autoclass:: conflowgen.SumOfProbabilitiesUnequalOneException
 
 .. autoclass:: conflowgen.ContainerWeightDistributionManager
     :members:
 
 .. autoclass:: conflowgen.MissingContainerWeightDistributionEntryException
-
-.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOneException
-
-.. autoclass:: conflowgen.ContainerWeightProportionOutOfRangeException
 
 .. autoclass:: conflowgen.ModeOfTransportDistributionManager
     :members:
@@ -132,13 +117,6 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.TruckArrivalDistributionManager
     :members:
-
-.. autoclass:: conflowgen.TruckArrivalDistributionTableWithDuplicatesException
-
-.. autoclass:: conflowgen.TruckArrivalFractionsUnequalOneException
-
-.. autoclass:: conflowgen.InvalidHourInTheWeekValueException
-
 
 Generating previews
 ===================
@@ -307,10 +285,6 @@ In some cases, such as container dwell times, continuous distributions are requi
 .. autoclass:: conflowgen.SamplerExhaustedException
 
 .. autoclass:: conflowgen.InvalidDistributionSliceException
-
-.. autoclass:: conflowgen.ContainerDestinationFractionsUnequalOneException
-
-.. autoclass:: conflowgen.InvalidFractionException
 
 Working with reports
 ====================

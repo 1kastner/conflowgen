@@ -6,13 +6,13 @@ from conflowgen.domain_models.distribution_models.container_length_distribution 
 )
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
-    ContainerLengthProportionOutOfRangeException,
-    ContainerLengthProportionsUnequalOneException,
 )
 from conflowgen.domain_models.distribution_seeders import (
     container_length_distribution_seeder,
 )
-from conflowgen.exceptions import ContainerLengthMissingException
+from conflowgen.domain_models.distribution_validators import (
+    DistributionProbabilitiesUnequalOneException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -72,6 +72,18 @@ class TestContainerLengthDistributionRepository(unittest.TestCase):
         )
         self.assertIsNone(no_return)
 
+    def test_set_uses_shared_sum_tolerance(self):
+        original = ContainerLengthDistributionRepository.get_distribution()
+        invalid = dict(original)
+        invalid[ContainerLength.twenty_feet] -= 0.02
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            ContainerLengthDistributionRepository.set_distribution(invalid)
+        self.assertEqual(original, ContainerLengthDistributionRepository.get_distribution())
+        within_tolerance = dict(original)
+        within_tolerance[ContainerLength.twenty_feet] -= 0.005
+        ContainerLengthDistributionRepository.set_distribution(within_tolerance)
+        self.assertEqual(within_tolerance, ContainerLengthDistributionRepository.get_distribution())
+
     def test_set_twice(self) -> None:
         ContainerLengthDistributionRepository.set_distribution(
             {
@@ -90,34 +102,6 @@ class TestContainerLengthDistributionRepository(unittest.TestCase):
             }
         )
         self.assertIsNone(no_return)
-
-    def test_set_container_lengths_with_missing_lengths(self) -> None:
-        with self.assertRaises(ContainerLengthMissingException):
-            ContainerLengthDistributionRepository.set_distribution(
-                {ContainerLength.twenty_feet: 1}
-            )
-
-    def test_set_container_lengths_with_wrong_proportions(self) -> None:
-        with self.assertRaises(ContainerLengthProportionOutOfRangeException):
-            ContainerLengthDistributionRepository.set_distribution(
-                {
-                    ContainerLength.twenty_feet: -1,  # the malicious entry
-                    ContainerLength.forty_feet: 1,
-                    ContainerLength.forty_five_feet: 0.5,
-                    ContainerLength.other: 0.5,
-                }
-            )
-
-    def test_set_container_lengths_which_do_not_add_up_to_one(self) -> None:
-        with self.assertRaises(ContainerLengthProportionsUnequalOneException):
-            ContainerLengthDistributionRepository.set_distribution(
-                {
-                    ContainerLength.twenty_feet: 0.9,  # this and...
-                    ContainerLength.forty_feet: 0.9,  # ...this together is already more than 1
-                    ContainerLength.forty_five_feet: 0,
-                    ContainerLength.other: 0,
-                }
-            )
 
     def test_get_teu_factor_all_twenty_feet(self):
         ContainerLengthDistributionRepository.set_distribution(
