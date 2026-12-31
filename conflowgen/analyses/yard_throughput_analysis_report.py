@@ -10,6 +10,7 @@ from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.tools.time_windows import get_next_period
 
 _PERIOD_LABELS = {
     "day": "daily",
@@ -43,6 +44,30 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
         super().__init__()
         self.analysis = YardThroughputAnalysis()
 
+    def _get_throughput(self, direction, period, start_date, end_date, flow_direction):
+        parameters = {
+            "period": period,
+            "start_date": start_date,
+            "end_date": end_date,
+            "flow_direction": flow_direction,
+        }
+        if direction != "both":
+            return self.analysis.get_throughput_over_time(direction=direction, **parameters)
+
+        inbound = self.analysis.get_throughput_over_time(direction="inbound", **parameters)
+        outbound = self.analysis.get_throughput_over_time(direction="outbound", **parameters)
+        windows = inbound.keys() | outbound.keys()
+        if not windows:
+            return {}
+
+        throughput = {}
+        window = min(windows)
+        last_window = max(windows)
+        while window <= last_window:
+            throughput[window] = inbound.get(window, 0) + outbound.get(window, 0)
+            window = get_next_period(period, window)
+        return throughput
+
     def get_report_as_text(self, **kwargs) -> str:
         """
         Keyword Args:
@@ -68,7 +93,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
         flow_direction = kwargs.pop("flow_direction", "all")
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
-        throughput = self.analysis.get_throughput_over_time(
+        throughput = self._get_throughput(
             direction=direction,
             period=period,
             start_date=start_date,
@@ -126,7 +151,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
         ax = kwargs.pop("ax", None)
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
-        throughput = self.analysis.get_throughput_over_time(
+        throughput = self._get_throughput(
             direction=direction,
             period=period,
             start_date=start_date,

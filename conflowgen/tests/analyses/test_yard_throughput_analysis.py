@@ -245,13 +245,14 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         # Filter by export_flow (string value)
-        # Note: the result starts from the first actual movement (day 2), not from day 1
+        # The inbound and outbound movements occur on different days.
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 2): 1},
+            self.analysis.get_throughput_over_time(direction="inbound", flow_direction="export"),
+        )
         export_only = self.analysis.get_throughput_over_time(direction="outbound", flow_direction="export")
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 2): 1,  # 1 export arrives
-                datetime.datetime(2021, 12, 3): 1,  # 1 export departs
-            },
+            {datetime.datetime(2021, 12, 3): 1},
             export_only,
         )
 
@@ -353,6 +354,41 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         report = YardThroughputAnalysisReport().get_report_as_text()
         self.assertIn("maximum daily yard throughput", report)
         self.assertIn("average daily yard throughput", report)
+
+    def test_report_combines_inbound_and_outbound_with_empty_periods(self):
+        day_1 = datetime.datetime(2021, 12, 1, 10)
+        day_3 = datetime.datetime(2021, 12, 3, 10)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+        self._create_container(
+            ContainerLength.twenty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+        report = YardThroughputAnalysisReport()
+        self.assertEqual(
+            {
+                datetime.datetime(2021, 12, 1): 1,
+                datetime.datetime(2021, 12, 2): 0,
+                datetime.datetime(2021, 12, 3): 1,
+            },
+            report._get_throughput("both", "day", None, None, "all"),
+        )
+        self.assertIn("0.7", report.get_report_as_text())
+        ax = report.get_report_as_graph()
+        self.assertEqual([1, 0, 1], list(ax.lines[0].get_ydata()))
+
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 1): 1},
+            report._get_throughput("both", "day", None, day_1, "all"),
+        )
+        self.assertEqual(
+            {datetime.datetime(2021, 11, 29): 2},
+            report._get_throughput("both", "week", None, None, "all"),
+        )
 
     def test_report_as_text_weekly(self):
         report = YardThroughputAnalysisReport().get_report_as_text(period="week")
