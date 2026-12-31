@@ -245,8 +245,6 @@ Running analyses
 .. autoclass:: conflowgen.OutboundToInboundVehicleCapacityUtilizationAnalysisReport
     :members:
 
-.. autoclass:: conflowgen.UnsupportedPlotTypeException
-
 .. autoclass:: conflowgen.ModalSplitAnalysis
     :members:
 
@@ -291,14 +289,6 @@ In some cases, such as container dwell times, continuous distributions are requi
 
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionInterface
     :members:
-
-.. autoclass:: conflowgen.SamplerExhaustedException
-
-.. autoclass:: conflowgen.InvalidDistributionSliceException
-
-.. autoclass:: conflowgen.ContainerDestinationFractionsUnequalOneException
-
-.. autoclass:: conflowgen.InvalidFractionException
 
 Working with reports
 ====================

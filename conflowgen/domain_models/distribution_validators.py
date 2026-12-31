@@ -7,23 +7,23 @@ from typing import Any
 
 
 class DistributionHasNoElementsException(Exception):
-    pass
+    """Raised when a distribution dictionary is empty."""
 
 
 class DistributionElementIsMissingException(Exception):
-    pass
+    """Raised when a required element is missing from a distribution."""
 
 
 class DistributionProbabilityOutOfRangeException(Exception):
-    pass
+    """Raised when a probability value is not between 0 and 1."""
 
 
 class DistributionProbabilitiesUnequalOneException(Exception):
-    pass
+    """Raised when the probabilities in a distribution do not sum to 1."""
 
 
 class DistributionElementIsInvalidException(Exception):
-    pass
+    """Raised when a distribution element cannot be cast to the expected type."""
 
 
 ABSOLUTE_TOLERANCE = 0.05

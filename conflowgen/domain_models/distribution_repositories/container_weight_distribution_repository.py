@@ -8,15 +8,15 @@ from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class MissingContainerWeightDistributionEntryException(Exception):
-    pass
+    """Raised when a container weight distribution entry is missing."""
 
 
 class ContainerWeightProbabilitiesUnequalOneException(Exception):
-    pass
+    """Raised when the container weight probabilities do not sum to 1 for a container length."""
 
 
 class ContainerWeightProportionOutOfRangeException(Exception):
-    pass
+    """Raised when a container weight proportion is not between 0 and 1."""
 
 
 class ContainerWeightDistributionRepository:

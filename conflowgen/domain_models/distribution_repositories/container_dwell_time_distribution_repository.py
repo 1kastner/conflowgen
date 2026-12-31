@@ -14,7 +14,7 @@ from conflowgen.tools.continuous_distribution import ContinuousDistribution
 
 
 class ContainerDwellTimeCouldNotBeCastedException(Exception):
-    pass
+    """Raised when a dwell time distribution value cannot be cast to a continuous distribution."""
 
 
 class ContainerDwellTimeDistributionRepository:

@@ -9,15 +9,15 @@ from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class ContainerLengthDistributionTableWithDuplicatesException(Exception):
-    pass
+    """Raised when the container length distribution contains duplicate entries."""
 
 
 class ContainerLengthProportionOutOfRangeException(Exception):
-    pass
+    """Raised when a container length proportion is not between 0 and 1."""
 
 
 class ContainerLengthProportionsUnequalOneException(Exception):
-    pass
+    """Raised when the container length proportions do not sum to 1."""
 
 
 class ContainerLengthDistributionRepository:

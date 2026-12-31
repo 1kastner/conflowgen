@@ -9,11 +9,11 @@ from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class StorageRequirementMissingException(Exception):
-    pass
+    """Raised when a storage requirement is missing from the distribution."""
 
 
 class SumOfProbabilitiesUnequalOneException(Exception):
-    pass
+    """Raised when the storage requirement probabilities do not sum to 1."""
 
 
 class StorageRequirementDistributionRepository:
