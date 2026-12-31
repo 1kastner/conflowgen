@@ -6,7 +6,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 import yaml
-from peewee import IntegerField, Model, SqliteDatabase
+from peewee import ForeignKeyField, IntegerField, Model, SqliteDatabase
 
 from conflowgen.application.data_types.export_file_format import ExportFileFormat
 from conflowgen.application.models.container_flow_generation_properties import (
@@ -137,6 +137,48 @@ class TestExportContainerFlowService(unittest.TestCase):
         )  # pylint: disable=protected-access
         self.assertIn("storage_requirement", container_metadata.keys())
 
+    def test_get_metadata_omits_dropped_and_undocumented_fields(self):
+        class RelatedModel(Model):
+            documented = IntegerField(help_text="Related field.")
+
+            class Meta:
+                database = self._test_db
+
+        class MetadataModel(Model):
+            original = IntegerField(help_text="Renamed field.")
+            dropped = IntegerField(help_text="Dropped field.")
+            undocumented = IntegerField()
+            related = ForeignKeyField(
+                RelatedModel, help_text="Related model reference."
+            )
+
+            class Meta:
+                database = self._test_db
+
+        with (
+            mock.patch.object(
+                ExportContainerFlowService,
+                "columns_to_drop",
+                {MetadataModel: ["dropped"]},
+            ),
+            mock.patch.object(
+                ExportContainerFlowService,
+                "columns_to_rename",
+                {MetadataModel: {"original": "renamed"}},
+            ),
+        ):
+            metadata = ExportContainerFlowService._get_metadata_of_model(
+                MetadataModel, resolve=False
+            )  # pylint: disable=protected-access
+
+        self.assertEqual(
+            metadata,
+            {
+                "renamed": "Renamed field.",
+                "related": "Related model reference.",
+            },
+        )
+
     def test_get_metadata_single(self):
         cfgp = ContainerFlowGenerationProperties()
         start_date = datetime.date(2025, 12, 8)
@@ -222,6 +264,28 @@ class TestExportContainerFlowService(unittest.TestCase):
                 ExportContainerFlowService._convert_table_to_pandas_dataframe(
                     fake_select
                 )  # pylint: disable=protected-access
+
+    def test_convert_table_to_pandas_dataframe_nullable_integer_and_empty_result(self):
+        fake_model = mock.Mock()
+        fake_model.select.return_value.dicts.return_value = [
+            {"id": 1, "integer_as_float": 3.0}
+        ]
+
+        result = ExportContainerFlowService._convert_table_to_pandas_dataframe(
+            fake_model
+        )  # pylint: disable=protected-access
+
+        self.assertEqual(str(result["integer_as_float"].dtype), "Int64")
+        self.assertEqual(result.loc[1, "integer_as_float"], 3)
+
+        empty_model = mock.Mock()
+        empty_model.select.return_value.dicts.return_value = []
+
+        empty_result = ExportContainerFlowService._convert_table_to_pandas_dataframe(
+            empty_model
+        )  # pylint: disable=protected-access
+
+        self.assertTrue(empty_result.empty)
 
     def test_convert_sql_database_to_pandas_dataframe(self):
         """Covers lines 234–253."""
@@ -309,6 +373,37 @@ class TestExportContainerFlowService(unittest.TestCase):
             out = ecfs.export("exists", "X", ExportFileFormat.csv, overwrite=True)
             to_csv.assert_called_once()
             self.assertTrue(out.endswith(os.path.join("X", "exists")))
+
+    def test_export_supports_excel_formats_with_existing_export_folder(self):
+        fake_dfs = {"containers": pd.DataFrame([{"id": 1}]).set_index("id")}
+
+        for file_format in (ExportFileFormat.xls, ExportFileFormat.xlsx):
+            with self.subTest(file_format=file_format):
+                save_file = mock.Mock()
+                self.svc.save_as_file_format_mapping[file_format] = save_file
+
+                with (
+                    mock.patch("os.path.isdir", side_effect=[True, False]),
+                    mock.patch("os.mkdir") as mkdir,
+                    mock.patch.object(
+                        ExportContainerFlowService,
+                        "_convert_sql_database_to_pandas_dataframe",
+                        return_value=fake_dfs,
+                    ),
+                    mock.patch.object(
+                        ExportContainerFlowService, "_save_metadata"
+                    ),
+                ):
+                    output_path = self.svc.export(
+                        "run1", "exports", file_format, overwrite=False
+                    )
+
+                mkdir.assert_called_once_with(os.path.join("exports", "run1"))
+                save_file.assert_called_once_with(
+                    fake_dfs["containers"],
+                    os.path.join("exports", "run1", f"containers.{file_format.value}"),
+                )
+                self.assertEqual(output_path, os.path.join("exports", "run1"))
 
     # FK recursion / edge cases
 
