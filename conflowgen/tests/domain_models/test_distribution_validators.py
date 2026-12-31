@@ -7,6 +7,7 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionHasNoElementsException,
     DistributionProbabilitiesUnequalOneException,
     DistributionProbabilityOutOfRangeException,
+    validate_distribution_values_as_frequencies,
     validate_distribution_with_no_dependent_variables,
     validate_distribution_with_one_dependent_variable,
 )
@@ -378,6 +379,17 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
                 ContainerLength,
                 values_are_frequencies=True,
             )
+
+    def test_probability_sum_within_one_percent_tolerance_is_accepted(self):
+        validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505})
+
+    def test_probability_sum_outside_one_percent_tolerance_is_rejected(self):
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            validate_distribution_values_as_frequencies({1: 0.5, 2: 0.48})
+
+    def test_none_probability_raises_distribution_validation_exception(self):
+        with self.assertRaises(DistributionProbabilityOutOfRangeException):
+            validate_distribution_values_as_frequencies({1: None, 2: 1.0})
 
     def test_distribution_with_ints(self):
         distribution_with_int_keys = {
