@@ -34,9 +34,17 @@ def _clone_section_for_toc(section: nodes.section) -> nodes.section | None:
     if not section.children or not isinstance(section[0], nodes.title):
         return None
 
-    clone = nodes.section(ids=list(section.get("ids", [])))
+    section_ids = list(section.get("ids", []))
+    clone = nodes.section(ids=section_ids)
     clone[_TOC_MARKER] = True
     clone += section[0].deepcopy()
+
+    # The clone exists only while Sphinx collects the TOC. Move the actual
+    # HTML anchor to the original heading location before removing the clone.
+    if section_ids:
+        target = nodes.target("", "", ids=section_ids)
+        section.parent.insert(section.parent.index(section), target)
+        section["ids"] = []
 
     def copy_nested_sections(source: nodes.Element, destination: nodes.section) -> None:
         for child in source.children:
@@ -74,13 +82,6 @@ def add_output_headings_to_toc(app: Sphinx, doctree: nodes.document) -> None:
         clone = _clone_section_for_toc(section)
         if clone is None:
             continue
-
-        # Keep the actual anchor at the original output heading.
-        section_ids = list(section.get("ids", []))
-        if section_ids:
-            target = nodes.target("", "", ids=section_ids)
-            section.parent.insert(section.parent.index(section), target)
-            section["ids"] = []
 
         # Place the synthetic entry alongside the nearest enclosing
         # document section, not inside the nbsphinx output wrapper.
