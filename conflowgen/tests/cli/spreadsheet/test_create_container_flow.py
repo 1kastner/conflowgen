@@ -160,6 +160,43 @@ class TestCreateContainerFlow(unittest.TestCase):
         self.assertIs(connected_database, create_new.return_value)
         mock_load_workbook.return_value.close.assert_called_once_with()
 
+    def test_outdated_template_logs_warning(self):
+        workbook = mock.MagicMock()
+        workbook.sheetnames = ["ConFlowGen metadata"]
+        workbook.__getitem__.return_value.__getitem__.return_value.value = "0.0.0"
+        connected_database = mock.MagicMock()
+        with (
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.openpyxl.load_workbook",
+                return_value=workbook,
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.connect_to_database_helper",
+                return_value=connected_database,
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._read_generation_properties",
+                return_value=self._valid_properties(),
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow._parse_ramp_periods"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.ContainerFlowGenerationManager"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.read_distributions"
+            ),
+            mock.patch(
+                "conflowgen.cli.spreadsheet.create_container_flow.add_scheduled_vehicles"
+            ),
+            self.assertLogs("conflowgen", level="WARNING") as logs,
+        ):
+            _load_workbook_into_database("input.xlsx", "output.sqlite")
+
+        self.assertTrue(any("Excel template uses format version" in line for line in logs.output))
+        workbook.close.assert_called_once_with()
+
     @staticmethod
     def _valid_properties():
         return {
