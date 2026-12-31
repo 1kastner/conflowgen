@@ -170,9 +170,13 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
         exported_font_sizes = []
         exported_margins = []
         exported_titles = []
+        exported_backgrounds = []
 
         def export_svg(*args, **_kwargs):
             figure = args[0]
+            exported_backgrounds.append(
+                (figure.layout.paper_bgcolor, figure.layout.plot_bgcolor)
+            )
             exported_font_sizes.append(figure.layout.font.size)
             exported_margins.append(figure.layout.margin)
             exported_titles.append(figure.layout.title.text)
@@ -189,6 +193,11 @@ class TestPdfReportExporter(UnitTestCaseWithMatplotlib):
                 PdfReportExporter._write_plotly_graph(figure_path, graph)
 
         self.assertEqual(exported_font_sizes, [16])
+        self.assertEqual(
+            exported_backgrounds, [("rgba(0,0,0,0)", "rgba(0,0,0,0)")]
+        )
+        self.assertEqual(graph.layout.paper_bgcolor, None)
+        self.assertEqual(graph.layout.plot_bgcolor, None)
         self.assertEqual(graph.layout.font.size, 10)
         margin = exported_margins[0]
         self.assertEqual(
