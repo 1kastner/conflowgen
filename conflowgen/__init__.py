@@ -161,8 +161,8 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionElementIsInvalidException,
     DistributionElementIsMissingException,
     DistributionHasNoElementsException,
-    DistributionProbabilitiesUnequalOne,
-    DistributionProbabilityOutOfRange,
+    DistributionProbabilitiesUnequalOneException,
+    DistributionProbabilityOutOfRangeException,
 )
 from conflowgen.domain_models.factories.vehicle_factory import (
     MissingInformationException,

@@ -7,23 +7,23 @@ from typing import Any
 
 
 class DistributionHasNoElementsException(Exception):
-    pass
+    """Raised when a distribution dictionary is empty."""
 
 
 class DistributionElementIsMissingException(Exception):
-    pass
+    """Raised when a required element is missing from a distribution."""
 
 
-class DistributionProbabilityOutOfRange(Exception):
-    pass
+class DistributionProbabilityOutOfRangeException(Exception):
+    """Raised when a probability value is not between 0 and 1."""
 
 
-class DistributionProbabilitiesUnequalOne(Exception):
-    pass
+class DistributionProbabilitiesUnequalOneException(Exception):
+    """Raised when the probabilities in a distribution do not sum to 1."""
 
 
 class DistributionElementIsInvalidException(Exception):
-    pass
+    """Raised when a distribution element cannot be cast to the expected type."""
 
 
 ABSOLUTE_TOLERANCE = 0.05
@@ -183,7 +183,7 @@ def _check_value_range_of_frequencies_in_distribution(
             )
             if context is not None:
                 msg += f" This is error occurred while examining {context}."
-            raise DistributionProbabilityOutOfRange(msg)
+            raise DistributionProbabilityOutOfRangeException(msg)
         sum_of_probabilities += probability
     if not math.isclose(sum_of_probabilities, 1, abs_tol=ABSOLUTE_TOLERANCE):
         msg = (
@@ -192,7 +192,7 @@ def _check_value_range_of_frequencies_in_distribution(
         )
         if context is not None:
             msg += f" This is error occurred while examining {context}."
-        raise DistributionProbabilitiesUnequalOne(msg)
+        raise DistributionProbabilitiesUnequalOneException(msg)
 
 
 def validate_distribution_with_no_dependent_variables(

@@ -4,15 +4,15 @@ from conflowgen.application.models.container_flow_generation_properties import (
 
 
 class DuplicatedContainerFlowGenerationPropertiesEntryException(Exception):
-    pass
+    """Raised when multiple container flow generation properties entries exist."""
 
 
 class InvalidTimeRangeException(Exception):
-    pass
+    """Raised when the start date is not before the end date, or a date is missing."""
 
 
 class MinimumNotStrictlySmallerThanMaximumException(Exception):
-    pass
+    """Raised when a distribution minimum is not strictly smaller than its maximum."""
 
 
 class ContainerFlowGenerationPropertiesRepository:

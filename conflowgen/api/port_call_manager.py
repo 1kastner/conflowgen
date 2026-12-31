@@ -9,7 +9,7 @@ from conflowgen.domain_models.factories.schedule_factory import ScheduleFactory
 
 
 class ScheduleIsNotUniqueException(Exception):
-    pass
+    """Raised when a schedule with the same service name and vehicle type already exists."""
 
 
 class PortCallManager:
