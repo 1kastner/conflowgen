@@ -52,7 +52,6 @@ from conflowgen.analyses.outbound_to_inbound_vehicle_capacity_utilization_analys
 # Exceptions
 from conflowgen.analyses.outbound_to_inbound_vehicle_capacity_utilization_analysis_report import (
     OutboundToInboundVehicleCapacityUtilizationAnalysisReport,
-    UnsupportedPlotTypeException,
 )
 from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
 from conflowgen.analyses.quay_side_throughput_analysis_report import (
@@ -137,19 +136,11 @@ from conflowgen.descriptive_datatypes import (
     UsedYardCapacityOverTime,
     VehicleIdentifier,
 )
-from conflowgen.domain_models.container import (
-    FaultyDataException,
-    NoPickupVehicleException,
-)
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
     ContainerDwellTimeDistributionInterface,
-)
-from conflowgen.domain_models.distribution_repositories.container_destination_distribution_repository import (
-    ContainerDestinationFractionsUnequalOneException,
-    InvalidFractionException,
 )
 from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import (
     ContainerDwellTimeCouldNotBeCastedException,
@@ -180,16 +171,7 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionProbabilitiesUnequalOneException,
     DistributionProbabilityOutOfRangeException,
 )
-from conflowgen.domain_models.factories.vehicle_factory import (
-    MissingInformationException,
-    UnnecessaryVehicleException,
-    UnrealisticValuesException,
-)
 from conflowgen.exceptions import ContainerLengthMissingException
-from conflowgen.flow_generator.abstract_truck_for_containers_manager import (
-    SumOfProbabilitiesDoesNotEqualOneException,
-    UnknownDistributionPropertyException,
-)
 
 # List of functions
 from conflowgen.logger.logger import setup_logger
@@ -244,8 +226,6 @@ from conflowgen.reporting.output_style import (
 
 # Specific classes for distributions
 from conflowgen.tools.continuous_distribution import ContinuousDistribution
-from conflowgen.tools.distribution_approximator import SamplerExhaustedException
-from conflowgen.tools.weekly_distribution import InvalidDistributionSliceException
 
 # Add metadata constants
 from .metadata import __author__, __email__, __license__, __version__
