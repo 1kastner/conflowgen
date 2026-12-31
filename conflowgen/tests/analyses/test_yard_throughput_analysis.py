@@ -246,7 +246,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
 
         # Filter by export_flow (string value)
         # Note: the result starts from the first actual movement (day 2), not from day 1
-        export_only = self.analysis.get_throughput_over_time(flow_direction="export")
+        export_only = self.analysis.get_throughput_over_time(direction="outbound", flow_direction="export")
         self.assertEqual(
             {
                 datetime.datetime(2021, 12, 2): 1,  # 1 export arrives
