@@ -26,7 +26,7 @@ class DistributionElementIsInvalidException(Exception):
     """Raised when a distribution element cannot be cast to the expected type."""
 
 
-ABSOLUTE_TOLERANCE = 0.05
+ABSOLUTE_TOLERANCE = 0.01
 """
 The absolute tolerance when comparing the sum of all frequencies with 1.
 """
@@ -177,7 +177,18 @@ def _check_value_range_of_frequencies_in_distribution(
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
-        if not (0 <= probability <= 1):
+        try:
+            is_probability_in_range = 0 <= probability <= 1
+        except TypeError as exception:
+            msg = (
+                "The probability of an element to be drawn must be a number between 0 and 1 "
+                f"but for the element '{element}' the probability was {probability!r} "
+                f"in the distribution {_format_distribution(distribution)}."
+            )
+            if context is not None:
+                msg += f" This is error occurred while examining {context}."
+            raise DistributionProbabilityOutOfRangeException(msg) from exception
+        if not is_probability_in_range:
             msg = (
                 "The probability of an element to be drawn must range between 0 and 1 "
                 f"but for the element '{element}' the probability was {probability} in the distribution "
