@@ -13,6 +13,9 @@ from conflowgen.domain_models.distribution_repositories.container_weight_distrib
 from conflowgen.domain_models.distribution_seeders import (
     container_weight_distribution_seeder,
 )
+from conflowgen.domain_models.distribution_validators import (
+    DistributionProbabilitiesUnequalOneException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -64,3 +67,12 @@ class TestContainerWeightDistributionRepository(unittest.TestCase):
         self.repository.set_distribution(normalized_default_distribution)
         distribution = self.repository.get_distribution()
         self.assertDictEqual(normalized_default_distribution, distribution)
+
+    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+        container_weight_distribution_seeder.seed()
+        original = self.repository.get_distribution()
+        invalid = {length: dict(weights) for length, weights in original.items()}
+        invalid[ContainerLength.twenty_feet] = {10: 0.5, 20: 0.495}
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            self.repository.set_distribution(invalid)
+        self.assertEqual(original, self.repository.get_distribution())

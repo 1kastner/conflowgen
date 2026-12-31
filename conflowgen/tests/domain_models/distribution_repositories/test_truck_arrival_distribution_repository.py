@@ -10,6 +10,9 @@ from conflowgen.domain_models.distribution_repositories.truck_arrival_distributi
 from conflowgen.domain_models.distribution_seeders import (
     truck_arrival_distribution_seeder,
 )
+from conflowgen.domain_models.distribution_validators import (
+    DistributionProbabilitiesUnequalOneException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -543,6 +546,12 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
     def test_happy_path(self):
         self.repository.set_distribution(self.default_data)
         self.assertDictEqual(self.default_data, self.repository.get_distribution())
+
+    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+        original = self.repository.get_distribution()
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            self.repository.set_distribution({0: 0.5, 1: 0.495})
+        self.assertEqual(original, self.repository.get_distribution())
 
     def test_happy_path_with_half_hourly_data(self):
         self.repository.set_distribution(self.half_hourly_data)

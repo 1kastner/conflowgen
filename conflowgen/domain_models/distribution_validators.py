@@ -117,7 +117,7 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
             f"{_format_entries(sanitized_distribution.keys())}."
         )
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionElementIsMissingException(msg)
     return sanitized_distribution
 
@@ -154,7 +154,7 @@ def _check_all_required_keys_are_set_in_distribution(
     if len(distribution) == 0:
         msg = "The distribution does not have any elements to draw from."
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionHasNoElementsException(msg)
 
     if desired_element_type in SUPPORTED_PRIMITIVE_KEY_TYPES:
@@ -173,12 +173,15 @@ def _check_all_required_keys_are_set_in_distribution(
 
 
 def _check_value_range_of_frequencies_in_distribution(
-    distribution: dict[enum.Enum, Any], context: str | None = None
+    distribution: dict[enum.Enum, Any], context: str | None = None,
+    absolute_tolerance: float = ABSOLUTE_TOLERANCE, exclusive_bounds: bool = False,
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
         try:
-            is_probability_in_range = 0 <= probability <= 1
+            is_probability_in_range = (
+                0 < probability < 1 if exclusive_bounds else 0 <= probability <= 1
+            )
         except TypeError as exception:
             msg = (
                 "The probability of an element to be drawn must be a number between 0 and 1 "
@@ -186,45 +189,53 @@ def _check_value_range_of_frequencies_in_distribution(
                 f"in the distribution {_format_distribution(distribution)}."
             )
             if context is not None:
-                msg += f" This is error occurred while examining {context}."
+                msg += f" This error occurred while examining {context}."
             raise DistributionProbabilityOutOfRangeException(msg) from exception
         if not is_probability_in_range:
             msg = (
-                "The probability of an element to be drawn must range between 0 and 1 "
+                f"The probability of an element to be drawn must range {'strictly ' if exclusive_bounds else ''}"
+                "between 0 and 1 "
                 f"but for the element '{element}' the probability was {probability} in the distribution "
                 f"{_format_distribution(distribution)}."
             )
             if context is not None:
-                msg += f" This is error occurred while examining {context}."
+                msg += f" This error occurred while examining {context}."
             raise DistributionProbabilityOutOfRangeException(msg)
         sum_of_probabilities += probability
-    if not math.isclose(sum_of_probabilities, 1, abs_tol=ABSOLUTE_TOLERANCE):
+    if not math.isclose(sum_of_probabilities, 1, abs_tol=absolute_tolerance):
         msg = (
             "The sum of all probabilities should sum to 1 "
             f"but for the distribution {_format_distribution(distribution)} the sum was {sum_of_probabilities:.5f}."
         )
         if context is not None:
-            msg += f" This is error occurred while examining {context}."
+            msg += f" This error occurred while examining {context}."
         raise DistributionProbabilitiesUnequalOneException(msg)
 
 
 def validate_distribution_values_as_frequencies(
-    distribution: dict[Any, Any], context: str | None = None
+    distribution: dict[Any, Any], context: str | None = None, *,
+    absolute_tolerance: float = ABSOLUTE_TOLERANCE, exclusive_bounds: bool = False,
 ) -> None:
     """Checks that a distribution's frequency values are valid probabilities."""
-    _check_value_range_of_frequencies_in_distribution(distribution, context)
+    _check_value_range_of_frequencies_in_distribution(
+        distribution, context, absolute_tolerance, exclusive_bounds
+    )
 
 
 def validate_distribution_with_no_dependent_variables(
     distribution: dict[enum.Enum | int, Any],
     key_type: type[enum.Enum | float],
     values_are_frequencies: bool,
+    *,
+    absolute_tolerance: float = ABSOLUTE_TOLERANCE,
 ) -> dict[enum.Enum | int, float]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type
     )
     if values_are_frequencies:
-        validate_distribution_values_as_frequencies(sanitized_distribution)
+        validate_distribution_values_as_frequencies(
+            sanitized_distribution, absolute_tolerance=absolute_tolerance
+        )
     return sanitized_distribution
 
 
@@ -233,6 +244,8 @@ def validate_distribution_with_one_dependent_variable(
     key_type_of_independent_variable: type[enum.Enum],
     key_type_of_dependent_variable: type[enum.Enum | int],
     values_are_frequencies: bool,
+    *,
+    absolute_tolerance: float = ABSOLUTE_TOLERANCE,
 ) -> dict[enum.Enum, dict[enum.Enum | int, Any]]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type_of_independent_variable
@@ -252,6 +265,7 @@ def validate_distribution_with_one_dependent_variable(
             validate_distribution_values_as_frequencies(
                 sanitized_distribution_of_dependent_variable,
                 context=_format_dependent_variable(dependent_variable),
+                absolute_tolerance=absolute_tolerance,
             )
         sanitized_distribution[dependent_variable] = (
             sanitized_distribution_of_dependent_variable

@@ -20,7 +20,7 @@ class ContainerLengthDistributionRepository:
     @classmethod
     def set_distribution(cls, container_lengths: dict[ContainerLength, float]):
         container_lengths = validate_distribution_with_no_dependent_variables(
-            container_lengths, ContainerLength, values_are_frequencies=True
+            container_lengths, ContainerLength, values_are_frequencies=True, absolute_tolerance=0
         )
         ContainerLengthDistribution.delete().execute()
         for container_length, fraction in container_lengths.items():

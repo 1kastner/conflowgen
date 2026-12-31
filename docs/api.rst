@@ -105,6 +105,26 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.DistributionElementIsInvalidException
 
+The distribution validators use shared exceptions in place of the former
+distribution-specific exceptions. Replace catches of
+``ContainerLengthProportionsUnequalOneException``,
+``ContainerWeightProbabilitiesUnequalOneException``,
+``SumOfProbabilitiesUnequalOneException``,
+``TruckArrivalFractionsUnequalOneException``, and
+``ContainerDestinationFractionsUnequalOneException`` with
+:class:`conflowgen.DistributionProbabilitiesUnequalOneException`. Replace
+``ContainerLengthProportionOutOfRangeException``,
+``ContainerWeightProportionOutOfRangeException``, and ``InvalidFractionException``
+with :class:`conflowgen.DistributionProbabilityOutOfRangeException`. Missing distribution
+keys now raise :class:`conflowgen.DistributionElementIsMissingException`, replacing
+``ContainerLengthMissingException`` and ``StorageRequirementMissingException``
+for these validators. Invalid or colliding keys raise
+:class:`conflowgen.DistributionElementIsInvalidException`; the former
+``ContainerLengthDistributionTableWithDuplicatesException`` and
+``TruckArrivalDistributionTableWithDuplicatesException`` are no longer used.
+Invalid truck arrival hours now raise ``ValueError`` rather than
+``InvalidHourInTheWeekValueException``.
+
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionManager
     :members:
 
@@ -117,13 +137,6 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.TruckArrivalDistributionManager
     :members:
-
-.. autoclass:: conflowgen.TruckArrivalDistributionTableWithDuplicatesException
-
-.. autoclass:: conflowgen.TruckArrivalFractionsUnequalOneException
-
-.. autoclass:: conflowgen.InvalidHourInTheWeekValueException
-
 
 Generating previews
 ===================
@@ -292,10 +305,6 @@ In some cases, such as container dwell times, continuous distributions are requi
 .. autoclass:: conflowgen.SamplerExhaustedException
 
 .. autoclass:: conflowgen.InvalidDistributionSliceException
-
-.. autoclass:: conflowgen.ContainerDestinationFractionsUnequalOneException
-
-.. autoclass:: conflowgen.InvalidFractionException
 
 Working with reports
 ====================

@@ -45,7 +45,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             )
 
         expected_message = (
-            "The distribution does not have any elements to draw from. This is error "
+            "The distribution does not have any elements to draw from. This error "
             "occurred while examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -80,7 +80,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The distribution {'reefer': 0.25000, 'empty': 0.25000, 'dangerous_goods': "
             "0.25000} was expected to have the following elements: ['empty', 'standard', "
             "'reefer', 'dangerous_goods'] but it provided the following elements: "
-            "['reefer', 'empty', 'dangerous_goods']. This is error occurred while "
+            "['reefer', 'empty', 'dangerous_goods']. This error occurred while "
             "examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -115,7 +115,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The probability of an element to be drawn must range between 0 and 1 but for "
             "the element 'standard' the probability was -0.25 in the distribution "
             "{'reefer': 0.25000, 'standard': -0.25000, 'empty': 0.25000, "
-            "'dangerous_goods': 0.25000}. This is error occurred while examining the "
+            "'dangerous_goods': 0.25000}. This error occurred while examining the "
             "dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -179,7 +179,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The probability of an element to be drawn must range between 0 and 1 but for "
             "the element 'standard' the probability was 1.1 in the distribution "
             "{'reefer': 0.25000, 'standard': 1.10000, 'empty': 0.25000, "
-            "'dangerous_goods': 0.25000}. This is error occurred while examining the "
+            "'dangerous_goods': 0.25000}. This error occurred while examining the "
             "dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -213,7 +213,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
         expected_message = (
             "The sum of all probabilities should sum to 1 but for the "
             "distribution {'20 feet': 0.25000, '40 feet': 1.00000, '45 feet': "
-            "0.25000, 'other': 0.25000} the sum was 1.75000. This is error occurred "
+            "0.25000, 'other': 0.25000} the sum was 1.75000. This error occurred "
             "while examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -382,6 +382,11 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
 
     def test_probability_sum_within_one_percent_tolerance_is_accepted(self):
         validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505})
+
+    def test_strict_probability_sum_allows_rounding_but_rejects_near_one(self):
+        validate_distribution_values_as_frequencies({1: 0.1, 2: 0.2, 3: 0.7}, absolute_tolerance=0)
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505}, absolute_tolerance=0)
 
     def test_probability_sum_outside_one_percent_tolerance_is_rejected(self):
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):

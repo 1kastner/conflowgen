@@ -72,7 +72,7 @@ class ContainerWeightDistributionRepository:
         self, distributions: dict[ContainerLength, dict[int, float]]
     ) -> None:
         distributions = validate_distribution_with_one_dependent_variable(
-            distributions, ContainerLength, int, values_are_frequencies=True
+            distributions, ContainerLength, int, values_are_frequencies=True, absolute_tolerance=0
         )
         ContainerWeightDistribution.delete().execute()
         for container_length, weight_distribution in distributions.items():

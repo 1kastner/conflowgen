@@ -7,6 +7,7 @@ from conflowgen.domain_models.distribution_repositories.container_destination_di
 )
 from conflowgen.domain_models.distribution_validators import (
     DistributionProbabilitiesUnequalOneException,
+    DistributionProbabilityOutOfRangeException,
 )
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
@@ -185,3 +186,45 @@ class TestContainerDestinationDistributionRepository(unittest.TestCase):
 
         self.assertIsNone(destination_1.fraction)
         self.assertIsNone(destination_2.fraction)
+
+    def test_set_distribution_rejects_invalid_fractions_with_schedule_context(self):
+        one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=one_week_later.date(),
+            vehicle_arrives_at_time=one_week_later.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+            vehicle_arrives_every_k_days=-1,
+        )
+        destination = Destination.create(
+            belongs_to_schedule=schedule, sequence_id=1, destination_name="TestDestination"
+        )
+        for fraction in (None, 0, 1):
+            with self.subTest(fraction=fraction):
+                with self.assertRaises(DistributionProbabilityOutOfRangeException) as context:
+                    self.repository.set_distribution({schedule: {destination: fraction}})
+                self.assertIn(str(schedule), str(context.exception))
+                self.assertIsNone(next(iter(self.repository.get_distribution()[schedule].values())))
+
+    def test_set_distribution_rejects_near_one_sum(self):
+        one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=one_week_later.date(),
+            vehicle_arrives_at_time=one_week_later.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+            vehicle_arrives_every_k_days=-1,
+        )
+        destination_1 = Destination.create(
+            belongs_to_schedule=schedule, sequence_id=1, destination_name="TestDestination1"
+        )
+        destination_2 = Destination.create(
+            belongs_to_schedule=schedule, sequence_id=2, destination_name="TestDestination2"
+        )
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            self.repository.set_distribution({schedule: {destination_1: 0.5, destination_2: 0.495}})
+        self.assertEqual(list(self.repository.get_distribution()[schedule].values()), [None, None])

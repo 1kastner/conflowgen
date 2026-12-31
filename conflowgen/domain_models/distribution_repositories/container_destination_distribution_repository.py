@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from conflowgen.domain_models.distribution_validators import (
-    DistributionProbabilityOutOfRangeException,
     validate_distribution_values_as_frequencies,
 )
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
@@ -52,15 +51,9 @@ class ContainerDestinationDistributionRepository:
         """Sets the distribution for all schedules that have destinations associated with them"""
         for schedule, destination_distribution in distribution.items():
             validate_distribution_values_as_frequencies(
-                destination_distribution, context=str(schedule)
+                destination_distribution, context=str(schedule),
+                absolute_tolerance=0, exclusive_bounds=True,
             )
-            for destination, fraction in destination_distribution.items():
-                if fraction <= 0:
-                    raise DistributionProbabilityOutOfRangeException(
-                        "A destination fraction must be greater than 0 "
-                        f"but destination '{destination.destination_name}' for "
-                        f"schedule '{schedule}' had fraction {fraction}."
-                    )
         for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():
                 destination.fraction = fraction
