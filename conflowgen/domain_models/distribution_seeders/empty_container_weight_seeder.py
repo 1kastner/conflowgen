@@ -1,6 +1,7 @@
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_models.empty_container_weight import EmptyContainerWeight
-
+from conflowgen.domain_models.distribution_models.empty_container_weight import (
+    EmptyContainerWeight,
+)
 
 DEFAULT_EMPTY_CONTAINER_WEIGHT_DISTRIBUTION = {
     ContainerLength.twenty_feet: 2,

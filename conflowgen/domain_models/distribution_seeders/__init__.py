@@ -1,8 +1,8 @@
 from conflowgen.domain_models.distribution_seeders import (
     container_dwell_time_distribution_seeder,
-    empty_container_weight_seeder,
     container_length_distribution_seeder,
     container_weight_distribution_seeder,
+    empty_container_weight_seeder,
     mode_of_transport_distribution_seeder,
     storage_requirement_distribution_seeder,
     truck_arrival_distribution_seeder,

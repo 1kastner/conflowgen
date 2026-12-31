@@ -2,9 +2,11 @@
 from conflowgen.api import AbstractDistributionManager
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import EmptyContainerWeightRepository
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
     ContainerWeightDistributionRepository,
+)
+from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import (
+    EmptyContainerWeightRepository,
 )
 
 

@@ -1,5 +1,7 @@
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_models.empty_container_weight import EmptyContainerWeight
+from conflowgen.domain_models.distribution_models.empty_container_weight import (
+    EmptyContainerWeight,
+)
 
 
 class EmptyContainerWeightRepository:

@@ -17,9 +17,11 @@ from conflowgen.domain_models.data_types.storage_requirement import StorageRequi
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
 )
-from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import EmptyContainerWeightRepository
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
     ContainerWeightDistributionRepository,
+)
+from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import (
+    EmptyContainerWeightRepository,
 )
 from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
     ModeOfTransportDistributionRepository,

@@ -19,9 +19,11 @@ from conflowgen.domain_models.distribution_models.container_dwell_time_distribut
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
-from conflowgen.domain_models.distribution_models.empty_container_weight import EmptyContainerWeight
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
+)
+from conflowgen.domain_models.distribution_models.empty_container_weight import (
+    EmptyContainerWeight,
 )
 from conflowgen.domain_models.distribution_models.mode_of_transport_distribution import (
     ModeOfTransportDistribution,
