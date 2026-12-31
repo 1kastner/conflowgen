@@ -219,12 +219,13 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
                         "thickness": 20,
                         "line": {"color": "black", "width": 0.5},
                         "label": inbound_labels + outbound_labels,
-                        "color": "dimgray",
+                        "color": "#4a4a4a",
                     },
                     link={
                         "source": source_ids_with_duplication,
                         "target": target_ids_with_duplication,
                         "value": value,
+                        "color": "rgba(80, 80, 80, 0.6)",
                     },
                 )
             ]
@@ -234,4 +235,5 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
             f"(in {unit})"
         )
         fig.update_layout(title_text=plot_title, font_size=10, width=900, height=700)
+        self._set_transparent_background(fig)
         return fig
