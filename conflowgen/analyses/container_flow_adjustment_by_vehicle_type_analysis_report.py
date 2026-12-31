@@ -170,12 +170,13 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
                         "thickness": 20,
                         "line": {"color": "black", "width": 0.5},
                         "label": initial_labels + adjusted_labels,
-                        "color": "dimgray",
+                        "color": "#4a4a4a",
                     },
                     link={
                         "source": source_ids_with_duplication,
                         "target": target_ids_with_duplication,
                         "value": value,
+                        "color": "rgba(80, 80, 80, 0.6)",
                     },
                 )
             ]
