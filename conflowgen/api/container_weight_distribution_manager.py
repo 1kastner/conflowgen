@@ -52,5 +52,10 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
 
     def set_empty_container_weight_distribution(self, container_weights: dict[ContainerLength, int]) -> None:
         """Set fixed empty-container weights; laden containers retain the probability distribution."""
-        self.empty_container_weight_repository.set_distribution(container_weights)
+        sanitized_distribution = (
+            self._normalize_and_validate_distribution_without_dependent_variables(
+                container_weights, ContainerLength, values_are_frequencies=False
+            )
+        )
+        self.empty_container_weight_repository.set_distribution(sanitized_distribution)
         DataSummariesCache.reset_cache()
