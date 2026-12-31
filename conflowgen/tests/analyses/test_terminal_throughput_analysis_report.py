@@ -90,3 +90,16 @@ class TestTerminalThroughputAnalysisReport(UnitTestCaseWithMatplotlib):
     def test_graph(self):
         ax = self.report.get_report_as_graph()
         self.assertIsNotNone(ax)
+
+    def test_graph_with_figsize(self):
+        """The graph report should accept a figsize kwarg."""
+        ax = self.report.get_report_as_graph(figsize=(12, 8))
+        self.assertIsNotNone(ax)
+
+    def test_graph_with_figsize_and_ax(self):
+        """figsize should be ignored when ax is provided."""
+        import matplotlib.pyplot as plt
+
+        _fig, ax = plt.subplots()
+        result = self.report.get_report_as_graph(ax=ax, figsize=(12, 8))
+        self.assertIs(result, ax)

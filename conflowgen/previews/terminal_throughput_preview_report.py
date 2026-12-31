@@ -99,12 +99,15 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
                 The target period for scaling: "day" (default), "week", "month", or "year".
             ax (matplotlib.axis.Axis):
                 Which matplotlib axis to plot on.
+            figsize (tuple[float, float] | None):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the bar chart.
         """
         period = kwargs.pop("period", "day")
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
@@ -129,7 +132,10 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
         ]
 
         if ax is None:
-            _fig, ax = plt.subplots(figsize=(10, 6))
+            if figsize is not None:
+                _fig, ax = plt.subplots(figsize=figsize)
+            else:
+                _fig, ax = plt.subplots(figsize=(10, 6))
 
         x = np.arange(len(areas))
         width = 0.35
