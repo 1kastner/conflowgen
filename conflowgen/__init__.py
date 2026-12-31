@@ -171,7 +171,7 @@ from conflowgen.domain_models.distribution_repositories.storage_requirement_dist
     SumOfProbabilitiesUnequalOneException,
 )
 from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import (
-    InvalidHourInTheWeekValue,
+    InvalidHourInTheWeekValueException,
     TruckArrivalDistributionTableWithDuplicatesException,
     TruckArrivalFractionsUnequalOneException,
 )

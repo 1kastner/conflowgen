@@ -13,7 +13,7 @@ class TruckArrivalFractionsUnequalOneException(Exception):
     pass
 
 
-class InvalidHourInTheWeekValue(Exception):
+class InvalidHourInTheWeekValueException(Exception):
     pass
 
 
@@ -22,11 +22,11 @@ class TruckArrivalDistributionRepository:
     def _verify_truck_arrival_distribution(truck_arrivals: dict[int, float]):
         hour_in_the_week_values = truck_arrivals.keys()
         if min(hour_in_the_week_values) < 0:
-            raise InvalidHourInTheWeekValue(
+            raise InvalidHourInTheWeekValueException(
                 f"{min(hour_in_the_week_values)} is too small"
             )
         if max(hour_in_the_week_values) > (24 * 7):
-            raise InvalidHourInTheWeekValue(
+            raise InvalidHourInTheWeekValueException(
                 f"{max(hour_in_the_week_values)} is too large"
             )
         sum_of_all_fractions = sum(truck_arrivals.values())

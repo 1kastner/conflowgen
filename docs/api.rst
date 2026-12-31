@@ -139,7 +139,7 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.TruckArrivalFractionsUnequalOneException
 
-.. autoclass:: conflowgen.InvalidHourInTheWeekValue
+.. autoclass:: conflowgen.InvalidHourInTheWeekValueException
 
 
 Generating previews
