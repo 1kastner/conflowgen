@@ -114,7 +114,7 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
         msg = (
             f"The distribution {_format_distribution(distribution)} was expected to have the following elements: "
             f"{_format_entries(theoretically_available_elements)} but it provided the following elements: "
-            f"{_format_entries(provided_elements_in_distribution)}."
+            f"{_format_entries(sanitized_distribution.keys())}."
         )
         if context is not None:
             msg += f" This is error occurred while examining {context}."
