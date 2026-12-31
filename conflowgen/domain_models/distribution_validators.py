@@ -174,7 +174,7 @@ def _check_all_required_keys_are_set_in_distribution(
 
 def _check_value_range_of_frequencies_in_distribution(
     distribution: dict[enum.Enum, Any], context: str | None = None,
-    absolute_tolerance: float = ABSOLUTE_TOLERANCE, exclusive_bounds: bool = False,
+    exclusive_bounds: bool = False,
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
@@ -202,7 +202,7 @@ def _check_value_range_of_frequencies_in_distribution(
                 msg += f" This error occurred while examining {context}."
             raise DistributionProbabilityOutOfRangeException(msg)
         sum_of_probabilities += probability
-    if not math.isclose(sum_of_probabilities, 1, abs_tol=absolute_tolerance):
+    if not math.isclose(sum_of_probabilities, 1, abs_tol=ABSOLUTE_TOLERANCE):
         msg = (
             "The sum of all probabilities should sum to 1 "
             f"but for the distribution {_format_distribution(distribution)} the sum was {sum_of_probabilities:.5f}."
@@ -214,11 +214,11 @@ def _check_value_range_of_frequencies_in_distribution(
 
 def validate_distribution_values_as_frequencies(
     distribution: dict[Any, Any], context: str | None = None, *,
-    absolute_tolerance: float = ABSOLUTE_TOLERANCE, exclusive_bounds: bool = False,
+    exclusive_bounds: bool = False,
 ) -> None:
     """Checks that a distribution's frequency values are valid probabilities."""
     _check_value_range_of_frequencies_in_distribution(
-        distribution, context, absolute_tolerance, exclusive_bounds
+        distribution, context, exclusive_bounds
     )
 
 
@@ -226,16 +226,12 @@ def validate_distribution_with_no_dependent_variables(
     distribution: dict[enum.Enum | int, Any],
     key_type: type[enum.Enum | float],
     values_are_frequencies: bool,
-    *,
-    absolute_tolerance: float = ABSOLUTE_TOLERANCE,
 ) -> dict[enum.Enum | int, float]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type
     )
     if values_are_frequencies:
-        validate_distribution_values_as_frequencies(
-            sanitized_distribution, absolute_tolerance=absolute_tolerance
-        )
+        validate_distribution_values_as_frequencies(sanitized_distribution)
     return sanitized_distribution
 
 
@@ -244,8 +240,6 @@ def validate_distribution_with_one_dependent_variable(
     key_type_of_independent_variable: type[enum.Enum],
     key_type_of_dependent_variable: type[enum.Enum | int],
     values_are_frequencies: bool,
-    *,
-    absolute_tolerance: float = ABSOLUTE_TOLERANCE,
 ) -> dict[enum.Enum, dict[enum.Enum | int, Any]]:
     sanitized_distribution = _check_all_required_keys_are_set_in_distribution(
         distribution, key_type_of_independent_variable
@@ -265,7 +259,6 @@ def validate_distribution_with_one_dependent_variable(
             validate_distribution_values_as_frequencies(
                 sanitized_distribution_of_dependent_variable,
                 context=_format_dependent_variable(dependent_variable),
-                absolute_tolerance=absolute_tolerance,
             )
         sanitized_distribution[dependent_variable] = (
             sanitized_distribution_of_dependent_variable

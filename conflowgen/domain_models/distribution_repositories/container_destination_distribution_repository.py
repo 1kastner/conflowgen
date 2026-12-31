@@ -51,8 +51,7 @@ class ContainerDestinationDistributionRepository:
         """Sets the distribution for all schedules that have destinations associated with them"""
         for schedule, destination_distribution in distribution.items():
             validate_distribution_values_as_frequencies(
-                destination_distribution, context=str(schedule),
-                absolute_tolerance=0, exclusive_bounds=True,
+                destination_distribution, context=str(schedule), exclusive_bounds=True,
             )
         for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():

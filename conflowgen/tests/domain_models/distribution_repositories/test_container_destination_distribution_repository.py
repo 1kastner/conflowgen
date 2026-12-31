@@ -208,7 +208,7 @@ class TestContainerDestinationDistributionRepository(unittest.TestCase):
                 self.assertIn(str(schedule), str(context.exception))
                 self.assertIsNone(next(iter(self.repository.get_distribution()[schedule].values())))
 
-    def test_set_distribution_rejects_near_one_sum(self):
+    def test_set_distribution_uses_shared_sum_tolerance(self):
         one_week_later = datetime.datetime.now() + datetime.timedelta(weeks=1)
         schedule = Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
@@ -226,5 +226,8 @@ class TestContainerDestinationDistributionRepository(unittest.TestCase):
             belongs_to_schedule=schedule, sequence_id=2, destination_name="TestDestination2"
         )
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):
-            self.repository.set_distribution({schedule: {destination_1: 0.5, destination_2: 0.495}})
+            self.repository.set_distribution({schedule: {destination_1: 0.5, destination_2: 0.48}})
         self.assertEqual(list(self.repository.get_distribution()[schedule].values()), [None, None])
+        within_tolerance = {schedule: {destination_1: 0.5, destination_2: 0.495}}
+        self.repository.set_distribution(within_tolerance)
+        self.assertEqual(within_tolerance, self.repository.get_distribution())

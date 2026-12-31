@@ -69,13 +69,16 @@ class TestStorageRequirementDistributionRepository(unittest.TestCase):
         distribution_2 = self.repository.get_distribution()
         self.assertDictEqual(distribution, distribution_2)
 
-    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+    def test_set_uses_shared_sum_tolerance(self):
         original = self.repository.get_distribution()
         invalid = {length: dict(requirements) for length, requirements in original.items()}
         invalid[ContainerLength.twenty_feet] = {
             requirement: 0.25 for requirement in StorageRequirement
         }
-        invalid[ContainerLength.twenty_feet][StorageRequirement.empty] -= 0.005
+        invalid[ContainerLength.twenty_feet][StorageRequirement.empty] -= 0.02
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):
             self.repository.set_distribution(invalid)
         self.assertEqual(original, self.repository.get_distribution())
+        invalid[ContainerLength.twenty_feet][StorageRequirement.empty] = 0.245
+        self.repository.set_distribution(invalid)
+        self.assertEqual(invalid, self.repository.get_distribution())

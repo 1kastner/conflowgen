@@ -68,11 +68,20 @@ class TestContainerWeightDistributionRepository(unittest.TestCase):
         distribution = self.repository.get_distribution()
         self.assertDictEqual(normalized_default_distribution, distribution)
 
-    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+    def test_set_uses_shared_sum_tolerance(self):
         container_weight_distribution_seeder.seed()
         original = self.repository.get_distribution()
         invalid = {length: dict(weights) for length, weights in original.items()}
-        invalid[ContainerLength.twenty_feet] = {10: 0.5, 20: 0.495}
+        weights = invalid[ContainerLength.twenty_feet]
+        category = max(weights, key=weights.get)
+        weights[category] -= 0.02
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):
             self.repository.set_distribution(invalid)
         self.assertEqual(original, self.repository.get_distribution())
+        weights[category] = original[ContainerLength.twenty_feet][category] - 0.005
+        self.repository.set_distribution(invalid)
+        saved = ContainerWeightDistribution.get(
+            (ContainerWeightDistribution.container_length == ContainerLength.twenty_feet)
+            & (ContainerWeightDistribution.weight_category == category)
+        )
+        self.assertEqual(weights[category], saved.fraction)

@@ -72,13 +72,17 @@ class TestContainerLengthDistributionRepository(unittest.TestCase):
         )
         self.assertIsNone(no_return)
 
-    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+    def test_set_uses_shared_sum_tolerance(self):
         original = ContainerLengthDistributionRepository.get_distribution()
         invalid = dict(original)
-        invalid[ContainerLength.twenty_feet] -= 0.005
+        invalid[ContainerLength.twenty_feet] -= 0.02
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):
             ContainerLengthDistributionRepository.set_distribution(invalid)
         self.assertEqual(original, ContainerLengthDistributionRepository.get_distribution())
+        within_tolerance = dict(original)
+        within_tolerance[ContainerLength.twenty_feet] -= 0.005
+        ContainerLengthDistributionRepository.set_distribution(within_tolerance)
+        self.assertEqual(within_tolerance, ContainerLengthDistributionRepository.get_distribution())
 
     def test_set_twice(self) -> None:
         ContainerLengthDistributionRepository.set_distribution(

@@ -383,10 +383,8 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
     def test_probability_sum_within_one_percent_tolerance_is_accepted(self):
         validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505})
 
-    def test_strict_probability_sum_allows_rounding_but_rejects_near_one(self):
-        validate_distribution_values_as_frequencies({1: 0.1, 2: 0.2, 3: 0.7}, absolute_tolerance=0)
-        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
-            validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505}, absolute_tolerance=0)
+    def test_probability_sum_allows_rounding(self):
+        validate_distribution_values_as_frequencies({1: 0.1, 2: 0.2, 3: 0.7})
 
     def test_probability_sum_outside_one_percent_tolerance_is_rejected(self):
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):

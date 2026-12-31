@@ -547,11 +547,13 @@ class TestTruckArrivalDistributionRepository(unittest.TestCase):
         self.repository.set_distribution(self.default_data)
         self.assertDictEqual(self.default_data, self.repository.get_distribution())
 
-    def test_set_rejects_near_one_sum_without_changing_distribution(self):
+    def test_set_uses_shared_sum_tolerance(self):
         original = self.repository.get_distribution()
         with self.assertRaises(DistributionProbabilitiesUnequalOneException):
-            self.repository.set_distribution({0: 0.5, 1: 0.495})
+            self.repository.set_distribution({0: 0.5, 1: 0.48})
         self.assertEqual(original, self.repository.get_distribution())
+        self.repository.set_distribution({0: 0.5, 1: 0.495})
+        self.assertEqual({0: 0.5, 1: 0.495}, self.repository.get_distribution())
 
     def test_happy_path_with_half_hourly_data(self):
         self.repository.set_distribution(self.half_hourly_data)
