@@ -2,6 +2,7 @@
 from conflowgen.api import AbstractDistributionManager
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.domain_models.distribution_repositories.empty_container_weight_repository import EmptyContainerWeightRepository
 from conflowgen.domain_models.distribution_repositories.container_weight_distribution_repository import (
     ContainerWeightDistributionRepository,
 )
@@ -17,6 +18,7 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
 
     def __init__(self):
         self.container_weight_repository = ContainerWeightDistributionRepository()
+        self.empty_container_weight_repository = EmptyContainerWeightRepository()
 
     def get_container_weight_distribution(
         self,
@@ -42,4 +44,13 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
             )
         )
         self.container_weight_repository.set_distribution(sanitized_distribution)
+        DataSummariesCache.reset_cache()
+
+    def get_empty_container_weight_distribution(self) -> dict[ContainerLength, int]:
+        """Return fixed empty-container weight categories by length."""
+        return self.empty_container_weight_repository.get_distribution()
+
+    def set_empty_container_weight_distribution(self, container_weights: dict[ContainerLength, int]) -> None:
+        """Set fixed empty-container weights; laden containers retain the probability distribution."""
+        self.empty_container_weight_repository.set_distribution(container_weights)
         DataSummariesCache.reset_cache()
