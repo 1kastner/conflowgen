@@ -764,38 +764,39 @@ class TestDataSummariesCache(unittest.TestCase):
         self.assertEqual(DataSummariesCache._hit_counter["method"], 3)
 
     def test_class_method_cache_key_includes_mutable_instance_state(self):
+        computations = []
+
         class ConfigurableSummary:
             def __init__(self, value):
                 self.value = value
-                self.computations = 0
 
             @DataSummariesCache.cache_result
             # pylint: disable=invalid-name
             def calculate(self):
-                self.computations += 1
+                computations.append(self.value)
                 return self.value * 2
 
         summary = ConfigurableSummary(value=3)
 
         # First call computes and caches the result.
         self.assertEqual(summary.calculate(), 6)
-        self.assertEqual(summary.computations, 1)
+        self.assertEqual(computations, [3])
         self.assertEqual(len(DataSummariesCache.cached_results), 1)
 
         # Unchanged configuration reuses the cached result.
         self.assertEqual(summary.calculate(), 6)
-        self.assertEqual(summary.computations, 1)
+        self.assertEqual(computations, [3])
         self.assertEqual(len(DataSummariesCache.cached_results), 1)
 
         # Changing the instance configuration must create a new cache entry.
         summary.value = 7
         self.assertEqual(summary.calculate(), 14)
-        self.assertEqual(summary.computations, 2)
+        self.assertEqual(computations, [3, 7])
         self.assertEqual(len(DataSummariesCache.cached_results), 2)
 
         # The updated configuration is cached, too.
         self.assertEqual(summary.calculate(), 14)
-        self.assertEqual(summary.computations, 2)
+        self.assertEqual(computations, [3, 7])
         self.assertEqual(len(DataSummariesCache.cached_results), 2)
         # pylint: disable=protected-access
         self.assertEqual(DataSummariesCache._hit_counter["calculate"], 4)
