@@ -21,7 +21,7 @@ from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.vehicle import Barge, DeepSeaVessel, Feeder, Train, Truck
-from conflowgen import metadata
+from conflowgen.metadata import __version__
 
 
 class SqliteDatabaseIsMissingException(Exception):
@@ -146,12 +146,12 @@ class SqliteDatabaseConnection:
                 "transportation_buffer: %s",
                 container_flow_properties.transportation_buffer,
             )
-            if container_flow_properties.conflowgen_version != metadata.__version__:
+            if container_flow_properties.conflowgen_version != __version__:
                 self.logger.warning(
                     "The SQLite database was created with ConFlowGen version %s, "
                     "but the current version is %s. Consider recreating the database.",
                     container_flow_properties.conflowgen_version,
-                    metadata.__version__,
+                    __version__,
                 )
 
         for vehicle in (DeepSeaVessel, Feeder, Barge, Train, Truck, Container):
