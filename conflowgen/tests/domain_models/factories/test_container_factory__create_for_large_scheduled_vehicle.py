@@ -7,6 +7,7 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
+from conflowgen.domain_models.distribution_models.empty_container_weight import EmptyContainerWeight
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
 )
@@ -18,6 +19,7 @@ from conflowgen.domain_models.distribution_models.storage_requirement_distributi
 )
 from conflowgen.domain_models.distribution_seeders import (
     container_length_distribution_seeder,
+    empty_container_weight_seeder,
     container_weight_distribution_seeder,
     mode_of_transport_distribution_seeder,
     storage_requirement_distribution_seeder,
@@ -49,6 +51,7 @@ class TestContainerFactory(unittest.TestCase):
                 Truck,
                 ModeOfTransportDistribution,
                 ContainerWeightDistribution,
+                EmptyContainerWeight,
                 ContainerLengthDistribution,
                 Destination,
                 StorageRequirementDistribution,
@@ -57,6 +60,7 @@ class TestContainerFactory(unittest.TestCase):
         )
         mode_of_transport_distribution_seeder.seed()
         container_weight_distribution_seeder.seed()
+        empty_container_weight_seeder.seed()
         container_length_distribution_seeder.seed()
         storage_requirement_distribution_seeder.seed()
 
