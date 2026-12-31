@@ -56,7 +56,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         period = kwargs.pop("period", "day")
-        unit = kwargs.pop("unit", "containers")
+        unit = kwargs.pop("unit", "teu")
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
@@ -72,89 +72,83 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         def _get_value(area):
             return getattr(area, unit)
 
-        report = "\n"
-        report += f"                                     (reported in {unit} per {period_unit})\n"
-        report += f"quayside:    {_get_value(comparison.quayside):>10.1f}\n"
-        report += f"yard:        {_get_value(comparison.yard):>10.1f}\n"
-        report += f"truck gate:  {_get_value(comparison.truck_gate):>10.1f}\n"
-        report += f"rail gate:   {_get_value(comparison.rail_gate):>10.1f}\n"
-        report += "(scaled from scenario totals, rounding errors might exist)\n"
+        report = "\\n"
+        report += f"                                     (reported in {unit} per {period_unit})\\n"
+        report += f"quayside:    {_get_value(comparison.quayside.inbound) + _get_value(comparison.quayside.outbound):>10.1f}\\n"
+        report += f"yard:        {_get_value(comparison.yard.import_flow) + _get_value(comparison.yard.export_flow) + _get_value(comparison.yard.transshipment_flow) + _get_value(comparison.yard.undefined):>10.1f}\\n"
+        report += f"truck gate:  {_get_value(comparison.truck_gate.inbound) + _get_value(comparison.truck_gate.outbound):>10.1f}\\n"
+        report += f"rail gate:   {_get_value(comparison.rail_gate.inbound) + _get_value(comparison.rail_gate.outbound):>10.1f}\\n"
+        report += "(scaled from scenario totals, rounding errors might exist)\\n"
 
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
-        """
-        The report as a graph is represented as a grouped horizontal bar chart.
+        """Return a stacked horizontal bar chart in the selected unit."""
 
-        Keyword Args:
-            start_date (datetime.datetime):
-                Only include containers that arrive after the given start time.
-            end_date (datetime.datetime):
-                Only include containers that depart before the given end time.
-            period (str):
-                The target period for scaling: "day" (default), "week", "month", or "year".
-            ax (matplotlib.axis.Axis):
-                Which matplotlib axis to plot on.
-            figsize (tuple[float, float] | None):
-                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
-
-        Returns:
-             The matplotlib axis of the bar chart.
-        """
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         period = kwargs.pop("period", "day")
+        unit = kwargs.pop("unit", "teu")
         ax = kwargs.pop("ax", None)
         figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
+        if unit not in ("containers", "teu"):
+            raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
 
         comparison = self.analysis.get_throughput_comparison(
             period=period, start_date=start_date, end_date=end_date
         )
         period_label = scaling.get_period_label(period)
-
         areas = ["Quayside", "Yard", "Truck gate", "Rail gate"]
-        container_values = [
-            comparison.quayside.containers,
-            comparison.yard.containers,
-            comparison.truck_gate.containers,
-            comparison.rail_gate.containers,
-        ]
-        teu_values = [
-            comparison.quayside.teu,
-            comparison.yard.teu,
-            comparison.truck_gate.teu,
-            comparison.rail_gate.teu,
+
+        def value(area):
+            return getattr(area, unit)
+
+        categories = [
+            ("Inbound", [
+                value(comparison.quayside.inbound), 0.0,
+                value(comparison.truck_gate.inbound), value(comparison.rail_gate.inbound),
+            ]),
+            ("Outbound", [
+                value(comparison.quayside.outbound), 0.0,
+                value(comparison.truck_gate.outbound), value(comparison.rail_gate.outbound),
+            ]),
+            ("Import", [
+                0.0, value(comparison.yard.import_flow), 0.0, 0.0,
+            ]),
+            ("Export", [
+                0.0, value(comparison.yard.export_flow), 0.0, 0.0,
+            ]),
+            ("Transshipment", [
+                0.0, value(comparison.yard.transshipment_flow), 0.0, 0.0,
+            ]),
+            ("Undefined", [
+                0.0, value(comparison.yard.undefined), 0.0, 0.0,
+            ]),
         ]
 
         if ax is None:
-            if figsize is not None:
-                _fig, ax = plt.subplots(figsize=figsize)
-            else:
-                _fig, ax = plt.subplots(figsize=(10, 6))
+            _fig, ax = plt.subplots(figsize=figsize or (10, 6))
 
         y = np.arange(len(areas))
-        height = 0.35
+        left = np.zeros(len(areas))
+        bars = []
+        for label, values in categories:
+            values_array = np.asarray(values, dtype=float)
+            container = ax.barh(y, values_array, left=left, label=label)
+            bars.append(container)
+            left += values_array
 
-        bars_containers = ax.barh(
-            y - height / 2, container_values, height, label="Containers", color="tab:blue"
-        )
-        bars_teu = ax.barh(
-            y + height / 2, teu_values, height, label="TEU", color="tab:orange"
-        )
-
-        ax.set_xlabel(f"Throughput {scaling.get_period_unit_label(period)}")
+        ax.set_xlabel(f"Throughput ({unit}) per {scaling.get_period_unit_label(period)}")
         ax.set_ylabel("Terminal area")
         ax.set_title(f"{self.plot_title} ({period_label})")
         ax.set_yticks(y)
         ax.set_yticklabels(areas)
         ax.invert_yaxis()
         ax.legend()
-
-        # Add value labels on bars
-        ax.bar_label(bars_containers, fmt="%.1f")
-        ax.bar_label(bars_teu, fmt="%.1f")
+        for bar_group in bars:
+            ax.bar_label(bar_group, fmt="%.1f", label_type="center", padding=2)
 
         return ax
