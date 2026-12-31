@@ -13,7 +13,16 @@ from conflowgen.api.container_flow_generation_manager import (
 )
 from conflowgen.api.database_chooser import DatabaseChooser, DatabaseType
 from conflowgen.api.export_container_flow_manager import ExportContainerFlowManager
-from conflowgen.cli.spreadsheet.constants import DEFAULT_ROW_OFFSET_OF_TABLE
+from conflowgen.cli.spreadsheet.constants import (
+    CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
+    CONTAINER_LENGTH_DISTRIBUTION_SHEET,
+    CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+    DEFAULT_ROW_OFFSET_OF_TABLE,
+    MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
+    STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
+    TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+    SCHEDULED_VEHICLES_SHEET,
+)
 from conflowgen.cli.spreadsheet.create_reports import (
     create_analyses_pdf,
     create_previews_pdf,
@@ -28,7 +37,9 @@ from conflowgen.cli.spreadsheet.distribution_reader import read_distributions
 from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
+from conflowgen.cli.spreadsheet.sheet_builders.instructions import INSTRUCTIONS_SHEET
 from conflowgen.cli.spreadsheet.sheet_builders.metadata import SPREADSHEET_TEMPLATE_VERSION
+from conflowgen.metadata import __version__
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresDatabaseAlreadyExistsException,
@@ -51,6 +62,13 @@ def _read_generation_properties(
         key = container_flow_generation_sheet[f"B{row_index}"].value
         value = container_flow_generation_sheet[f"C{row_index}"].value
         if key == "conflowgen_version":
+            logger = logging.getLogger("conflowgen")
+            if value != __version__:
+                logger.warning(
+                    "Container flow generation version mismatch: found %s; expected %s.",
+                    value,
+                    __version__,
+                )
             continue
         container_flow_generation_properties[key] = value
     print(
@@ -147,11 +165,26 @@ def _load_workbook_into_database(
         sys.exit(1)
 
     logger = logging.getLogger("conflowgen")
-    if "ConFlowGen metadata" not in workbook.sheetnames:
-        logger.warning(
-            "The Excel workbook does not contain the required 'ConFlowGen metadata' sheet."
-        )
-    else:
+    expected_sheets = (
+        INSTRUCTIONS_SHEET,
+        "Container flow generation",
+        CONTAINER_LENGTH_DISTRIBUTION_SHEET,
+        CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+        STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
+        MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
+        TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
+        CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
+        SCHEDULED_VEHICLES_SHEET,
+        "ConFlowGen metadata",
+    )
+    for sheet_name in expected_sheets:
+        if sheet_name not in workbook.sheetnames:
+            logger.warning(
+                "The Excel workbook does not contain the expected '%s' sheet.",
+                sheet_name,
+            )
+
+    if "ConFlowGen metadata" in workbook.sheetnames:
         template_version = workbook["ConFlowGen metadata"]["C9"].value
         if template_version != SPREADSHEET_TEMPLATE_VERSION:
             logger.warning(
