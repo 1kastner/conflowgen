@@ -12,7 +12,7 @@ from conflowgen.descriptive_datatypes import (
     AreaThroughput,
     DirectionalThroughput,
     FlowDirection,
-    TerminalThroughputComparison,
+    TerminalThroughputAnalysisResult,
     YardThroughputByFlowDirection,
 )
 from conflowgen.domain_models.container import Container
@@ -40,7 +40,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
         period: str = "day",
         start_date: datetime.datetime | None = None,
         end_date: datetime.datetime | None = None,
-    ) -> TerminalThroughputComparison:
+    ) -> TerminalThroughputAnalysisResult:
         """
         Compare the throughput of the four main terminal areas, scaled to the selected period.
 
@@ -53,7 +53,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
             end_date: Only include containers that depart before the given end time.
 
         Returns:
-            A TerminalThroughputComparison with throughput values for each area,
+            A TerminalThroughputAnalysisResult with throughput values for each area,
             expressed in both containers and TEU per period.
         """
         if period not in scaling.VALID_PERIODS:
@@ -143,7 +143,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
             undefined=_area_throughput(*yard_values[FlowDirection.undefined]),
         )
 
-        return TerminalThroughputComparison(
+        return TerminalThroughputAnalysisResult(
             quayside=quayside,
             yard=yard,
             truck_gate=truck_gate,
