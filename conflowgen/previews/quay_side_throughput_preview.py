@@ -102,3 +102,69 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         )
 
         return result
+
+    @DataSummariesCache.cache_result
+    def get_throughput_over_time(
+        self, period: str = "day"
+    ) -> dict[datetime.datetime, float]:
+        """
+        Estimate quay-side container movements for each time period.
+
+        Args:
+            period: The time period for aggregation: "day" (default), "week", or "month".
+
+        Returns:
+            Estimated discharged and loaded containers per period, keyed by period start.
+        """
+        from conflowgen.domain_models.factories.fleet_factory import (
+            create_arrivals_within_time_range,
+        )
+        from conflowgen.domain_models.large_vehicle_schedule import Schedule
+        from conflowgen.tools.time_windows import get_next_period, get_period_start
+
+        if period not in ("day", "week", "month"):
+            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+
+        assert self.start_date is not None
+        assert self.end_date is not None
+
+        teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
+        distribution = self.container_flow_by_vehicle_type.mode_of_transport_distribution
+        movements: dict[datetime.datetime, float] = {}
+
+        for schedule in Schedule.select():
+            arrivals = create_arrivals_within_time_range(
+                self.start_date,
+                schedule.vehicle_arrives_at,
+                self.end_date,
+                schedule.vehicle_arrives_every_k_days,
+                schedule.vehicle_arrives_at_time,
+            )
+            containers_per_arrival = schedule.average_inbound_container_volume / teu_factor
+            inbound_is_quay_side = schedule.vehicle_type in self.QUAY_SIDE_VEHICLES
+            outbound_quay_side_fraction = sum(
+                fraction
+                for vehicle_type, fraction in distribution[schedule.vehicle_type].items()
+                if vehicle_type in self.QUAY_SIDE_VEHICLES
+            )
+            for arrival in arrivals:
+                period_start = get_period_start(period, arrival)
+                discharged, loaded = movements.get(period_start, (0.0, 0.0))
+                if inbound_is_quay_side:
+                    discharged += containers_per_arrival
+                loaded += containers_per_arrival * outbound_quay_side_fraction
+                movements[period_start] = (discharged, loaded)
+
+        if not movements:
+            return {}
+
+        first_window = get_period_start(period, min(movements))
+        last_window = get_period_start(period, max(movements))
+        result: dict[datetime.datetime, float] = {}
+        window = first_window
+        while window <= last_window:
+            discharged, loaded = movements.get(window, (0.0, 0.0))
+            result[window] = discharged + loaded
+            window = get_next_period(period, window)
+        return result
+
