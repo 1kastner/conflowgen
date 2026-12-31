@@ -190,6 +190,7 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
             width=900,
             height=700,
         )
+        self._set_transparent_background(fig)
         return fig
 
     def _get_analysis(self, kwargs):
