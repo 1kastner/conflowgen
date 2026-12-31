@@ -3,6 +3,7 @@ import unittest
 from unittest import mock
 
 import matplotlib.pyplot as plt
+import plotly.graph_objects
 
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
