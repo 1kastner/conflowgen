@@ -41,7 +41,7 @@ def create_metadata_sheet(
     commit_hash, commit_date, commit_subject = _get_latest_commit_metadata()
 
     metadata_sheet = create_sheet(workbook, "ConFlowGen metadata")
-    
+
     metadata_sheet["B4"] = "Version"
     metadata_sheet["C4"] = metadata.__version__
     metadata_sheet["B5"] = "Description"

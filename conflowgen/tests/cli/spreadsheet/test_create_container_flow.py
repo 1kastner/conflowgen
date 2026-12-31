@@ -198,7 +198,9 @@ class TestCreateContainerFlow(unittest.TestCase):
         workbook.close.assert_called_once_with()
 
     def test_generation_sheet_version_mismatch_logs_warning(self):
-        from conflowgen.cli.spreadsheet.create_container_flow import _read_generation_properties
+        from conflowgen.cli.spreadsheet.create_container_flow import (
+            _read_generation_properties,
+        )
 
         sheet = mock.MagicMock()
         sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + 3
