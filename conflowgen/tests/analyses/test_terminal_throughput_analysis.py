@@ -108,14 +108,14 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
 
     def test_with_no_data(self):
         result = self.analysis.get_throughput_comparison()
-        self.assertEqual(0.0, result.quayside.containers)
-        self.assertEqual(0.0, result.quayside.teu)
-        self.assertEqual(0.0, result.yard.containers)
-        self.assertEqual(0.0, result.yard.teu)
-        self.assertEqual(0.0, result.truck_gate.containers)
-        self.assertEqual(0.0, result.truck_gate.teu)
-        self.assertEqual(0.0, result.rail_gate.containers)
-        self.assertEqual(0.0, result.rail_gate.teu)
+        self.assertEqual(0.0, result.quayside.inbound.containers)
+        self.assertEqual(0.0, result.quayside.inbound.teu)
+        self.assertEqual(0.0, result.yard.import_flow.containers)
+        self.assertEqual(0.0, result.yard.import_flow.teu)
+        self.assertEqual(0.0, result.truck_gate.inbound.containers)
+        self.assertEqual(0.0, result.truck_gate.inbound.teu)
+        self.assertEqual(0.0, result.rail_gate.inbound.containers)
+        self.assertEqual(0.0, result.rail_gate.inbound.teu)
 
     def test_with_single_container_feeder_to_truck(self):
         """One container: feeder (quayside) inbound, truck outbound"""
@@ -142,14 +142,14 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
 
         result = self.analysis.get_throughput_comparison(period="day")
         # Daily: divide by 10 days
-        self.assertAlmostEqual(0.1, result.quayside.containers, places=5)  # 1/10
-        self.assertAlmostEqual(0.1, result.quayside.teu, places=5)
-        self.assertAlmostEqual(0.2, result.yard.containers, places=5)  # 2/10
-        self.assertAlmostEqual(0.2, result.yard.teu, places=5)
-        self.assertAlmostEqual(0.1, result.truck_gate.containers, places=5)
-        self.assertAlmostEqual(0.1, result.truck_gate.teu, places=5)
-        self.assertEqual(0.0, result.rail_gate.containers)
-        self.assertEqual(0.0, result.rail_gate.teu)
+        self.assertAlmostEqual(0.1, result.quayside.inbound.containers, places=5)  # 1/10
+        self.assertAlmostEqual(0.1, result.quayside.inbound.teu, places=5)
+        self.assertAlmostEqual(0.2, result.yard.import_flow.containers, places=5)  # 2/10
+        self.assertAlmostEqual(0.2, result.yard.import_flow.teu, places=5)
+        self.assertAlmostEqual(0.1, result.truck_gate.inbound.containers, places=5)
+        self.assertAlmostEqual(0.1, result.truck_gate.inbound.teu, places=5)
+        self.assertEqual(0.0, result.rail_gate.inbound.containers)
+        self.assertEqual(0.0, result.rail_gate.inbound.teu)
 
     def test_with_period_week(self):
         """Test scaling to weekly"""
@@ -171,8 +171,8 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         result = self.analysis.get_throughput_comparison(period="week")
         # Scenario: 10 days = 10/7 weeks
         # Quayside: 1 movement, 2 TEU → 2 / (10/7) = 1.4 TEU/week
-        self.assertAlmostEqual(0.7, result.quayside.containers, places=5)  # 1 / (10/7)
-        self.assertAlmostEqual(1.4, result.quayside.teu, places=5)  # 2 / (10/7)
+        self.assertAlmostEqual(0.7, result.quayside.inbound.containers, places=5)  # 1 / (10/7)
+        self.assertAlmostEqual(1.4, result.quayside.inbound.teu, places=5)  # 2 / (10/7)
 
     def test_with_train_container(self):
         """Container delivered by train"""
@@ -193,9 +193,9 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
 
         result = self.analysis.get_throughput_comparison(period="day")
         # Rail gate: 1 movement, 2 TEU → 0.2 per day (10 days)
-        self.assertAlmostEqual(0.1, result.rail_gate.containers, places=5)
-        self.assertAlmostEqual(0.2, result.rail_gate.teu, places=5)
-        self.assertEqual(0.0, result.quayside.containers)
+        self.assertAlmostEqual(0.1, result.rail_gate.inbound.containers, places=5)
+        self.assertAlmostEqual(0.2, result.rail_gate.inbound.teu, places=5)
+        self.assertEqual(0.0, result.quayside.inbound.containers)
 
     def test_with_invalid_period(self):
         with self.assertRaises(ValueError):
