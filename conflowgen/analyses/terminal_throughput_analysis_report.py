@@ -79,8 +79,12 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
             _get_value(getattr(comparison.yard, category))
             for category in ("import_flow", "export_flow", "transshipment_flow", "undefined")
         )
-        truck_total = _get_value(comparison.truck_gate.inbound) + _get_value(comparison.truck_gate.outbound)
-        rail_total = _get_value(comparison.rail_gate.inbound) + _get_value(comparison.rail_gate.outbound)
+        truck_total = (
+            _get_value(comparison.truck_gate.inbound) + _get_value(comparison.truck_gate.outbound)
+        )
+        rail_total = (
+            _get_value(comparison.rail_gate.inbound) + _get_value(comparison.rail_gate.outbound)
+        )
         report += f"quayside:    {quayside_total:>10.1f}\n"
         report += f"yard:        {yard_total:>10.1f}\n"
         report += f"truck gate:  {truck_total:>10.1f}\n"
