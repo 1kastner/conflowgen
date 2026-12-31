@@ -18,7 +18,7 @@ class TestMetadata(SpreadsheetTestCase):
             self.assertEqual(sheet["B5"].value, "Description")
             self.assertEqual(sheet["C5"].value, metadata.__description__)
             self.assertEqual(sheet["B9"].value, "Template format version")
-            self.assertEqual(sheet["C9"].value, "0.0.1")
+            self.assertEqual(sheet["C9"].value, "0.0.2")
             self.assertTrue(sheet["C4"].protection.locked)
 
     @patch(
