@@ -14,11 +14,11 @@ class DistributionElementIsMissingException(Exception):
     pass
 
 
-class DistributionProbabilityOutOfRange(Exception):
+class DistributionProbabilityOutOfRangeException(Exception):
     pass
 
 
-class DistributionProbabilitiesUnequalOne(Exception):
+class DistributionProbabilitiesUnequalOneException(Exception):
     pass
 
 
@@ -183,7 +183,7 @@ def _check_value_range_of_frequencies_in_distribution(
             )
             if context is not None:
                 msg += f" This is error occurred while examining {context}."
-            raise DistributionProbabilityOutOfRange(msg)
+            raise DistributionProbabilityOutOfRangeException(msg)
         sum_of_probabilities += probability
     if not math.isclose(sum_of_probabilities, 1, abs_tol=ABSOLUTE_TOLERANCE):
         msg = (
@@ -192,7 +192,7 @@ def _check_value_range_of_frequencies_in_distribution(
         )
         if context is not None:
             msg += f" This is error occurred while examining {context}."
-        raise DistributionProbabilitiesUnequalOne(msg)
+        raise DistributionProbabilitiesUnequalOneException(msg)
 
 
 def validate_distribution_with_no_dependent_variables(

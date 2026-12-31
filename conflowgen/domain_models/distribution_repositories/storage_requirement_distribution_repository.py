@@ -5,13 +5,10 @@ from conflowgen.domain_models.data_types.storage_requirement import StorageRequi
 from conflowgen.domain_models.distribution_models.storage_requirement_distribution import (
     StorageRequirementDistribution,
 )
+from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class StorageRequirementMissingException(Exception):
-    pass
-
-
-class ContainerLengthMissingException(Exception):
     pass
 
 

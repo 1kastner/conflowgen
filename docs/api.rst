@@ -85,8 +85,6 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.ContainerLengthDistributionTableWithDuplicatesException
 
-.. autoclass:: conflowgen.ContainerLengthMissing
-
 .. autoclass:: conflowgen.ContainerLengthProportionOutOfRangeException
 
 .. autoclass:: conflowgen.ContainerLengthProportionsUnequalOneException
@@ -105,7 +103,7 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.MissingContainerWeightDistributionEntryException
 
-.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOne
+.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOneException
 
 .. autoclass:: conflowgen.ContainerWeightProportionOutOfRangeException
 
@@ -116,9 +114,9 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.DistributionElementIsMissingException
 
-.. autoclass:: conflowgen.DistributionProbabilityOutOfRange
+.. autoclass:: conflowgen.DistributionProbabilityOutOfRangeException
 
-.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOne
+.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOneException
 
 .. autoclass:: conflowgen.DistributionElementIsInvalidException
 

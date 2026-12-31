@@ -4,16 +4,14 @@ from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
 )
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
-    ContainerLengthMissing,
-)
+from conflowgen.exceptions import ContainerLengthMissingException
 
 
 class MissingContainerWeightDistributionEntryException(Exception):
     pass
 
 
-class ContainerWeightProbabilitiesUnequalOne(Exception):
+class ContainerWeightProbabilitiesUnequalOneException(Exception):
     pass
 
 
@@ -28,7 +26,7 @@ class ContainerWeightDistributionRepository:
     ):
         for container_length in ContainerLength:
             if container_length not in container_weights:
-                raise ContainerLengthMissing(container_length)
+                raise ContainerLengthMissingException(container_length)
 
             container_weight_distribution_for_container_length = container_weights[
                 container_length
@@ -37,7 +35,7 @@ class ContainerWeightDistributionRepository:
                 container_weight_distribution_for_container_length.values()
             )
             if not math.isclose(total_probability_for_container_length, 1):
-                raise ContainerWeightProbabilitiesUnequalOne(
+                raise ContainerWeightProbabilitiesUnequalOneException(
                     f"Container length: {container_length}, "
                     f"sum of all probabilities: {total_probability_for_container_length}"
                 )
