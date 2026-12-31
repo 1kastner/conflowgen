@@ -60,6 +60,7 @@ extensions = [
     "enum_autodoc",  # document enum members alongside autodoc class documentation
     "sphinx_toolbox.more_autodoc.autonamedtuple",  # automatically document namedtuples
     "nbsphinx",  # use Jupyter notebooks to add programmatically created visuals
+    "output_toc",  # include Markdown headings rendered inside notebook outputs in the TOC
     "sphinx_last_updated_by_git",  # Extension to display the last update timestamp and author in the documentation
 ]
 
