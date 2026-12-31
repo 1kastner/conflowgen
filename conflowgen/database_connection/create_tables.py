@@ -19,6 +19,7 @@ from conflowgen.domain_models.distribution_models.container_dwell_time_distribut
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
 )
+from conflowgen.domain_models.distribution_models.empty_container_weight import EmptyContainerWeight
 from conflowgen.domain_models.distribution_models.container_weight_distribution import (
     ContainerWeightDistribution,
 )
@@ -55,6 +56,7 @@ ALL_MODELS: tuple[type[peewee.Model], ...] = (
     Container,
     ModeOfTransportDistribution,
     ContainerWeightDistribution,
+    EmptyContainerWeight,
     ContainerLengthDistribution,
     ContainerFlowGenerationProperties,
     TruckArrivalDistribution,
