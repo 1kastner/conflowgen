@@ -17,8 +17,8 @@ class TestMetadata(SpreadsheetTestCase):
             self.assertEqual(sheet["C4"].value, metadata.__version__)
             self.assertEqual(sheet["B5"].value, "Description")
             self.assertEqual(sheet["C5"].value, metadata.__description__)
-            self.assertEqual(sheet["B9"].value, "Template format version")
-            self.assertEqual(sheet["C9"].value, "0.0.1")
+            self.assertEqual(sheet["B6"].value, "Template format version")
+            self.assertEqual(sheet["C6"].value, "0.0.2")
             self.assertTrue(sheet["C4"].protection.locked)
 
     @patch(
@@ -33,13 +33,13 @@ class TestMetadata(SpreadsheetTestCase):
         workbook = openpyxl.Workbook()
         sheet = create_metadata_sheet(workbook)
 
-        self.assertEqual(sheet["B6"].value, "Latest commit")
-        self.assertEqual(sheet["C6"].value, "0123456789ab")
-        self.assertEqual(sheet["B7"].value, "Commit date")
-        self.assertEqual(sheet["C7"].value, "2026-12-28T01:27:04+01:00")
-        self.assertEqual(sheet["B8"].value, "Commit subject")
+        self.assertEqual(sheet["B8"].value, "Latest commit")
+        self.assertEqual(sheet["C8"].value, "0123456789ab")
+        self.assertEqual(sheet["B9"].value, "Commit date")
+        self.assertEqual(sheet["C9"].value, "2026-12-28T01:27:04+01:00")
+        self.assertEqual(sheet["B10"].value, "Commit subject")
         self.assertEqual(
-            sheet["C8"].value, "Add previews and analyses to excel interface"
+            sheet["C10"].value, "Add previews and analyses to excel interface"
         )
 
     @patch(
@@ -52,6 +52,6 @@ class TestMetadata(SpreadsheetTestCase):
         workbook = openpyxl.Workbook()
         sheet = create_metadata_sheet(workbook)
 
-        self.assertEqual(sheet["C6"].value, "Unavailable")
-        self.assertEqual(sheet["C7"].value, "Unavailable")
         self.assertEqual(sheet["C8"].value, "Unavailable")
+        self.assertEqual(sheet["C9"].value, "Unavailable")
+        self.assertEqual(sheet["C10"].value, "Unavailable")

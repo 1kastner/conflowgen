@@ -19,6 +19,14 @@ from conflowgen.descriptive_datatypes import VehicleIdentifier
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 
+plt.rcParams.update(
+    {
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.transparent": True,
+    }
+)
+
 
 class AbstractReport(abc.ABC):
     #: Each report can log to the console
@@ -166,7 +174,12 @@ class AbstractReportWithMatplotlib(AbstractReport, metaclass=abc.ABCMeta):
         kwargs.pop("static", None)
         kwargs.pop("display_as_ipython_svg", None)
 
-        with plt.style.context("seaborn-v0_8-colorblind"):
+        with plt.style.context(
+            [
+                "seaborn-v0_8-colorblind",
+                {"figure.facecolor": "none", "axes.facecolor": "none"},
+            ]
+        ):
             self.get_report_as_graph(**kwargs)
             plt.show(block=True)
 
@@ -194,6 +207,7 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
             figs = [figs]
 
         for fig in figs:
+            self._set_transparent_background(fig)
             if static:  # show as PNG or similar
                 self._show_static_fig(fig)
             if (
@@ -223,9 +237,19 @@ class AbstractReportWithPlotly(AbstractReport, metaclass=abc.ABCMeta):
         plt.axis("off")
         plt.show(block=True)
 
-    @staticmethod
-    def _create_empty_figure() -> plotly.graph_objects.Figure:
+    @classmethod
+    def _set_transparent_background(
+        cls, fig: plotly.graph_objects.Figure
+    ) -> None:
+        fig.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+        )
+
+    @classmethod
+    def _create_empty_figure(cls) -> plotly.graph_objects.Figure:
         fig = plotly.graph_objects.Figure()
+        cls._set_transparent_background(fig)
         fig.add_annotation(
             text="No data available",
             x=0.5,

@@ -21,9 +21,9 @@ _INSTRUCTION_ROWS = [
     ("2. Review the input distributions", "heading"),
     (
         (
-            "Edit the distribution tables for container lengths, weights, storage requirements, transport modes, "
-            "truck arrivals, and container dwell times. Each sheet contains a visualization. The dwell-time chart can be "
-            "adjusted with the three dropdown selectors next to it."
+            "Edit the distribution tables for container lengths, weights, empty-container weight classes, storage requirements, "
+            "transport modes, truck arrivals, and container dwell times. Each sheet contains a visualization where applicable. "
+            "The dwell-time chart can be adjusted with the three dropdown selectors next to it."
         ),
         "text",
     ),

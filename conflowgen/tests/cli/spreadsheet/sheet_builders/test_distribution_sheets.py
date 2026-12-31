@@ -2,6 +2,7 @@ from conflowgen.cli.spreadsheet import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+    EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
@@ -14,6 +15,9 @@ from conflowgen.domain_models.distribution_seeders.container_length_distribution
 )
 from conflowgen.domain_models.distribution_seeders.container_weight_distribution_seeder import (
     DEFAULT_CONTAINER_WEIGHT_DISTRIBUTION,
+)
+from conflowgen.domain_models.distribution_seeders.empty_container_weight_seeder import (
+    DEFAULT_EMPTY_CONTAINER_WEIGHT_DISTRIBUTION,
 )
 from conflowgen.domain_models.distribution_seeders.mode_of_transport_distribution_seeder import (
     DEFAULT_MODE_OF_TRANSPORT_DISTRIBUTION,
@@ -82,6 +86,20 @@ class TestDistributionSheets(SpreadsheetTestCase):
                 CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
                 expected_rows,
                 key_column_count=2,
+            )
+
+    def test_empty_container_weight_sheet_contains_default_values(self):
+        expected_rows = [
+            (str(container_length), weight_category)
+            for container_length, weight_category
+            in DEFAULT_EMPTY_CONTAINER_WEIGHT_DISTRIBUTION.items()
+        ]
+        with self._temporary_workbook() as workbook:
+            self._assert_sheet_matches(
+                workbook,
+                EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+                expected_rows,
+                key_column_count=1,
             )
 
     def test_storage_requirement_sheet_contains_default_values(self):

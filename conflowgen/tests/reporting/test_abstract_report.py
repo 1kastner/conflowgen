@@ -2,6 +2,9 @@ import datetime
 import unittest
 from unittest import mock
 
+import matplotlib.pyplot as plt
+import plotly.graph_objects
+
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
@@ -153,6 +156,28 @@ class TestAbstractReportWithMatplotlib(unittest.TestCase):
         )
         self.report = _ConcreteMatplotlibReport()
 
+    def test_matplotlib_background_defaults_are_transparent(self):
+        figure, axes = plt.subplots()
+        self.addCleanup(plt.close, figure)
+
+        self.assertEqual(figure.get_facecolor()[-1], 0)
+        self.assertEqual(axes.get_facecolor()[-1], 0)
+        self.assertTrue(plt.rcParams["savefig.transparent"])
+
+    @mock.patch("matplotlib.pyplot.show")
+    def test_show_report_as_graph_preserves_transparent_background(self, _mock_show):
+        figure_colors = []
+
+        def create_figure(**_kwargs):
+            figure, _axes = plt.subplots()
+            figure_colors.append(figure.get_facecolor()[-1])
+            plt.close(figure)
+
+        with mock.patch.object(self.report, "get_report_as_graph", side_effect=create_figure):
+            self.report.show_report_as_graph()
+
+        self.assertEqual(figure_colors, [0])
+
     @mock.patch("matplotlib.pyplot.show")
     def test_show_report_as_graph(self, mock_show):
         self.report.show_report_as_graph()
@@ -219,12 +244,21 @@ class TestAbstractReportWithPlotly(unittest.TestCase):
         mock_fig1.show.assert_called_once()
         mock_fig2.show.assert_called_once()
 
+    def test_set_transparent_background(self):
+        fig = plotly.graph_objects.Figure()
+        AbstractReportWithPlotly._set_transparent_background(fig)
+
+        self.assertEqual(fig.layout.paper_bgcolor, "rgba(0,0,0,0)")
+        self.assertEqual(fig.layout.plot_bgcolor, "rgba(0,0,0,0)")
+
     def test_create_empty_figure(self):
         fig = AbstractReportWithPlotly._create_empty_figure()
         self.assertIsNotNone(fig)
         self.assertEqual(len(fig.data), 0)
         self.assertEqual(len(fig.layout.annotations), 1)
         self.assertEqual(fig.layout.annotations[0].text, "No data available")
+        self.assertEqual(fig.layout.paper_bgcolor, "rgba(0,0,0,0)")
+        self.assertEqual(fig.layout.plot_bgcolor, "rgba(0,0,0,0)")
 
 
 if __name__ == "__main__":

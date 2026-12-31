@@ -24,6 +24,7 @@ from conflowgen.cli.spreadsheet.constants import (
     CONTAINER_DWELL_TIME_DISTRIBUTION_SHEET,
     CONTAINER_LENGTH_DISTRIBUTION_SHEET,
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
+    EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
@@ -60,6 +61,22 @@ def create_distribution_sheets(workbook: openpyxl.workbook.Workbook) -> None:
             (str(container_length), weight_category, proportion)
             for container_length, weights in weight_distribution.items()
             for weight_category, proportion in weights.items()
+        ],
+    )
+
+    empty_container_weight_sheet = create_sheet(
+        workbook, EMPTY_CONTAINER_WEIGHT_DISTRIBUTION_SHEET
+    )
+    empty_container_weight_distribution = (
+        ContainerWeightDistributionManager().get_empty_container_weight_distribution()
+    )
+    write_table(
+        empty_container_weight_sheet,
+        ["Container length", "Weight category"],
+        [
+            (str(container_length), weight_category)
+            for container_length, weight_category
+            in empty_container_weight_distribution.items()
         ],
     )
 
