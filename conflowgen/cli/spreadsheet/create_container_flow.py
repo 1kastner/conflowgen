@@ -185,7 +185,7 @@ def _load_workbook_into_database(
             )
 
     if "ConFlowGen metadata" in workbook.sheetnames:
-        template_version = workbook["ConFlowGen metadata"]["C9"].value
+        template_version = workbook["ConFlowGen metadata"]["C6"].value
         if template_version != SPREADSHEET_TEMPLATE_VERSION:
             logger.warning(
                 "Excel template format version mismatch: found %s; expected %s.",
