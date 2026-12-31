@@ -130,7 +130,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
         distribution = self.container_flow_by_vehicle_type.mode_of_transport_distribution
-        movements: dict[datetime.datetime, float] = {}
+        movements: dict[datetime.datetime, tuple[float, float]] = {}
 
         for schedule in Schedule.select():
             arrivals = create_arrivals_within_time_range(
