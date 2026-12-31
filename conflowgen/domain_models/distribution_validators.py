@@ -26,7 +26,7 @@ class DistributionElementIsInvalidException(Exception):
     """Raised when a distribution element cannot be cast to the expected type."""
 
 
-ABSOLUTE_TOLERANCE = 0.05
+ABSOLUTE_TOLERANCE = 0.01
 """
 The absolute tolerance when comparing the sum of all frequencies with 1.
 """
@@ -94,18 +94,19 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
     desired_element_type: type[enum.Enum],
     context: str | None = None,
 ):
-    sanitized_distribution = copy.deepcopy(distribution)
-    provided_elements_in_distribution = list(distribution.keys())
-    for element in provided_elements_in_distribution:
+    sanitized_distribution = {}
+    for element, value in distribution.items():
         casted_element = _cast_element_type(element, desired_element_type)
         if casted_element is None:
             raise DistributionElementIsInvalidException(
                 f"Element '{element}' could not be casted to type '{desired_element_type}'"
             )
-        if casted_element != element:
-            sanitized_distribution[casted_element] = sanitized_distribution.pop(
-                element
-            )  # update key
+        if casted_element in sanitized_distribution:
+            raise DistributionElementIsInvalidException(
+                f"Multiple distribution keys normalize to '{casted_element}' "
+                f"when cast to type '{desired_element_type}'"
+            )
+        sanitized_distribution[casted_element] = copy.deepcopy(value)
     theoretically_available_elements = [
         desired_element_type(el) for el in desired_element_type.__members__.values()
     ]
@@ -124,19 +125,20 @@ def _check_all_required_keys_of_enum_are_set_in_distribution(
 def _check_all_keys_are_of_intended_primitive_type(
     distribution: dict[enum.Enum, Any], desired_element_type: Any
 ):
-    sanitized_distribution = copy.deepcopy(distribution)
-    provided_elements_in_distribution = list(distribution.keys())
-    for element in provided_elements_in_distribution:
+    sanitized_distribution = {}
+    for element, value in distribution.items():
         try:
             casted_element = desired_element_type(element)
-        except ValueError as exception:
+        except (TypeError, ValueError) as exception:
             raise DistributionElementIsInvalidException(
                 f"Element '{element}' could not be casted to type '{desired_element_type}'"
             ) from exception
-        if casted_element != element:
-            sanitized_distribution[casted_element] = sanitized_distribution.pop(
-                element
-            )  # update key
+        if casted_element in sanitized_distribution:
+            raise DistributionElementIsInvalidException(
+                f"Multiple distribution keys normalize to '{casted_element}' "
+                f"when cast to type '{desired_element_type}'"
+            )
+        sanitized_distribution[casted_element] = copy.deepcopy(value)
     return sanitized_distribution
 
 
@@ -175,7 +177,18 @@ def _check_value_range_of_frequencies_in_distribution(
 ) -> None:
     sum_of_probabilities = 0
     for element, probability in distribution.items():
-        if not (0 <= probability <= 1):
+        try:
+            is_probability_in_range = 0 <= probability <= 1
+        except TypeError as exception:
+            msg = (
+                "The probability of an element to be drawn must be a number between 0 and 1 "
+                f"but for the element '{element}' the probability was {probability!r} "
+                f"in the distribution {_format_distribution(distribution)}."
+            )
+            if context is not None:
+                msg += f" This is error occurred while examining {context}."
+            raise DistributionProbabilityOutOfRangeException(msg) from exception
+        if not is_probability_in_range:
             msg = (
                 "The probability of an element to be drawn must range between 0 and 1 "
                 f"but for the element '{element}' the probability was {probability} in the distribution "
