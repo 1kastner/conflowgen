@@ -19,6 +19,14 @@ from conflowgen.descriptive_datatypes import VehicleIdentifier
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 
+plt.rcParams.update(
+    {
+        "figure.facecolor": "none",
+        "axes.facecolor": "none",
+        "savefig.transparent": True,
+    }
+)
+
 
 class AbstractReport(abc.ABC):
     #: Each report can log to the console
@@ -166,7 +174,12 @@ class AbstractReportWithMatplotlib(AbstractReport, metaclass=abc.ABCMeta):
         kwargs.pop("static", None)
         kwargs.pop("display_as_ipython_svg", None)
 
-        with plt.style.context("seaborn-v0_8-colorblind"):
+        with plt.style.context(
+            [
+                "seaborn-v0_8-colorblind",
+                {"figure.facecolor": "none", "axes.facecolor": "none"},
+            ]
+        ):
             self.get_report_as_graph(**kwargs)
             plt.show(block=True)
 
