@@ -165,13 +165,25 @@ class YardThroughputByFlowDirection(typing.NamedTuple):
     undefined: AreaThroughput
 
 
-class TerminalThroughputComparison(typing.NamedTuple):
+class TerminalThroughputAnalysisResult(typing.NamedTuple):
     """Throughput of the four terminal areas, split into chart-ready categories."""
 
     quayside: DirectionalThroughput
     yard: YardThroughputByFlowDirection
     truck_gate: DirectionalThroughput
     rail_gate: DirectionalThroughput
+
+
+class TerminalThroughputComparison(typing.NamedTuple):
+    """
+    Compares the throughput of the four main terminal areas: quayside, yard, truck gate, and rail gate.
+    All values are scaled to the selected period (e.g., daily, monthly).
+    """
+
+    quayside: AreaThroughput
+    yard: AreaThroughput
+    truck_gate: AreaThroughput
+    rail_gate: AreaThroughput
 
 
 class FlowDirection(enum.Enum):
