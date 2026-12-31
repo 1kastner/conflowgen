@@ -29,7 +29,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
     report_description = """
     Compare the throughput of the quayside, yard, truck gate, and rail gate.
     The throughput is scaled to the selected period (daily, weekly, monthly, or annual)
-    and expressed in both containers and TEU.
+    and expressed in the selected unit (TEU by default).
     """
 
     plot_title = "Terminal throughput comparison"
@@ -48,7 +48,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
             period (str):
                 The target period for scaling: "day" (default), "week", "month", or "year".
             unit (str):
-                The unit to report: "containers" (default) or "teu".
+                The unit to report: "teu" (default) or "containers".
 
         Returns:
             The report in text format.
@@ -72,7 +72,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         def _get_value(area):
             return getattr(area, unit)
 
-        report = "\\n"
+        report = "\n"
         report += f"                                     (reported in {unit} per {period_unit})\\n"
         report += f"quayside:    {_get_value(comparison.quayside.inbound) + _get_value(comparison.quayside.outbound):>10.1f}\\n"
         report += f"yard:        {_get_value(comparison.yard.import_flow) + _get_value(comparison.yard.export_flow) + _get_value(comparison.yard.transshipment_flow) + _get_value(comparison.yard.undefined):>10.1f}\\n"
@@ -149,6 +149,10 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         ax.invert_yaxis()
         ax.legend()
         for bar_group in bars:
-            ax.bar_label(bar_group, fmt="%.1f", label_type="center", padding=2)
+            labels = [
+                f"{patch.get_width():.1f}" if patch.get_width() > 0 else ""
+                for patch in bar_group.patches
+            ]
+            ax.bar_label(bar_group, labels=labels, label_type="center", padding=2)
 
         return ax
