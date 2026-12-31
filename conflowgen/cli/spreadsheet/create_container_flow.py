@@ -55,6 +55,7 @@ def _read_generation_properties(
     container_flow_generation_sheet: openpyxl.worksheet.worksheet.Worksheet,
 ) -> dict:
     container_flow_generation_properties = {}
+    logger = logging.getLogger("conflowgen")
     for row_index in range(
         DEFAULT_ROW_OFFSET_OF_TABLE + 1,
         container_flow_generation_sheet.max_row + 1,
@@ -62,7 +63,6 @@ def _read_generation_properties(
         key = container_flow_generation_sheet[f"B{row_index}"].value
         value = container_flow_generation_sheet[f"C{row_index}"].value
         if key == "conflowgen_version":
-            logger = logging.getLogger("conflowgen")
             if value != __version__:
                 logger.warning(
                     "Container flow generation version mismatch: found %s; expected %s.",
