@@ -77,6 +77,34 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
             result,
         )
 
+    def test_updated_preview_configuration_is_not_cached(self):
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=datetime.date(2025, 1, 1),
+            vehicle_arrives_at_time=datetime.time(10, 0),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+
+        with mock.patch(
+            "conflowgen.previews.yard_throughput_preview."
+            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            return_value=48,
+        ):
+            initial_result = self.preview.get_throughput_over_time(direction="inbound")
+            self.assertEqual({datetime.datetime(2025, 1, 1): 100.0}, initial_result)
+
+            self.preview.update(
+                start_date=datetime.date(2025, 1, 2),
+                end_date=datetime.date(2025, 1, 15),
+                transportation_buffer=0.5,
+            )
+            updated_result = self.preview.get_throughput_over_time(direction="inbound")
+
+        self.assertEqual({}, updated_result)
+
     def test_single_schedule_inbound_only(self):
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
