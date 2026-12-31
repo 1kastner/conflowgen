@@ -10,6 +10,20 @@ from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughput
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_text
 
+_PERIOD_LABELS = {
+    "hour": "hourly",
+    "day": "daily",
+    "week": "weekly",
+    "month": "monthly",
+}
+
+_PERIOD_Y_LABELS = {
+    "hour": "TEU (hourly count)",
+    "day": "TEU (daily count)",
+    "week": "TEU (weekly count)",
+    "month": "TEU (monthly count)",
+}
+
 
 class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
@@ -18,8 +32,8 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
 
     report_description = """
-    Analyze the containers arriving and departing by train for each 24 hours. Based on this, the required rail gate
-    capacity in TEU can be deduced.
+    Analyze the containers arriving and departing by train for each time period (hourly, daily, weekly, or monthly).
+    Based on this, the required rail gate capacity in TEU can be deduced.
     In the text version of the report, only the statistics are reported.
     In the visual version of the report, the time series is plotted.
     """
@@ -41,6 +55,8 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Whether to check for containers which arrive by train
             outbound (bool):
                 Whether to check for containers which depart by train
+            period (str):
+                The time period for aggregation: "hour", "day" (default), "week", or "month"
 
         Returns:
             The report in text format.
@@ -49,10 +65,15 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         outbound = kwargs.pop("outbound", True)
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
+        period = kwargs.pop("period", "day")
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
         throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
+            inbound=inbound,
+            outbound=outbound,
+            start_date=start_date,
+            end_date=end_date,
+            period=period,
         )
 
         if throughput:
@@ -64,10 +85,12 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
             maximum = average = 0
             stddev = -1
 
+        period_label = _PERIOD_LABELS.get(period, period)
+
         report = "\n"
         report += "                                     (reported in TEU)\n"
-        report += f"maximum daily rail gate throughput:           {maximum:>10.1f}\n"
-        report += f"average daily rail gate throughput:           {average:>10.1f}\n"
+        report += f"maximum {period_label} rail gate throughput:           {maximum:>10.1f}\n"
+        report += f"average {period_label} rail gate throughput:           {average:>10.1f}\n"
         report += f"standard deviation:                           {stddev:>10.1f}\n"
         report += "(rounding errors might exist)\n"
 
@@ -88,6 +111,8 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Whether to check for containers which depart by train
             ax (matplotlib.axis.Axis):
                 Which matplotlib axis to plot on.
+            period (str):
+                The time period for aggregation: "hour", "day" (default), "week", or "month"
 
         Returns:
              The matplotlib axis of the plot over time.
@@ -97,10 +122,15 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         ax = kwargs.pop("ax", None)
+        period = kwargs.pop("period", "day")
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
         throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
+            inbound=inbound,
+            outbound=outbound,
+            start_date=start_date,
+            end_date=end_date,
+            period=period,
         )
 
         if len(throughput) == 0:
@@ -113,7 +143,7 @@ class RailGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 series.plot(ax=ax)
             plt.xticks(rotation=45)
             ax.set_xlabel("Date")
-            ax.set_ylabel("TEU (daily count)")
+            ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "TEU"))
 
         current_plot_title = self.plot_tile
         if inbound and not outbound or outbound and not inbound:

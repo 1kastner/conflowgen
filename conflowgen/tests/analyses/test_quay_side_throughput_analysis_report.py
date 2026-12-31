@@ -121,11 +121,7 @@ class TestQuaySideThroughputAnalysisReport(UnitTestCaseWithMatplotlib):
 maximum weekly quay side throughput:                   0
 average weekly quay side throughput:                 0.0
 standard deviation:                                 -1.0
-maximum daily quay side throughput:                  0.0
-average daily quay side throughput:                  0.0
-maximum hourly quay side throughput:                 0.0
-average hourly quay side throughput:                 0.0
-(daily and hourly values are simply scaled weekly values, rounding errors might exist)
+(rounding errors might exist)
 """
         self.assertEqual(actual_report, expected_report)
 
@@ -137,11 +133,7 @@ average hourly quay side throughput:                 0.0
 maximum weekly quay side throughput:                   2
 average weekly quay side throughput:                 0.7
 standard deviation:                                  1.2
-maximum daily quay side throughput:                  0.3
-average daily quay side throughput:                  0.1
-maximum hourly quay side throughput:                 0.0
-average hourly quay side throughput:                 0.0
-(daily and hourly values are simply scaled weekly values, rounding errors might exist)
+(rounding errors might exist)
 """
         self.assertEqual(actual_report, expected_report)
 
@@ -190,11 +182,7 @@ average hourly quay side throughput:                 0.0
 maximum weekly quay side throughput:                   0
 average weekly quay side throughput:                 0.0
 standard deviation:                                 -1.0
-maximum daily quay side throughput:                  0.0
-average daily quay side throughput:                  0.0
-maximum hourly quay side throughput:                 0.0
-average hourly quay side throughput:                 0.0
-(daily and hourly values are simply scaled weekly values, rounding errors might exist)
+(rounding errors might exist)
 """
         self.assertEqual(actual_report, expected_report)
 

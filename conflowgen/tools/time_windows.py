@@ -84,25 +84,27 @@ def get_month_based_time_window(point_in_time: datetime.datetime) -> datetime.da
 
 def get_period_start(period: str, point_in_time: datetime.datetime) -> datetime.datetime:
     """
-    Returns the start of the period (day, week, or month) containing the given point in time.
+    Returns the start of the period (hour, day, week, or month) containing the given point in time.
 
     Args:
-        period: The period type: "day", "week", or "month".
+        period: The period type: "hour", "day", "week", or "month".
         point_in_time: The point in time to get the period start for.
 
     Returns:
         The datetime at the start of the respective period.
 
     Raises:
-        ValueError: If the period is not "day", "week", or "month".
+        ValueError: If the period is not "hour", "day", "week", or "month".
     """
+    if period == "hour":
+        return get_hour_based_time_window(point_in_time)
     if period == "day":
         return get_day_based_time_window(point_in_time)
     if period == "week":
         return get_week_based_time_window(point_in_time)
     if period == "month":
         return get_month_based_time_window(point_in_time)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+    raise ValueError(f"Invalid period '{period}'. Must be 'hour', 'day', 'week', or 'month'.")
 
 
 def get_next_period(period: str, period_start: datetime.datetime) -> datetime.datetime:
@@ -110,15 +112,17 @@ def get_next_period(period: str, period_start: datetime.datetime) -> datetime.da
     Returns the start of the next period after the given period start.
 
     Args:
-        period: The period type: "day", "week", or "month".
+        period: The period type: "hour", "day", "week", or "month".
         period_start: The start of the current period.
 
     Returns:
         The datetime at the start of the next period.
 
     Raises:
-        ValueError: If the period is not "day", "week", or "month".
+        ValueError: If the period is not "hour", "day", "week", or "month".
     """
+    if period == "hour":
+        return period_start + datetime.timedelta(hours=1)
     if period == "day":
         return period_start + datetime.timedelta(days=1)
     if period == "week":
@@ -127,7 +131,34 @@ def get_next_period(period: str, period_start: datetime.datetime) -> datetime.da
         if period_start.month == 12:
             return period_start.replace(year=period_start.year + 1, month=1)
         return period_start.replace(month=period_start.month + 1)
-    raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+    raise ValueError(f"Invalid period '{period}'. Must be 'hour', 'day', 'week', or 'month'.")
+
+
+def get_previous_period(period: str, period_start: datetime.datetime) -> datetime.datetime:
+    """
+    Returns the start of the previous period before the given period start.
+
+    Args:
+        period: The period type: "hour", "day", "week", or "month".
+        period_start: The start of the current period.
+
+    Returns:
+        The datetime at the start of the previous period.
+
+    Raises:
+        ValueError: If the period is not "hour", "day", "week", or "month".
+    """
+    if period == "hour":
+        return period_start - datetime.timedelta(hours=1)
+    if period == "day":
+        return period_start - datetime.timedelta(days=1)
+    if period == "week":
+        return period_start - datetime.timedelta(weeks=1)
+    if period == "month":
+        if period_start.month == 1:
+            return period_start.replace(year=period_start.year - 1, month=12)
+        return period_start.replace(month=period_start.month - 1)
+    raise ValueError(f"Invalid period '{period}'. Must be 'hour', 'day', 'week', or 'month'.")
 
 
 def get_hour_based_range(

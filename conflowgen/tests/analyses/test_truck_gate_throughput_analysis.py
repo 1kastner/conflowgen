@@ -218,3 +218,96 @@ class TestTruckGateThroughputAnalysis(unittest.TestCase):
         )
         self.assertEqual(17, len(truck_gate_throughput))
         self.assertSetEqual({0, 1}, set(truck_gate_throughput.values()))
+
+    def test_with_period_day(self):
+        """Test aggregation by day instead of hour"""
+        now = datetime.datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=now.date(),
+            vehicle_arrives_at_time=now.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+        )
+        feeder_lsv = LargeScheduledVehicle.create(
+            vehicle_name="TestFeeder1",
+            capacity_in_teu=300,
+            inbound_container_volume=schedule.average_inbound_container_volume,
+            scheduled_arrival=now,
+            schedule=schedule,
+        )
+        Feeder.create(large_scheduled_vehicle=feeder_lsv)
+        aip = TruckArrivalInformationForPickup.create(
+            realized_container_pickup_time=now + datetime.timedelta(hours=2)
+        )
+        truck = Truck.create(
+            delivers_container=False,
+            picks_up_container=True,
+            truck_arrival_information_for_delivery=None,
+            truck_arrival_information_for_pickup=aip,
+        )
+        Container.create(
+            weight=20,
+            length=ContainerLength.twenty_feet,
+            storage_requirement=StorageRequirement.standard,
+            delivered_by=ModeOfTransport.feeder,
+            delivered_by_large_scheduled_vehicle=feeder_lsv,
+            picked_up_by=ModeOfTransport.truck,
+            picked_up_by_initial=ModeOfTransport.truck,
+            picked_up_by_truck=truck,
+        )
+
+        result = self.analysis.get_throughput_over_time(period="day")
+        # With padding: 1 day before + 1 day of data + 1 day after = 3 days
+        self.assertEqual(3, len(result))
+        self.assertSetEqual({0, 1}, set(result.values()))
+
+    def test_with_period_week(self):
+        """Test aggregation by week"""
+        now = datetime.datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=now.date(),
+            vehicle_arrives_at_time=now.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+        )
+        feeder_lsv = LargeScheduledVehicle.create(
+            vehicle_name="TestFeeder1",
+            capacity_in_teu=300,
+            inbound_container_volume=schedule.average_inbound_container_volume,
+            scheduled_arrival=now,
+            schedule=schedule,
+        )
+        Feeder.create(large_scheduled_vehicle=feeder_lsv)
+        aip = TruckArrivalInformationForPickup.create(
+            realized_container_pickup_time=now + datetime.timedelta(hours=2)
+        )
+        truck = Truck.create(
+            delivers_container=False,
+            picks_up_container=True,
+            truck_arrival_information_for_delivery=None,
+            truck_arrival_information_for_pickup=aip,
+        )
+        Container.create(
+            weight=20,
+            length=ContainerLength.twenty_feet,
+            storage_requirement=StorageRequirement.standard,
+            delivered_by=ModeOfTransport.feeder,
+            delivered_by_large_scheduled_vehicle=feeder_lsv,
+            picked_up_by=ModeOfTransport.truck,
+            picked_up_by_initial=ModeOfTransport.truck,
+            picked_up_by_truck=truck,
+        )
+
+        result = self.analysis.get_throughput_over_time(period="week")
+        # With padding: 1 week before + 1 week of data + 1 week after = 3 weeks
+        self.assertEqual(3, len(result))
+        self.assertSetEqual({0, 1}, set(result.values()))
+
+    def test_with_invalid_period(self):
+        """Test that invalid period raises ValueError"""
+        with self.assertRaises(ValueError):
+            self.analysis.get_throughput_over_time(period="year")
