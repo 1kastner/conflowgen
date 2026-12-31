@@ -49,11 +49,19 @@ class ContainerWeightDistributionManager(AbstractDistributionManager):
         DataSummariesCache.reset_cache()
 
     def get_empty_container_weight_distribution(self) -> dict[ContainerLength, int]:
-        """Return fixed empty-container weight categories by length."""
+        """
+        Returns:
+            The weight classes for each container length.
+        """
         return self.empty_container_weight_repository.get_distribution()
 
     def set_empty_container_weight_distribution(self, container_weights: dict[ContainerLength, int]) -> None:
-        """Set fixed empty-container weights; laden containers retain the probability distribution."""
+        """
+        Set the (constant) container weight class for each container length.
+
+        Args:
+            container_weights: The weight class for each container length.
+        """
         sanitized_distribution = (
             self._normalize_and_validate_distribution_without_dependent_variables(
                 container_weights, ContainerLength, values_are_frequencies=False
