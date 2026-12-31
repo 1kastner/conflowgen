@@ -31,7 +31,6 @@ class TestYardCapacityPreview(unittest.TestCase):
         self.preview = YardCapacityPreview(
             start_date=now.date(),
             end_date=(now + datetime.timedelta(weeks=2)).date(),
-            transportation_buffer=0.2,
         )
 
     def test_empty(self):
@@ -53,14 +52,13 @@ class TestYardCapacityPreview(unittest.TestCase):
         self.preview.update(
             start_date=self.preview.start_date,
             end_date=self.preview.end_date,
-            transportation_buffer=0.2,
         )
         self.assertEqual(self.preview.get_average_used_yard_capacity(), 0.0)
 
     def test_average_capacity_uses_scheduled_volume_and_scenario_duration(self):
         start = datetime.date(2025, 1, 1)
         end = datetime.date(2025, 1, 15)
-        self.preview.update(start_date=start, end_date=end, transportation_buffer=0.2)
+        self.preview.update(start_date=start, end_date=end)
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
             service_name="Weekly",
@@ -104,7 +102,6 @@ class TestYardCapacityPreview(unittest.TestCase):
             self.preview.update(
                 start_date=start,
                 end_date=start + datetime.timedelta(days=7),
-                transportation_buffer=0.2,
             )
             result = self.preview.get_average_used_yard_capacity()
             self.assertAlmostEqual(result, 200 * 48 / (7 * 24))
@@ -112,7 +109,7 @@ class TestYardCapacityPreview(unittest.TestCase):
     def test_average_capacity_with_stored_dwell_distributions(self):
         start = datetime.date(2025, 1, 1)
         end = datetime.date(2025, 1, 11)
-        self.preview.update(start_date=start, end_date=end, transportation_buffer=0.2)
+        self.preview.update(start_date=start, end_date=end)
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
             service_name="One arrival",
@@ -198,7 +195,7 @@ class TestYardCapacityPreview(unittest.TestCase):
 
     def test_storage_requirement_shares_account_for_container_length(self):
         start = datetime.date(2025, 1, 1)
-        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 15), transportation_buffer=0.2)
+        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 15))
         ContainerLengthDistributionRepository.set_distribution({
             ContainerLength.twenty_feet: 0.5,
             ContainerLength.forty_feet: 0.5,
@@ -240,7 +237,7 @@ class TestYardCapacityPreview(unittest.TestCase):
 
     def test_hypothesis_changes_dwell_time_weighting(self):
         start = datetime.date(2025, 1, 1)
-        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 11), transportation_buffer=0.2)
+        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 11))
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
             service_name="One arrival",

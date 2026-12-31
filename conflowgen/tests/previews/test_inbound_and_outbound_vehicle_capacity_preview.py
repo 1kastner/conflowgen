@@ -227,3 +227,45 @@ class TestInboundAndOutboundVehicleCapacityPreview(unittest.TestCase):
             np.isnan(truck_capacity_in_teu),
             "There is no maximum capacity for trucks, they are generated as they are needed.",
         )
+
+    def test_hypothesize_with_mode_of_transport_distribution(self):
+        """Test that hypothesize_with_mode_of_transport_distribution updates the distribution."""
+        new_distribution = {
+            ModeOfTransport.truck: {
+                ModeOfTransport.truck: 0.5,
+                ModeOfTransport.train: 0,
+                ModeOfTransport.barge: 0,
+                ModeOfTransport.feeder: 0.3,
+                ModeOfTransport.deep_sea_vessel: 0.2,
+            },
+            ModeOfTransport.train: {
+                ModeOfTransport.truck: 0.1,
+                ModeOfTransport.train: 0,
+                ModeOfTransport.barge: 0,
+                ModeOfTransport.feeder: 0.5,
+                ModeOfTransport.deep_sea_vessel: 0.4,
+            },
+            ModeOfTransport.barge: {
+                ModeOfTransport.truck: 0.1,
+                ModeOfTransport.train: 0,
+                ModeOfTransport.barge: 0,
+                ModeOfTransport.feeder: 0.5,
+                ModeOfTransport.deep_sea_vessel: 0.4,
+            },
+            ModeOfTransport.feeder: {
+                ModeOfTransport.truck: 0.3,
+                ModeOfTransport.train: 0.3,
+                ModeOfTransport.barge: 0.1,
+                ModeOfTransport.feeder: 0.15,
+                ModeOfTransport.deep_sea_vessel: 0.15,
+            },
+            ModeOfTransport.deep_sea_vessel: {
+                ModeOfTransport.truck: 0.3,
+                ModeOfTransport.train: 0.3,
+                ModeOfTransport.barge: 0.1,
+                ModeOfTransport.feeder: 0.15,
+                ModeOfTransport.deep_sea_vessel: 0.15,
+            },
+        }
+        self.preview.hypothesize_with_mode_of_transport_distribution(new_distribution)
+        self.assertEqual(self.preview.mode_of_transport_distribution, new_distribution)

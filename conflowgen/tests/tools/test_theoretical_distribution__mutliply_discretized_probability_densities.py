@@ -27,3 +27,9 @@ class TestMultiplyDiscretizedProbabilityDensities(unittest.TestCase):
         vector_c = multiply_discretized_probability_densities(vector_a, vector_b)
         self.assertEqual(len(vector_c), 3)
         self.assertEqual(0, sum(vector_c))
+
+    def test_different_lengths(self):
+        vector_a = [0.5, 0.5]
+        vector_b = [0.3, 0.3, 0.4]
+        with self.assertRaises(AssertionError):
+            multiply_discretized_probability_densities(vector_a, vector_b)

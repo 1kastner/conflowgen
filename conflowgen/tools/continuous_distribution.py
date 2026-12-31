@@ -84,7 +84,7 @@ class ContinuousDistribution(abc.ABC):
         return {
             "distribution_name": self.short_name,
             "average_number_of_hours": self.average,
-            "variance": self.variance,
+            "variance": getattr(self, "variance", None),
             "maximum_number_of_hours": self.maximum,
             "minimum_number_of_hours": self.minimum,
         }

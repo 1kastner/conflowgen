@@ -50,7 +50,6 @@ class YardCapacityPreview(AbstractPreview):
         self,
         start_date: datetime.date,
         end_date: datetime.date,
-        transportation_buffer: float,
     ):
         self._mode_of_transport_distribution: dict[
             ModeOfTransport, dict[ModeOfTransport, float]
@@ -58,19 +57,16 @@ class YardCapacityPreview(AbstractPreview):
         super().__init__(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer,
         )
 
     def update(
         self,
         start_date: datetime.date,
         end_date: datetime.date,
-        transportation_buffer: float,
     ) -> None:
         super().update(
             start_date=start_date,
             end_date=end_date,
-            transportation_buffer=transportation_buffer,
         )
         DataSummariesCache.reset_cache()
 

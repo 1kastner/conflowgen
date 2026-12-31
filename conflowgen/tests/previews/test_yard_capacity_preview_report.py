@@ -51,3 +51,31 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
         self.assertEqual(list(ax.lines[0].get_ydata()), [100.0])
         self.assertEqual(len(ax.figure.axes), 1)
         self.assertEqual(list(ax.lines[1].get_ydata()), [42.5, 42.5])
+
+    def test_get_used_yard_capacity_based_on_storage_requirement(self):
+        """Test the private helper method that extracts storage requirement and capacity data."""
+        time = datetime.datetime(2025, 1, 1)
+        hourly = UsedYardCapacityOverTime(teu={time: 100.0}, containers={time: 50})
+        with mock.patch.object(
+            self.report.preview, "get_used_yard_capacity_over_time", return_value=hourly
+        ) as mock_preview:
+            storage_req, teu_dict = self.report._get_used_yard_capacity_based_on_storage_requirement(
+                {"storage_requirement": StorageRequirement.standard}
+            )
+
+        mock_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
+        self.assertEqual(storage_req, StorageRequirement.standard)
+        self.assertEqual(teu_dict, {time: 100.0})
+
+    def test_get_used_yard_capacity_based_on_storage_requirement_default(self):
+        """Test the private helper method with default (no) storage requirement."""
+        time = datetime.datetime(2025, 1, 1)
+        hourly = UsedYardCapacityOverTime(teu={time: 100.0}, containers={time: 50})
+        with mock.patch.object(
+            self.report.preview, "get_used_yard_capacity_over_time", return_value=hourly
+        ) as mock_preview:
+            storage_req, teu_dict = self.report._get_used_yard_capacity_based_on_storage_requirement({})
+
+        mock_preview.assert_called_once_with(storage_requirement=None)
+        self.assertIsNone(storage_req)
+        self.assertEqual(teu_dict, {time: 100.0})
