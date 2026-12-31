@@ -42,8 +42,7 @@ jobs:
 
       - name: Configure PostgreSQL URLs
         run: |
-          postgres_url="postgresql://postgres:postgres"
-          postgres_url="${postgres_url}@localhost:5432/conflowgen"
+          postgres_url="postgresql://postgres:postgres@localhost:5432/conflowgen"
           echo "CONFLOWGEN_POSTGRES_TEST_URL=${postgres_url}" >> "$GITHUB_ENV"
           echo "CONFLOWGEN_POSTGRES_URL=${postgres_url}" >> "$GITHUB_ENV"
 
