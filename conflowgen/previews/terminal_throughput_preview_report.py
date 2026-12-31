@@ -75,13 +75,12 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
             raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
 
         comparison = self._get_updated_preview().get_throughput_comparison(period=period)
-        period_label = scaling.get_period_label(period)
 
         def _get_value(area):
             return getattr(area, unit)
 
         report = "\n"
-        report += f"                                     (reported in {unit} per {period_label.removesuffix('ly')})\n"
+        report += f"                                     (reported in {unit} per {period})\n"
         report += f"quayside:    {_get_value(comparison.quayside):>10.1f}\n"
         report += f"yard:        {_get_value(comparison.yard):>10.1f}\n"
         report += f"truck gate:  {_get_value(comparison.truck_gate):>10.1f}\n"
