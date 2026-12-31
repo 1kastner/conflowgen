@@ -14,9 +14,12 @@ class EmptyContainerWeightRepository:
 
     @staticmethod
     def set_distribution(distribution: dict[ContainerLength, int]) -> None:
-        missing_lengths = set(ContainerLength) - set(distribution)
-        if missing_lengths:
-            raise ValueError(f"Missing empty-container weight for lengths: {missing_lengths}")
+        if set(distribution) != set(ContainerLength):
+            missing_lengths = set(ContainerLength) - set(distribution)
+            extra_lengths = set(distribution) - set(ContainerLength)
+            raise ValueError(
+                f"Expected one empty-container weight per length; missing: {missing_lengths}, extra: {extra_lengths}"
+            )
         if any(not isinstance(weight, int) or weight < 0 for weight in distribution.values()):
             raise ValueError("Empty-container weight categories must be non-negative integers.")
         with EmptyContainerWeight._meta.database.atomic():
