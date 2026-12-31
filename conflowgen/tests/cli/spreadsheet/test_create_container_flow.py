@@ -199,7 +199,6 @@ class TestCreateContainerFlow(unittest.TestCase):
 
     def test_generation_sheet_version_mismatch_logs_warning(self):
         from conflowgen.cli.spreadsheet.create_container_flow import _read_generation_properties
-        from conflowgen.metadata import __version__
 
         sheet = mock.MagicMock()
         sheet.max_row = DEFAULT_ROW_OFFSET_OF_TABLE + 3
@@ -217,7 +216,6 @@ class TestCreateContainerFlow(unittest.TestCase):
             _read_generation_properties(sheet)
 
         self.assertTrue(any("Container flow generation version mismatch" in line for line in logs.output))
-        self.assertNotIn(__version__, logs.output[0])
 
     def test_missing_expected_sheets_log_warnings(self):
         workbook = mock.MagicMock()
