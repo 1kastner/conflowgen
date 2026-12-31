@@ -155,10 +155,6 @@ from conflowgen.domain_models.data_types.storage_requirement import StorageRequi
 from conflowgen.domain_models.distribution_models.container_dwell_time_distribution import (
     ContainerDwellTimeDistributionInterface,
 )
-from conflowgen.domain_models.distribution_repositories.container_destination_distribution_repository import (
-    ContainerDestinationFractionsUnequalOneException,
-    InvalidFractionException,
-)
 from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import (
     ContainerDwellTimeCouldNotBeCastedException,
 )
