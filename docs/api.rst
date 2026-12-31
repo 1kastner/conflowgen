@@ -41,11 +41,27 @@ Setting up ConFlowGen
 .. autoclass:: conflowgen.DatabaseChooser
     :members:
 
+.. autoclass:: conflowgen.NoCurrentConnectionException
+
 .. autoclass:: conflowgen.DatabaseType
     :members:
 
+.. autoclass:: conflowgen.SqliteDatabaseIsMissingException
+
+.. autoclass:: conflowgen.SqliteDatabaseAlreadyExistsException
+
+.. autoclass:: conflowgen.AmbiguousParameterException
+
 .. autoclass:: conflowgen.PostgresConnectionConfig
     :members:
+
+.. autoclass:: conflowgen.PostgresDatabaseIsMissingException
+
+.. autoclass:: conflowgen.PostgresDatabaseAlreadyExistsException
+
+.. autoclass:: conflowgen.PostgresDriverNotInstalledException
+
+.. autoclass:: conflowgen.InvalidPostgresIdentifierException
 
 .. autofunction:: conflowgen.setup_logger
 
@@ -58,26 +74,72 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerFlowGenerationManager
     :members:
 
+.. autoclass:: conflowgen.DuplicatedContainerFlowGenerationPropertiesEntryException
+
+.. autoclass:: conflowgen.InvalidTimeRangeException
+
+.. autoclass:: conflowgen.MinimumNotStrictlySmallerThanMaximumException
+
 .. autoclass:: conflowgen.ContainerLengthDistributionManager
     :members:
+
+.. autoclass:: conflowgen.ContainerLengthDistributionTableWithDuplicatesException
+
+.. autoclass:: conflowgen.ContainerLengthMissing
+
+.. autoclass:: conflowgen.ContainerLengthProportionOutOfRangeException
+
+.. autoclass:: conflowgen.ContainerLengthProportionsUnequalOneException
 
 .. autoclass:: conflowgen.StorageRequirementDistributionManager
     :members:
 
+.. autoclass:: conflowgen.StorageRequirementMissingException
+
+.. autoclass:: conflowgen.ContainerLengthMissingException
+
+.. autoclass:: conflowgen.SumOfProbabilitiesUnequalOneException
+
 .. autoclass:: conflowgen.ContainerWeightDistributionManager
     :members:
+
+.. autoclass:: conflowgen.MissingContainerWeightDistributionEntryException
+
+.. autoclass:: conflowgen.ContainerWeightProbabilitiesUnequalOne
+
+.. autoclass:: conflowgen.ContainerWeightProportionOutOfRangeException
 
 .. autoclass:: conflowgen.ModeOfTransportDistributionManager
     :members:
 
+.. autoclass:: conflowgen.DistributionHasNoElementsException
+
+.. autoclass:: conflowgen.DistributionElementIsMissingException
+
+.. autoclass:: conflowgen.DistributionProbabilityOutOfRange
+
+.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOne
+
+.. autoclass:: conflowgen.DistributionElementIsInvalidException
+
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionManager
     :members:
+
+.. autoclass:: conflowgen.ContainerDwellTimeCouldNotBeCastedException
 
 .. autoclass:: conflowgen.PortCallManager
     :members:
 
+.. autoclass:: conflowgen.ScheduleIsNotUniqueException
+
 .. autoclass:: conflowgen.TruckArrivalDistributionManager
     :members:
+
+.. autoclass:: conflowgen.TruckArrivalDistributionTableWithDuplicatesException
+
+.. autoclass:: conflowgen.TruckArrivalFractionsUnequalOneException
+
+.. autoclass:: conflowgen.InvalidHourInTheWeekValue
 
 
 Generating previews
@@ -193,6 +255,8 @@ Running analyses
 .. autoclass:: conflowgen.OutboundToInboundVehicleCapacityUtilizationAnalysisReport
     :members:
 
+.. autoclass:: conflowgen.UnsupportedPlotTypeException
+
 .. autoclass:: conflowgen.ModalSplitAnalysis
     :members:
 
@@ -238,6 +302,14 @@ In some cases, such as container dwell times, continuous distributions are requi
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionInterface
     :members:
 
+.. autoclass:: conflowgen.SamplerExhaustedException
+
+.. autoclass:: conflowgen.InvalidDistributionSliceException
+
+.. autoclass:: conflowgen.ContainerDestinationFractionsUnequalOneException
+
+.. autoclass:: conflowgen.InvalidFractionException
+
 Working with reports
 ====================
 
@@ -262,6 +334,10 @@ Exporting data
 
 .. autoclass:: conflowgen.ExportContainerFlowManager
     :members:
+
+.. autoclass:: conflowgen.ExportOnlyAllowedToNotExistingFolderException
+
+.. autoclass:: conflowgen.CastingException
 
 .. autoclass:: conflowgen.ExportFileFormat
     :members:
