@@ -42,7 +42,7 @@ class StorageRequirementDistributionRepository:
     def set_distribution(
         self, distributions: dict[ContainerLength, dict[StorageRequirement, float]]
     ) -> None:
-        validate_distribution_with_one_dependent_variable(
+        distributions = validate_distribution_with_one_dependent_variable(
             distributions, ContainerLength, StorageRequirement, values_are_frequencies=True
         )
         StorageRequirementDistribution.delete().execute()
