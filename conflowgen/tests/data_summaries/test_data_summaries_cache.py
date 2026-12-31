@@ -729,14 +729,13 @@ class TestDataSummariesCache(unittest.TestCase):
     def test_class_methods(self):
         class TestClass:
             def __init__(self):
-                self.counter = 0
+                self.offset = 1
 
             @DataSummariesCache.cache_result
             # pylint: disable=invalid-name
             def method(self, a, b):
-                """Adds two numbers and the instance counter."""
-                self.counter = getattr(self, "counter", 0) + 1
-                return a + b + self.counter
+                """Adds two numbers and the instance offset."""
+                return a + b + self.offset
 
         # Create instance and call method
         instance = TestClass()
@@ -744,47 +743,59 @@ class TestDataSummariesCache(unittest.TestCase):
         self.assertEqual(
             result,
             4,
-            "Method should return the sum of the two arguments and the counter",
+            "Method should return the sum of the arguments and instance offset",
         )
-        self.assertEqual(
-            len(DataSummariesCache.cached_results), 1, "Cache should have one result"
-        )
-        self.assertTrue(
-            4 in list(DataSummariesCache.cached_results.values()),
-            "Result should be cached",
-        )
+        self.assertEqual(len(DataSummariesCache.cached_results), 1)
         # pylint: disable=protected-access
         self.assertEqual(DataSummariesCache._hit_counter["method"], 1)
 
-        # Repeated call
+        # Repeated call with unchanged instance state should use the cached result.
         result = instance.method(1, 2)
         self.assertEqual(result, 4, "Method should return the cached result")
-        self.assertEqual(
-            len(DataSummariesCache.cached_results),
-            1,
-            "Cache should still have one result",
-        )
-        self.assertTrue(
-            4 in list(DataSummariesCache.cached_results.values()),
-            "Result should still be cached",
-        )
+        self.assertEqual(len(DataSummariesCache.cached_results), 1)
         # pylint: disable=protected-access
         self.assertEqual(DataSummariesCache._hit_counter["method"], 2)
 
-        # Call with different instance
+        # A different instance has a distinct cache key.
         another_instance = TestClass()
-        result = another_instance.method(1, 2)
-        self.assertEqual(
-            result,
-            4,
-            "Method should return the sum of the two arguments and the counter (from new instance)",
-        )
-        self.assertEqual(
-            len(DataSummariesCache.cached_results), 2, "Cache should have two results"
-        )
-        self.assertTrue(
-            4 in list(DataSummariesCache.cached_results.values()),
-            "Both results should be cached",
-        )
+        self.assertEqual(another_instance.method(1, 2), 4)
+        self.assertEqual(len(DataSummariesCache.cached_results), 2)
         # pylint: disable=protected-access
         self.assertEqual(DataSummariesCache._hit_counter["method"], 3)
+
+    def test_class_method_cache_key_includes_mutable_instance_state(self):
+        class ConfigurableSummary:
+            def __init__(self, value):
+                self.value = value
+                self.computations = 0
+
+            @DataSummariesCache.cache_result
+            # pylint: disable=invalid-name
+            def calculate(self):
+                self.computations += 1
+                return self.value * 2
+
+        summary = ConfigurableSummary(value=3)
+
+        # First call computes and caches the result.
+        self.assertEqual(summary.calculate(), 6)
+        self.assertEqual(summary.computations, 1)
+        self.assertEqual(len(DataSummariesCache.cached_results), 1)
+
+        # Unchanged configuration reuses the cached result.
+        self.assertEqual(summary.calculate(), 6)
+        self.assertEqual(summary.computations, 1)
+        self.assertEqual(len(DataSummariesCache.cached_results), 1)
+
+        # Changing the instance configuration must create a new cache entry.
+        summary.value = 7
+        self.assertEqual(summary.calculate(), 14)
+        self.assertEqual(summary.computations, 2)
+        self.assertEqual(len(DataSummariesCache.cached_results), 2)
+
+        # The updated configuration is cached, too.
+        self.assertEqual(summary.calculate(), 14)
+        self.assertEqual(summary.computations, 2)
+        self.assertEqual(len(DataSummariesCache.cached_results), 2)
+        # pylint: disable=protected-access
+        self.assertEqual(DataSummariesCache._hit_counter["calculate"], 4)
