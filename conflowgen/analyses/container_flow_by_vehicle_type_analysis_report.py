@@ -234,4 +234,5 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
             f"(in {unit})"
         )
         fig.update_layout(title_text=plot_title, font_size=10, width=900, height=700)
+        self._set_transparent_background(fig)
         return fig
