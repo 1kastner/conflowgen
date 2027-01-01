@@ -7,6 +7,12 @@ from conflowgen.analyses.terminal_throughput_analysis import (
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
+from conflowgen.descriptive_datatypes import (
+    AreaThroughput,
+    DirectionalThroughput,
+    TerminalThroughputAnalysisResult,
+    YardThroughputByFlowDirection,
+)
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
     TruckArrivalInformationForPickup,
@@ -136,7 +142,7 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
 
         # Scenario: 10 days
         # Quayside: 1 container inbound (feeder) = 1 movement, 1 TEU
-        # Yard: 1 container × 2 movements = 2 containers, 2 TEU
+        # Yard: 1 container, 1 TEU
         # Truck gate: 1 container outbound (truck) = 1 movement, 1 TEU
         # Rail gate: 0
 
@@ -144,8 +150,8 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         # Daily: divide by 10 days
         self.assertAlmostEqual(0.1, result.quayside.inbound.containers, places=5)  # 1/10
         self.assertAlmostEqual(0.1, result.quayside.inbound.teu, places=5)
-        self.assertAlmostEqual(0.2, result.yard.import_flow.containers, places=5)  # 2/10
-        self.assertAlmostEqual(0.2, result.yard.import_flow.teu, places=5)
+        self.assertAlmostEqual(0.1, result.yard.import_flow.containers, places=5)  # 1/10
+        self.assertAlmostEqual(0.1, result.yard.import_flow.teu, places=5)
         self.assertEqual(0.0, result.truck_gate.inbound.containers)
         self.assertEqual(0.0, result.truck_gate.inbound.teu)
         self.assertAlmostEqual(0.1, result.truck_gate.outbound.containers, places=5)
@@ -198,6 +204,51 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         self.assertAlmostEqual(0.1, result.rail_gate.inbound.containers, places=5)
         self.assertAlmostEqual(0.2, result.rail_gate.inbound.teu, places=5)
         self.assertEqual(0.0, result.quayside.inbound.containers)
+
+    def test_mixed_flows_and_date_boundaries(self):
+        start = datetime.datetime(2021, 12, 5)
+        end = start + datetime.timedelta(days=1)
+        containers = [
+            (ModeOfTransport.feeder, ModeOfTransport.truck, ContainerLength.twenty_feet, start, end),
+            (ModeOfTransport.truck, ModeOfTransport.deep_sea_vessel, ContainerLength.forty_feet, start, end),
+            (ModeOfTransport.feeder, ModeOfTransport.deep_sea_vessel, ContainerLength.forty_five_feet, start, end),
+            (ModeOfTransport.barge, ModeOfTransport.train, ContainerLength.other, start, end),
+            (ModeOfTransport.train, ModeOfTransport.feeder, ContainerLength.twenty_feet, start, end),
+            (ModeOfTransport.deep_sea_vessel, ModeOfTransport.train, ContainerLength.forty_feet, start, end),
+            (ModeOfTransport.truck, ModeOfTransport.barge, ContainerLength.twenty_feet, start, end),
+            (ModeOfTransport.feeder, ModeOfTransport.truck, ContainerLength.forty_feet,
+             start - datetime.timedelta(seconds=1), end),
+            (ModeOfTransport.feeder, ModeOfTransport.truck, ContainerLength.forty_feet,
+             start, end + datetime.timedelta(seconds=1)),
+        ]
+        for delivered_by, picked_up_by, length, arrival, departure in containers:
+            Container.create(
+                weight=20,
+                length=length,
+                storage_requirement=StorageRequirement.standard,
+                delivered_by=delivered_by,
+                picked_up_by=picked_up_by,
+                picked_up_by_initial=picked_up_by,
+                cached_arrival_time=arrival,
+                cached_departure_time=departure,
+            )
+
+        result = self.analysis.get_throughput_comparison(start_date=start, end_date=end)
+
+        self.assertEqual(
+            TerminalThroughputAnalysisResult(
+                quayside=DirectionalThroughput(AreaThroughput(3, 5.25), AreaThroughput(3, 5.25)),
+                yard=YardThroughputByFlowDirection(
+                    import_flow=AreaThroughput(2, 3),
+                    export_flow=AreaThroughput(2, 3),
+                    transshipment_flow=AreaThroughput(1, 2.25),
+                    undefined=AreaThroughput(2, 3.5),
+                ),
+                truck_gate=DirectionalThroughput(AreaThroughput(2, 3), AreaThroughput(1, 1)),
+                rail_gate=DirectionalThroughput(AreaThroughput(1, 1), AreaThroughput(2, 4.5)),
+            ),
+            result,
+        )
 
     def test_with_invalid_period(self):
         with self.assertRaises(ValueError):
