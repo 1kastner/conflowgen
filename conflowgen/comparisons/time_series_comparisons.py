@@ -16,6 +16,17 @@ from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 from .abstract_time_series_comparison import AbstractTimeSeriesComparison
 
 
+def _as_datetime_bound(value, fallback, *, end=False):
+    """Use a preview's inclusive date horizon when no explicit analysis bound is given."""
+    if value is not None:
+        return value
+    if isinstance(fallback, datetime.datetime):
+        return fallback
+    return datetime.datetime.combine(
+        fallback, datetime.time.max if end else datetime.time.min
+    )
+
+
 class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
     """Compare estimated and generated quay-side throughput."""
 
@@ -26,6 +37,8 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
         if period not in ("day", "week", "month"):
             raise ValueError("Quay-side period must be 'day', 'week', or 'month'.")
         preview_data = preview.get_throughput_over_time(period=period, direction=direction)
+        start_date = _as_datetime_bound(start_date, preview.start_date)
+        end_date = _as_datetime_bound(end_date, preview.end_date, end=True)
         analysis_data = QuaySideThroughputAnalysis.get_throughput_over_time(
             inbound=direction in ("both", "inbound"),
             outbound=direction in ("both", "outbound"),
@@ -80,6 +93,8 @@ class RailGateThroughputComparison(AbstractTimeSeriesComparison):
             )
             for day, values in preview.get_daily_teu_over_time().items()
         }
+        start_date = _as_datetime_bound(start_date, preview.start_date)
+        end_date = _as_datetime_bound(end_date, preview.end_date, end=True)
         analysis_data = RailGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date,
         )
@@ -112,6 +127,8 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
         if period not in ("day", "week", "month"):
             raise ValueError("Yard-throughput period must be 'day', 'week', or 'month'.")
         preview_data = preview.get_throughput_over_time(direction=direction, period=period)
+        start_date = _as_datetime_bound(start_date, preview.start_date)
+        end_date = _as_datetime_bound(end_date, preview.end_date, end=True)
         analysis_data = YardThroughputAnalysis.get_throughput_over_time(
             direction=direction,
             period=period,
