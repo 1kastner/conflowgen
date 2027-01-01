@@ -38,6 +38,24 @@ class TestAbstractTimeSeriesComparison(unittest.TestCase):
         with self.assertRaises(TypeError):
             AbstractTimeSeriesComparison([1, 2], {}).get_comparison()
 
+    def test_rejects_non_numeric_values(self):
+        with self.assertRaises(TypeError):
+            AbstractTimeSeriesComparison({1: "not a number"}, {}).get_comparison()
+
+    def test_rejects_mixed_incompatible_time_key_types(self):
+        with self.assertRaises(TypeError):
+            AbstractTimeSeriesComparison(
+                {datetime.datetime(2025, 1, 1): 1}, {1: 2}
+            ).get_comparison()
+
+    def test_rejects_duplicate_keys_from_custom_mapping(self):
+        class DuplicateMapping(dict):
+            def items(self):
+                return [(1, 2), (1, 3)]
+
+        with self.assertRaises(ValueError):
+            AbstractTimeSeriesComparison(DuplicateMapping(), {}).get_comparison()
+
 
 class TestConcreteComparisons(unittest.TestCase):
     def test_truck_gate_uses_168_hour_week_profile(self):
@@ -46,7 +64,9 @@ class TestConcreteComparisons(unittest.TestCase):
         from conflowgen.comparisons import TruckGateThroughputComparison
 
         preview = SimpleNamespace(
-            get_weekly_truck_arrivals=lambda inbound, outbound: {0: 8, 1: 4}
+            start_date=datetime.date(2025, 1, 6),
+            end_date=datetime.date(2025, 1, 19),
+            get_weekly_truck_arrivals=lambda inbound, outbound: {0: 8, 1: 4},
         )
         monday = datetime.datetime(2025, 1, 6, 0)
         tuesday = datetime.datetime(2025, 1, 7, 0)
