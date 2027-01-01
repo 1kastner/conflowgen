@@ -127,6 +127,14 @@ end date = none
         graph = self.report.get_report_as_graph()
         self.assertIsNotNone(graph)
 
+    def test_graph_over_time_has_descriptive_ratio_label(self):
+        setup_feeder_data()
+        graph = self.report.get_report_as_graph(plot_type="over time")
+        axis = graph.axes[0]
+        self.assertEqual(axis.get_ylabel(), "Ratio of outbound to inbound volume")
+        self.assertEqual(len(axis.lines), 2)
+        self.assertEqual(len(axis.collections), 1)
+
     def test_graph_with_no_data(self):
         empty_graph = self.report.get_report_as_graph()
         self.assertIsNotNone(empty_graph)

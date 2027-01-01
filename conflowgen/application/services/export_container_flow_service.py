@@ -221,7 +221,7 @@ class ExportContainerFlowService:
                     set(columns_to_drop)
                 )
             try:
-                df_table.drop(columns=columns_to_drop, inplace=True)
+                df_table = df_table.drop(columns=columns_to_drop)
             except KeyError as error:
                 raise RuntimeError(
                     f"Encountered an exception while dropping columns {columns_to_drop} from model "
@@ -235,8 +235,8 @@ class ExportContainerFlowService:
                 set(df_table.columns)
             )
             if overwritten_columns:
-                df_table.drop(columns=overwritten_columns, inplace=True)
-            df_table.rename(columns=column_translation_for_model, inplace=True)
+                df_table = df_table.drop(columns=overwritten_columns)
+            df_table = df_table.rename(columns=column_translation_for_model)
 
         # use SQL id instead of newly created pandas id if present
         if len(data) > 0:
@@ -244,7 +244,7 @@ class ExportContainerFlowService:
                 raise RuntimeError(
                     f"No column 'id' present for '{model}', just {df_table.columns}"
                 )
-            df_table.set_index("id", drop=True, inplace=True)
+            df_table = df_table.set_index("id", drop=True)
 
         # use nullable int instead of float (currently we don't use any floats in the whole application)
         for column in df_table.columns:

@@ -131,8 +131,16 @@ trains (in TEU):        0.0 (0.00%)
     def test_graph_with_no_data(self):
         empty_graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(empty_graph)
+        for axis in empty_graph.flat:
+            self.assertEqual(len(axis.patches), 0)
+            self.assertIn("No data", [text.get_text() for text in axis.texts])
 
     def test_graph_with_single_feeder(self):
         setup_feeder_data()
         graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(graph)
+        for axis in (graph[1, 0], graph[1, 1]):
+            self.assertEqual(len(axis.patches), 1)
+            self.assertIn("truck", [text.get_text() for text in axis.texts])
+            self.assertNotIn("train", [text.get_text() for text in axis.texts])
+            self.assertNotIn("barge", [text.get_text() for text in axis.texts])
