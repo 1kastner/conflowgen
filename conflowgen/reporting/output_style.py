@@ -12,6 +12,10 @@ class DisplayAsMarkupLanguage(abc.ABC):
     This is the abstract class new markup language definitions can derive from.
     """
 
+    #: The table format that reports use when they are displayed in this style, e.g., ``"psql"`` for plain text and
+    #: ``"github"`` for Markdown. Custom markup languages can overwrite this attribute.
+    table_format: str = "psql"
+
     def __init__(self, display_func: Callable):
         """
         Args:
@@ -74,10 +78,19 @@ class DisplayAsMarkdown(DisplayAsMarkupLanguage):
     This is, e.g., helpful when showing the output in Jupyter Notebooks.
     """
 
+    #: Reports are handed over as Markdown tables so that they are rendered, e.g., in Jupyter Notebooks.
+    table_format = "github"
+
     def display_headline(self, text: str, level: int = 4) -> None:
         self.display_func("#" * level + " " + text + "\n")
 
     def display_verbatim(self, text: str) -> None:
+        if any(line.lstrip().startswith("|") for line in text.split("\n")):
+            # The text contains a Markdown table (e.g., created by the tabulate library with the table format
+            # "github"), so it is handed over as-is instead of being wrapped into a verbatim block. This way, the
+            # table is rendered instead of being shown in its plain text form.
+            self.display_func(text)
+            return
         self.display_func("\n```\n" + text + "\n```\n")
 
     def display_explanation(self, text: str) -> None:

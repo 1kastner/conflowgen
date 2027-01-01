@@ -62,6 +62,8 @@ def run_all_previews(
         display_in_markup_language: The markup language to use. Currently, the options 'markdown' and 'plaintext' exist.
             Defaults to :class:`.DisplayAsPlainText` (same as 'plaintext'), users can provide their own approach with
             :class:`.DisplayAsMarkupLanguage`.
+            When set to ``"markdown"``, the tables in the text reports are formatted as Markdown tables so that they
+            are rendered, e.g., in Jupyter Notebooks.
         static_graphs: Whether the graphs should be static. Plotly has some nice interactive options that are currently
             not supported inside some websites such as the HTML version of the documentation. In such cases, the static
             version of the plots is used.

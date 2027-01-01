@@ -57,6 +57,8 @@ class AutoReporter:
     def present_reports(self, reports: typing.Iterable[type[AbstractReport]]):
         for report in reports:
             report_instance = report()
+            default_table_format = getattr(type(report_instance), "table_format", "psql")
+            report_instance.table_format = getattr(self.output, "table_format", default_table_format)
             name_of_report = self._get_report_name(report_instance)
             self.output.display_headline(name_of_report)
             self.output.display_explanation(report_instance.report_description)
