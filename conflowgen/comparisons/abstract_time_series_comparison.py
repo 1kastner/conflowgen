@@ -75,9 +75,13 @@ def _add_time_buffers(
             analysis_end is not None and timestamp > get_period_start(period, analysis_end)
         ):
             analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+    has_preview = bool(preview_data)
+    has_analysis = bool(analysis_data)
     for boundary in (first, last):
-        preview_data[boundary] = buffered_preview.get(boundary, 0.0)
-        analysis_data[boundary] = buffered_analysis.get(boundary, 0.0)
+        if has_preview or boundary in buffered_preview:
+            preview_data[boundary] = buffered_preview.get(boundary, 0.0)
+        if has_analysis or boundary in buffered_analysis:
+            analysis_data[boundary] = buffered_analysis.get(boundary, 0.0)
     return preview_data, analysis_data
 
 
