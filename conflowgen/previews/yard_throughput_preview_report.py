@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
+import matplotlib.axes
 
 from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.yard_throughput_plot import plot_yard_throughput
+from conflowgen.reporting.throughput_plot import plot_throughput
 
 _PERIOD_LABELS = {
     "day": "daily",
@@ -98,7 +98,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -107,7 +107,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
                 Which direction(s) to estimate: "both" (default), "inbound", or "outbound"
             period (str):
                 The time period for aggregation: "day" (default), "week", or "month"
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
             figsize (tuple):
                 The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
@@ -127,7 +127,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
             period=period,
         )
 
-        ax = plot_yard_throughput(throughput, period, "Estimated", ax=ax, figsize=figsize)
+        ax = plot_throughput(throughput, period, "Estimated", "boxes", ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_title
         if direction == "inbound":

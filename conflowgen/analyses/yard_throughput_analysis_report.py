@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
+import matplotlib.axes
 
 from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.yard_throughput_plot import plot_yard_throughput
+from conflowgen.reporting.throughput_plot import plot_throughput
 from conflowgen.tools.time_windows import get_next_period
 
 _PERIOD_LABELS = {
@@ -112,7 +112,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -128,7 +128,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
             flow_direction (str | FlowDirection | typing.Collection[FlowDirection]):
                 Filter containers by flow direction: "all" (default), a single FlowDirection,
                 or a collection of FlowDirections.
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
             figsize (tuple):
                 The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
@@ -153,7 +153,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
             flow_direction=flow_direction,
         )
 
-        ax = plot_yard_throughput(throughput, period, "Actual", ax=ax, figsize=figsize)
+        ax = plot_throughput(throughput, period, "Actual", "boxes", ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_title
         if direction == "inbound":

@@ -110,10 +110,31 @@ class TestRailGateThroughputAnalysis(unittest.TestCase):
             },
             self.analysis.get_throughput_over_time(inbound=False),
         )
+        report = RailGateThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(10, 5))
+        self.assertEqual([0, 3, 0, 2, 0], list(ax.lines[0].get_ydata()))
+        self.assertEqual("Actual", ax.lines[0].get_label())
+        self.assertEqual(1, ax.lines[1].get_ydata()[0])
+        self.assertEqual("Average (1.0 TEU)", ax.lines[1].get_label())
+        self.assertIn("1.0", report.get_report_as_text())
+        self.assertEqual((10, 5), tuple(ax.figure.get_size_inches()))
+
+        inbound_ax = report.get_report_as_graph(outbound=False)
+        self.assertEqual("Analysis of rail gate throughput (inbound)", inbound_ax.get_title())
+        self.assertEqual(1, inbound_ax.lines[1].get_ydata()[0])
 
     def test_report_as_text(self):
         report = RailGateThroughputAnalysisReport().get_report_as_text()
         self.assertIn("maximum daily rail gate throughput", report)
+
+    def test_report_graph_no_data_with_figsize_and_existing_axes(self):
+        report = RailGateThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(8, 4))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
+        self.assertEqual(0, len(ax.lines))
+        self.assertTrue(any(text.get_text() == "No data" for text in ax.texts))
+        self.assertIs(ax, report.get_report_as_graph(ax=ax, figsize=(12, 6)))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
 
     def test_with_period_week(self):
         """Test aggregation by week instead of day"""

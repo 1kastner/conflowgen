@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import statistics
 from collections.abc import Mapping
+from typing import TypeVar
 
 import matplotlib.axes
 import matplotlib.pyplot as plt
@@ -10,21 +11,25 @@ import pandas as pd
 
 from conflowgen.reporting.no_data_plot import no_data_text
 
+_DateT = TypeVar("_DateT", bound=datetime.date)
+
 _PERIOD_Y_LABELS = {
-    "day": "Number of boxes (daily count)",
-    "week": "Number of boxes (weekly count)",
-    "month": "Number of boxes (monthly count)",
+    "hour": "hourly",
+    "day": "daily",
+    "week": "weekly",
+    "month": "monthly",
 }
 
 
-def plot_yard_throughput(
-    throughput: Mapping[datetime.datetime, float],
+def plot_throughput(
+    throughput: Mapping[_DateT, float],
     period: str,
     series_label: str,
+    unit: str,
     ax: matplotlib.axes.Axes | None = None,
     figsize: tuple[float, float] | None = None,
 ) -> matplotlib.axes.Axes:
-    """Plot yard throughput and the mean of the displayed values."""
+    """Plot throughput and the mean of the displayed values."""
     if ax is None:
         _, ax = plt.subplots(figsize=figsize)
 
@@ -35,7 +40,7 @@ def plot_yard_throughput(
             average,
             color="tab:orange",
             linestyle="--",
-            label=f"Average ({average:.1f} boxes)",
+            label=f"Average ({average:.1f} {unit})",
         )
         ax.legend(loc="upper center")
     else:
@@ -43,5 +48,7 @@ def plot_yard_throughput(
 
     ax.tick_params(axis="x", labelrotation=45)
     ax.set_xlabel("Date")
-    ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "Number of boxes"))
+    unit_label = "Number of boxes" if unit == "boxes" else unit
+    period_label = _PERIOD_Y_LABELS.get(period)
+    ax.set_ylabel(f"{unit_label} ({period_label} count)" if period_label else unit_label)
     return ax
