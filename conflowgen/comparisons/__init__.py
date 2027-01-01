@@ -61,13 +61,11 @@ def run_all_comparisons(
     Runs all preview-versus-analysis comparisons in sequence after container flow generation.
 
     The preview is reconstructed from the schedules and input distributions in the selected database and
-    compared with the generated data using the configured scenario dates and report defaults. No containers are regenerated.
-    The text output is logged to the logger with the name 'conflowgen' by default.
-    See :func:`setup_logger` for more details.
+    compared with the generated data using the configured scenario dates and report defaults.
 
     Args:
         as_text: Whether to get the reports as text and log them.
-        as_graph: Whether to display the reports as graphs (visualizations will pop up).
+        as_graph: Whether to display the reports as graphs.
         display_text_func: The function to use to display the text. Defaults to :meth:`logger.info`.
         display_in_markup_language: The markup language to use. Currently, the options 'markdown' and 'plaintext' exist.
             Defaults to :class:`.DisplayAsPlainText` (same as 'plaintext'), users can provide their own approach with
@@ -89,7 +87,7 @@ def run_all_comparisons(
     )
 
     auto_reporter.output.display_explanation(
-        "Run all comparisons between the previews and the synthetically generated data."
+        "Run all comparisons between the previews and the analyses."
     )
     auto_reporter.present_reports(reports)
     auto_reporter.output.display_explanation("All comparisons have been presented.")
