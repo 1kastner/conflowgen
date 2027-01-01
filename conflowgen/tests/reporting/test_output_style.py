@@ -40,10 +40,42 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         style.display_verbatim(markdown_table)
         self.assertEqual(displayed_text, [markdown_table])
 
-    def test_display_verbatim_passes_report_with_preamble_and_table_through(self):
+    def test_display_verbatim_separates_table_from_preamble(self):
         displayed_text = []
         style = DisplayAsMarkdown(displayed_text.append)
         report_text = "\nvehicle type = all\n| vehicle type | capacity |\n|---|---|\n| feeder | 42 |"
+        style.display_verbatim(report_text)
+        self.assertEqual(
+            displayed_text,
+            ["\nvehicle type = all\n\n| vehicle type | capacity |\n|---|---|\n| feeder | 42 |"],
+        )
+
+    def test_display_verbatim_separates_table_from_text_before_and_after(self):
+        displayed_text = []
+        style = DisplayAsMarkdown(displayed_text.append)
+        report_text = (
+            "\n(all numbers are reported in TEU)\n"
+            "| vehicle type | inbound volume |\n"
+            "|---|---|\n"
+            "| feeder | 42.0 |\n"
+            "(rounding errors might exist)"
+        )
+        style.display_verbatim(report_text)
+        self.assertEqual(
+            displayed_text,
+            [
+                "\n(all numbers are reported in TEU)\n\n"
+                "| vehicle type | inbound volume |\n"
+                "|---|---|\n"
+                "| feeder | 42.0 |\n\n"
+                "(rounding errors might exist)"
+            ],
+        )
+
+    def test_display_verbatim_keeps_existing_blank_lines_around_tables(self):
+        displayed_text = []
+        style = DisplayAsMarkdown(displayed_text.append)
+        report_text = "\n(all numbers are reported in TEU)\n\n| vehicle type |\n|---|\n| feeder | 42 |\n\n(rounding errors might exist)"
         style.display_verbatim(report_text)
         self.assertEqual(displayed_text, [report_text])
 
