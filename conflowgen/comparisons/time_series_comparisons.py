@@ -35,11 +35,19 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
     """Compare hourly truck-gate throughput using calendar-hour timestamps."""
 
     def __init__(self, preview: TruckGateThroughputPreview, start_date=None, end_date=None, inbound=True, outbound=True):
-        # The preview is a 168-bucket typical-week profile, not a calendar time series.
-        # It is retained as a profile rather than falsely aligning it to calendar timestamps.
+        # Compare like with like: collapse the calendar analysis to a 168-hour
+        # typical-week profile, using the same Monday-based hour index as the preview.
         preview_data = preview.get_weekly_truck_arrivals(inbound=inbound, outbound=outbound)
-        analysis_data = TruckGateThroughputAnalysis.get_throughput_over_time(
+        calendar_data = TruckGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date)
+        grouped: dict[int, list[float]] = {}
+        for timestamp, value in calendar_data.items():
+            hour_of_week = timestamp.weekday() * 24 + timestamp.hour
+            grouped.setdefault(hour_of_week, []).append(value)
+        analysis_data = {
+            hour: sum(values) / len(values)
+            for hour, values in grouped.items()
+        }
         self.preview_is_typical_week_profile = True
         super().__init__(preview_data, analysis_data)
 
