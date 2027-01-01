@@ -40,24 +40,6 @@ ECHO.Please type Y for Yes or N for No
 GOTO AGAIN
 
 :START_PIPELINE
-REM Try the installation process - as a developer this is the default installation anyway
-REM This also ships the commands that are used in the latter stages of the pipeline
-REM try installation process - as a developer this is the default installation anyways
-python -m pip install -e .[dev] || (
-    ECHO.Installation failed!
-    EXIT /B
-)
-
-REM run tests; conftest.py suppresses Plotly figure display
-set MPLBACKEND=agg
-python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || (
-    ECHO.Tests failed!
-    EXIT /B
-)
-
-REM Please check the code coverage!
-START "" ./htmlcov/index.html
-
 REM check code quality
 flake8 || (
     ECHO.While linting, flake8 failed!
@@ -92,6 +74,24 @@ pylint conflowgen.cli.spreadsheet || (
     ECHO.While linting the conflowgen spreadsheet interface, pylint failed!
     EXIT /B
 )
+
+REM Try the installation process - as a developer this is the default installation anyway
+REM This also ships the commands that are used in the latter stages of the pipeline
+REM try installation process - as a developer this is the default installation anyways
+python -m pip install -e .[dev] || (
+    ECHO.Installation failed!
+    EXIT /B
+)
+
+REM run tests; conftest.py suppresses Plotly figure display
+set MPLBACKEND=agg
+python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || (
+    ECHO.Tests failed!
+    EXIT /B
+)
+
+REM Please check the code coverage!
+START "" ./htmlcov/index.html
 
 REM build docs
 CALL docs/make clean || (
