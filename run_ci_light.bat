@@ -40,6 +40,13 @@ ECHO.Please type Y for Yes or N for No
 GOTO AGAIN
 
 :START_PIPELINE
+REM Try the installation process - as a developer this is the default installation anyway
+REM This also ships the commands that are used in the latter stages of the pipeline
+python -m pip install -e .[dev] || (
+    ECHO.Installation failed!
+    EXIT /B
+)
+
 REM check code quality
 flake8 || (
     ECHO.While linting, flake8 failed!
@@ -72,14 +79,6 @@ pylint conflowgen.tests || (
 ECHO.Linting ConFlowGen spreadsheet interface
 pylint conflowgen.cli.spreadsheet || (
     ECHO.While linting the conflowgen spreadsheet interface, pylint failed!
-    EXIT /B
-)
-
-REM Try the installation process - as a developer this is the default installation anyway
-REM This also ships the commands that are used in the latter stages of the pipeline
-REM try installation process - as a developer this is the default installation anyways
-python -m pip install -e .[dev] || (
-    ECHO.Installation failed!
     EXIT /B
 )
 
