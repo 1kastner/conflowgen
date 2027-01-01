@@ -221,8 +221,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 - **New public API symbol:** Re-export it in `conflowgen/__init__.py` and add it to `docs/api.rst`.
 - **New Peewee model/table:** Subclass `BaseModel`, register it in `conflowgen/database_connection/create_tables.py`, and regenerate the prepared SQLite databases in `docs/notebooks/data/prepared_dbs/`.
-- **New preview or analysis:** Implement the computation class and a paired `*_report.py` subclass of `AbstractReport` (use `AbstractReportWithMatplotlib` or `AbstractReportWithPlotly` for graphs), then add the report class to the `reports` list in `conflowgen/previews/__init__.py` or `conflowgen/analyses/__init__.py`.
-- **New comparison:** Implement the comparison and paired report classes, register the report in `conflowgen/comparisons/__init__.py`, and expose any public runner through `conflowgen/__init__.py` and `docs/api.rst`.
+- **New preview, analysis, or comparison:** Implement the computation or comparison class and a paired `*_report.py` subclass of `AbstractReport` (use `AbstractReportWithMatplotlib` or `AbstractReportWithPlotly` for graphs), then register the report class in the appropriate `reports` list (`conflowgen/previews/__init__.py`, `conflowgen/analyses/__init__.py`, or `conflowgen/comparisons/__init__.py`). Expose any public runner through `conflowgen/__init__.py` and `docs/api.rst`.
 
 ## Testing Instructions & Strategy
 
