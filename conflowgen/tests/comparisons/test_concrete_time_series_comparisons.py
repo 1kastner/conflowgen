@@ -68,21 +68,20 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
         with self.assertRaises(ValueError):
             RailGateThroughputComparison(None, inbound=False, outbound=False)
 
-    def test_truck_gate_uses_preview_horizon_and_week_hour_buckets(self):
+    def test_truck_gate_compares_full_scenario_hourly_series(self):
         preview = SimpleNamespace(
             start_date=datetime.date(2025, 1, 6),
-            end_date=datetime.date(2025, 1, 19),
-            get_weekly_truck_arrivals=lambda inbound, outbound: {0: 8, 24: 4},
+            end_date=datetime.date(2025, 1, 7),
+            get_truck_arrivals_over_time=lambda inbound, outbound: {
+                datetime.datetime(2025, 1, 6, 0): 2.5,
+                datetime.datetime(2025, 1, 6, 1): 0.0,
+            },
         )
-        monday = datetime.datetime(2025, 1, 6, 0)
-        next_monday = datetime.datetime(2025, 1, 13, 0)
         with patch(
             "conflowgen.comparisons.time_series_comparisons.TruckGateThroughputAnalysis.get_throughput_over_time",
             return_value={
-                monday: 10,
-                datetime.datetime(2025, 1, 7, 0): 0,
-                next_monday: 14,
-                datetime.datetime(2025, 1, 14, 0): 0,
+                datetime.datetime(2025, 1, 6, 0): 3,
+                datetime.datetime(2025, 1, 6, 1): 1,
             },
         ) as analysis:
             result = TruckGateThroughputComparison(preview).get_comparison()
@@ -90,11 +89,11 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
             inbound=True,
             outbound=True,
             start_date=datetime.datetime(2025, 1, 6, 0, 0),
-            end_date=datetime.datetime(2025, 1, 19, 23, 59, 59, 999999),
+            end_date=datetime.datetime(2025, 1, 7, 23, 59, 59, 999999),
         )
-        self.assertEqual(result.analysis.loc[0], 12.0)
-        self.assertEqual(result.difference.loc[0], 4.0)
-        self.assertEqual(result.analysis.loc[24], 0.0)
+        self.assertEqual(result.analysis.loc[datetime.datetime(2025, 1, 6, 0)], 3.0)
+        self.assertEqual(result.difference.loc[datetime.datetime(2025, 1, 6, 0)], 0.5)
+        self.assertEqual(result.analysis.loc[datetime.datetime(2025, 1, 6, 1)], 1.0)
 
     def test_yard_capacity_compares_teu_series_with_same_filters(self):
         preview = SimpleNamespace(
