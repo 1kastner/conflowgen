@@ -56,16 +56,33 @@ def _install_postgres_triggers(database: PostgresqlDatabase, table_names: tuple[
 
 def install_table_modification_tracking(database: Database, table_names: tuple[str, ...]) -> None:
     """Install tracking in a fresh or legacy scenario without changing its input data."""
-    if TableModification.table_exists():
-        return
     with database.atomic():
-        database.create_tables([TableModification])
+        # pylint: disable=protected-access,no-member
+        schema = TableModification._meta.schema
+        tracking_table = TableModification._meta.table_name
+        existing_tables = set(database.get_tables(schema=schema))
+        if tracking_table not in existing_tables:
+            database.create_tables([TableModification])
+        tracked_tables = {entry.table_name for entry in TableModification.select()}
+
+        # Older scenarios may lack input tables introduced by newer versions of ConFlowGen.
+        # Do not invent a revision for an unavailable table or prevent analyses of older data.
+        removed_tables = tracked_tables - existing_tables
+        if removed_tables:
+            # Peewee's model classmethod is incorrectly flagged as unbound by pylint.
+            # pylint: disable-next=no-value-for-parameter
+            TableModification.delete().where(TableModification.table_name.in_(removed_tables)).execute()
+
+        new_tables = tuple(table for table in table_names if table in existing_tables and table not in tracked_tables)
+        if not new_tables:
+            return
+
         TableModification.insert_many(
-            [{"table_name": table, "revision": 0} for table in table_names]
+            [{"table_name": table, "revision": 0} for table in new_tables]
         ).execute()
         if isinstance(database, SqliteDatabase):
-            _install_sqlite_triggers(database, table_names)
+            _install_sqlite_triggers(database, new_tables)
         elif isinstance(database, PostgresqlDatabase):
-            _install_postgres_triggers(database, table_names)
+            _install_postgres_triggers(database, new_tables)
         else:
             raise NotImplementedError(f"Unsupported database: {type(database).__name__}")

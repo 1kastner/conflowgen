@@ -2,7 +2,6 @@ import datetime
 import unittest
 
 import numpy as np
-
 from conflowgen.comparisons import AbstractTimeSeriesComparison
 
 

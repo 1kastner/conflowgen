@@ -3,7 +3,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from conflowgen.comparisons.rail_gate_throughput_comparison import RailGateThroughputComparison
+from conflowgen.comparisons.rail_gate_throughput_comparison import (
+    RailGateThroughputComparison,
+)
 
 
 class TestRailGateThroughputComparison(unittest.TestCase):

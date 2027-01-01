@@ -9,7 +9,9 @@ from conflowgen.application.models.container_flow_generation_properties import (
 )
 from conflowgen.application.models.random_seed_store import RandomSeedStore
 from conflowgen.application.models.table_modification import TableModification
-from conflowgen.database_connection.table_modification_tracking import install_table_modification_tracking
+from conflowgen.database_connection.table_modification_tracking import (
+    install_table_modification_tracking,
+)
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
     TruckArrivalInformationForPickup,

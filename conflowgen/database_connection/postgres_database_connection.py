@@ -25,7 +25,9 @@ from conflowgen.database_connection.create_tables import (
     set_models_schema,
 )
 from conflowgen.database_connection.random_order import set_random_order_seed
-from conflowgen.database_connection.table_modification_tracking import POSTGRES_TRACKING_FUNCTION
+from conflowgen.database_connection.table_modification_tracking import (
+    POSTGRES_TRACKING_FUNCTION,
+)
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions

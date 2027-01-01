@@ -5,7 +5,10 @@ import datetime
 from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughputAnalysis
 from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
 
-from .abstract_time_series_comparison import AbstractTimeSeriesComparison, _as_datetime_bound
+from .abstract_time_series_comparison import (
+    AbstractTimeSeriesComparison,
+    _as_datetime_bound,
+)
 
 
 class RailGateThroughputComparison(AbstractTimeSeriesComparison):

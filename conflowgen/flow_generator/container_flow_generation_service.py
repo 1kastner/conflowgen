@@ -10,7 +10,9 @@ from conflowgen.application.repositories.container_flow_generation_properties_re
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
-from conflowgen.application.repositories.table_modification_repository import TableModificationRepository
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.random_order import overridden_random_order_seed
 from conflowgen.domain_models.container import Container

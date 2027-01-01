@@ -7,7 +7,9 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from conflowgen.application.repositories.table_modification_repository import TableModificationRepository
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.domain_models.base_model import database_proxy
 
 

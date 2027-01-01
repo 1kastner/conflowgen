@@ -24,7 +24,7 @@ class TableModificationRepository:
     @staticmethod
     def finish_generation(revisions: dict[str, int]) -> None:
         """Record the input revisions captured at the start, not the current revisions."""
-        generated_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        generated_at = datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
         with database_proxy.atomic():
             for table, revision in revisions.items():
                 TableModification.update(

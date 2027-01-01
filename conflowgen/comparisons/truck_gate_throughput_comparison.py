@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import datetime
 
-from conflowgen.analyses.truck_gate_throughput_analysis import TruckGateThroughputAnalysis
+from conflowgen.analyses.truck_gate_throughput_analysis import (
+    TruckGateThroughputAnalysis,
+)
 from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
 
 from .abstract_time_series_comparison import AbstractTimeSeriesComparison

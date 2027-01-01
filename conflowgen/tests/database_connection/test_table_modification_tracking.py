@@ -7,7 +7,9 @@ import unittest
 import uuid
 from unittest.mock import patch
 
-from conflowgen.api.container_flow_generation_manager import ContainerFlowGenerationManager
+from conflowgen.api.container_flow_generation_manager import (
+    ContainerFlowGenerationManager,
+)
 from conflowgen.application.models.table_modification import TableModification
 from conflowgen.database_connection.create_tables import (
     INPUT_TABLE_NAMES,
@@ -18,16 +20,24 @@ from conflowgen.database_connection.postgres_database_connection import (
     PostgresConnectionConfig,
     PostgresDatabaseConnection,
 )
-from conflowgen.database_connection.sqlite_database_connection import SqliteDatabaseConnection
+from conflowgen.database_connection.sqlite_database_connection import (
+    SqliteDatabaseConnection,
+)
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.distribution_models.container_length_distribution import ContainerLengthDistribution
+from conflowgen.domain_models.distribution_models.container_length_distribution import (
+    ContainerLengthDistribution,
+)
+from conflowgen.domain_models.distribution_models.empty_container_weight import (
+    EmptyContainerWeight,
+)
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 LENGTH_TABLE = ContainerLengthDistribution._meta.table_name  # pylint: disable=protected-access,no-member
+EMPTY_WEIGHT_TABLE = EmptyContainerWeight._meta.table_name  # pylint: disable=protected-access,no-member
 
 
 def _create_container():
@@ -137,6 +147,46 @@ class TestSqliteTableModificationTracking(unittest.TestCase):
                 self.assertTrue(manager.container_flow_data_is_up_to_date())
                 connection.close_database()
                 connection.choose_database("legacy.sqlite")
+                self.assertTrue(manager.container_flow_data_is_up_to_date())
+            finally:
+                if connection.sqlite_db_connection is not None:
+                    connection.close_database()
+
+    def test_legacy_database_with_missing_input_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            connection = SqliteDatabaseConnection(directory)
+            database = connection.choose_database("legacy.sqlite", create=True)
+            _create_container()
+            # Prepared databases from older ConFlowGen releases may lack this input table.
+            for table in INPUT_TABLE_NAMES:
+                for operation in ("insert", "update", "delete"):
+                    database.execute_sql(f'DROP TRIGGER "conflowgen_track_{table}_{operation}"')
+            TableModification.drop_table()
+            EmptyContainerWeight.drop_table()
+            connection.close_database()
+            try:
+                database = connection.choose_database("legacy.sqlite")
+                manager = ContainerFlowGenerationManager()
+                self.assertTrue(manager.container_flow_data_exists())
+                self.assertFalse(manager.container_flow_data_is_up_to_date())
+                self.assertFalse(EmptyContainerWeight.table_exists())
+                self.assertIsNone(TableModification.get_or_none(TableModification.table_name == EMPTY_WEIGHT_TABLE))
+
+                # Existing inputs are tracked, but missing inputs cannot be certified as fresh.
+                ContainerLengthDistribution.update(fraction=0.1).execute()
+                self.assertGreater(TableModification.get_by_id(LENGTH_TABLE).revision, 0)
+                _generate_with_mocked_pipeline(manager)
+                self.assertEqual(manager.get_modified_input_tables(), [EMPTY_WEIGHT_TABLE])
+                self.assertIsNone(manager.get_last_successful_generation())
+                self.assertFalse(manager.container_flow_data_is_up_to_date())
+
+                # Creating the missing input table later should install its tracking without losing existing revisions.
+                length_revision = TableModification.get_by_id(LENGTH_TABLE).revision
+                create_tables(database)
+                EmptyContainerWeight.create(container_length=ContainerLength.twenty_feet, weight_category=3)
+                self.assertEqual(TableModification.get_by_id(LENGTH_TABLE).revision, length_revision)
+                self.assertGreater(TableModification.get_by_id(EMPTY_WEIGHT_TABLE).revision, 0)
+                _generate_with_mocked_pipeline(manager)
                 self.assertTrue(manager.container_flow_data_is_up_to_date())
             finally:
                 if connection.sqlite_db_connection is not None:

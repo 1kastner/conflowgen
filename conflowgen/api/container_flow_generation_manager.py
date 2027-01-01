@@ -9,7 +9,9 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
 )
-from conflowgen.application.repositories.table_modification_repository import TableModificationRepository
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.flow_generator.container_flow_generation_service import (
     ContainerFlowGenerationService,

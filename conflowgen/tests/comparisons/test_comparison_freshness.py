@@ -3,7 +3,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from conflowgen.application.repositories.table_modification_repository import TableModificationRepository
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.comparisons import (
     AbstractTimeSeriesComparison,
     QuaySideThroughputComparison,
@@ -15,7 +17,9 @@ from conflowgen.comparisons import (
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.data_types.container_length import ContainerLength
-from conflowgen.domain_models.distribution_models.container_length_distribution import ContainerLengthDistribution
+from conflowgen.domain_models.distribution_models.container_length_distribution import (
+    ContainerLengthDistribution,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -60,7 +64,7 @@ class TestComparisonFreshness(unittest.TestCase):
             ),
             patch(
                 "conflowgen.analyses.yard_throughput_analysis.YardThroughputAnalysis.get_throughput_over_time",
-                return_value={self.day: 12.0},
+                return_value={self.day: 6.0},
             ),
         ):
             if comparison_class is YardCapacityComparison:
