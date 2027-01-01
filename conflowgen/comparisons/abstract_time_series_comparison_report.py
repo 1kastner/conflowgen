@@ -36,10 +36,7 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
                 f" Scenario: {self.start_date} to {self.end_date}. The preview is reconstructed"
                 " from the currently stored schedules and input distributions."
             )
-        return description + (
-            " The lower graph shows analysis minus preview. Missing time buckets are not interpreted as zero;"
-            " the difference is only calculated for matching timestamps."
-        )
+        return description + " The lower graph shows analysis minus preview."
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:
         raise NotImplementedError("Provide a comparison or use a concrete comparison report.")
