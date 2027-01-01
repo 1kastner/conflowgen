@@ -106,4 +106,3 @@ class TestCreateComparisonsIntegration(UnitTestCaseWithMatplotlib):
                 create_comparisons(str(source))
             create_comparisons(str(source), overwrite=True)
             self.assertEqual(Container.select().count(), container_count)
-

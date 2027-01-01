@@ -28,7 +28,7 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
     def report_description(self) -> str:
         description = self.description
         if self.comparison is None:
-            description = f"The preview is reconstructed from the currently stored schedules and input distributions."
+            description = "The preview is reconstructed from the currently stored schedules and input distributions."
         return description
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:
