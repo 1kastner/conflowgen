@@ -178,6 +178,16 @@ python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck
 
 Output landing page: `docs/_build/html/index.html`. Notebooks in `docs/notebooks/` are executed on every build (`nbsphinx_execute = "always"`).
 
+To generate the PDF documentation from the repository root, run:
+
+```bash
+cd docs
+make latexpdf SPHINXOPTS="-W --keep-going"       # Windows CMD/PowerShell: .\make.bat latexpdf
+cd ..
+```
+
+The PDF is written to `docs/_build/latex/conflowgen.pdf`. PDF generation requires a LaTeX installation; the CI workflow installs the required TeX Live packages.
+
 ### End-to-end smoke test
 
 ```bash
