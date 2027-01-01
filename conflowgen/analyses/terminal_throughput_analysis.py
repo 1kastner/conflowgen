@@ -85,9 +85,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
             departure = container.get_departure_time()
             if arrival < effective_start_date:
                 return False
-            if departure > effective_end_date:
-                return False
-            return True
+            return not departure > effective_end_date
 
         all_containers = [c for c in Container.select() if _is_in_range(c)]
 

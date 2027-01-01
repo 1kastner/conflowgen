@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import typing
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
@@ -28,7 +29,7 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
     The estimates are scaled to daily, weekly, monthly, or annual statistics and expressed in both containers and TEU.
     """
 
-    QUAY_SIDE_VEHICLES: set[ModeOfTransport] = {
+    QUAY_SIDE_VEHICLES: typing.ClassVar[set[ModeOfTransport]] = {
         ModeOfTransport.deep_sea_vessel,
         ModeOfTransport.feeder,
     }
