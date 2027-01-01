@@ -20,9 +20,10 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
             TruckArrivalDistributionRepository()
         )
 
-    def get_truck_arrival_distribution(self) -> dict[int, float]:
+    def get_truck_arrival_distribution(self) -> dict[float, float]:
         """
-        Each key represents the hour in the week and each value represents the
+        Each key represents the hour in the week (0 inclusive to 168 exclusive, with 0.5 representing Monday 00:30)
+        and each value represents the
         probability of a truck to arrive between that hour and the start of the next time slot (the successor
         is the nearest key larger than the current key).
 
@@ -38,7 +39,8 @@ class TruckArrivalDistributionManager(AbstractDistributionManager):
 
         Args:
             distribution: The truck arrival distribution.
-                Each key represents the hour in the week and each value represents the
+                Each key represents the hour in the week (0 inclusive to 168 exclusive, with 0.5 representing
+                Monday 00:30) and each value represents the
                 probability of a truck to arrive between that hour and the start of the next time slot (the successor is
                 the nearest key larger than the current key).
         """

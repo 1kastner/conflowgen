@@ -14,6 +14,7 @@ from .inbound_and_outbound_vehicle_capacity_preview_report import (
 from .modal_split_preview_report import ModalSplitPreviewReport
 from .quay_side_throughput_preview_report import QuaySideThroughputPreviewReport
 from .rail_gate_throughput_preview_report import RailGateThroughputPreviewReport
+from .terminal_throughput_preview_report import TerminalThroughputPreviewReport
 from .truck_gate_throughput_preview_report import TruckGateThroughputPreviewReport
 from .vehicle_capacity_exceeded_preview_report import (
     VehicleCapacityUtilizationOnOutboundJourneyPreviewReport,
@@ -29,6 +30,7 @@ reports: Iterable[type[AbstractReport]] = [
     QuaySideThroughputPreviewReport,
     TruckGateThroughputPreviewReport,
     RailGateThroughputPreviewReport,
+    TerminalThroughputPreviewReport,
     YardCapacityPreviewReport,
     YardThroughputPreviewReport,
 ]

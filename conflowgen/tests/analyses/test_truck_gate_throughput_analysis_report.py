@@ -1,4 +1,5 @@
 import datetime
+from unittest import mock
 
 from conflowgen.analyses.truck_gate_throughput_analysis_report import (
     TruckGateThroughputAnalysisReport,
@@ -191,8 +192,34 @@ standard deviation:                                 -1.0
     def test_graph_with_no_data(self):
         empty_graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(empty_graph)
+        self.assertTrue(any(text.get_text() == "No data" for text in empty_graph.texts))
+        self.assertIs(empty_graph, self.analysis.get_report_as_graph(ax=empty_graph))
 
     def test_graph_with_two_trucks(self):
         setup_feeder_data()
         graph = self.analysis.get_report_as_graph()
-        self.assertIsNotNone(graph)
+        self.assertEqual("Actual", graph.lines[0].get_label())
+        self.assertAlmostEqual(
+            sum(graph.lines[0].get_ydata()) / len(graph.lines[0].get_ydata()),
+            graph.lines[1].get_ydata()[0],
+        )
+
+    def test_graph_outbound_filter_and_figsize(self):
+        throughput = {
+            datetime.datetime(2025, 1, 1): 0,
+            datetime.datetime(2025, 1, 1, 1): 4,
+            datetime.datetime(2025, 1, 1, 2): 0,
+        }
+        with mock.patch.object(
+            self.analysis.analysis, "get_throughput_over_time", return_value=throughput
+        ) as get_throughput:
+            graph = self.analysis.get_report_as_graph(inbound=False, outbound=True, figsize=(8, 4))
+
+        get_throughput.assert_called_once_with(
+            inbound=False, outbound=True, start_date=None, end_date=None, period="hour"
+        )
+        self.assertEqual((8, 4), tuple(graph.figure.get_size_inches()))
+        self.assertEqual("Analysis of truck gate throughput (outbound)", graph.get_title())
+        self.assertEqual([0, 4, 0], list(graph.lines[0].get_ydata()))
+        self.assertAlmostEqual(4 / 3, graph.lines[1].get_ydata()[0])
+        self.assertEqual("Number of boxes (hourly count)", graph.get_ylabel())

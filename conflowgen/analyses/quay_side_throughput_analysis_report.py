@@ -2,13 +2,18 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
+import matplotlib.axes
 
 from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_graph
+from conflowgen.reporting.throughput_plot import plot_throughput
+
+_PERIOD_LABELS = {
+    "hour": "hourly",
+    "day": "daily",
+    "week": "weekly",
+    "month": "monthly",
+}
 
 
 class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
@@ -21,9 +26,9 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
 
     report_description = """
-    Analyse the throughput at the quay side.
+    Analyse the throughput at the quay side for each time period (hourly, daily, weekly, or monthly).
     In the text version of the report, only the statistics are reported.
-    In the visual version of the report, the time series is plotted.
+    In the visual version of the report, the time series is plotted with its average.
     There is no concept of handling times in the data generation process (as this is the task of the simulation or
     optimization model using this data on a later stage) and thus all containers are loaded and discharged at once.
     The impact of this fact is mitigated by averaging the data over certain time ranges.
@@ -36,7 +41,19 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
         self.analysis = QuaySideThroughputAnalysis()
 
     def get_report_as_text(self, **kwargs) -> str:
-        quay_side_throughput = self._get_analysis_result(kwargs)
+        """
+        Keyword Args:
+            start_date (datetime.datetime):
+                Only include containers that arrive after the given start time.
+            end_date (datetime.datetime):
+                Only include containers that depart before the given end time.
+            period (str):
+                The time period for aggregation: "hour", "day", "week" (default), or "month"
+
+        Returns:
+            The report in text format.
+        """
+        quay_side_throughput, period = self._get_analysis_result(kwargs)
         assert len(kwargs) == 0, (
             f"Keyword(s) {list(kwargs.keys())} have not been processed."
         )
@@ -47,28 +64,28 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
             average_quay_side_throughput = statistics.mean(
                 quay_side_throughput_sequence
             )
-            stddev_quay_side_throughput = statistics.stdev(
-                quay_side_throughput_sequence
+            stddev_quay_side_throughput = (
+                statistics.stdev(quay_side_throughput_sequence)
+                if len(quay_side_throughput_sequence) > 1
+                else 0.0
             )
         else:
             maximum_quay_side_throughput = average_quay_side_throughput = 0
             stddev_quay_side_throughput = -1
 
+        period_label = _PERIOD_LABELS.get(period, period)
+
         # create string representation
         report = "\n"
         report += "                                     (reported in boxes)\n"
-        report += f"maximum weekly quay side throughput:          {maximum_quay_side_throughput:>10}\n"
-        report += f"average weekly quay side throughput:          {average_quay_side_throughput:>10.1f}\n"
+        report += f"maximum {period_label} quay side throughput:          {maximum_quay_side_throughput:>10}\n"
+        report += f"average {period_label} quay side throughput:          {average_quay_side_throughput:>10.1f}\n"
         report += f"standard deviation:                           {stddev_quay_side_throughput:>10.1f}\n"
-        report += f"maximum daily quay side throughput:           {(maximum_quay_side_throughput / 7):>10.1f}\n"
-        report += f"average daily quay side throughput:           {(average_quay_side_throughput / 7):>10.1f}\n"
-        report += f"maximum hourly quay side throughput:          {(maximum_quay_side_throughput / 168):>10.1f}\n"
-        report += f"average hourly quay side throughput:          {(average_quay_side_throughput / 168):>10.1f}\n"
-        report += "(daily and hourly values are simply scaled weekly values, rounding errors might exist)\n"
+        report += "(rounding errors might exist)\n"
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -77,30 +94,32 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Only include containers that arrive after the given start time.
             end_date (datetime.datetime):
                 Only include containers that depart before the given end time.
+            period (str):
+                The time period for aggregation: "hour", "day", "week" (default), or "month"
+            ax (matplotlib.axes.Axes):
+                Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the line chart over time.
         """
-        quay_side_throughput = self._get_analysis_result(kwargs)
+        quay_side_throughput, period = self._get_analysis_result(kwargs)
+        ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"Keyword(s) {list(kwargs.keys())} have not been processed."
         )
 
-        if len(quay_side_throughput) == 0:
-            _fig, ax = no_data_graph()
-        else:
-            series = pd.Series(quay_side_throughput)
-            ax = series.plot()
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel("Number of boxes (weekly count)")
+        ax = plot_throughput(quay_side_throughput, period, "Actual", "boxes", ax=ax, figsize=figsize)
         ax.set_title(self.plot_title)
         return ax
 
     def _get_analysis_result(self, kwargs):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
+        period = kwargs.pop("period", "week")
         quay_side_throughput = self.analysis.get_throughput_over_time(
-            start_date=start_date, end_date=end_date
+            start_date=start_date, end_date=end_date, period=period
         )
-        return quay_side_throughput
+        return quay_side_throughput, period

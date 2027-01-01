@@ -1,14 +1,17 @@
 from __future__ import annotations
 
-import matplotlib
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
+import datetime
+import statistics
+
+import matplotlib.axes
 
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
+from conflowgen.previews.rail_gate_throughput_preview import (
+    RailGateThroughputPreview,
+    TeuPerDay,
+)
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.reporting.throughput_plot import plot_throughput
 
 
 class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
@@ -18,7 +21,8 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
     """
 
     report_description = """This report previews the number of TEU arriving and departing by train for each day
-    as defined by schedules and input distributions."""
+    as defined by schedules and input distributions. The graph shows the average of the displayed daily values.
+    The text also reports the separate scenario-wide daily rate."""
 
     def __init__(self):
         super().__init__()
@@ -45,6 +49,16 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
         )
         return self.preview
 
+    @staticmethod
+    def _get_series(
+        daily_teu: dict[datetime.date, TeuPerDay], direction: str
+    ) -> dict[datetime.date, float]:
+        return {
+            date: (teu.inbound if direction in ("both", "inbound") else 0)
+            + (teu.outbound if direction in ("both", "outbound") else 0)
+            for date, teu in daily_teu.items()
+        }
+
     def get_report_as_text(self, **kwargs) -> str:
         """
         Keyword Args:
@@ -59,7 +73,8 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
             f"Invalid direction '{direction}'. Must be 'both', 'inbound', or 'outbound'."
         )
         assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed"
-        daily_teu = self._get_updated_preview().get_daily_teu()
+        preview = self._get_updated_preview()
+        daily_teu = preview.get_daily_teu()
         report = "\n"
         report += "                                  (reported in TEU per 24h)\n"
         if direction in ("both", "inbound"):
@@ -68,16 +83,21 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
             report += f"average outbound rail gate throughput:     {daily_teu.outbound:>10.1f}\n"
         if direction == "both":
             report += f"average total rail gate throughput:        {daily_teu.inbound + daily_teu.outbound:>10.1f}\n"
+        series = self._get_series(preview.get_daily_teu_over_time(), direction)
+        if series:
+            report += f"displayed series average:                   {statistics.mean(series.values()):>10.1f}\n"
         report += "(rounding errors might exist)\n"
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
         Keyword Args:
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
             direction (str):
                 Which direction(s) to plot: "both" (default), "inbound", or "outbound".
 
@@ -93,52 +113,8 @@ class RailGateThroughputPreviewReport(AbstractReportWithMatplotlib):
         assert len(kwargs) == 0, f"Keyword(s) {list(kwargs.keys())} have not been processed"
 
         preview = self._get_updated_preview()
-        daily_teu_over_time = preview.get_daily_teu_over_time()
-
-        if len(daily_teu_over_time) == 0:
-            ax = no_data_text(ax)
-        else:
-            dates = list(daily_teu_over_time.keys())
-            inbound = [daily_teu_over_time[date].inbound for date in dates]
-            outbound = [daily_teu_over_time[date].outbound for date in dates]
-
-            average_teu = preview.get_daily_teu()
-
-            if ax is None:
-                _fig, ax = plt.subplots(figsize=figsize)
-            if direction == "both":
-                total = [daily_teu_over_time[date].inbound + daily_teu_over_time[date].outbound for date in dates]
-                total_series = pd.Series(total, index=dates)
-                total_series.plot(ax=ax, label="inbound and outbound")
-                total_average = average_teu.inbound + average_teu.outbound
-                ax.axhline(
-                    total_average,
-                    color="tab:orange",
-                    linestyle="--",
-                    label=f"Average total ({total_average:.1f} TEU)",
-                )
-            elif direction == "inbound":
-                inbound_series = pd.Series(inbound, index=dates)
-                inbound_series.plot(ax=ax, label="inbound")
-                ax.axhline(
-                    average_teu.inbound,
-                    color="tab:orange",
-                    linestyle="--",
-                    label=f"Average inbound ({average_teu.inbound:.1f} TEU)",
-                )
-            elif direction == "outbound":
-                outbound_series = pd.Series(outbound, index=dates)
-                outbound_series.plot(ax=ax, label="outbound")
-                ax.axhline(
-                    average_teu.outbound,
-                    color="tab:orange",
-                    linestyle="--",
-                    label=f"Average outbound ({average_teu.outbound:.1f} TEU)",
-                )
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel("TEU (daily count)")
-            ax.legend(loc="upper right")
+        series = self._get_series(preview.get_daily_teu_over_time(), direction)
+        ax = plot_throughput(series, "day", "Estimated", "TEU", ax=ax, figsize=figsize)
 
         current_title = "Expected rail gate throughput"
         if direction == "inbound":

@@ -18,7 +18,12 @@ from conflowgen.domain_models.factories.fleet_factory import (
 )
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportationBuffer
-from conflowgen.tools.time_windows import get_next_period, get_period_start
+from conflowgen.tools.scaling import validate_period
+from conflowgen.tools.time_windows import (
+    DAY_WEEK_MONTH_PERIODS,
+    get_next_period,
+    get_period_start,
+)
 
 
 class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
@@ -69,7 +74,7 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
             direction: Which direction(s) to estimate: "both" (default), "inbound", or "outbound".
                 "inbound" estimates containers entering the yard (arriving at the terminal).
                 "outbound" estimates containers leaving the yard (departing from the terminal).
-                "both" estimates both inbound and outbound movements.
+                "both" estimates both inbound and outbound moves.
             period: The time period for aggregation: "day" (default), "week", or "month"
 
         Returns:
@@ -79,8 +84,7 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         """
         if direction not in ("both", "inbound", "outbound"):
             raise ValueError(f"Invalid direction '{direction}'. Must be 'both', 'inbound', or 'outbound'.")
-        if period not in ("day", "week", "month"):
-            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        validate_period(period, DAY_WEEK_MONTH_PERIODS)
 
         assert self.start_date is not None
         assert self.end_date is not None
@@ -97,8 +101,8 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         )
         average_dwell_time = datetime.timedelta(hours=average_dwell_time_hours)
 
-        # Collect estimated box movements: (time, number_of_boxes)
-        movements: list[tuple[datetime.datetime, float]] = []
+        # Collect estimated box moves: (time, number_of_boxes)
+        moves: list[tuple[datetime.datetime, float]] = []
 
         schedule: Schedule
         for schedule in Schedule.select():
@@ -113,15 +117,15 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
             estimated_boxes = schedule.average_inbound_container_volume / teu_factor
             for arrival in arrivals:
                 if inbound:
-                    movements.append((arrival, estimated_boxes))
+                    moves.append((arrival, estimated_boxes))
                 if outbound:
-                    movements.append((arrival + average_dwell_time, estimated_boxes))
+                    moves.append((arrival + average_dwell_time, estimated_boxes))
 
-        if len(movements) == 0:
+        if len(moves) == 0:
             return {}
 
-        first_time = min(movement[0] for movement in movements)
-        last_time = max(movement[0] for movement in movements)
+        first_time = min(move[0] for move in moves)
+        last_time = max(move[0] for move in moves)
 
         first_window = get_period_start(period, first_time)
         last_window = get_period_start(period, last_time)
@@ -132,7 +136,7 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
             throughput[window] = 0.0
             window = get_next_period(period, window)
 
-        for time, boxes in movements:
+        for time, boxes in moves:
             throughput[get_period_start(period, time)] += boxes
 
         return throughput
@@ -152,8 +156,7 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         Returns:
             The estimated average number of boxes per period, or 0.0 if no schedules exist.
         """
-        if period not in ("day", "week", "month"):
-            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        validate_period(period, DAY_WEEK_MONTH_PERIODS)
 
         assert self.start_date is not None
         assert self.end_date is not None

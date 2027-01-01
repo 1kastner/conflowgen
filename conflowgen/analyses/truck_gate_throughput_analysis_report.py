@@ -2,15 +2,20 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
+import matplotlib.axes
 
 from conflowgen.analyses.truck_gate_throughput_analysis import (
     TruckGateThroughputAnalysis,
 )
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.reporting.throughput_plot import plot_throughput
+
+_PERIOD_LABELS = {
+    "hour": "hourly",
+    "day": "daily",
+    "week": "weekly",
+    "month": "monthly",
+}
 
 
 class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
@@ -23,10 +28,10 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
 
     report_description = """
-    Analyze the trucks entering through the truck gate at each hour. Based on this, the required truck gate capacity in
-    containers boxes can be deduced.
+    Analyze the trucks entering through the truck gate for each time period (hourly, daily, weekly, or monthly).
+    Based on this, the required truck gate capacity in containers boxes can be deduced.
     In the text version of the report, only the statistics are reported.
-    In the visual version of the report, the time series is plotted.
+    In the visual version of the report, the time series is plotted with its average.
     """
 
     plot_tile = "Analysis of truck gate throughput"
@@ -46,6 +51,8 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Whether to check for trucks which deliver a container on their inbound journey
             outbound (bool):
                 Whether to check for trucks which pick up a container on their outbound journey
+            period (str):
+                The time period for aggregation: "hour" (default), "day", "week", or "month"
 
         Returns:
             The report in text format.
@@ -54,12 +61,17 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         outbound = kwargs.pop("outbound", True)
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
+        period = kwargs.pop("period", "hour")
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
         truck_gate_throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
+            inbound=inbound,
+            outbound=outbound,
+            start_date=start_date,
+            end_date=end_date,
+            period=period,
         )
 
         if truck_gate_throughput:
@@ -68,24 +80,28 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
             average_truck_gate_throughput = statistics.mean(
                 truck_gate_throughput_sequence
             )
-            stddev_truck_gate_throughput = statistics.stdev(
-                truck_gate_throughput_sequence
+            stddev_truck_gate_throughput = (
+                statistics.stdev(truck_gate_throughput_sequence)
+                if len(truck_gate_throughput_sequence) > 1
+                else 0.0
             )
         else:
             maximum_truck_gate_throughput = average_truck_gate_throughput = 0
             stddev_truck_gate_throughput = -1
 
+        period_label = _PERIOD_LABELS.get(period, period)
+
         # create string representation
         report = "\n"
         report += "                                     (reported in boxes)\n"
-        report += f"maximum hourly truck gate throughput:         {maximum_truck_gate_throughput:>10}\n"
-        report += f"average hourly truck gate throughput:         {average_truck_gate_throughput:>10.1f}\n"
+        report += f"maximum {period_label} truck gate throughput:         {maximum_truck_gate_throughput:>10}\n"
+        report += f"average {period_label} truck gate throughput:         {average_truck_gate_throughput:>10.1f}\n"
         report += f"standard deviation:                           {stddev_truck_gate_throughput:>10.1f}\n"
         report += "(rounding errors might exist)\n"
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -98,8 +114,12 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Whether to check for trucks which deliver a container on their inbound journey
             outbound (bool):
                 Whether to check for trucks which pick up a container on their outbound journey
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
+            period (str):
+                The time period for aggregation: "hour" (default), "day", "week", or "month"
 
         Returns:
              The matplotlib axis of the plot over time.
@@ -109,29 +129,25 @@ class TruckGateThroughputAnalysisReport(AbstractReportWithMatplotlib):
         start_date = kwargs.pop("start_date", None)
         end_date = kwargs.pop("end_date", None)
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
+        period = kwargs.pop("period", "hour")
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
         truck_gate_throughput = self.analysis.get_throughput_over_time(
-            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date
+            inbound=inbound,
+            outbound=outbound,
+            start_date=start_date,
+            end_date=end_date,
+            period=period,
         )
 
-        if len(truck_gate_throughput) == 0:
-            ax = no_data_text(ax)
-        else:
-            series = pd.Series(truck_gate_throughput)
-            if ax is None:
-                ax = series.plot()
-            else:
-                series.plot(ax=ax)
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel("Number of boxes (hourly count)")
+        ax = plot_throughput(truck_gate_throughput, period, "Actual", "boxes", ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_tile
         if inbound and not outbound or outbound and not inbound:
-            current_plot_title += " (inbound)"
+            current_plot_title += " (inbound)" if inbound else " (outbound)"
         else:
             current_plot_title += " (inbound and outbound)"
         ax.set_title(current_plot_title)

@@ -2,24 +2,16 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
+import matplotlib.axes
 
 from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.reporting.throughput_plot import plot_throughput
 
 _PERIOD_LABELS = {
     "day": "daily",
     "week": "weekly",
     "month": "monthly",
-}
-
-_PERIOD_Y_LABELS = {
-    "day": "Number of boxes (daily count)",
-    "week": "Number of boxes (weekly count)",
-    "month": "Number of boxes (monthly count)",
 }
 
 
@@ -36,7 +28,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
     that may impact the actual yard throughput.
     In the text version of the report, only the statistics are reported.
     In the visual version of the report, the time series is plotted together with a horizontal line
-    showing the average estimate based on the scheduled inbound volume and the scenario duration.
+    showing the average of the displayed time periods.
     """
 
     plot_title = "Preview of yard throughput"
@@ -107,7 +99,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -116,7 +108,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
                 Which direction(s) to estimate: "both" (default), "inbound", or "outbound"
             period (str):
                 The time period for aggregation: "day" (default), "week", or "month"
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
             figsize (tuple):
                 The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
@@ -136,29 +128,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
             period=period,
         )
 
-        if len(throughput) == 0:
-            ax = no_data_text(ax)
-        else:
-            average = preview.get_average_throughput(period=period)
-            series = pd.Series(throughput)
-            if ax is None:
-                if figsize is not None:
-                    _fig, ax = plt.subplots(figsize=figsize)
-                    series.plot(ax=ax, label="Time series")
-                else:
-                    ax = series.plot(label="Time series")
-            else:
-                series.plot(ax=ax, label="Time series")
-            ax.axhline(
-                average,
-                color="tab:orange",
-                linestyle="--",
-                label=f"Average estimate ({average:.1f} boxes)",
-            )
-            ax.legend(loc="upper center")
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "Number of boxes"))
+        ax = plot_throughput(throughput, period, "Estimated", "boxes", ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_title
         if direction == "inbound":

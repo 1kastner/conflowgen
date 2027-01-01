@@ -62,6 +62,10 @@ from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughput
 from conflowgen.analyses.rail_gate_throughput_analysis_report import (
     RailGateThroughputAnalysisReport,
 )
+from conflowgen.analyses.terminal_throughput_analysis import TerminalThroughputAnalysis
+from conflowgen.analyses.terminal_throughput_analysis_report import (
+    TerminalThroughputAnalysisReport,
+)
 from conflowgen.analyses.truck_gate_throughput_analysis import (
     TruckGateThroughputAnalysis,
 )
@@ -203,6 +207,10 @@ from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputP
 from conflowgen.previews.rail_gate_throughput_preview_report import (
     RailGateThroughputPreviewReport,
 )
+from conflowgen.previews.terminal_throughput_preview import TerminalThroughputPreview
+from conflowgen.previews.terminal_throughput_preview_report import (
+    TerminalThroughputPreviewReport,
+)
 from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
 from conflowgen.previews.truck_gate_throughput_preview_report import (
     TruckGateThroughputPreviewReport,
@@ -229,6 +237,7 @@ from conflowgen.reporting.output_style import (
     DisplayAsMarkupLanguage,
     DisplayAsPlainText,
 )
+from conflowgen.reporting.pdf_report_exporter import PdfReportExporter
 
 # Specific classes for distributions
 from conflowgen.tools.continuous_distribution import ContinuousDistribution

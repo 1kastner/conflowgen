@@ -116,8 +116,8 @@ class TestQuaySideThroughputPreviewReport(unittest.TestCase):
         )
         axes = self.preview_report.get_report_as_graph()
         self.assertIsNotNone(axes)
-        self.assertEqual(axes.lines[0].get_label(), "Total (222.00)")
-        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Total (222.00)")
+        self.assertEqual(axes.lines[0].get_label(), "Estimated (total: 222.00)")
+        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Estimated (total: 222.00)")
 
     def test_graph_total_sums_all_periods_on_supplied_axes(self):
         throughput = {
@@ -132,7 +132,19 @@ class TestQuaySideThroughputPreviewReport(unittest.TestCase):
             result = self.preview_report.get_report_as_graph(ax=axes)
 
         self.assertIs(result, axes)
-        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Total (47.25)")
+        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Estimated (total: 47.25)")
+        self.assertAlmostEqual(23.625, axes.lines[1].get_ydata()[0])
+        self.assertEqual("Average (23.6 boxes)", axes.lines[1].get_label())
+        self.assertEqual("Number of boxes (daily count)", axes.get_ylabel())
+
+    def test_graph_no_data_respects_size_and_supplied_axes(self):
+        axes = self.preview_report.get_report_as_graph(figsize=(8, 4))
+        self.addCleanup(plt.close, axes.figure)
+        self.assertEqual((8, 4), tuple(axes.figure.get_size_inches()))
+        self.assertTrue(any(text.get_text() == "No data" for text in axes.texts))
+        result = self.preview_report.get_report_as_graph(ax=axes, figsize=(12, 6))
+        self.assertIs(result, axes)
+        self.assertEqual((8, 4), tuple(axes.figure.get_size_inches()))
 
     def test_text_report(self):
         # pylint: disable=protected-access

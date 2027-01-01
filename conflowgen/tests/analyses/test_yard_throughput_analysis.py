@@ -100,7 +100,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
     def test_with_no_data(self):
         self.assertEqual({}, self.analysis.get_throughput_over_time())
 
-    def test_daily_throughput_inbound_and_outbound(self):
+    def test_daily_throughput_defaults_to_inbound(self):
         day_1 = datetime.datetime(2021, 12, 1, 22, 0)
         day_3 = datetime.datetime(2021, 12, 3, 6, 0)
         inbound_train = self._create_train(day_1)
@@ -122,14 +122,10 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             picked_up_by_large_scheduled_vehicle=outbound_train,
         )
 
-        both = self.analysis.get_throughput_over_time()
+        inbound = self.analysis.get_throughput_over_time()
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 2,  # 2 containers arrive on day 1
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 2,  # 2 containers depart on day 3
-            },
-            both,
+            {datetime.datetime(2021, 12, 1): 2},
+            inbound,
         )
         self.assertEqual(
             {datetime.datetime(2021, 12, 1): 2},
@@ -155,9 +151,9 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         weekly = self.analysis.get_throughput_over_time(period="week")
-        # Both containers are in the same week (week starting Monday 2021-11-29)
+        # The inbound container is counted in the week starting Monday 2021-11-29.
         self.assertEqual(
-            {datetime.datetime(2021, 11, 29): 2},
+            {datetime.datetime(2021, 11, 29): 1},
             weekly,
         )
 
@@ -176,9 +172,9 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         monthly = self.analysis.get_throughput_over_time(period="month")
-        # Both containers are in December 2021
+        # The inbound container is counted in December 2021.
         self.assertEqual(
-            {datetime.datetime(2021, 12, 1): 2},
+            {datetime.datetime(2021, 12, 1): 1},
             monthly,
         )
 
@@ -188,7 +184,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
 
     def test_invalid_direction(self):
         with self.assertRaises(ValueError):
-            self.analysis.get_throughput_over_time(direction="sideways")
+            self.analysis.get_throughput_over_time(direction="both")
 
     def test_flow_direction_filter(self):
         """Test filtering by flow direction: import, export, transshipment."""
@@ -235,7 +231,6 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             {
                 datetime.datetime(2021, 12, 1): 2,  # 2 arrive (import + transshipment)
                 datetime.datetime(2021, 12, 2): 1,  # 1 arrives (export)
-                datetime.datetime(2021, 12, 3): 3,  # 3 depart
             },
             all_throughput,
         )
@@ -245,22 +240,19 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction=FlowDirection.import_flow
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,  # 1 import arrives
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,  # 1 import departs
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             import_only,
         )
 
         # Filter by export_flow (string value)
-        # Note: the result starts from the first actual movement (day 2), not from day 1
-        export_only = self.analysis.get_throughput_over_time(flow_direction="export")
+        # The inbound and outbound movements occur on different days.
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 2): 1,  # 1 export arrives
-                datetime.datetime(2021, 12, 3): 1,  # 1 export departs
-            },
+            {datetime.datetime(2021, 12, 2): 1},
+            self.analysis.get_throughput_over_time(direction="inbound", flow_direction="export"),
+        )
+        export_only = self.analysis.get_throughput_over_time(direction="outbound", flow_direction="export")
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 3): 1},
             export_only,
         )
 
@@ -269,11 +261,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction=FlowDirection.transshipment_flow
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,  # 1 transshipment arrives
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,  # 1 transshipment departs
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             transshipment_only,
         )
 
@@ -285,7 +273,6 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             {
                 datetime.datetime(2021, 12, 1): 1,  # 1 import arrives
                 datetime.datetime(2021, 12, 2): 1,  # 1 export arrives
-                datetime.datetime(2021, 12, 3): 2,  # 2 depart (import + export)
             },
             import_and_export,
         )
@@ -310,11 +297,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             flow_direction="undefined"
         )
         self.assertEqual(
-            {
-                datetime.datetime(2021, 12, 1): 1,
-                datetime.datetime(2021, 12, 2): 0,
-                datetime.datetime(2021, 12, 3): 1,
-            },
+            {datetime.datetime(2021, 12, 1): 1},
             undefined_only,
         )
 
@@ -372,6 +355,46 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         self.assertIn("maximum daily yard throughput", report)
         self.assertIn("average daily yard throughput", report)
 
+    def test_report_combines_inbound_and_outbound_with_empty_periods(self):
+        day_1 = datetime.datetime(2021, 12, 1, 10)
+        day_3 = datetime.datetime(2021, 12, 3, 10)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+        self._create_container(
+            ContainerLength.twenty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+        report = YardThroughputAnalysisReport()
+        self.assertEqual(
+            {
+                datetime.datetime(2021, 12, 1): 1,
+                datetime.datetime(2021, 12, 2): 0,
+                datetime.datetime(2021, 12, 3): 1,
+            },
+            report._get_throughput("both", "day", None, None, "all"),
+        )
+        self.assertIn("0.7", report.get_report_as_text())
+        ax = report.get_report_as_graph(flow_direction=FlowDirection.undefined, figsize=(10, 5))
+        self.assertEqual([1, 0, 1], list(ax.lines[0].get_ydata()))
+        self.assertEqual("Actual", ax.lines[0].get_label())
+        self.assertAlmostEqual(2 / 3, ax.lines[1].get_ydata()[0])
+        self.assertEqual("Average (0.7 boxes)", ax.lines[1].get_label())
+        self.assertIn("(undefined)", ax.get_title())
+        self.assertEqual((10, 5), tuple(ax.figure.get_size_inches()))
+
+        self.assertEqual(
+            {datetime.datetime(2021, 12, 1): 1},
+            report._get_throughput("both", "day", None, day_1, "all"),
+        )
+        self.assertEqual(
+            {datetime.datetime(2021, 11, 29): 2},
+            report._get_throughput("both", "week", None, None, "all"),
+        )
+
     def test_report_as_text_weekly(self):
         report = YardThroughputAnalysisReport().get_report_as_text(period="week")
         self.assertIn("maximum weekly yard throughput", report)
@@ -381,3 +404,12 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         report = YardThroughputAnalysisReport().get_report_as_text(period="month")
         self.assertIn("maximum monthly yard throughput", report)
         self.assertIn("average monthly yard throughput", report)
+
+    def test_report_graph_no_data_with_figsize_and_existing_axes(self):
+        report = YardThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(8, 4))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
+        self.assertEqual(0, len(ax.lines))
+        self.assertTrue(any(text.get_text() == "No data" for text in ax.texts))
+        self.assertIs(ax, report.get_report_as_graph(ax=ax, figsize=(12, 6)))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))

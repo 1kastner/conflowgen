@@ -20,6 +20,22 @@ from .field_types.storage_requirement import StorageRequirementField
 from .large_vehicle_schedule import Destination
 from .vehicle import LargeScheduledVehicle, Truck
 
+_HINTERLAND_MODES = frozenset({ModeOfTransport.truck, ModeOfTransport.train, ModeOfTransport.barge})
+_VESSEL_MODES = frozenset({ModeOfTransport.feeder, ModeOfTransport.deep_sea_vessel})
+
+
+def flow_direction_for_modes(
+    delivered_by: ModeOfTransport, picked_up_by: ModeOfTransport
+) -> FlowDirection:
+    """Classify a container flow from its inbound and outbound transport modes."""
+    if delivered_by in _HINTERLAND_MODES and picked_up_by in _VESSEL_MODES:
+        return FlowDirection.export_flow
+    if picked_up_by in _HINTERLAND_MODES and delivered_by in _VESSEL_MODES:
+        return FlowDirection.import_flow
+    if picked_up_by in _VESSEL_MODES and delivered_by in _VESSEL_MODES:
+        return FlowDirection.transshipment_flow
+    return FlowDirection.undefined
+
 
 class FaultyDataException(Exception):
     def __init__(self, message):
@@ -125,33 +141,7 @@ class Container(BaseModel):
 
     @property
     def flow_direction(self) -> FlowDirection:
-        if self.delivered_by in [
-            ModeOfTransport.truck,
-            ModeOfTransport.train,
-            ModeOfTransport.barge,
-        ] and self.picked_up_by in [
-            ModeOfTransport.feeder,
-            ModeOfTransport.deep_sea_vessel,
-        ]:
-            return FlowDirection.export_flow
-        if self.picked_up_by in [
-            ModeOfTransport.truck,
-            ModeOfTransport.train,
-            ModeOfTransport.barge,
-        ] and self.delivered_by in [
-            ModeOfTransport.feeder,
-            ModeOfTransport.deep_sea_vessel,
-        ]:
-            return FlowDirection.import_flow
-        if self.picked_up_by in [
-            ModeOfTransport.feeder,
-            ModeOfTransport.deep_sea_vessel,
-        ] and self.delivered_by in [
-            ModeOfTransport.feeder,
-            ModeOfTransport.deep_sea_vessel,
-        ]:
-            return FlowDirection.transshipment_flow
-        return FlowDirection.undefined
+        return flow_direction_for_modes(self.delivered_by, self.picked_up_by)
 
     def get_arrival_time(self) -> datetime.datetime:
 

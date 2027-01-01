@@ -8,6 +8,7 @@ from conflowgen.tools.time_windows import (
     get_month_based_time_window,
     get_next_period,
     get_period_start,
+    get_previous_period,
     get_week_based_date,
     get_week_based_range,
     get_week_based_time_window,
@@ -367,3 +368,96 @@ class TestPeriodIteration(unittest.TestCase):
             ],
             periods,
         )
+
+
+class TestGetPeriodStartHour(unittest.TestCase):
+    def test_hour_period(self):
+        point_in_time = datetime.datetime(2025, 1, 15, 14, 30, 45)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 15, 14, 0, 0),
+            get_period_start("hour", point_in_time),
+        )
+
+    def test_hour_period_exact(self):
+        point_in_time = datetime.datetime(2025, 1, 15, 14, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 15, 14, 0, 0),
+            get_period_start("hour", point_in_time),
+        )
+
+
+class TestGetNextPeriodHour(unittest.TestCase):
+    def test_next_hour(self):
+        period_start = datetime.datetime(2025, 1, 15, 14, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 15, 15, 0, 0),
+            get_next_period("hour", period_start),
+        )
+
+    def test_next_hour_day_boundary(self):
+        period_start = datetime.datetime(2025, 1, 15, 23, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 16, 0, 0, 0),
+            get_next_period("hour", period_start),
+        )
+
+
+class TestGetPreviousPeriod(unittest.TestCase):
+    def test_previous_hour(self):
+        period_start = datetime.datetime(2025, 1, 15, 14, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 15, 13, 0, 0),
+            get_previous_period("hour", period_start),
+        )
+
+    def test_previous_hour_day_boundary(self):
+        period_start = datetime.datetime(2025, 1, 16, 0, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 15, 23, 0, 0),
+            get_previous_period("hour", period_start),
+        )
+
+    def test_previous_day(self):
+        period_start = datetime.datetime(2025, 1, 15, 0, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 14, 0, 0, 0),
+            get_previous_period("day", period_start),
+        )
+
+    def test_previous_day_year_boundary(self):
+        period_start = datetime.datetime(2025, 1, 1, 0, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2024, 12, 31, 0, 0, 0),
+            get_previous_period("day", period_start),
+        )
+
+    def test_previous_week(self):
+        period_start = datetime.datetime(2025, 1, 13, 0, 0, 0)  # Monday
+        self.assertEqual(
+            datetime.datetime(2025, 1, 6, 0, 0, 0),
+            get_previous_period("week", period_start),
+        )
+
+    def test_previous_month(self):
+        period_start = datetime.datetime(2025, 2, 1, 0, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2025, 1, 1, 0, 0, 0),
+            get_previous_period("month", period_start),
+        )
+
+    def test_previous_month_january(self):
+        period_start = datetime.datetime(2025, 1, 1, 0, 0, 0)
+        self.assertEqual(
+            datetime.datetime(2024, 12, 1, 0, 0, 0),
+            get_previous_period("month", period_start),
+        )
+
+    def test_invalid_period(self):
+        period_start = datetime.datetime(2025, 1, 1, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            get_previous_period("year", period_start)
+
+    def test_invalid_period_empty_string(self):
+        period_start = datetime.datetime(2025, 1, 1, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            get_previous_period("", period_start)

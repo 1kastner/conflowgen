@@ -81,23 +81,104 @@ class TestRailGateThroughputAnalysis(unittest.TestCase):
         )
 
         both = self.analysis.get_throughput_over_time()
+        # With padding: Nov 30 (0) + Dec 1 (3) + Dec 2 (0) + Dec 3 (2) + Dec 4 (0)
         self.assertEqual(
             {
+                datetime.datetime(2021, 11, 30): 0,
                 datetime.datetime(2021, 12, 1): 3,
                 datetime.datetime(2021, 12, 2): 0,
                 datetime.datetime(2021, 12, 3): 2,
+                datetime.datetime(2021, 12, 4): 0,
             },
             both,
         )
+        # Inbound only: padding + Dec 1 (3 TEU) + padding
         self.assertEqual(
-            {datetime.datetime(2021, 12, 1): 3},
+            {
+                datetime.datetime(2021, 11, 30): 0,
+                datetime.datetime(2021, 12, 1): 3,
+                datetime.datetime(2021, 12, 2): 0,
+            },
             self.analysis.get_throughput_over_time(outbound=False),
         )
+        # Outbound only: padding + Dec 3 (2 TEU) + padding
         self.assertEqual(
-            {datetime.datetime(2021, 12, 3): 2},
+            {
+                datetime.datetime(2021, 12, 2): 0,
+                datetime.datetime(2021, 12, 3): 2,
+                datetime.datetime(2021, 12, 4): 0,
+            },
             self.analysis.get_throughput_over_time(inbound=False),
         )
+        report = RailGateThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(10, 5))
+        self.assertEqual([0, 3, 0, 2, 0], list(ax.lines[0].get_ydata()))
+        self.assertEqual("Actual", ax.lines[0].get_label())
+        self.assertEqual(1, ax.lines[1].get_ydata()[0])
+        self.assertEqual("Average (1.0 TEU)", ax.lines[1].get_label())
+        self.assertIn("1.0", report.get_report_as_text())
+        self.assertEqual((10, 5), tuple(ax.figure.get_size_inches()))
+
+        inbound_ax = report.get_report_as_graph(outbound=False)
+        self.assertEqual("Analysis of rail gate throughput (inbound)", inbound_ax.get_title())
+        self.assertEqual(1, inbound_ax.lines[1].get_ydata()[0])
 
     def test_report_as_text(self):
         report = RailGateThroughputAnalysisReport().get_report_as_text()
         self.assertIn("maximum daily rail gate throughput", report)
+
+    def test_report_graph_no_data_with_figsize_and_existing_axes(self):
+        report = RailGateThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(8, 4))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
+        self.assertEqual(0, len(ax.lines))
+        self.assertTrue(any(text.get_text() == "No data" for text in ax.texts))
+        self.assertIs(ax, report.get_report_as_graph(ax=ax, figsize=(12, 6)))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
+
+    def test_with_period_week(self):
+        """Test aggregation by week instead of day"""
+        day_1 = datetime.datetime(2021, 12, 1, 22, 0)
+        day_3 = datetime.datetime(2021, 12, 3, 6, 0)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+        self._create_container(
+            ContainerLength.forty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+
+        result = self.analysis.get_throughput_over_time(period="week")
+        # With padding: 1 week before + 1 week of data + 1 week after = 3 weeks
+        # One 40ft container (2 TEU) delivered by train + picked up by train = 4 TEU total
+        self.assertEqual(3, len(result))
+        self.assertEqual([0, 4, 0], list(result.values()))
+
+    def test_with_period_month(self):
+        """Test aggregation by month"""
+        day_1 = datetime.datetime(2021, 12, 1, 22, 0)
+        day_3 = datetime.datetime(2021, 12, 3, 6, 0)
+        inbound_train = self._create_train(day_1)
+        outbound_train = self._create_train(day_3)
+        self._create_container(
+            ContainerLength.forty_feet,
+            delivered_by=ModeOfTransport.train,
+            delivered_by_large_scheduled_vehicle=inbound_train,
+            picked_up_by=ModeOfTransport.train,
+            picked_up_by_initial=ModeOfTransport.train,
+            picked_up_by_large_scheduled_vehicle=outbound_train,
+        )
+
+        result = self.analysis.get_throughput_over_time(period="month")
+        # With padding: 1 month before + 1 month of data + 1 month after = 3 months
+        # One 40ft container (2 TEU) delivered by train + picked up by train = 4 TEU total
+        self.assertEqual(3, len(result))
+        self.assertEqual([0, 4, 0], list(result.values()))
+
+    def test_with_invalid_period(self):
+        """Test that invalid period raises ValueError"""
+        with self.assertRaises(ValueError):
+            self.analysis.get_throughput_over_time(period="year")

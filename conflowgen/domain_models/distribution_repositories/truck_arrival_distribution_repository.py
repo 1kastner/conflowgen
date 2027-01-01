@@ -2,13 +2,14 @@ from conflowgen.domain_models.distribution_models.truck_arrival_distribution imp
     TruckArrivalDistribution,
 )
 from conflowgen.domain_models.distribution_validators import (
+    DistributionElementIsInvalidException,
     validate_distribution_with_no_dependent_variables,
 )
 
 
 class TruckArrivalDistributionRepository:
     @classmethod
-    def get_distribution(cls) -> dict[int, float]:
+    def get_distribution(cls) -> dict[float, float]:
         return {
             truck_arrival_entry.hour_in_the_week:  # pylint: disable=undefined-variable
             truck_arrival_entry.fraction  # pylint: disable=undefined-variable
@@ -23,8 +24,10 @@ class TruckArrivalDistributionRepository:
             truck_arrivals, float, values_are_frequencies=True
         )
         for hour_in_the_week in truck_arrivals:
-            if not 0 <= hour_in_the_week <= 24 * 7:
-                raise ValueError(f"Truck arrival hour {hour_in_the_week!r} must be between 0 and 168.")
+            if not 0 <= hour_in_the_week < 168:
+                raise DistributionElementIsInvalidException(
+                    f"Hour in the week must be at least 0 and less than 168: {hour_in_the_week}"
+                )
         TruckArrivalDistribution.delete().execute()
         for hour_in_the_week, fraction in truck_arrivals.items():
             TruckArrivalDistribution.create(

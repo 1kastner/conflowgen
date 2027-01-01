@@ -32,6 +32,7 @@ from .outbound_to_inbound_vehicle_capacity_utilization_analysis_report import (
 )
 from .quay_side_throughput_analysis_report import QuaySideThroughputAnalysisReport
 from .rail_gate_throughput_analysis_report import RailGateThroughputAnalysisReport
+from .terminal_throughput_analysis_report import TerminalThroughputAnalysisReport
 from .truck_gate_throughput_analysis_report import TruckGateThroughputAnalysisReport
 from .yard_capacity_analysis_report import YardCapacityAnalysisReport
 from .yard_throughput_analysis_report import (
@@ -52,6 +53,7 @@ reports: typing.Iterable[type[AbstractReport]] = [
     QuaySideThroughputAnalysisReport,
     TruckGateThroughputAnalysisReport,
     RailGateThroughputAnalysisReport,
+    TerminalThroughputAnalysisReport,
     YardCapacityAnalysisReport,
     YardThroughputAnalysisReport,
     OutboundToInboundVehicleCapacityUtilizationAnalysisReport,

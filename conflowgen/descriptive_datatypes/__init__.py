@@ -137,6 +137,55 @@ class ContainersTransportedByTruck(typing.NamedTuple):
     outbound: float
 
 
+class AreaThroughput(typing.NamedTuple):
+    """
+    Throughput of a single terminal area, expressed in both containers and TEU.
+    """
+
+    #: The throughput expressed in number of containers (boxes)
+    containers: float
+
+    #: The throughput expressed in TEU
+    teu: float
+
+
+class DirectionalThroughput(typing.NamedTuple):
+    """Throughput split into inbound and outbound movements."""
+
+    inbound: AreaThroughput
+    outbound: AreaThroughput
+
+
+class YardThroughputByFlowDirection(typing.NamedTuple):
+    """Yard throughput split by container flow direction."""
+
+    import_flow: AreaThroughput
+    export_flow: AreaThroughput
+    transshipment_flow: AreaThroughput
+    undefined: AreaThroughput
+
+
+class TerminalThroughputAnalysisResult(typing.NamedTuple):
+    """Throughput of the four terminal areas, split into chart-ready categories."""
+
+    quayside: DirectionalThroughput
+    yard: YardThroughputByFlowDirection
+    truck_gate: DirectionalThroughput
+    rail_gate: DirectionalThroughput
+
+
+class TerminalThroughputComparison(typing.NamedTuple):
+    """
+    Compares the throughput of the four main terminal areas: quayside, yard, truck gate, and rail gate.
+    All values are scaled to the selected period (e.g., daily, monthly).
+    """
+
+    quayside: AreaThroughput
+    yard: AreaThroughput
+    truck_gate: AreaThroughput
+    rail_gate: AreaThroughput
+
+
 class FlowDirection(enum.Enum):
     """
     Represents the flow direction based on the terminology of

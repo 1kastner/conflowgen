@@ -6,17 +6,22 @@ from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.tools.scaling import validate_period
 from conflowgen.tools.time_windows import (
-    get_hour_based_range,
-    get_hour_based_time_window,
+    HOUR_TO_MONTH_PERIODS,
+    get_next_period,
+    get_period_start,
+    get_previous_period,
 )
 
 
 class TruckGateThroughputAnalysis(AbstractAnalysis):
     """
     This analysis can be run after the synthetic data has been generated.
-    The analysis returns a data structure that can be used for generating reports (e.g., in text or as a figure)
-    as it is the case with :class:`.TruckGateThroughputAnalysisReport`.
+    It counts the containers that enter or leave the terminal through the truck gate for each time period
+    (hourly by default, optionally daily, weekly, or monthly). The analysis returns a data structure that can be used for
+    generating reports (e.g., in text or as a figure) as it is the case with
+    :class:`.TruckGateThroughputAnalysisReport`.
     """
 
     @classmethod
@@ -27,18 +32,25 @@ class TruckGateThroughputAnalysis(AbstractAnalysis):
         outbound: bool = True,
         start_date: datetime.datetime | None = None,
         end_date: datetime.datetime | None = None,
+        period: str = "hour",
     ) -> dict[datetime.datetime, float]:
         """
-        For each hour, the trucks entering through the truck gate are checked. Based on this, the required truck gate
-        capacity in boxes can be deduced.
+        For each time period, the trucks entering through the truck gate are counted.
+        Based on this, the required truck gate capacity in boxes can be deduced.
 
         Args:
             inbound: Whether to check for trucks which deliver a container on their inbound journey
             outbound: Whether to check for trucks which pick up a container on their outbound journey
             start_date: When to start recording. Start with the earliest container if no date is provided.
             end_date: When to end recording. Stop with the latest container if no date is provided.
+            period: The time period for aggregation: "hour" (default), "day", "week", or "month"
+
+        Returns:
+            The number of containers that pass through the truck gate for each time period,
+            keyed by the beginning of the period.
         """
         assert inbound or outbound, "At least one of the two must be checked for"
+        validate_period(period, HOUR_TO_MONTH_PERIODS)
 
         containers_that_pass_truck_gate: list[datetime.datetime] = []
 
@@ -83,23 +95,18 @@ class TruckGateThroughputAnalysis(AbstractAnalysis):
         if end_date is not None:
             last_pickup = max(end_date, last_pickup)
 
-        first_time_window = get_hour_based_time_window(
-            first_arrival
-        ) - datetime.timedelta(hours=1)
-        last_time_window = get_hour_based_time_window(last_pickup) + datetime.timedelta(
-            hours=1
-        )
+        first_window = get_previous_period(period, get_period_start(period, first_arrival))
+        last_window = get_next_period(period, get_period_start(period, last_pickup))
 
-        truck_gate_throughput: dict[datetime.datetime, float] = {
-            time_window: 0
-            for time_window in get_hour_based_range(
-                first_time_window, last_time_window, True
-            )
-        }
+        truck_gate_throughput: dict[datetime.datetime, float] = {}
+        window = first_window
+        while window <= last_window:
+            truck_gate_throughput[window] = 0
+            window = get_next_period(period, window)
 
-        for time_of_container_crossing_quay_side in containers_that_pass_truck_gate:
-            time_window_of_container = get_hour_based_time_window(
-                time_of_container_crossing_quay_side
+        for time_of_container_crossing_truck_gate in containers_that_pass_truck_gate:
+            time_window_of_container = get_period_start(
+                period, time_of_container_crossing_truck_gate
             )
             truck_gate_throughput[time_window_of_container] += 1  # counted in boxes
 

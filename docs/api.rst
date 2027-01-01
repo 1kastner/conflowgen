@@ -83,7 +83,6 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerLengthDistributionManager
     :members:
 
-
 .. autoclass:: conflowgen.StorageRequirementDistributionManager
     :members:
 
@@ -94,16 +93,6 @@ These are all required for generating the synthetic data.
 
 .. autoclass:: conflowgen.ModeOfTransportDistributionManager
     :members:
-
-.. autoclass:: conflowgen.DistributionHasNoElementsException
-
-.. autoclass:: conflowgen.DistributionElementIsMissingException
-
-.. autoclass:: conflowgen.DistributionProbabilityOutOfRangeException
-
-.. autoclass:: conflowgen.DistributionProbabilitiesUnequalOneException
-
-.. autoclass:: conflowgen.DistributionElementIsInvalidException
 
 .. autoclass:: conflowgen.ContainerDwellTimeDistributionManager
     :members:
@@ -157,6 +146,12 @@ Generating previews
     :members:
 
 .. autoclass:: conflowgen.RailGateThroughputPreviewReport
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputPreview
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputPreviewReport
     :members:
 
 .. autoclass:: conflowgen.TruckGateThroughputPreview
@@ -251,6 +246,12 @@ Running analyses
 .. autoclass:: conflowgen.RailGateThroughputAnalysisReport
     :members:
 
+.. autoclass:: conflowgen.TerminalThroughputAnalysis
+    :members:
+
+.. autoclass:: conflowgen.TerminalThroughputAnalysisReport
+    :members:
+
 .. autoclass:: conflowgen.TruckGateThroughputAnalysis
     :members:
 
@@ -292,6 +293,9 @@ Working with reports
 When working with :func:`.run_all_previews` or :func:`.run_all_analyses`, there is some common functionality.
 If you wish to add another markup language besides plaintext and markdown for these two lists of reports,
 you can define them here and pass them as parameters to the aforementioned functions.
+
+.. autoclass:: conflowgen.PdfReportExporter
+    :members:
 
 .. autoclass:: conflowgen.DisplayAsMarkdown
     :members:
