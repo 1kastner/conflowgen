@@ -4,7 +4,7 @@ omit =
     demo/*
     docs/conf.py
     setup.py
-    conflowgen/logging/logging.py
+    conflowgen/logger/logger.py
 
 [report]
 exclude_lines =
