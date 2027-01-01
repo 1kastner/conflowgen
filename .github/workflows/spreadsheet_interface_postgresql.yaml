@@ -93,6 +93,9 @@ jobs:
       - name: Generate container flow, CSV export, and analyses
         run: conflowgen create_container_flow "${WORKBOOK}" "${DATABASE}" --analyses --overwrite
 
+      - name: Compare previews and generated container flow
+        run: conflowgen create_comparisons "${DATABASE}" --overwrite
+
       - name: Verify workbook
         run: test -s "${WORKBOOK}"
 
@@ -121,6 +124,16 @@ jobs:
       - name: Verify analyses
         run: test -s spreadsheet_interface_pipeline_analyses.pdf
 
+      - name: Verify comparisons
+        run: |
+          python - <<'PY'
+          from pypdf import PdfReader
+
+          reader = PdfReader("spreadsheet_interface_pipeline_comparisons.pdf")
+          if len(reader.pages) < 5:
+              raise RuntimeError("Expected five comparison report sections")
+          PY
+
       - name: Verify CSV export
         run: test -s spreadsheet_interface_pipeline_CSV_Export/containers.csv
 
@@ -132,4 +145,5 @@ jobs:
             SpreadsheetInterface_PostgreSQL_Pipeline.xlsx
             spreadsheet_interface_pipeline_previews.pdf
             spreadsheet_interface_pipeline_analyses.pdf
+            spreadsheet_interface_pipeline_comparisons.pdf
             spreadsheet_interface_pipeline_CSV_Export/

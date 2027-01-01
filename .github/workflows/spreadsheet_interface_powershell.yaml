@@ -50,6 +50,9 @@ jobs:
       - name: Run PowerShell pipeline
         run: .\run_pipeline.ps1
 
+      - name: Compare previews and generated container flow
+        run: conflowgen create_comparisons SpreadsheetInterface_Pipeline.sqlite --overwrite
+
       - name: Verify pipeline outputs
         run: |
           $Outputs = @(
@@ -57,6 +60,7 @@ jobs:
               "SpreadsheetInterface_Pipeline.sqlite",
               "SpreadsheetInterface_Pipeline_previews.pdf",
               "SpreadsheetInterface_Pipeline_analyses.pdf",
+              "SpreadsheetInterface_Pipeline_comparisons.pdf",
               "SpreadsheetInterface_Pipeline_CSV_Export/containers.csv"
           )
           foreach ($Output in $Outputs) {
@@ -76,3 +80,4 @@ jobs:
             examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline.xlsx
             examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_previews.pdf
             examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_analyses.pdf
+            examples/Spreadsheet_Interface/SpreadsheetInterface_Pipeline_comparisons.pdf
