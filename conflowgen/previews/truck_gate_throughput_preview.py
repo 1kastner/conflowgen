@@ -123,7 +123,7 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         )
 
         start = datetime.combine(self.start_date, datetime.min.time())
-        end = datetime.combine(self.end_date, datetime.min.time())
+        end = datetime.combine(self.end_date, datetime.max.time()).replace(minute=0, second=0, microsecond=0)
         result: dict[datetime, float] = {}
         current = start
         while current <= end:
