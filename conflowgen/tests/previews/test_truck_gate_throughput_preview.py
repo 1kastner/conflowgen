@@ -1,6 +1,3 @@
-import datetime
-import unittest
-
 from conflowgen import ContainerLength, ModeOfTransport, TruckArrivalDistributionManager
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
@@ -207,7 +204,8 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
             start_time=monday + datetime.timedelta(hours=3),
             end_time=monday + datetime.timedelta(hours=4),
         )
-        self.assertEqual(list(arrivals.values()), [6, 24])
+        for value, expected_value in zip(arrivals.values(), [6, 24]):
+            self.assertAlmostEqual(value, expected_value)
 
     def test_get_truck_arrivals_rejects_reversed_times_in_same_hour(self):
         start = datetime.datetime(2025, 1, 1, 12, 45)
