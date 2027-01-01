@@ -204,7 +204,10 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
             start_time=monday + datetime.timedelta(hours=3),
             end_time=monday + datetime.timedelta(hours=4),
         )
-        for value, expected_value in zip(arrivals.values(), [6, 24]):
+        expected_arrivals = [6, 24]
+        actual_arrivals = list(arrivals.values())
+        self.assertEqual(len(actual_arrivals), len(expected_arrivals))
+        for value, expected_value in zip(actual_arrivals, expected_arrivals):
             self.assertAlmostEqual(value, expected_value)
 
     def test_get_truck_arrivals_rejects_reversed_times_in_same_hour(self):
