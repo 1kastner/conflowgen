@@ -53,27 +53,34 @@ class InboundAndOutboundVehicleCapacityPreviewReport(AbstractReportWithMatplotli
             self._get_capacities()
         )
 
-        # create string representation
-        report = "\n"
-        report += "vehicle type      "
-        report += "inbound volume (in TEU)   "
-        report += "outbound avg volume (in TEU) "
-        report += "outbound max capacity (in TEU)"
-        report += "\n"
+        # gather data
+        rows = []
         for vehicle_type in self.order_of_vehicle_types_in_report:
-            vehicle_type_as_text = str(vehicle_type).replace("_", " ")
-            max_capacities_repr = (
-                -1
-                if np.isnan(outbound_maximum_capacities[vehicle_type])
-                else outbound_maximum_capacities[vehicle_type]
+            maximum_capacity = outbound_maximum_capacities[vehicle_type]
+            maximum_capacity = -1.0 if np.isnan(maximum_capacity) else float(maximum_capacity)
+
+            rows.append(
+                [
+                    str(vehicle_type).replace("_", " "),
+                    float(inbound_capacities[vehicle_type]),
+                    float(outbound_average_capacities[vehicle_type]),
+                    maximum_capacity,
+                ]
             )
 
-            report += f"{vehicle_type_as_text:<15} "
-            report += f"{inbound_capacities[vehicle_type]:>25.1f} "
-            report += f"{outbound_average_capacities[vehicle_type]:>30.1f} "
-            report += f"{max_capacities_repr:>30.1f}"
-            report += "\n"
-        report += "(rounding errors might exist)\n"
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type",
+                "inbound volume (in TEU)",
+                "outbound avg volume (in TEU)",
+                "outbound max capacity (in TEU)",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:

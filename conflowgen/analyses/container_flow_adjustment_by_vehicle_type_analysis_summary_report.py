@@ -52,35 +52,36 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisSummaryReport(
         total_capacity = sum(adjusted_to)
         total_capacity = total_capacity if total_capacity else np.nan
 
-        report = "\n"
-        report += "                                    Capacity in TEU\n"
-        report += (
-            f"vehicle type unchanged:      {adjusted_to.unchanged:>10.1f} "
-            f"({adjusted_to.unchanged / total_capacity:>5.2%})\n"
-        )
-        report += (
-            f"changed to deep sea vessel:  {adjusted_to.deep_sea_vessel:>10.1f} "
-            f"({adjusted_to.deep_sea_vessel / total_capacity:>5.2%})\n"
-        )
-        report += (
-            f"changed to feeder:           {adjusted_to.feeder:>10.1f} "
-            f"({adjusted_to.feeder / total_capacity:>5.2%})\n"
-        )
-        report += (
-            f"changed to barge:            {adjusted_to.barge:>10.1f} "
-            f"({adjusted_to.barge / total_capacity:>5.2%})\n"
-        )
-        report += (
-            f"changed to train:            {adjusted_to.train:>10.1f} "
-            f"({adjusted_to.train / total_capacity:>5.2%})\n"
-        )
-        report += (
-            f"changed to truck:            {adjusted_to.truck:>10.1f} "
-            f"({adjusted_to.truck / total_capacity:>5.2%})\n"
-        )
-        report += "(rounding errors might exist)\n"
+        # gather data
+        entries = [
+            ("vehicle type unchanged", adjusted_to.unchanged),
+            ("changed to deep sea vessel", adjusted_to.deep_sea_vessel),
+            ("changed to feeder", adjusted_to.feeder),
+            ("changed to barge", adjusted_to.barge),
+            ("changed to train", adjusted_to.train),
+            ("changed to truck", adjusted_to.truck),
+        ]
+        rows = []
+        for label, capacity in entries:
+            if np.isnan(total_capacity):
+                fraction_as_text = "-"
+            else:
+                fraction_as_text = f"{capacity / total_capacity:.2%}"
+            rows.append([label, float(capacity), fraction_as_text])
 
-        return report.replace(" nan", "-")
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type adjustment",
+                "capacity (in TEU)",
+                "fraction",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
+        return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
         """

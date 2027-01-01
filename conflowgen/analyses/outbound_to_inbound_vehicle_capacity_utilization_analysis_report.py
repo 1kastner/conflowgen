@@ -80,19 +80,31 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
         report += "vehicle type = " + vehicle_type_description + "\n"
         report += f"start date = {self._get_datetime_representation(start_date)}\n"
         report += f"end date = {self._get_datetime_representation(end_date)}\n"
-        report += "vehicle identifier                                 "
-        report += "inbound volume (in TEU) "
-        report += "outbound volume (in TEU)"
+
+        # gather data
+        rows = [
+            [
+                self._vehicle_identifier_to_text(vehicle_identifier),
+                float(used_inbound_capacity),
+                float(used_outbound_capacity),
+            ]
+            for vehicle_identifier, (
+                used_inbound_capacity,
+                used_outbound_capacity,
+            ) in capacities.items()
+        ]
+
+        # create string representation
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle identifier",
+                "inbound volume (in TEU)",
+                "outbound volume (in TEU)",
+            ],
+            floatfmt=".1f",
+        )
         report += "\n"
-        for vehicle_identifier, (
-            used_inbound_capacity,
-            used_outbound_capacity,
-        ) in capacities.items():
-            vehicle_name = self._vehicle_identifier_to_text(vehicle_identifier)
-            report += f"{vehicle_name:<50} "  # align this with cls.maximum_length_for_readable_name!
-            report += f"{used_inbound_capacity:>23.1f} "
-            report += f"{used_outbound_capacity:>24.1f}"
-            report += "\n"
         if len(capacities) == 0:
             report += "--no vehicles exist--\n"
         else:

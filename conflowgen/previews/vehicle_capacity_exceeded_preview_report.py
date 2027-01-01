@@ -57,18 +57,9 @@ class VehicleCapacityUtilizationOnOutboundJourneyPreviewReport(
 
         comparison = self._get_comparison()
 
-        # create string representation
-        report = "\n"
-        report += "vehicle type     "
-        report += "maximum capacity (in TEU) "
-        report += "required capacity (in TEU) "
-        report += "exceeded "
-        report += "difference (in TEU)"
-        report += "\n"
+        # gather data
+        rows = []
         for vehicle_type in self.order_of_vehicle_types_in_report:
-            vehicle_type_as_text = str(vehicle_type).replace("_", " ")
-            report += f"{vehicle_type_as_text:<17} "
-
             (
                 container_capacity_to_pick_up,
                 maximum_capacity,
@@ -76,22 +67,36 @@ class VehicleCapacityUtilizationOnOutboundJourneyPreviewReport(
             ) = comparison[vehicle_type]
 
             if not vehicle_type_capacity_is_exceeded:
-                difference = 0
+                difference = 0.0
             else:
-                difference = container_capacity_to_pick_up - maximum_capacity
+                difference = float(container_capacity_to_pick_up - maximum_capacity)
 
-            max_capacity_repr = -1 if np.isnan(maximum_capacity) else maximum_capacity
+            maximum_capacity = -1.0 if np.isnan(maximum_capacity) else float(maximum_capacity)
 
-            vehicle_type_capacity_is_exceeded_as_text = (
-                "yes" if vehicle_type_capacity_is_exceeded else "no"
+            rows.append(
+                [
+                    str(vehicle_type).replace("_", " "),
+                    maximum_capacity,
+                    float(container_capacity_to_pick_up),
+                    "yes" if vehicle_type_capacity_is_exceeded else "no",
+                    difference,
+                ]
             )
-            report += f"{max_capacity_repr:>24.1f} "
-            report += f"{container_capacity_to_pick_up:>25.1f} "
-            report += f"{vehicle_type_capacity_is_exceeded_as_text:>9}"
-            report += f"{difference:>20.1f}"
-            report += "\n"
 
-        report += "(rounding errors might exist)\n"
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type",
+                "maximum capacity (in TEU)",
+                "required capacity (in TEU)",
+                "exceeded",
+                "difference (in TEU)",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:

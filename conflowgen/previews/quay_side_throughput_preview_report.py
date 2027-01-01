@@ -55,15 +55,19 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
 
         # create string representation
         report = "\n"
-        report += "discharged (in containers) "
-        report += "loaded (in containers)"
-        report += "\n"
-
-        report += f"{round(quay_side_throughput.inbound.containers):>26} "
-        report += f"{round(quay_side_throughput.outbound.containers):>22}"
-        report += "\n"
-
-        report += "(rounding errors might exist)\n"
+        report += self._format_as_table(
+            [
+                [
+                    round(quay_side_throughput.inbound.containers),
+                    round(quay_side_throughput.outbound.containers),
+                ]
+            ],
+            headers=[
+                "discharged (in containers)",
+                "loaded (in containers)",
+            ],
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:

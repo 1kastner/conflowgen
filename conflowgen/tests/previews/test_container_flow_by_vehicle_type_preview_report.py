@@ -98,32 +98,35 @@ class TestContainerFlowByVehicleTypePreviewReport(unittest.TestCase):
         """If no schedules are provided, no flows exist"""
         actual_report = self.preview_report.get_report_as_text()
         expected_report = """
-vehicle type (from) vehicle type (to) required capacity (in TEU)
-deep sea vessel     deep sea vessel                          0.0
-deep sea vessel     feeder                                   0.0
-deep sea vessel     barge                                    0.0
-deep sea vessel     train                                    0.0
-deep sea vessel     truck                                    0.0
-feeder              deep sea vessel                          0.0
-feeder              feeder                                   0.0
-feeder              barge                                    0.0
-feeder              train                                    0.0
-feeder              truck                                    0.0
-barge               deep sea vessel                          0.0
-barge               feeder                                   0.0
-barge               barge                                    0.0
-barge               train                                    0.0
-barge               truck                                    0.0
-train               deep sea vessel                          0.0
-train               feeder                                   0.0
-train               barge                                    0.0
-train               train                                    0.0
-train               truck                                    0.0
-truck               deep sea vessel                          0.0
-truck               feeder                                   0.0
-truck               barge                                    0.0
-truck               train                                    0.0
-truck               truck                                    0.0
++-----------------------+---------------------+------------------------------+
+| vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+|-----------------------+---------------------+------------------------------|
+| deep sea vessel       | deep sea vessel     |                          0.0 |
+| deep sea vessel       | feeder              |                          0.0 |
+| deep sea vessel       | barge               |                          0.0 |
+| deep sea vessel       | train               |                          0.0 |
+| deep sea vessel       | truck               |                          0.0 |
+| feeder                | deep sea vessel     |                          0.0 |
+| feeder                | feeder              |                          0.0 |
+| feeder                | barge               |                          0.0 |
+| feeder                | train               |                          0.0 |
+| feeder                | truck               |                          0.0 |
+| barge                 | deep sea vessel     |                          0.0 |
+| barge                 | feeder              |                          0.0 |
+| barge                 | barge               |                          0.0 |
+| barge                 | train               |                          0.0 |
+| barge                 | truck               |                          0.0 |
+| train                 | deep sea vessel     |                          0.0 |
+| train                 | feeder              |                          0.0 |
+| train                 | barge               |                          0.0 |
+| train                 | train               |                          0.0 |
+| train                 | truck               |                          0.0 |
+| truck                 | deep sea vessel     |                          0.0 |
+| truck                 | feeder              |                          0.0 |
+| truck                 | barge               |                          0.0 |
+| truck                 | train               |                          0.0 |
+| truck                 | truck               |                          0.0 |
++-----------------------+---------------------+------------------------------+
 (rounding errors might exist)
 """
         self.assertEqual(expected_report, actual_report)
@@ -141,32 +144,35 @@ truck               truck                                    0.0
         )
         actual_report = self.preview_report.get_report_as_text()
         expected_report = """
-vehicle type (from) vehicle type (to) required capacity (in TEU)
-deep sea vessel     deep sea vessel                          0.0
-deep sea vessel     feeder                                   0.0
-deep sea vessel     barge                                    0.0
-deep sea vessel     train                                    0.0
-deep sea vessel     truck                                    0.0
-feeder              deep sea vessel                         45.0
-feeder              feeder                                  45.0
-feeder              barge                                   30.0
-feeder              train                                  120.0
-feeder              truck                                   60.0
-barge               deep sea vessel                          0.0
-barge               feeder                                   0.0
-barge               barge                                    0.0
-barge               train                                    0.0
-barge               truck                                    0.0
-train               deep sea vessel                          0.0
-train               feeder                                   0.0
-train               barge                                    0.0
-train               train                                    0.0
-train               truck                                    0.0
-truck               deep sea vessel                         30.0
-truck               feeder                                  30.0
-truck               barge                                    0.0
-truck               train                                    0.0
-truck               truck                                    0.0
++-----------------------+---------------------+------------------------------+
+| vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+|-----------------------+---------------------+------------------------------|
+| deep sea vessel       | deep sea vessel     |                          0.0 |
+| deep sea vessel       | feeder              |                          0.0 |
+| deep sea vessel       | barge               |                          0.0 |
+| deep sea vessel       | train               |                          0.0 |
+| deep sea vessel       | truck               |                          0.0 |
+| feeder                | deep sea vessel     |                         45.0 |
+| feeder                | feeder              |                         45.0 |
+| feeder                | barge               |                         30.0 |
+| feeder                | train               |                        120.0 |
+| feeder                | truck               |                         60.0 |
+| barge                 | deep sea vessel     |                          0.0 |
+| barge                 | feeder              |                          0.0 |
+| barge                 | barge               |                          0.0 |
+| barge                 | train               |                          0.0 |
+| barge                 | truck               |                          0.0 |
+| train                 | deep sea vessel     |                          0.0 |
+| train                 | feeder              |                          0.0 |
+| train                 | barge               |                          0.0 |
+| train                 | train               |                          0.0 |
+| train                 | truck               |                          0.0 |
+| truck                 | deep sea vessel     |                         30.0 |
+| truck                 | feeder              |                         30.0 |
+| truck                 | barge               |                          0.0 |
+| truck                 | train               |                          0.0 |
+| truck                 | truck               |                          0.0 |
++-----------------------+---------------------+------------------------------+
 (rounding errors might exist)
 """
         self.assertEqual(expected_report, actual_report)

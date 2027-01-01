@@ -11,6 +11,7 @@ from collections.abc import Iterable
 import matplotlib.pyplot as plt
 import plotly.graph_objects
 from matplotlib import image as mpimg
+from tabulate import tabulate
 
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
@@ -117,6 +118,19 @@ class AbstractReport(abc.ABC):
         This depends on the visualisation library.
         The additional keyword arguments are passed to the analysis instance in case it accepts them.
         """
+
+    @staticmethod
+    def _format_as_table(rows, headers, **kwargs) -> str:
+        """Format tabular data with the tabulate library so that all text-based reports share a consistent look.
+
+        Args:
+            rows: The data to print, e.g., a list of lists or a :class:`pandas.DataFrame`.
+            headers: The column headers, e.g., a list of strings or ``"keys"`` when a
+                :class:`pandas.DataFrame` is passed.
+            kwargs: Additional keyword arguments are passed to :func:`tabulate.tabulate`, e.g., ``floatfmt``.
+        """
+        kwargs.setdefault("intfmt", "d")
+        return tabulate(rows, headers=headers, tablefmt="psql", **kwargs)
 
     @staticmethod
     def _get_enum_or_enum_set_representation(

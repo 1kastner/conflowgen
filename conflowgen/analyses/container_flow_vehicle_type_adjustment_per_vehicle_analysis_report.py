@@ -91,14 +91,25 @@ class ContainerFlowVehicleTypeAdjustmentPerVehicleAnalysisReport(
             initial_vehicle_type=initial_vehicle_type,
             start_date=start_date,
         )
-        report += "vehicle identifier                                 "
-        report += "fraction of adjusted containers (in containers)"
+
+        # gather data
+        rows = [
+            [
+                self._vehicle_identifier_to_text(vehicle_identifier),
+                f"{fraction:.1%}",
+            ]
+            for vehicle_identifier, fraction in fraction_per_vehicle.items()
+        ]
+
+        # create string representation
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle identifier",
+                "fraction of adjusted containers (in containers)",
+            ],
+        )
         report += "\n"
-        for vehicle_identifier, fraction in fraction_per_vehicle.items():
-            vehicle_name = self._vehicle_identifier_to_text(vehicle_identifier)
-            report += f"{vehicle_name:<50} "  # align this with cls.maximum_length_for_readable_name!
-            report += f"{fraction:<5.1%}".rstrip()
-            report += "\n"
         if len(fraction_per_vehicle) == 0:
             report += "--no vehicles exist--\n"
         else:
