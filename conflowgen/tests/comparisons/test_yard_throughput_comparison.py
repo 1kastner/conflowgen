@@ -111,6 +111,7 @@ class TestYardThroughputComparison(unittest.TestCase):
                 for day in days:
                     self.assertEqual(result.preview.loc[day], full_preview[day])
                     self.assertEqual(result.analysis.loc[day], full_analysis[day])
+
     def test_default_direction_combines_inbound_and_outbound(self):
         next_day = self.day + datetime.timedelta(days=1)
         preview = SimpleNamespace(

@@ -17,6 +17,8 @@ from conflowgen.tools.time_windows import (
     get_period_start,
     get_previous_period,
 )
+
+
 def _warn_if_input_data_is_stale() -> None:
     # Explicitly supplied comparison data can be used without an active scenario.
     database = database_proxy.obj
