@@ -18,17 +18,11 @@ Use this skill for tasks involving ConFlowGen scenarios, databases, distribution
 ## Recommended workflow
 
 1. Choose the interface: use the CLI for spreadsheet-based workflows or the Python API for custom scripts. Clarify the scenario, database, time range, transport modes, input distributions, and desired export format.
-2. Install the development package from the repository root when needed:
+2. Install ConFlowGen for normal use:
+   - From a local checkout: `pip install .`
+   - From PyPI: `pip install conflowgen`
 
-   ```bash
-   pip install -e .[dev]
-   ```
-
-   For PostgreSQL, install the `postgres` extra:
-
-   ```bash
-   pip install -e .[dev,postgres]
-   ```
+   For PostgreSQL, use `pip install '.[postgres]'` for a local checkout or `pip install 'conflowgen[postgres]'` from PyPI. The `dev` extra is only for contributors running tests and development tools; do not install it for normal use.
 
 3. For the CLI, run `conflowgen -h` and follow `examples/Spreadsheet_Interface/Readme.md`. The available actions are `create_input_spreadsheet`, `create_previews`, `create_container_flow`, `create_analyses`, and `create_comparisons`.
 
@@ -57,7 +51,7 @@ Use this skill for tasks involving ConFlowGen scenarios, databases, distribution
 
 ## Verification
 
-For an end-to-end smoke test, run from the repository root:
+For an end-to-end smoke test from a source checkout, run from the repository root:
 
 ```bash
 MPLBACKEND=agg python examples/Python_Script/demo_poc.py
@@ -69,7 +63,7 @@ For a CLI smoke test, run:
 conflowgen -h
 ```
 
-Run focused tests for affected APIs when changing code. On Windows PowerShell, set `$env:MPLBACKEND="agg"` instead of prefixing the command.
+Contributors changing code can install the `dev` extra and run focused tests for affected APIs. On Windows PowerShell, set `$env:MPLBACKEND="agg"` instead of prefixing the command.
 
 ## References
 
