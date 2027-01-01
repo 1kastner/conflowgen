@@ -25,6 +25,7 @@ dependencies = [
     'PyYAML',  # export of metadata
     'pypdf',  # merging pages in PDF reports
     'reportlab',  # creating page-number overlays in PDF reports
+    'tabulate',  # pretty-printing tables in the text-based reports
 
     # internal data keeping
     'peewee >=3',  # ORM mapper
@@ -74,7 +75,7 @@ dev = [
     # publish at PyPI
     'setuptools',  # required for setup.py
     'build',  # create pypi package using `python -m build`
-    'twine',  # check and upload package to PyPI
+    'twine',  # check and upload package to pypi
 
     # pip resolution issue - https://github.com/pypa/pip/issues/12430#issuecomment-1849059000
     'sphinx-tabs',

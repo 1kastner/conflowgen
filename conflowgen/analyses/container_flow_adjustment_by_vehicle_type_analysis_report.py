@@ -50,18 +50,11 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
         )
         initial_to_adjusted_outbound_flow_in_teu = initial_to_adjusted_outbound_flow.teu
 
-        # create string representation
-        report = "\n"
-        report += "initial vehicle type  "
-        report += "adjusted vehicle type  "
-        report += "transported capacity (in TEU) "
-        report += "transported capacity (in boxes)"
-        report += "\n"
+        # gather data
+        rows = []
         for vehicle_type_initial, vehicle_type_adjusted in itertools.product(
             self.order_of_vehicle_types_in_report, repeat=2
         ):
-            vehicle_type_from_as_text = str(vehicle_type_initial).replace("_", " ")
-            vehicle_type_to_as_text = str(vehicle_type_adjusted).replace("_", " ")
             transported_capacity_in_teu = initial_to_adjusted_outbound_flow_in_teu[
                 vehicle_type_initial
             ][vehicle_type_adjusted]
@@ -70,13 +63,28 @@ class ContainerFlowAdjustmentByVehicleTypeAnalysisReport(AbstractReportWithPlotl
                     vehicle_type_adjusted
                 ]
             )
-            report += f"{vehicle_type_from_as_text:<21} "
-            report += f"{vehicle_type_to_as_text:<23} "
-            report += f"{transported_capacity_in_teu:>28.1f}"
-            report += f"{transported_capacity_in_containers:>32}"
-            report += "\n"
+            rows.append(
+                [
+                    str(vehicle_type_initial).replace("_", " "),
+                    str(vehicle_type_adjusted).replace("_", " "),
+                    float(transported_capacity_in_teu),
+                    transported_capacity_in_containers,
+                ]
+            )
 
-        report += "(rounding errors might exist)\n"
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "initial vehicle type",
+                "adjusted vehicle type",
+                "transported capacity (in TEU)",
+                "transported capacity (in boxes)",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> plotly.graph_objs.Figure:

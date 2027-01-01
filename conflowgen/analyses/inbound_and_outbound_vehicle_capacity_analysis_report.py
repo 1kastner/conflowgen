@@ -54,26 +54,34 @@ class InboundAndOutboundVehicleCapacityAnalysisReport(AbstractReportWithMatplotl
             f"Keyword(s) {list(kwargs.keys())} have not been processed."
         )
 
+        # gather data
+        rows = []
+        for vehicle_type in self.order_of_vehicle_types_in_report:
+            maximum_capacity = outbound_maximum_capacities[vehicle_type]
+            maximum_capacity = -1.0 if np.isnan(maximum_capacity) else float(maximum_capacity)
+
+            rows.append(
+                [
+                    str(vehicle_type).replace("_", " "),
+                    float(inbound_capacities[vehicle_type]),
+                    float(outbound_actual_capacities[vehicle_type]),
+                    maximum_capacity,
+                ]
+            )
+
         # create string representation
         report = "\n(all numbers are reported in TEU)\n"
-        report += "vehicle type      "
-        report += "inbound volume      "
-        report += "outbound volume     "
-        report += "outbound max capacity"
-        report += "\n"
-        for vehicle_type in self.order_of_vehicle_types_in_report:
-            vehicle_type_as_text = str(vehicle_type).replace("_", " ")
-            max_capacities_repr = (
-                -1
-                if np.isnan(outbound_maximum_capacities[vehicle_type])
-                else outbound_maximum_capacities[vehicle_type]
-            )
-            report += f"{vehicle_type_as_text:<15} "
-            report += f"{inbound_capacities[vehicle_type]:>16.1f} "
-            report += f"{outbound_actual_capacities[vehicle_type]:>20.1f} "
-            report += f"{max_capacities_repr:>25.1f}"
-            report += "\n"
-        report += "(rounding errors might exist)\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type",
+                "inbound volume",
+                "outbound volume",
+                "outbound max capacity",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:

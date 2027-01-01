@@ -54,6 +54,8 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
             return "No expected truck arrivals in the scenario period."
 
         daily = pd.Series(arrivals, dtype=float).resample("D").sum()
+        daily_df = daily.rename("Trucks").reset_index()
+        daily_df.columns = ["date", "Trucks"]
         summary = pd.DataFrame({
             "Minimum (trucks/day)": [daily.min()],
             "Maximum (trucks/day)": [daily.max()],
@@ -62,9 +64,9 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         }).round(2)
         return (
             "Expected daily truck gate throughput:\n"
-            + daily.rename("Trucks").to_string()
+            + self._format_as_table(daily_df, headers="keys", showindex=False, floatfmt=".2f")
             + "\n\n"
-            + summary.to_string(index=False)
+            + self._format_as_table(summary, headers="keys", showindex=False, floatfmt=".2f")
         )
 
     def get_report_as_graph(

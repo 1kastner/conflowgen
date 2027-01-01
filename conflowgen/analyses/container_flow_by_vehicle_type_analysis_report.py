@@ -91,23 +91,34 @@ class ContainerFlowByVehicleTypeAnalysisReport(AbstractReportWithPlotly):
         ],
         unit: str,
     ):
-        report = "\n"
-        report += "vehicle type (from) "
-        report += "vehicle type (to) "
-        report += f"transported capacity (in {unit})"
-        report += "\n"
+        # gather data
+        rows = []
         for vehicle_type_from, vehicle_type_to in itertools.product(
             self.order_of_vehicle_types_in_report, repeat=2
         ):
-            vehicle_type_from_as_text = str(vehicle_type_from).replace("_", " ")
-            vehicle_type_to_as_text = str(vehicle_type_to).replace("_", " ")
-            report += f"{vehicle_type_from_as_text:<19} "
-            report += f"{vehicle_type_to_as_text:<18} "
-            report += (
-                f"{inbound_to_outbound_flow[vehicle_type_from][vehicle_type_to]:>28.1f}"
+            transported_capacity = inbound_to_outbound_flow[vehicle_type_from][
+                vehicle_type_to
+            ]
+            rows.append(
+                [
+                    str(vehicle_type_from).replace("_", " "),
+                    str(vehicle_type_to).replace("_", " "),
+                    float(transported_capacity),
+                ]
             )
-            report += "\n"
-        report += "(rounding errors might exist)\n"
+
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type (from)",
+                "vehicle type (to)",
+                f"transported capacity (in {unit})",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def get_report_as_graph(self, **kwargs) -> Collection[plotly.graph_objects.Figure]:

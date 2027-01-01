@@ -53,7 +53,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
 
         if len(plain_table) > 0:
             df = self._get_dataframe_from_plain_table(plain_table)
-            report = str(df)
+            report = self._format_as_table(df, headers="keys", showindex=False)
         else:
             report = "(no report feasible because no data is available)"
 

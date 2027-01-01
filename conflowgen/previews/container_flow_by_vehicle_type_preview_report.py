@@ -53,26 +53,34 @@ class ContainerFlowByVehicleTypePreviewReport(AbstractReportWithPlotly):
 
         inbound_to_outbound_flow = self._get_inbound_to_outbound_flow()
 
-        # create string representation
-        report = "\n"
-        report += "vehicle type (from) "
-        report += "vehicle type (to) "
-        report += "required capacity (in TEU)"
-        report += "\n"
+        # gather data
+        rows = []
         for vehicle_type_from, vehicle_type_to in itertools.product(
             self.order_of_vehicle_types_in_report, repeat=2
         ):
-            vehicle_type_from_as_text = str(vehicle_type_from).replace("_", " ")
-            vehicle_type_to_as_text = str(vehicle_type_to).replace("_", " ")
             required_capacity = inbound_to_outbound_flow[vehicle_type_from][
                 vehicle_type_to
             ]
-            report += f"{vehicle_type_from_as_text:<19} "
-            report += f"{vehicle_type_to_as_text:<18} "
-            report += f"{required_capacity:>25.1f}"
-            report += "\n"
+            rows.append(
+                [
+                    str(vehicle_type_from).replace("_", " "),
+                    str(vehicle_type_to).replace("_", " "),
+                    float(required_capacity),
+                ]
+            )
 
-        report += "(rounding errors might exist)\n"
+        # create string representation
+        report = "\n"
+        report += self._format_as_table(
+            rows,
+            headers=[
+                "vehicle type (from)",
+                "vehicle type (to)",
+                "required capacity (in TEU)",
+            ],
+            floatfmt=".1f",
+        )
+        report += "\n(rounding errors might exist)\n"
         return report
 
     def _get_inbound_to_outbound_flow(
