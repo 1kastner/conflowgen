@@ -33,7 +33,10 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
         self.assertEqual(result.analysis.loc[self.day], 12.0)
         self.assertEqual(result.difference.loc[self.day], 2.0)
         analysis.assert_called_once_with(
-            inbound=True, outbound=False, start_date=None, end_date=None, period="week"
+            inbound=True, outbound=False,
+            start_date=datetime.datetime(2025, 1, 6, 0, 0),
+            end_date=datetime.datetime(2025, 1, 6, 23, 59, 59, 999999),
+            period="week"
         )
 
     def test_rail_gate_selects_inbound_only_and_converts_dates(self):
@@ -115,8 +118,8 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
         analysis.assert_called_once_with(
             direction="outbound",
             period="month",
-            start_date=None,
-            end_date=None,
+            start_date=datetime.datetime(2025, 1, 6, 0, 0),
+            end_date=datetime.datetime(2025, 1, 6, 23, 59, 59, 999999),
             flow_direction="export",
         )
         self.assertEqual(result.difference.loc[self.day], 3.0)
