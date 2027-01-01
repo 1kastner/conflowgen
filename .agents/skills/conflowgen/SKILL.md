@@ -1,6 +1,6 @@
 ---
 name: conflowgen
-description: Use when creating, configuring, running, validating, or exporting ConFlowGen synthetic container-flow scenarios; covers the stateful Python API, the conflowgen CLI, SQLite and PostgreSQL workflows, previews, analyses, and reproducibility.
+description: Use when creating, configuring, running, validating, comparing, or exporting ConFlowGen synthetic container-flow scenarios; covers the stateful Python API, the conflowgen CLI, SQLite and PostgreSQL workflows, previews, analyses, comparisons, and reproducibility.
 user-invocable: true
 ---
 
@@ -39,8 +39,9 @@ Use this skill for tasks involving ConFlowGen scenarios, databases, distribution
 5. Configure vehicle services with `PortCallManager` and input distributions with the public `*DistributionManager` classes when using the Python API.
 6. Run previews before generation: use the CLI `create_previews` action or `run_all_previews()` with the Python API, and review capacity, utilization, and other warnings.
 7. Generate flows with the CLI `create_container_flow` action or `ContainerFlowGenerationManager.generate()` with the Python API. Then run analyses with the CLI `create_analyses` action, `--analyses`, or `run_all_analyses()` as appropriate.
-8. Export results with `ExportContainerFlowManager` when downstream simulation or optimization needs tabular data; the CLI generation action also provides CSV export.
-9. Close the database connection with `database_chooser.close_current_connection()` when finished using the Python API.
+8. For comparisons, use the CLI `create_comparisons` action or, in versions that expose the comparisons API, `run_all_comparisons()` with the Python API. It compares reconstructed previews with generated data and does not regenerate the container flow.
+9. Export results with `ExportContainerFlowManager` when downstream simulation or optimization needs tabular data; the CLI generation action also provides CSV export.
+10. Close the database connection with `database_chooser.close_current_connection()` when finished using the Python API.
 
 ## Safety and reproducibility
 
@@ -70,6 +71,7 @@ Contributors changing code can install the `dev` extra and run focused tests for
 - `examples/Python_Script/demo_poc.py`
 - `examples/Spreadsheet_Interface/Readme.md` for the CLI workflow
 - `conflowgen/cli/spreadsheet/__init__.py` for CLI argument handling
+- `conflowgen/comparisons/__init__.py` for comparison reports and API availability
 - `conflowgen/__init__.py` for the public API facade
 - `conflowgen/api/database_chooser.py` and `conflowgen/database_connection/postgres_database_connection.py` for database selection and PostgreSQL configuration
 - `docs/` for background, API documentation, and notebooks
