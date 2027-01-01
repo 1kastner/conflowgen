@@ -82,10 +82,7 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
             A TerminalThroughputComparison with estimated throughput for each area,
             expressed in both containers and TEU per period.
         """
-        if period not in scaling.VALID_PERIODS:
-            raise ValueError(
-                f"Invalid period '{period}'. Must be one of {scaling.VALID_PERIODS}."
-            )
+        scaling.validate_period(period)
 
         assert self.start_date is not None
         assert self.end_date is not None

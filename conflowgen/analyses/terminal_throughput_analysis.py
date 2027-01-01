@@ -56,10 +56,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
             A TerminalThroughputAnalysisResult with throughput values for each area,
             expressed in both containers and TEU per period.
         """
-        if period not in scaling.VALID_PERIODS:
-            raise ValueError(
-                f"Invalid period '{period}'. Must be one of {scaling.VALID_PERIODS}."
-            )
+        scaling.validate_period(period)
 
         if start_date is None or end_date is None:
             properties = ContainerFlowGenerationPropertiesRepository.get_container_flow_generation_properties()

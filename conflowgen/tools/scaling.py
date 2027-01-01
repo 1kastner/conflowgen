@@ -21,6 +21,14 @@ DAYS_PER_YEAR = 365
 VALID_PERIODS = ("day", "week", "month", "year")
 
 
+def validate_period(period: str) -> None:
+    """Raise ValueError if the target scaling period is invalid."""
+    if period not in VALID_PERIODS:
+        raise ValueError(
+            f"Invalid period '{period}'. Must be one of {VALID_PERIODS}."
+        )
+
+
 def get_scenario_duration_days(
     start_date: datetime.date, end_date: datetime.date
 ) -> int:
@@ -53,10 +61,7 @@ def get_period_divisor(period: str, duration_days: int) -> float:
     """
     if duration_days <= 0:
         raise ValueError(f"Duration must be positive, got {duration_days} days")
-    if period not in VALID_PERIODS:
-        raise ValueError(
-            f"Invalid period '{period}'. Must be one of {VALID_PERIODS}."
-        )
+    validate_period(period)
 
     if period == "day":
         return float(duration_days)
