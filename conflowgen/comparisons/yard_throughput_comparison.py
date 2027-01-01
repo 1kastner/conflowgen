@@ -46,4 +46,4 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
             }
         else:
             analysis_data = YardThroughputAnalysis.get_throughput_over_time(direction=direction, **parameters)
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

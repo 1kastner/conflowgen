@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from peewee import Model
 
-from conflowgen import PortCallManager
+from conflowgen import ContainerFlowGenerationManager, PortCallManager
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
@@ -234,6 +234,7 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
             return self._snapshot_container_flow()
 
         first_run = run_and_snapshot()
+        self.assertTrue(ContainerFlowGenerationManager().container_flow_data_is_up_to_date())
         self.assertEqual(LargeScheduledVehicle.select().count(), 9)
         self.assertGreater(Container.select().count(), 0)
         self.assertGreater(Truck.select().count(), 0)

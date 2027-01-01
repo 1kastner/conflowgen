@@ -14,6 +14,7 @@ from conflowgen.application.repositories.random_seed_store_repository import (
 )
 from conflowgen.database_connection.create_tables import (
     create_tables,
+    ensure_table_modification_tracking,
     set_models_schema,
 )
 from conflowgen.database_connection.random_order import set_random_order_seed
@@ -129,6 +130,7 @@ class SqliteDatabaseConnection:
                 "Open existing database at %s",
                 self.path_to_sqlite_database,
             )
+            ensure_table_modification_tracking(self.sqlite_db_connection)
 
         container_flow_properties: ContainerFlowGenerationProperties | None = (
             ContainerFlowGenerationProperties.get_or_none()

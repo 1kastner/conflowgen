@@ -35,4 +35,4 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
         analysis_data = TruckGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

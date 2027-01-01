@@ -1,10 +1,42 @@
 from __future__ import annotations
 
 import datetime
+import logging
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 import pandas as pd
+
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
+from conflowgen.domain_models.base_model import database_proxy
+
+
+def _warn_if_input_data_is_stale() -> None:
+    # Explicitly supplied comparison data can be used without an active scenario.
+    database = database_proxy.obj
+    if database is None or database.is_closed():
+        return
+
+    modified_tables = TableModificationRepository.get_modified_input_tables()
+    if not modified_tables:
+        return
+
+    logger = logging.getLogger("conflowgen")
+    if TableModificationRepository.get_last_successful_generation() is None:
+        logger.warning(
+            "Cannot verify whether the container flow data matches the preview inputs: "
+            "no successful tracked generation is available. The comparison will continue, "
+            "but consider regenerating the container flow."
+        )
+    else:
+        logger.warning(
+            "The container flow data is out of date for this comparison. "
+            "Input tables changed since generation: %s. The comparison will continue, "
+            "but consider regenerating the container flow.",
+            ", ".join(modified_tables),
+        )
 
 
 def _as_datetime_bound(value, fallback, *, end=False):
@@ -38,9 +70,19 @@ class TimeSeriesComparisonData:
 class AbstractTimeSeriesComparison:
     """Align two time series without scaling their values."""
 
-    def __init__(self, preview_data: Mapping, analysis_data: Mapping):
+    def __init__(
+        self, preview_data: Mapping, analysis_data: Mapping, *, check_input_freshness: bool = False,
+    ):
+        """Align the supplied series.
+
+        Database-backed comparisons enable the freshness check to log a warning if the stored container flow
+        does not match the current input revisions or its freshness is unknown. The comparison proceeds regardless.
+        Explicitly supplied time series do not require a database or a freshness check by default.
+        """
         self.preview_data = preview_data
         self.analysis_data = analysis_data
+        if check_input_freshness:
+            _warn_if_input_data_is_stale()
 
     @staticmethod
     def _as_series(data: Mapping, name: str) -> pd.Series:

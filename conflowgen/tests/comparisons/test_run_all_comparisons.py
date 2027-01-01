@@ -1,4 +1,5 @@
 import datetime
+import logging
 from unittest import mock
 
 import conflowgen
@@ -34,9 +35,13 @@ class TestRunAllComparisons(UnitTestCaseWithMatplotlib):
         self.assertIs(conflowgen.run_all_comparisons, run_all_comparisons)
         with self.assertLogs("conflowgen", level="INFO") as context:
             run_all_comparisons()
-        self.assertEqual(len(context.output), 3 * len(list(reports)) + 2)
-        self.assertIn("Quay Side Throughput Comparison Report", context.output[1])
-        self.assertEqual(context.output[-1], "INFO:conflowgen:All comparisons have been presented.")
+        info = [record.getMessage() for record in context.records if record.levelno == logging.INFO]
+        warnings = [record.getMessage() for record in context.records if record.levelno == logging.WARNING]
+        self.assertEqual(len(info), 3 * len(list(reports)) + 2)
+        self.assertIn("Quay Side Throughput Comparison Report", info[1])
+        self.assertEqual(info[-1], "All comparisons have been presented.")
+        self.assertEqual(len(warnings), len(list(reports)))
+        self.assertTrue(all("no successful tracked generation" in message for message in warnings))
 
     @mock.patch("matplotlib.pyplot.show")
     def test_graph_only_output(self, show):

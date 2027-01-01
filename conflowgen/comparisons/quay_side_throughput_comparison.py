@@ -36,4 +36,4 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
             end_date=end_date,
             period=period,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)
