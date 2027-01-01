@@ -35,7 +35,8 @@ class TestDocumentationStructure(unittest.TestCase):
             )
             for name in (
                 "imprint", "background", "notebooks/first_steps", "notebooks/input_distributions",
-                "notebooks/previews", "notebooks/analyses", "notebooks/in_spotlight", "examples", "api", "contributing",
+                "notebooks/previews", "notebooks/analyses", "notebooks/comparisons", "notebooks/in_spotlight",
+                "examples", "api", "contributing",
             ):
                 path = source / f"{name}.rst"
                 path.parent.mkdir(parents=True, exist_ok=True)

@@ -20,6 +20,14 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
         self, preview: TruckGateThroughputPreview, start_date=None, end_date=None,
         inbound=True, outbound=True,
     ):
+        """
+        Args:
+            preview: The truck gate throughput preview to compare against the generated data.
+            start_date: Start of the analysis time range; defaults to the preview's start date.
+            end_date: End of the analysis time range; defaults to the preview's end date (inclusive).
+            inbound: Include inbound truck arrivals.
+            outbound: Include outbound truck arrivals.
+        """
         preview_data = preview.get_truck_arrivals_over_time(
             inbound=inbound, outbound=outbound,
         )
@@ -40,4 +48,4 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
             ),
             analysis_start=start_date, analysis_end=end_date,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

@@ -1,5 +1,7 @@
 import datetime
 
+import numpy as np
+
 from conflowgen import ContainerLength, ModeOfTransport, TruckArrivalDistributionManager
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
@@ -287,7 +289,10 @@ class TestTruckGateThroughputPreviewReport(UnitTestCaseWithMatplotlib):
         self.assertIsNotNone(report)
         preview = self.preview_report.preview
         arrivals = preview.get_truck_arrivals_over_time()
-        self.assertEqual(list(report.lines[0].get_xdata()), list(arrivals))
+        np.testing.assert_array_equal(
+            np.asarray(report.lines[0].get_xdata(), dtype="datetime64[ns]"),
+            np.asarray(list(arrivals), dtype="datetime64[ns]"),
+        )
         self.assertEqual(list(report.lines[0].get_ydata()), list(arrivals.values()))
 
     def test_text_report(self):

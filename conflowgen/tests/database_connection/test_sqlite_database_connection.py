@@ -263,6 +263,9 @@ class TestSqliteDatabaseConnection(unittest.TestCase):
 
         with (
             patch(
+                "conflowgen.database_connection.sqlite_database_connection.ensure_table_modification_tracking"
+            ) as mock_tracking,
+            patch(
                 "conflowgen.database_connection.sqlite_database_connection.create_tables"
             ) as mock_create,
             patch(
@@ -299,6 +302,7 @@ class TestSqliteDatabaseConnection(unittest.TestCase):
 
         mock_create.assert_not_called()
         mock_seed.assert_not_called()
+        mock_tracking.assert_called_once_with(mock_db)
 
     @patch("conflowgen.database_connection.sqlite_database_connection.SqliteDatabase")
     @patch(

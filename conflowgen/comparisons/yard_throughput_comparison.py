@@ -17,6 +17,15 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
         self, preview: YardThroughputPreview, direction="both", period="day",
         start_date=None, end_date=None, flow_direction="all",
     ):
+        """
+        Args:
+            preview: The yard throughput preview to compare against the generated data.
+            direction: "both" (default), "inbound", or "outbound".
+            period: "day" (default), "week", or "month".
+            start_date: Start of the analysis time range; defaults to the preview's start date.
+            end_date: End of the analysis time range; defaults to the preview's end date (inclusive).
+            flow_direction: Filter the analysis by flow direction, or use "all". The preview is not filtered.
+        """
         if period not in ("day", "week", "month"):
             raise ValueError("Yard-throughput period must be 'day', 'week', or 'month'.")
         start_date = _as_datetime_bound(start_date, preview.start_date)
@@ -53,4 +62,4 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
             extend_series_tails=True,
             pad_preview_start=True,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)
