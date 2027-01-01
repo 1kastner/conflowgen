@@ -64,11 +64,13 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         self.assertEqual(
             displayed_text,
             [
-                "\n(all numbers are reported in TEU)\n\n"
-                "| vehicle type | inbound volume |\n"
-                "|---|---|\n"
-                "| feeder | 42.0 |\n\n"
-                "(rounding errors might exist)"
+                (
+                    "\n(all numbers are reported in TEU)\n\n"
+                    "| vehicle type | inbound volume |\n"
+                    "|---|---|\n"
+                    "| feeder | 42.0 |\n\n"
+                    "(rounding errors might exist)"
+                )
             ],
         )
 
