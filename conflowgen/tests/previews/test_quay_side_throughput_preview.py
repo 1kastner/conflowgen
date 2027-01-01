@@ -167,8 +167,32 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         monthly = self.preview.get_throughput_over_time("month")
         self.assertAlmostEqual(monthly[datetime.datetime(2025, 1, 1)], 111)
         self.assertAlmostEqual(monthly[datetime.datetime(2025, 2, 1)], 161)
+        for period in ("day", "week", "month"):
+            with self.subTest(period=period):
+                inbound = self.preview.get_throughput_over_time(period, "inbound")
+                outbound = self.preview.get_throughput_over_time(period, "outbound")
+                both = self.preview.get_throughput_over_time(period, "both")
+                self.assertEqual(inbound.keys(), both.keys())
+                self.assertEqual(outbound.keys(), both.keys())
+                for window, total in both.items():
+                    self.assertAlmostEqual(inbound[window] + outbound[window], total)
+                self.assertAlmostEqual(sum(inbound.values()), 150)
+                self.assertAlmostEqual(sum(outbound.values()), 122)
+        daily_inbound = self.preview.get_throughput_over_time(direction="inbound")
+        daily_outbound = self.preview.get_throughput_over_time(direction="outbound")
+        self.assertAlmostEqual(daily_inbound[datetime.datetime(2025, 2, 1)], 0)
+        self.assertAlmostEqual(daily_outbound[datetime.datetime(2025, 2, 1)], 50)
         aggregate = self.preview.get_quay_side_throughput()
         self.assertAlmostEqual(sum(daily.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
+
+    def test_throughput_over_time_invalid_direction(self):
+        with self.assertRaisesRegex(ValueError, "Invalid direction"):
+            self.preview.get_throughput_over_time(direction="invalid")
+
+    def test_throughput_over_time_no_schedules_by_direction(self):
+        for direction in ("inbound", "outbound", "both"):
+            with self.subTest(direction=direction):
+                self.assertEqual(self.preview.get_throughput_over_time(direction=direction), {})
 
     def test_truck_exports_use_stored_pickup_and_hypothesized_onward_distribution(self):
         arrival = self.preview.start_date + datetime.timedelta(days=1)

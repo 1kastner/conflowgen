@@ -112,7 +112,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         return result
 
     def get_throughput_over_time(
-        self, period: str = "day"
+        self, period: str = "day", direction: str = "both"
     ) -> dict[datetime, float]:
         """
         Estimate quay-side container movements for each time period.
@@ -122,12 +122,15 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         Args:
             period: The time period for aggregation: "day" (default), "week", or "month".
+            direction: "inbound" for discharged, "outbound" for loaded, or "both" (default).
 
         Returns:
-            Estimated discharged and loaded containers per period, keyed by period start.
+            Estimated container movements per period, keyed by period start.
         """
         if period not in ("day", "week", "month"):
             raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        if direction not in ("both", "inbound", "outbound"):
+            raise ValueError(f"Invalid direction '{direction}'. Must be 'both', 'inbound', or 'outbound'.")
 
         assert self.start_date is not None
         assert self.end_date is not None
@@ -182,6 +185,9 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         window = first_window
         while window <= last_window:
             discharged, loaded = movements.get(window, (0.0, 0.0))
-            result[window] = discharged + loaded
+            result[window] = (
+                (discharged if direction in ("both", "inbound") else 0)
+                + (loaded if direction in ("both", "outbound") else 0)
+            )
             window = get_next_period(period, window)
         return result
