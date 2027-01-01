@@ -20,7 +20,7 @@ def _plt_modal_split_instance(
         },
         name=name,
     )
-    series_modal_split.replace(0, np.nan).dropna(inplace=True)
+    series_modal_split = series_modal_split.replace(0, np.nan).dropna()
     if sum(series_modal_split) == 0:
         no_data_text(ax)
     else:

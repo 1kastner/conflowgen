@@ -279,9 +279,7 @@ class OutboundToInboundVehicleCapacityUtilizationAnalysisReport(
     ) -> matplotlib.pyplot.axis:
         ax = self._df.plot.scatter(x="arrival time", y="ratio", ax=ax)
         df_arrival_time = self._df.set_index("arrival time")
-        df_arrival_time["ratio"].rename(
-            "ratio outbound to inbound volume (in TEU)", inplace=True
-        )
+        ax.set_ylabel("Ratio of outbound to inbound volume")
         df_arrival_time["equilibrium"].plot(ax=ax, color="gray")
         df_arrival_time["outbound capacity (in TEU)"].plot(ax=ax, color="black")
         ax.set_title(

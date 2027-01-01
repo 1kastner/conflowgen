@@ -243,7 +243,7 @@ class TestExportContainerFlowService(unittest.TestCase):
 
         fake_df = mock.MagicMock(spec=pd.DataFrame)
         fake_df.__len__.return_value = 1
-        fake_df.set_index.return_value = None
+        fake_df.set_index.return_value = fake_df
         fake_df.drop.return_value = fake_df
         fake_df.columns = mock.MagicMock()
         fake_df.columns.__iter__.return_value = iter(["id", "f"])
@@ -416,7 +416,7 @@ class TestExportContainerFlowService(unittest.TestCase):
         fake_df = mock.MagicMock(spec=pd.DataFrame)
         fake_df.__len__.return_value = 1
         fake_df.drop.return_value = fake_df
-        fake_df.set_index.return_value = None
+        fake_df.set_index.return_value = fake_df
         fake_df.columns = ["id"]
 
         with (

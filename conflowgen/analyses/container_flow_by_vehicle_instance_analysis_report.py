@@ -176,7 +176,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
         )
         df = pd.DataFrame(plain_table)
         df.columns = column_names
-        df.set_index("vehicle_arrival_time", inplace=True)
-        df.replace(0, np.nan, inplace=True)
+        df = df.set_index("vehicle_arrival_time")
+        df = df.replace(0, np.nan)
         self._df = df
         return df
