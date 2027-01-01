@@ -278,6 +278,21 @@ def move_imprint_in_latex(app: Sphinx, doctree: nodes.document) -> None:
             entries.insert(0, imprint)
 
 
+def remove_empty_tables(app: Sphinx, doctree: nodes.document) -> None:
+    """
+    Remove tables without any rows from the document.
+
+    The Markdown outputs of the Jupyter notebooks that are converted with pandoc can contain empty
+    tables. In the LaTeX output, such empty tables result in a `tabulary` environment with an empty
+    column preamble, which breaks the PDF build with
+    "Package array Error: Empty preamble: `l' used".
+    """
+    del app
+    for table in list(doctree.findall(nodes.table)):
+        if not list(table.findall(nodes.row)):
+            table.parent.remove(table)
+
+
 def reread_root_document(
     app: Sphinx, env: BuildEnvironment, added: set[str], changed: set[str], removed: set[str]
 ) -> list[str]:
@@ -294,6 +309,7 @@ def setup(app: Sphinx) -> None:
     app.connect("missing-reference", fix_reference)
     app.connect("doctree-read", move_imprint_in_latex, priority=400)
     app.connect("env-get-outdated", reread_root_document)
+    app.connect("doctree-read", remove_empty_tables)
 
 
 if os.environ.get("IS_RTD", None):
