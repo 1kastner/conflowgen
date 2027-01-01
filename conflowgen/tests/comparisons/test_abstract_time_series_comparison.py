@@ -55,7 +55,7 @@ class TestConcreteComparisons(unittest.TestCase):
             return_value={monday: 10, tuesday: 6},
         ):
             data = TruckGateThroughputComparison(preview).get_comparison()
-        self.assertEqual(list(data.index), [0, 24])
+        self.assertEqual(list(data.index), [0, 1, 24])
         self.assertEqual(data.preview.loc[0], 8)
         self.assertEqual(data.analysis.loc[0], 10)
         self.assertEqual(data.difference.loc[0], 2)
