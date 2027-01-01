@@ -11,9 +11,6 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
 )
-from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
-    ModeOfTransportDistributionRepository,
-)
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
@@ -142,7 +139,6 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
         teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
         distribution = self.container_flow_by_vehicle_type.mode_of_transport_distribution
-        pickup_distribution = ModeOfTransportDistributionRepository().get_distribution()
         truck_to_quay_side_fraction = sum(
             fraction
             for vehicle_type, fraction in distribution[ModeOfTransport.truck].items()
@@ -166,7 +162,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
                 if vehicle_type in self.QUAY_SIDE_VEHICLES
             )
             truck_export_fraction = (
-                pickup_distribution[schedule.vehicle_type][ModeOfTransport.truck]
+                distribution[schedule.vehicle_type][ModeOfTransport.truck]
                 * truck_to_quay_side_fraction
                 if schedule.vehicle_type in ModeOfTransport.get_scheduled_vehicles()
                 else 0

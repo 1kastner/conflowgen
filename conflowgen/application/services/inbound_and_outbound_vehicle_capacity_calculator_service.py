@@ -25,23 +25,32 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
     @DataSummariesCache.cache_result
     def get_truck_capacity_for_export_containers(
         inbound_capacity_of_vehicles: dict[ModeOfTransport, float],
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ] | None = None,
     ) -> float:
         """
         Get the capacity in TEU which is transported by truck. Currently, during the generation process each import
         container is picked up by one truck and for each import container, in the next step one export container is
         created.
         Thus, this method accounts for both import and export.
+
+        Args:
+            inbound_capacity_of_vehicles: The inbound TEU per vehicle type.
+            mode_of_transport_distribution: The mode of transport distribution to derive the truck share from.
+                Defaults to the distribution stored in the database.
         """
+        if mode_of_transport_distribution is None:
+            mode_of_transport_distribution = (
+                ModeOfTransportDistributionRepository().get_distribution()
+            )
         truck_capacity = 0
         vehicle_type: ModeOfTransport
         for vehicle_type in ModeOfTransport.get_scheduled_vehicles():
             number_of_containers_delivered_to_terminal_by_vehicle_type = (
                 inbound_capacity_of_vehicles[vehicle_type]
             )
-            mode_of_transport_distribution_of_vehicle_type = (
-                ModeOfTransportDistributionRepository().get_distribution()[vehicle_type]
-            )
-            vehicle_to_truck_fraction = mode_of_transport_distribution_of_vehicle_type[
+            vehicle_to_truck_fraction = mode_of_transport_distribution[vehicle_type][
                 ModeOfTransport.truck
             ]
             number_of_containers_to_pick_up_by_truck_from_vehicle_type = (
@@ -54,12 +63,22 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
     @staticmethod
     @DataSummariesCache.cache_result
     def get_inbound_capacity_of_vehicles(
-        start_date: datetime.date, end_date: datetime.date
+        start_date: datetime.date,
+        end_date: datetime.date,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ] | None = None,
     ) -> ContainerVolumeByVehicleType:
         """
         For the inbound capacity, first vehicles that adhere to a schedule are considered. Trucks, which are created
         depending on the outbound distribution, are created based on the assumptions of the further container flow
         generation process.
+
+        Args:
+            start_date: The earliest day to consider.
+            end_date: The latest day to consider.
+            mode_of_transport_distribution: The mode of transport distribution to derive the truck share from.
+                Defaults to the distribution stored in the database.
         """
         inbound_container_volume_in_containers: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
@@ -95,7 +114,7 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
         if at_least_one_schedule_exists:
             inbound_container_volume_in_teu[ModeOfTransport.truck] = (
                 InboundAndOutboundVehicleCapacityCalculatorService.get_truck_capacity_for_export_containers(
-                    inbound_container_volume_in_teu
+                    inbound_container_volume_in_teu, mode_of_transport_distribution
                 )
             )
             inbound_container_volume_in_containers[ModeOfTransport.truck] = (
@@ -111,13 +130,25 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
     @staticmethod
     @DataSummariesCache.cache_result
     def get_outbound_capacity_of_vehicles(
-        start_date, end_date, transportation_buffer
+        start_date,
+        end_date,
+        transportation_buffer,
+        mode_of_transport_distribution: dict[
+            ModeOfTransport, dict[ModeOfTransport, float]
+        ] | None = None,
     ) -> OutboundUsedAndMaximumCapacity:
         """
         For the outbound capacity, both the used outbound capacity (estimated) and the maximum outbound capacity is
         reported. If a vehicle type reaches the maximum outbound capacity, this means that containers need to be
         redistributed to other vehicle types due to a lack of capacity. The capacities are only calculated in TEU, not
         in containers.
+
+        Args:
+            start_date: The earliest day to consider.
+            end_date: The latest day to consider.
+            transportation_buffer: The fraction of how much more a vehicle takes with it on an outbound journey.
+            mode_of_transport_distribution: The mode of transport distribution to derive the truck share from.
+                Defaults to the distribution stored in the database.
         """
         outbound_used_containers: dict[ModeOfTransport, float] = {
             vehicle_type: 0 for vehicle_type in ModeOfTransport
@@ -182,11 +213,11 @@ class InboundAndOutboundVehicleCapacityCalculatorService:
             )
 
         inbound_capacity = InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
-            start_date, end_date
+            start_date, end_date, mode_of_transport_distribution
         )
         outbound_used_capacity_in_teu[ModeOfTransport.truck] = (
             InboundAndOutboundVehicleCapacityCalculatorService.get_truck_capacity_for_export_containers(
-                inbound_capacity.teu
+                inbound_capacity.teu, mode_of_transport_distribution
             )
         )
         outbound_used_containers[ModeOfTransport.truck] = (

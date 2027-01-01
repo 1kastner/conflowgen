@@ -194,7 +194,7 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
             with self.subTest(direction=direction):
                 self.assertEqual(self.preview.get_throughput_over_time(direction=direction), {})
 
-    def test_truck_exports_use_stored_pickup_and_hypothesized_onward_distribution(self):
+    def test_truck_exports_use_hypothesized_distribution(self):
         arrival = self.preview.start_date + datetime.timedelta(days=1)
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
@@ -215,7 +215,7 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
 
         movements = self.preview.get_throughput_over_time()
         self.assertNotEqual(sum(initial_movements.values()), sum(movements.values()))
-        self.assertAlmostEqual(sum(movements.values()), 105)
+        self.assertAlmostEqual(sum(movements.values()), 101.25)
         aggregate = self.preview.get_quay_side_throughput()
         self.assertAlmostEqual(sum(movements.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
 
