@@ -17,12 +17,12 @@ Use this skill for tasks involving ConFlowGen scenarios, databases, distribution
 
 ## Recommended workflow
 
-1. Choose the interface: use the CLI for spreadsheet-based workflows or the Python API for custom scripts. Clarify the scenario, database, time range, transport modes, input distributions, and desired export format.
-2. Install ConFlowGen for normal use:
+1. Install ConFlowGen for normal use:
    - From a local checkout: `pip install .`
    - From PyPI: `pip install conflowgen`
 
    For PostgreSQL, use `pip install '.[postgres]'` for a local checkout or `pip install 'conflowgen[postgres]'` from PyPI. The `dev` extra is only for contributors running tests and development tools; do not install it for normal use.
+2. Choose the interface: use the CLI for spreadsheet-based workflows or the Python API for custom scripts. Clarify the scenario, database, time range, transport modes, input distributions, and desired export format.
 
 3. For the CLI, run `conflowgen -h` and follow `examples/Spreadsheet_Interface/Readme.md`. The available actions are `create_input_spreadsheet`, `create_previews`, `create_container_flow`, `create_analyses`, and `create_comparisons`.
 

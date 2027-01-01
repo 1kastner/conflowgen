@@ -13,6 +13,8 @@ flake8 && ruff check && pylint conflowgen                # Lint (all must pass; 
 MPLBACKEND=agg python examples/Python_Script/demo_poc.py # End-to-end smoke test
 ```
 
+For a new user, install ConFlowGen first, then choose the CLI spreadsheet workflow or the Python API.
+
 Command examples use Git Bash syntax. In Windows PowerShell, replace `MPLBACKEND=agg <cmd>` with `$env:MPLBACKEND="agg"; <cmd>`, and build the docs with `.\make.bat html` instead of `make html`.
 
 ## Project Overview
