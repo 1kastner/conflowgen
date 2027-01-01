@@ -119,7 +119,23 @@ class ContainerFlowGenerationManager:
         return self.container_flow_generation_service.container_flow_data_exists()
 
     def container_flow_data_is_up_to_date(self) -> bool:
-        """Whether stored containers exist and match the last successfully generated scenario inputs."""
+        """
+        Check whether stored container flow data still matches the schedules, generation properties and input
+        distributions used during the last successful generation.
+
+        The freshness check conservatively returns false for data generated before input tracking was introduced
+        or if generation was interrupted. Use :meth:`.ContainerFlowGenerationManager.get_modified_input_tables`
+        to identify the affected input tables. UTC timestamps are available through
+        :meth:`.ContainerFlowGenerationManager.get_input_table_last_modified` and
+        :meth:`.ContainerFlowGenerationManager.get_last_successful_generation`.
+
+        This tracks writes, not semantic differences: writing the same values again may invalidate a generated flow.
+        Random seed state and direct edits to generated output tables do not participate in this check.
+        As with generation itself, running multiple generators concurrently against the same scenario is not supported.
+
+        Returns:
+            Whether stored container flow data exists and its tracked input revisions are current.
+        """
         return self.container_flow_data_exists() and not self.get_modified_input_tables()
 
     def get_modified_input_tables(self) -> list[str]:
