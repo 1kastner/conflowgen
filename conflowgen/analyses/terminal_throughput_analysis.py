@@ -44,8 +44,9 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
         """
         Compare the throughput of the four main terminal areas, scaled to the selected period.
 
-        Each area counts container movements (inbound + outbound) and the corresponding TEU.
-        The totals are scaled based on the scenario duration to give per-period rates.
+        The quayside and gates count inbound and outbound movements. The yard counts
+        each container once by flow direction. The totals and corresponding TEU
+        are scaled based on the scenario duration to give per-period rates.
 
         Args:
             period: The target period for scaling: "day" (default), "week", "month", or "year".
@@ -77,15 +78,6 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
             effective_end_date - effective_start_date
         ).total_seconds() / datetime.timedelta(days=1).total_seconds()
 
-        def _is_in_range(container: Container) -> bool:
-            arrival = container.get_arrival_time()
-            departure = container.get_departure_time()
-            if arrival < effective_start_date:
-                return False
-            return not departure > effective_end_date
-
-        all_containers = [c for c in Container.select() if _is_in_range(c)]
-
         def _area_throughput(containers: int, teu: float) -> AreaThroughput:
             return AreaThroughput(
                 containers=scaling.scale_value(containers, duration_days, period),
@@ -103,33 +95,38 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
                 outbound=_area_throughput(outbound_containers, outbound_teu),
             )
 
-        def _vehicle_throughput(predicate) -> DirectionalThroughput:
-            inbound_count = outbound_count = 0
-            inbound_teu = outbound_teu = 0.0
-            for container in all_containers:
-                if predicate(container.delivered_by):
-                    inbound_count += 1
-                    inbound_teu += container.occupied_teu
-                if predicate(container.picked_up_by):
-                    outbound_count += 1
-                    outbound_teu += container.occupied_teu
-            return _directional_throughput(
-                inbound_count, inbound_teu, outbound_count, outbound_teu
-            )
-
-        quayside = _vehicle_throughput(lambda mode: mode in cls.QUAY_SIDE_VEHICLES)
-        truck_gate = _vehicle_throughput(lambda mode: mode == ModeOfTransport.truck)
-        rail_gate = _vehicle_throughput(lambda mode: mode == ModeOfTransport.train)
-
+        inbound_values: dict[ModeOfTransport, tuple[int, float]] = {
+            mode: (0, 0.0) for mode in ModeOfTransport
+        }
+        outbound_values = inbound_values.copy()
         yard_values: dict[FlowDirection, tuple[int, float]] = {
             flow_direction: (0, 0.0) for flow_direction in FlowDirection
         }
-        for container in all_containers:
-            count, teu = yard_values[container.flow_direction]
-            yard_values[container.flow_direction] = (
-                count + 2,
-                teu + 2 * container.occupied_teu,
+        for container in Container.select().iterator():
+            arrival = container.get_arrival_time()
+            departure = container.get_departure_time()
+            if arrival < effective_start_date or departure > effective_end_date:
+                continue
+
+            teu = container.occupied_teu
+            count, total_teu = inbound_values[container.delivered_by]
+            inbound_values[container.delivered_by] = (count + 1, total_teu + teu)
+            count, total_teu = outbound_values[container.picked_up_by]
+            outbound_values[container.picked_up_by] = (count + 1, total_teu + teu)
+            count, total_teu = yard_values[container.flow_direction]
+            yard_values[container.flow_direction] = (count + 1, total_teu + teu)
+
+        def _vehicle_throughput(modes: set[ModeOfTransport]) -> DirectionalThroughput:
+            return _directional_throughput(
+                sum(inbound_values[mode][0] for mode in modes),
+                sum(inbound_values[mode][1] for mode in modes),
+                sum(outbound_values[mode][0] for mode in modes),
+                sum(outbound_values[mode][1] for mode in modes),
             )
+
+        quayside = _vehicle_throughput(cls.QUAY_SIDE_VEHICLES)
+        truck_gate = _vehicle_throughput({ModeOfTransport.truck})
+        rail_gate = _vehicle_throughput({ModeOfTransport.train})
 
         yard = YardThroughputByFlowDirection(
             import_flow=_area_throughput(*yard_values[FlowDirection.import_flow]),
