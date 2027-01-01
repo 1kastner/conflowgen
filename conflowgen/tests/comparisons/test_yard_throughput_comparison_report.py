@@ -1,9 +1,12 @@
 import unittest
 
 import matplotlib.pyplot as plt
-
-from conflowgen.comparisons.abstract_time_series_comparison import AbstractTimeSeriesComparison
-from conflowgen.comparisons.yard_throughput_comparison_report import YardThroughputComparisonReport
+from conflowgen.comparisons.abstract_time_series_comparison import (
+    AbstractTimeSeriesComparison,
+)
+from conflowgen.comparisons.yard_throughput_comparison_report import (
+    YardThroughputComparisonReport,
+)
 
 
 class TestYardThroughputComparisonReport(unittest.TestCase):

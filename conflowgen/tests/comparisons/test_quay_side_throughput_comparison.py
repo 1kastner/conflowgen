@@ -3,7 +3,9 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from conflowgen.comparisons.quay_side_throughput_comparison import QuaySideThroughputComparison
+from conflowgen.comparisons.quay_side_throughput_comparison import (
+    QuaySideThroughputComparison,
+)
 
 
 class TestQuaySideThroughputComparison(unittest.TestCase):

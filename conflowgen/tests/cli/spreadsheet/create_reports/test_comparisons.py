@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from conflowgen.api.container_flow_generation_manager import ContainerFlowGenerationManager
+from conflowgen.api.container_flow_generation_manager import (
+    ContainerFlowGenerationManager,
+)
 from conflowgen.api.database_chooser import DatabaseChooser
 from conflowgen.api.port_call_manager import PortCallManager
 from conflowgen.cli.spreadsheet import create_comparisons
@@ -104,4 +106,3 @@ class TestCreateComparisonsIntegration(UnitTestCaseWithMatplotlib):
                 create_comparisons(str(source))
             create_comparisons(str(source), overwrite=True)
             self.assertEqual(Container.select().count(), container_count)
-
