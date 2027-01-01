@@ -239,6 +239,8 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 ## CI, Release, and Deployment Processes
 
+- **Pre-push requirement:** From the repository root, run `./run_ci_light.sh` successfully (exit code 0) before pushing any changes. Resolve all failures and rerun it; do not push until it passes.
+
 - **GitHub Actions (`.github/workflows/`):**
   - `unittests.yaml`: Python 3.11/3.13/3.15 matrix on Ubuntu with a PostgreSQL 16 service; installs `.[dev,postgres]`, downloads `demo_poc.sqlite`, runs SQLite and PostgreSQL tests with coverage and JUnit XML, uploads to Codecov.
   - `linting.yml`: Python 3.11/3.13/3.15 matrix; runs `pylint conflowgen`, `pylint conflowgen.tests`, `pylint conflowgen.cli`, `flake8`, and `ruff check`.

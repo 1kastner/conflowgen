@@ -1,5 +1,8 @@
 @ECHO OFF
 
+REM Set OPEN_BROWSER=true to open reports in a browser (default: false)
+IF "%OPEN_BROWSER%"=="" SET OPEN_BROWSER=false
+
 ECHO.
 ECHO.Please run this batch script as a substitute of the GitHub workflows before creating a pull request. This light
 ECHO.version does not run the following CI pipelines:
@@ -48,17 +51,7 @@ python -m pip install -e .[dev] || (
     EXIT /B
 )
 
-REM run tests; conftest.py suppresses Plotly figure display
-set MPLBACKEND=agg
-python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || (
-    ECHO.Tests failed!
-    EXIT /B
-)
-
-REM Please check the code coverage!
-START "" ./htmlcov/index.html
-
-REM check code quality
+REM check code quality before running tests
 flake8 || (
     ECHO.While linting, flake8 failed!
     EXIT /B
@@ -93,6 +86,16 @@ pylint conflowgen.cli.spreadsheet || (
     EXIT /B
 )
 
+REM run tests; conftest.py suppresses Plotly figure display
+set MPLBACKEND=agg
+python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || (
+    ECHO.Tests failed!
+    EXIT /B
+)
+
+REM Please check the code coverage!
+IF /I "%OPEN_BROWSER%"=="true" START "" ./htmlcov/index.html
+
 REM build docs
 CALL docs/make clean || (
     ECHO.Cleaning up the last built of the documentation failed!
@@ -107,7 +110,7 @@ CALL docs/make html || (
 )
 
 REM Please check the docs!
-START "" ./docs/_build/html/index.html
+IF /I "%OPEN_BROWSER%"=="true" START "" ./docs/_build/html/index.html
 
 REM check the links in the docs
 CALL python -m sphinx -W --keep-going ./docs/ ./docs/_build/linkcheck/ -b linkcheck || (

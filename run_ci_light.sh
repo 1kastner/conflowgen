@@ -4,7 +4,13 @@ set -e
 SCRIPT_DIR=$(CDPATH= cd -P "$(dirname "$0")" && pwd)
 cd "$SCRIPT_DIR"
 
+# Set OPEN_BROWSER=true to open reports in a browser (default: false).
+OPEN_BROWSER=${OPEN_BROWSER:-false}
+
 open_in_browser() {
+    if [ "$OPEN_BROWSER" != "true" ]; then
+        return 0
+    fi
     python -c 'import sys, webbrowser; from pathlib import Path; webbrowser.open(Path(sys.argv[1]).resolve().as_uri())' "$1"
 }
 
@@ -55,17 +61,7 @@ python -m pip install -e '.[dev]' || {
     exit 1
 }
 
-# Run tests; conftest.py suppresses Plotly figure display.
-export MPLBACKEND=agg
-python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || {
-    printf 'Tests failed!\n' >&2
-    exit 1
-}
-
-# Please check the code coverage.
-open_in_browser ./htmlcov/index.html || true
-
-# Check code quality.
+# Check code quality before running tests.
 flake8 || {
     printf 'While linting, flake8 failed!\n' >&2
     exit 1
@@ -99,6 +95,16 @@ pylint conflowgen.cli.spreadsheet || {
     printf 'While linting the conflowgen spreadsheet interface, pylint failed!\n' >&2
     exit 1
 }
+
+# Run tests; conftest.py suppresses Plotly figure display.
+export MPLBACKEND=agg
+python -m pytest --exitfirst --verbose --failed-first --cov="./conflowgen" --cov-report html || {
+    printf 'Tests failed!\n' >&2
+    exit 1
+}
+
+# Please check the code coverage.
+open_in_browser ./htmlcov/index.html || true
 
 # Build docs. The Makefile is the shell equivalent of docs/make.bat.
 make -C docs clean || {
