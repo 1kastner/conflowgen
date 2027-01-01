@@ -59,8 +59,7 @@ class DisplayAsPlainText(DisplayAsMarkupLanguage):
     def display_headline(self, text: str, level: int = -1) -> None:
         """
         Args:
-            text: The text of the headline.
-            level: The level of the headline is not supported for the plaintext mode.
+            text: The text of the headline. The level of the headline is not supported for the plaintext mode.
         """
         self.display_func("\n" + text + "\n")
 
@@ -84,12 +83,35 @@ class DisplayAsMarkdown(DisplayAsMarkupLanguage):
     def display_headline(self, text: str, level: int = 4) -> None:
         self.display_func("#" * level + " " + text + "\n")
 
+    @staticmethod
+    def _separate_tables_with_blank_lines(text: str) -> str:
+        """Markdown tables are only recognized as tables when they are preceded and followed by a blank line.
+        Otherwise, the table lines are treated as part of the surrounding paragraph and the raw table formatting
+        (e.g., the pipes) becomes visible.
+        This is, e.g., relevant for the reports where explanatory lines such as "(all numbers are reported in TEU)"
+        are placed directly before the table and "(rounding errors might exist)" directly after it.
+        Blank lines that already exist are kept.
+        """
+        lines = text.split("\n")
+        result: list[str] = []
+        for line in lines:
+            is_table_line = line.lstrip().startswith("|")
+            previous_line = result[-1] if result else ""
+            previous_line_is_table_line = previous_line.lstrip().startswith("|")
+            if is_table_line and not previous_line_is_table_line and previous_line.strip():
+                result.append("")
+            if line.strip() and not is_table_line and previous_line_is_table_line:
+                result.append("")
+            result.append(line)
+        return "\n".join(result)
+
     def display_verbatim(self, text: str) -> None:
         if any(line.lstrip().startswith("|") for line in text.split("\n")):
             # The text contains a Markdown table (e.g., created by the tabulate library with the table format
             # "github"), so it is handed over as-is instead of being wrapped into a verbatim block. This way, the
-            # table is rendered instead of being shown in its plain text form.
-            self.display_func(text)
+            # table is rendered instead of being shown in its plain text form. Where needed, blank lines are added
+            # around the table so that Markdown parsers actually recognize the table.
+            self.display_func(self._separate_tables_with_blank_lines(text))
             return
         self.display_func("\n```\n" + text + "\n```\n")
 
