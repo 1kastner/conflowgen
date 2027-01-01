@@ -19,9 +19,9 @@ from conflowgen.cli.spreadsheet.constants import (
     CONTAINER_WEIGHT_DISTRIBUTION_SHEET,
     DEFAULT_ROW_OFFSET_OF_TABLE,
     MODE_OF_TRANSPORT_DISTRIBUTION_SHEET,
+    SCHEDULED_VEHICLES_SHEET,
     STORAGE_REQUIREMENT_DISTRIBUTION_SHEET,
     TRUCK_ARRIVAL_DISTRIBUTION_SHEET,
-    SCHEDULED_VEHICLES_SHEET,
 )
 from conflowgen.cli.spreadsheet.create_reports import (
     create_analyses_pdf,
@@ -38,8 +38,9 @@ from conflowgen.cli.spreadsheet.scheduled_vehicle_reader import (
     add_scheduled_vehicles,
 )
 from conflowgen.cli.spreadsheet.sheet_builders.instructions import INSTRUCTIONS_SHEET
-from conflowgen.cli.spreadsheet.sheet_builders.metadata import SPREADSHEET_TEMPLATE_VERSION
-from conflowgen.metadata import __version__
+from conflowgen.cli.spreadsheet.sheet_builders.metadata import (
+    SPREADSHEET_TEMPLATE_VERSION,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.postgres_database_connection import (
     PostgresDatabaseAlreadyExistsException,
@@ -49,6 +50,7 @@ from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.flow_generator.container_flow_generation_service import (
     ContainerFlowGenerationService,
 )
+from conflowgen.metadata import __version__
 
 
 def _read_generation_properties(

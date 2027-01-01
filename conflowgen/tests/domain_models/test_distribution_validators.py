@@ -7,6 +7,7 @@ from conflowgen.domain_models.distribution_validators import (
     DistributionHasNoElementsException,
     DistributionProbabilitiesUnequalOneException,
     DistributionProbabilityOutOfRangeException,
+    validate_distribution_values_as_frequencies,
     validate_distribution_with_no_dependent_variables,
     validate_distribution_with_one_dependent_variable,
 )
@@ -44,7 +45,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             )
 
         expected_message = (
-            "The distribution does not have any elements to draw from. This is error "
+            "The distribution does not have any elements to draw from. This error "
             "occurred while examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -79,7 +80,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The distribution {'reefer': 0.25000, 'empty': 0.25000, 'dangerous_goods': "
             "0.25000} was expected to have the following elements: ['empty', 'standard', "
             "'reefer', 'dangerous_goods'] but it provided the following elements: "
-            "['reefer', 'empty', 'dangerous_goods']. This is error occurred while "
+            "['reefer', 'empty', 'dangerous_goods']. This error occurred while "
             "examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -114,7 +115,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The probability of an element to be drawn must range between 0 and 1 but for "
             "the element 'standard' the probability was -0.25 in the distribution "
             "{'reefer': 0.25000, 'standard': -0.25000, 'empty': 0.25000, "
-            "'dangerous_goods': 0.25000}. This is error occurred while examining the "
+            "'dangerous_goods': 0.25000}. This error occurred while examining the "
             "dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -178,7 +179,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
             "The probability of an element to be drawn must range between 0 and 1 but for "
             "the element 'standard' the probability was 1.1 in the distribution "
             "{'reefer': 0.25000, 'standard': 1.10000, 'empty': 0.25000, "
-            "'dangerous_goods': 0.25000}. This is error occurred while examining the "
+            "'dangerous_goods': 0.25000}. This error occurred while examining the "
             "dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -212,7 +213,7 @@ class TestDistributionValidatorWithOneDependentVariable(unittest.TestCase):
         expected_message = (
             "The sum of all probabilities should sum to 1 but for the "
             "distribution {'20 feet': 0.25000, '40 feet': 1.00000, '45 feet': "
-            "0.25000, 'other': 0.25000} the sum was 1.75000. This is error occurred "
+            "0.25000, 'other': 0.25000} the sum was 1.75000. This error occurred "
             "while examining the dependent variable 'other'."
         )
         self.assertEqual(expected_message, str(context.exception))
@@ -351,6 +352,47 @@ class TestDistributionValidatorWithNoDependentVariables(unittest.TestCase):
             dirty_distribution, ContainerLength, values_are_frequencies=True
         )
         self.assertDictEqual(clean_distribution, sanitized_distribution)
+
+    def test_primitive_keys_that_normalize_to_the_same_value_are_rejected(self):
+        distribution_with_colliding_keys = {
+            1: 0.5,
+            "1": 0.5,
+        }
+
+        with self.assertRaises(DistributionElementIsInvalidException):
+            validate_distribution_with_no_dependent_variables(
+                distribution_with_colliding_keys, int, values_are_frequencies=True
+            )
+
+    def test_enum_keys_that_normalize_to_the_same_value_are_rejected(self):
+        distribution_with_colliding_keys = {
+            "20 feet": 0.25,
+            ContainerLength.twenty_feet: 0.25,
+            ContainerLength.forty_feet: 0.25,
+            ContainerLength.forty_five_feet: 0.25,
+            ContainerLength.other: 0.0,
+        }
+
+        with self.assertRaises(DistributionElementIsInvalidException):
+            validate_distribution_with_no_dependent_variables(
+                distribution_with_colliding_keys,
+                ContainerLength,
+                values_are_frequencies=True,
+            )
+
+    def test_probability_sum_within_one_percent_tolerance_is_accepted(self):
+        validate_distribution_values_as_frequencies({1: 0.5, 2: 0.505})
+
+    def test_probability_sum_allows_rounding(self):
+        validate_distribution_values_as_frequencies({1: 0.1, 2: 0.2, 3: 0.7})
+
+    def test_probability_sum_outside_one_percent_tolerance_is_rejected(self):
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            validate_distribution_values_as_frequencies({1: 0.5, 2: 0.48})
+
+    def test_none_probability_raises_distribution_validation_exception(self):
+        with self.assertRaises(DistributionProbabilityOutOfRangeException):
+            validate_distribution_values_as_frequencies({1: None, 2: 1.0})
 
     def test_distribution_with_ints(self):
         distribution_with_int_keys = {

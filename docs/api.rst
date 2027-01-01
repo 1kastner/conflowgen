@@ -107,7 +107,6 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.TruckArrivalDistributionManager
     :members:
 
-
 Generating previews
 ===================
 

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from conflowgen.domain_models.distribution_validators import (
+    validate_distribution_values_as_frequencies,
+)
 from conflowgen.domain_models.large_vehicle_schedule import Destination, Schedule
 
 
@@ -46,6 +49,12 @@ class ContainerDestinationDistributionRepository:
         self, distribution: dict[Schedule, dict[Destination, float]]
     ) -> None:
         """Sets the distribution for all schedules that have destinations associated with them"""
+        for schedule, destination_distribution in distribution.items():
+            validate_distribution_values_as_frequencies(
+                destination_distribution,
+                context=str(schedule),
+                exclusive_bounds=True,
+            )
         for destination_distribution in distribution.values():
             for destination, fraction in destination_distribution.items():
                 destination.fraction = fraction

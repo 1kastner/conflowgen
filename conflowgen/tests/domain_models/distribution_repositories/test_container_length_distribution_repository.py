@@ -10,6 +10,9 @@ from conflowgen.domain_models.distribution_repositories.container_length_distrib
 from conflowgen.domain_models.distribution_seeders import (
     container_length_distribution_seeder,
 )
+from conflowgen.domain_models.distribution_validators import (
+    DistributionProbabilitiesUnequalOneException,
+)
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -68,6 +71,18 @@ class TestContainerLengthDistributionRepository(unittest.TestCase):
             }
         )
         self.assertIsNone(no_return)
+
+    def test_set_uses_shared_sum_tolerance(self):
+        original = ContainerLengthDistributionRepository.get_distribution()
+        invalid = dict(original)
+        invalid[ContainerLength.twenty_feet] -= 0.02
+        with self.assertRaises(DistributionProbabilitiesUnequalOneException):
+            ContainerLengthDistributionRepository.set_distribution(invalid)
+        self.assertEqual(original, ContainerLengthDistributionRepository.get_distribution())
+        within_tolerance = dict(original)
+        within_tolerance[ContainerLength.twenty_feet] -= 0.005
+        ContainerLengthDistributionRepository.set_distribution(within_tolerance)
+        self.assertEqual(within_tolerance, ContainerLengthDistributionRepository.get_distribution())
 
     def test_set_twice(self) -> None:
         ContainerLengthDistributionRepository.set_distribution(
