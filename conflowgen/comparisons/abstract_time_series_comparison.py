@@ -78,6 +78,19 @@ def _add_time_buffers(
     end = get_next_period(period, last) - datetime.timedelta(microseconds=1)
     buffered_preview = preview_within(first, end)
     buffered_analysis = analysis_within(first, end)
+    if not extend_series_tails:
+        # The analyses pad one period beyond their requested bounds, so the
+        # buffered queries return padding buckets outside of [first, last].
+        # Drop them again so the analysis' own padding does not leak into
+        # the comparison index.
+        buffered_preview = {
+            timestamp: value for timestamp, value in buffered_preview.items()
+            if first <= timestamp <= last
+        }
+        buffered_analysis = {
+            timestamp: value for timestamp, value in buffered_analysis.items()
+            if first <= timestamp <= last
+        }
     preview_data = dict(preview_data)
     analysis_data = dict(analysis_data)
     if pad_preview_start and preview_data:
@@ -92,6 +105,12 @@ def _add_time_buffers(
         for timestamp in preview_data:
             if timestamp < analysis_first or timestamp > analysis_last:
                 analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+        for timestamp in buffered_preview:
+            if timestamp < preview_first or timestamp > preview_last:
+                preview_data[timestamp] = buffered_preview[timestamp]
+        for timestamp in buffered_analysis:
+            if timestamp < analysis_first or timestamp > analysis_last:
+                analysis_data[timestamp] = buffered_analysis[timestamp]
     for timestamp in preview_data:
         if (
             preview_start is not None and timestamp < get_period_start(period, preview_start)
