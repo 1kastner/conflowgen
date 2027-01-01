@@ -207,7 +207,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
 
 ## Code Style Guidelines & Conventions
 
-- **Formatting:** 4-space indentation. Maximum line length is `150` for flake8, `121` for pylint (bare URLs exempt), and unchecked (`E501` ignored) in ruff. Pylint caps modules at 1000 lines (`C0302`).
+- **Formatting:** 4-space indentation. Maximum line length is `150` for flake8 and pylint (bare URLs exempt), and unchecked (`E501` ignored) in ruff. Pylint caps modules at 1000 lines (`C0302`).
 - **Naming (enforced by `.pylintrc`):** `snake_case` for modules, functions, methods, variables, and arguments; `PascalCase` for classes; `UPPER_CASE` for constants. Allowed short names: `i`, `j`, `k`, `_`, `df`, `ax`, `gs`, `x`, `xs`, `mu`, `sd`. Placeholder/unused variables match `_*`, `dummy`, `ignored_*`, or `unused_*`.
 - **Docstrings:** Google style (rendered by Sphinx Napoleon with `napoleon_preprocess_types = True`). Only public API modules, classes, and functions are required to have docstrings (`C0114`/`C0115`/`C0116` are disabled globally). Use `@docstring_parameter` (`conflowgen.tools`) to inject shared values into docstrings. Document public enums with `# doc: ...` comments or adjacent string literals; the local `enum_autodoc` extension includes them in Sphinx autodoc output.
 - **Type hints:** Use standard Python type hints. Annotate Peewee model fields with their Python types (e.g., `weight: int = IntegerField(...)`) because Peewee descriptors otherwise hide types from static analysis. Newer modules use `from __future__ import annotations`.
@@ -232,7 +232,7 @@ Run `examples/Python_Script/demo_DEHAM_CTA.py` as well after major changes. On W
   - Always reset `DataSummariesCache` when swapping databases (the helper above does this).
 - **Plots:** Set `MPLBACKEND=agg` for headless runs. Test classes that create matplotlib figures can inherit from `UnitTestCaseWithMatplotlib` (`conflowgen/tests/autoclose_matplotlib.py`) to close all figures in `tearDown`.
 - **Notebooks:** `conflowgen/tests/notebooks/test_run_notebooks.py` executes selected `.ipynb` files via `nbconvert.ExecutePreprocessor` (600s timeout per notebook).
-- **Coverage:** `.coveragerc` omits `conflowgen/tests/*`, `demo/*`, `docs/conf.py`, `setup.py`, and `conflowgen/logging/logging.py`, and excludes `@abstract`, `@abc.abstract`, `raise NotImplementedError`, and `pragma: no cover`. Codecov project/patch checks are informational (`codecov.yml`). Every new feature should include tests (`Contributing.md`).
+- **Coverage:** `.coveragerc` omits `conflowgen/tests/*`, `demo/*`, `docs/conf.py`, `setup.py`, and `conflowgen/logger/logger.py`, and excludes `@abstract`, `@abc.abstract`, `raise NotImplementedError`, and `pragma: no cover`. Codecov project/patch checks are informational (`codecov.yml`). Every new feature should include tests (`Contributing.md`).
 
 ## CI, Release, and Deployment Processes
 
