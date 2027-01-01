@@ -2,7 +2,7 @@
 Utility functions for scaling total values to per-period rates.
 
 This module provides functions to convert aggregate totals (e.g., total container
-movements over a scenario duration) into daily, weekly, monthly, or annual rates.
+moves over a scenario duration) into daily, weekly, monthly, or annual rates.
 """
 
 from __future__ import annotations

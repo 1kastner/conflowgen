@@ -365,7 +365,7 @@ class TestTruckForImportContainersManager(unittest.TestCase):
         self.assertEqual(
             truck_arrival_distribution.size_of_time_window_in_hours,
             math.floor(dwell_time_distribution.maximum),
-            "Import movement means the truck can come later than minimum but must be earlier than maximum",
+            "Import move means the truck can come later than minimum but must be earlier than maximum",
         )
 
     def test_nothing_to_do(self):

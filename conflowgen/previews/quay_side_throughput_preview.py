@@ -118,7 +118,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         self, period: str = "day", direction: str = "both"
     ) -> dict[datetime, float]:
         """
-        Estimate quay-side container movements for each time period.
+        Estimate quay-side container moves for each time period.
 
         Truck-delivered exports are assigned to the arrival period of the scheduled
         vehicle whose truck-bound imports imply those exports.
@@ -128,8 +128,8 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             direction: "inbound" for discharged, "outbound" for loaded, or "both" (default).
 
         Returns:
-            Estimated container movements per period, keyed by period start. One zero-valued
-            period is included before the first and after the last scheduled movement.
+            Estimated container moves per period, keyed by period start. One zero-valued
+            period is included before the first and after the last scheduled move.
         """
         validate_period(period, DAY_WEEK_MONTH_PERIODS)
         if direction not in ("both", "inbound", "outbound"):
@@ -145,7 +145,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             for vehicle_type, fraction in distribution[ModeOfTransport.truck].items()
             if vehicle_type in self.QUAY_SIDE_VEHICLES
         )
-        movements: dict[datetime, tuple[float, float]] = {}
+        moves: dict[datetime, tuple[float, float]] = {}
 
         for schedule in Schedule.select():
             arrivals = create_arrivals_within_time_range(
@@ -170,23 +170,23 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             )
             for arrival in arrivals:
                 period_start = get_period_start(period, arrival)
-                discharged, loaded = movements.get(period_start, (0.0, 0.0))
+                discharged, loaded = moves.get(period_start, (0.0, 0.0))
                 if inbound_is_quay_side:
                     discharged += containers_per_arrival
                 loaded += containers_per_arrival * (
                     outbound_quay_side_fraction + truck_export_fraction
                 )
-                movements[period_start] = (discharged, loaded)
+                moves[period_start] = (discharged, loaded)
 
-        if not movements:
+        if not moves:
             return {}
 
-        first_window = get_previous_period(period, get_period_start(period, min(movements)))
-        last_window = get_next_period(period, get_period_start(period, max(movements)))
+        first_window = get_previous_period(period, get_period_start(period, min(moves)))
+        last_window = get_next_period(period, get_period_start(period, max(moves)))
         result: dict[datetime, float] = {}
         window = first_window
         while window <= last_window:
-            discharged, loaded = movements.get(window, (0.0, 0.0))
+            discharged, loaded = moves.get(window, (0.0, 0.0))
             result[window] = (
                 (discharged if direction in ("both", "inbound") else 0)
                 + (loaded if direction in ("both", "outbound") else 0)

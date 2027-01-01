@@ -245,6 +245,22 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
         self.assertAlmostEqual(containers[datetime.datetime(2025, 1, 7)], 100 / 3)
         self.assertAlmostEqual(containers[datetime.datetime(2025, 1, 8)], 100 / 3)
 
+        StorageRequirementDistributionRepository().set_distribution({
+            length: {
+                requirement: (
+                    0.995 if length == ContainerLength.twenty_feet and requirement == StorageRequirement.empty
+                    else float(length != ContainerLength.twenty_feet and requirement == StorageRequirement.standard)
+                )
+                for requirement in StorageRequirement
+            }
+            for length in ContainerLength
+        })
+        DataSummariesCache.reset_cache()
+        with mock.patch("conflowgen.previews.yard_throughput_preview.get_expected_truck_arrival_slots", side_effect=slots):
+            teu = self.preview.get_throughput_over_time(direction="outbound", start_time=datetime.datetime(2025, 1, 7))
+        self.assertAlmostEqual(teu[datetime.datetime(2025, 1, 7)], 100 * 0.4975 / 1.4975)
+        self.assertAlmostEqual(teu[datetime.datetime(2025, 1, 8)], 100 / 1.4975)
+
     def test_scheduled_move_on_time_bounds_is_included(self):
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder, service_name="Feeder",
@@ -411,7 +427,7 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
         ):
             result = self.preview.get_throughput_over_time(period="week")
 
-        # Both movements are in the same week (week starting Monday 2024-12-30)
+        # Both moves are in the same week (week starting Monday 2024-12-30)
         self.assertEqual({datetime.datetime(2024, 12, 30): 200.0}, result)
 
     def test_monthly_period(self):
@@ -432,7 +448,7 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
         ):
             result = self.preview.get_throughput_over_time(period="month")
 
-        # Both movements are in January 2025
+        # Both moves are in January 2025
         self.assertEqual({datetime.datetime(2025, 1, 1): 200.0}, result)
 
     def test_multiple_schedules(self):

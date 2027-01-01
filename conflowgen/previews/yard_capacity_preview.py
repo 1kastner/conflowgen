@@ -9,19 +9,18 @@ from conflowgen.application.services.average_container_dwell_time_calculator_ser
 from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
     InboundAndOutboundVehicleCapacityCalculatorService,
 )
+from conflowgen.application.services.storage_requirement_weights import (
+    get_storage_requirement_weights,
+)
 from conflowgen.application.services.truck_export_estimation_service import (
     get_truck_export_estimates,
 )
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
-from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
-)
-from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
-    StorageRequirementDistributionRepository,
 )
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
@@ -292,23 +291,9 @@ class YardCapacityPreview(AbstractPreview):
         """
         if selected_storage_requirements == set(StorageRequirement):
             return 1.0, 1.0
-        container_length_distribution = (
-            ContainerLengthDistributionRepository().get_distribution()
+        weights = get_storage_requirement_weights()
+        return (
+            sum(weights[requirement].teu for requirement in selected_storage_requirements)
+            / ContainerLengthDistributionRepository.get_teu_factor(),
+            sum(weights[requirement].containers for requirement in selected_storage_requirements),
         )
-        storage_requirement_distribution = (
-            StorageRequirementDistributionRepository().get_distribution()
-        )
-        teu_fraction = 0.0
-        container_fraction = 0.0
-        for container_length in ContainerLength:
-            for storage_requirement in selected_storage_requirements:
-                fraction = (
-                    container_length_distribution[container_length]
-                    * storage_requirement_distribution[container_length][
-                        storage_requirement
-                    ]
-                )
-                container_fraction += fraction
-                teu_fraction += fraction * ContainerLength.get_teu_factor(container_length)
-        teu_fraction /= ContainerLengthDistributionRepository.get_teu_factor()
-        return teu_fraction, container_fraction

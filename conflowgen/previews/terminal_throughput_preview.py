@@ -115,7 +115,7 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         Estimate the throughput of the four main terminal areas, scaled to the selected period.
 
         The estimates are based on the scheduled vehicle capacities and input distributions.
-        The quayside and gates count inbound and outbound movements; the yard counts each
+        The quayside and gates count inbound and outbound moves; the yard counts each
         inbound container once. Both containers and the corresponding TEU are reported.
 
         Args:

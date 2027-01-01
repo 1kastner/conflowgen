@@ -24,7 +24,7 @@ class ExportContainerFlowManager:
         overwrite: bool = False,
     ) -> str:
         """
-        This extracts the container movement data from the SQL database to a folder of choice in a tabular data format.
+        This extracts the container moves from the SQL database to a folder of choice in a tabular data format.
         In addition, you find a file called `metadata.yaml`. It contains an explanation for each column of each CSV file
         as well as some general metadata, such as the ConFlowGen version used and the date and time of the scenario
         generation.

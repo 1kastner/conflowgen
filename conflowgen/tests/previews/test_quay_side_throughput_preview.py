@@ -247,7 +247,7 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
             average_inbound_container_volume=150,
             vehicle_arrives_every_k_days=-1,
         )
-        initial_movements = self.preview.get_throughput_over_time()
+        initial_moves = self.preview.get_throughput_over_time()
         distribution = ModeOfTransportDistributionRepository().get_distribution()
         distribution[ModeOfTransport.feeder][ModeOfTransport.truck] = 0.1
         distribution[ModeOfTransport.feeder][ModeOfTransport.train] = 0.5
@@ -255,11 +255,11 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         distribution[ModeOfTransport.truck][ModeOfTransport.deep_sea_vessel] = 0.1
         self.preview.hypothesize_with_mode_of_transport_distribution(distribution)
 
-        movements = self.preview.get_throughput_over_time()
-        self.assertNotEqual(sum(initial_movements.values()), sum(movements.values()))
-        self.assertAlmostEqual(sum(movements.values()), 101.25)
+        moves = self.preview.get_throughput_over_time()
+        self.assertNotEqual(sum(initial_moves.values()), sum(moves.values()))
+        self.assertAlmostEqual(sum(moves.values()), 101.25)
         aggregate = self.preview.get_quay_side_throughput()
-        self.assertAlmostEqual(sum(movements.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
+        self.assertAlmostEqual(sum(moves.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
 
     def test_multiple_quayside_vehicles(self):
         """Test with both deep_sea_vessel and feeder (both are quayside vehicles)."""

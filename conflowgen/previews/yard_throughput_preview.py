@@ -5,11 +5,13 @@ import datetime
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
+from conflowgen.application.services.storage_requirement_weights import (
+    get_storage_requirement_weights,
+)
 from conflowgen.application.services.truck_export_estimation_service import (
     get_truck_export_estimates,
 )
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
-from conflowgen.domain_models.data_types.container_length import ContainerLength
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
 from conflowgen.domain_models.distribution_repositories.container_dwell_time_distribution_repository import (
@@ -20,9 +22,6 @@ from conflowgen.domain_models.distribution_repositories.container_length_distrib
 )
 from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
     ModeOfTransportDistributionRepository,
-)
-from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
-    StorageRequirementDistributionRepository,
 )
 from conflowgen.domain_models.distribution_repositories.truck_arrival_distribution_repository import (
     TruckArrivalDistributionRepository,
@@ -154,17 +153,13 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         )
         distribution = self._mode_of_transport_distribution
         if distribution is None:
-            distribution = ModeOfTransportDistributionRepository.get_distribution()
+            self._mode_of_transport_distribution = ModeOfTransportDistributionRepository.get_distribution()
+            distribution = self._mode_of_transport_distribution
         dwell_distributions = ContainerDwellTimeDistributionRepository.get_distributions()
-        lengths = ContainerLengthDistributionRepository.get_distribution()
-        storage = StorageRequirementDistributionRepository.get_distribution()
+        weights = get_storage_requirement_weights()
         storage_weights = {
-            requirement: sum(
-                lengths[length] * storage[length][requirement]
-                * (ContainerLength.get_teu_factor(length) if unit == "teu" else 1)
-                for length in ContainerLength
-            )
-            for requirement in StorageRequirement
+            requirement: weight.teu if unit == "teu" else weight.containers
+            for requirement, weight in weights.items()
         }
         if unit == "teu":
             total_weight = sum(storage_weights.values())

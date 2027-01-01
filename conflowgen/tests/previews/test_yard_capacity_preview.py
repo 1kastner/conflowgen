@@ -6,6 +6,9 @@ from unittest import mock
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
+from conflowgen.application.services.truck_export_estimation_service import (
+    get_truck_export_estimates,
+)
 from conflowgen.comparisons.yard_capacity_comparison import YardCapacityComparison
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import create_tables
@@ -403,6 +406,71 @@ class TestYardCapacityPreview(unittest.TestCase):
             self.preview.get_average_used_yard_capacity(storage_requirement=StorageRequirement.reefer),
             self.preview.get_average_used_yard_capacity() * 2 / 3,
         )
+
+    def test_truck_export_dwell_time_uses_container_shares(self):
+        start, end = datetime.date(2025, 1, 1), datetime.date(2025, 1, 11)
+        distribution = {
+            delivered: {
+                picked_up: float(picked_up == (
+                    ModeOfTransport.feeder if delivered == ModeOfTransport.truck else ModeOfTransport.truck
+                ))
+                for picked_up in ModeOfTransport
+            }
+            for delivered in ModeOfTransport
+        }
+        ContainerLengthDistributionRepository.set_distribution({
+            length: 0.5 if length in (ContainerLength.twenty_feet, ContainerLength.forty_feet) else 0.0
+            for length in ContainerLength
+        })
+        StorageRequirementDistributionRepository().set_distribution({
+            length: {
+                requirement: float(requirement == (
+                    StorageRequirement.standard if length == ContainerLength.twenty_feet else StorageRequirement.reefer
+                ))
+                for requirement in StorageRequirement
+            }
+            for length in ContainerLength
+        })
+        for requirement, maximum in ((StorageRequirement.standard, 20), (StorageRequirement.reefer, 60)):
+            ContainerDwellTimeDistribution.update(
+                distribution_name="uniform", average_number_of_hours=maximum / 2,
+                minimum_number_of_hours=0, maximum_number_of_hours=maximum, variance=10,
+            ).where(
+                (ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.truck)
+                & (ContainerDwellTimeDistribution.picked_up_by == ModeOfTransport.feeder)
+                & (ContainerDwellTimeDistribution.storage_requirement == requirement)
+            ).execute()
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder, service_name="Feeder",
+            vehicle_arrives_at=datetime.date(2025, 1, 6), vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=300, average_inbound_container_volume=150, vehicle_arrives_every_k_days=-1,
+        )
+
+        estimates = get_truck_export_estimates(start, end, distribution)
+
+        self.assertEqual(estimates[ModeOfTransport.feeder], (150, 300, 20))
+
+    def test_storage_teu_share_preserves_tolerated_frequency_totals(self):
+        ContainerLengthDistributionRepository.set_distribution({
+            length: 0.5 if length in (ContainerLength.twenty_feet, ContainerLength.forty_feet) else 0.0
+            for length in ContainerLength
+        })
+        StorageRequirementDistributionRepository().set_distribution({
+            length: {
+                requirement: (
+                    0.995 if length == ContainerLength.twenty_feet and requirement == StorageRequirement.standard
+                    else float(length != ContainerLength.twenty_feet and requirement == StorageRequirement.reefer)
+                )
+                for requirement in StorageRequirement
+            }
+            for length in ContainerLength
+        })
+        DataSummariesCache.reset_cache()
+
+        teu, containers = self.preview._get_storage_fractions({StorageRequirement.reefer})
+
+        self.assertAlmostEqual(teu, 2 / 3)
+        self.assertAlmostEqual(containers, 0.5)
 
     def test_hypothesis_changes_dwell_time_weighting(self):
         start = datetime.date(2025, 1, 1)

@@ -86,7 +86,7 @@ class YardThroughputAnalysis(AbstractAnalysis):
 
         allowed_flow_directions = cls._normalize_flow_direction(flow_direction)
 
-        movements: list[datetime.datetime] = []
+        moves: list[datetime.datetime] = []
 
         selected_containers = Container.select()
 
@@ -107,18 +107,18 @@ class YardThroughputAnalysis(AbstractAnalysis):
             if inbound:
                 time_of_entering = container.get_arrival_time()
                 if _is_in_range(time_of_entering):
-                    movements.append(time_of_entering)
+                    moves.append(time_of_entering)
 
             if outbound:
                 time_of_leaving = container.get_departure_time()
                 if _is_in_range(time_of_leaving):
-                    movements.append(time_of_leaving)
+                    moves.append(time_of_leaving)
 
-        if len(movements) == 0:
+        if len(moves) == 0:
             return {}
 
-        first_time = min(movements)
-        last_time = max(movements)
+        first_time = min(moves)
+        last_time = max(moves)
         if start_date is not None:
             first_time = min(start_date, first_time)
         if end_date is not None:
@@ -133,7 +133,7 @@ class YardThroughputAnalysis(AbstractAnalysis):
             throughput[window] = 0
             window = get_next_period(period, window)
 
-        for time in movements:
+        for time in moves:
             throughput[get_period_start(period, time)] += 1
 
         return throughput

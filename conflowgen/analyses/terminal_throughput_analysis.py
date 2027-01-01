@@ -44,7 +44,7 @@ class TerminalThroughputAnalysis(AbstractAnalysis):
         """
         Compare the throughput of the four main terminal areas, scaled to the selected period.
 
-        The quayside and gates count inbound and outbound movements. The yard counts
+        The quayside and gates count inbound and outbound moves. The yard counts
         each container once by flow direction. The totals and corresponding TEU
         are scaled based on the scenario duration to give per-period rates.
 

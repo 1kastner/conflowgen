@@ -5,17 +5,13 @@ import datetime
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
-from conflowgen.domain_models.data_types.container_length import ContainerLength
+from conflowgen.application.services.storage_requirement_weights import (
+    get_storage_requirement_weights,
+)
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.domain_models.data_types.storage_requirement import StorageRequirement
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
-    ContainerLengthDistributionRepository,
-)
 from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
     ModeOfTransportDistributionRepository,
-)
-from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
-    StorageRequirementDistributionRepository,
 )
 from conflowgen.domain_models.factories.fleet_factory import (
     create_arrivals_within_time_range,
@@ -56,14 +52,7 @@ def get_truck_export_estimates(
     if not truck_teu or not total_weight:
         return {}
 
-    lengths = ContainerLengthDistributionRepository.get_distribution()
-    storage = StorageRequirementDistributionRepository.get_distribution()
-    storage_fractions = {
-        requirement: sum(
-            lengths[length] * storage[length][requirement] for length in ContainerLength
-        )
-        for requirement in StorageRequirement
-    }
+    storage_weights = get_storage_requirement_weights()
     dwell_times = ContainerDwellTimeDistributionManager().get_container_dwell_time_distribution()[ModeOfTransport.truck]
 
     return {
@@ -71,7 +60,7 @@ def get_truck_export_estimates(
             truck_teu * distribution[ModeOfTransport.truck][mode] / total_weight,
             scheduled_capacity[mode],
             max(sum(
-                storage_fractions[requirement] * dwell_times[mode][requirement].average
+                storage_weights[requirement].containers * dwell_times[mode][requirement].average
                 for requirement in StorageRequirement
             ), 0),
         )
