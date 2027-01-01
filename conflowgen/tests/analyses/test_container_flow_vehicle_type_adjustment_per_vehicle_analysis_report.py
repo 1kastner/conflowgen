@@ -102,7 +102,10 @@ initial vehicle type = scheduled vehicles
 adjusted vehicle type = scheduled vehicles
 start date = none
 end date = none
-vehicle identifier                                 fraction of adjusted containers (in containers)
++----------------------+---------------------------------------------------+
+| vehicle identifier   | fraction of adjusted containers (in containers)   |
+|----------------------+---------------------------------------------------|
++----------------------+---------------------------------------------------+
 --no vehicles exist--
 """
         self.assertEqual(actual_report, expected_report)
@@ -115,8 +118,11 @@ initial vehicle type = scheduled vehicles
 adjusted vehicle type = scheduled vehicles
 start date = none
 end date = none
-vehicle identifier                                 fraction of adjusted containers (in containers)
-feeder-TestFeederService-TestFeeder2               0.0%
++--------------------------------------+---------------------------------------------------+
+| vehicle identifier                   | fraction of adjusted containers (in containers)   |
+|--------------------------------------+---------------------------------------------------|
+| feeder-TestFeederService-TestFeeder2 | 0.0%                                              |
++--------------------------------------+---------------------------------------------------+
 (rounding errors might exist)
 """
         self.assertEqual(actual_report, expected_report)

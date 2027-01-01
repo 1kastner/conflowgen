@@ -98,12 +98,15 @@ class TestVehicleCapacityExceededPreviewReport(UnitTestCaseWithMatplotlib):
         """If no schedules are provided, no flows exist, and nothing can be exceeded"""
         actual_report = self.preview_report.get_report_as_text()
         expected_report = """
-vehicle type     maximum capacity (in TEU) required capacity (in TEU) exceeded difference (in TEU)
-deep sea vessel                        0.0                       0.0        no                 0.0
-feeder                                 0.0                       0.0        no                 0.0
-barge                                  0.0                       0.0        no                 0.0
-train                                  0.0                       0.0        no                 0.0
-truck                                 -1.0                       0.0        no                 0.0
++-----------------+-----------------------------+------------------------------+------------+-----------------------+
+| vehicle type    |   maximum capacity (in TEU) |   required capacity (in TEU) | exceeded   |   difference (in TEU) |
+|-----------------+-----------------------------+------------------------------+------------+-----------------------|
+| deep sea vessel |                         0.0 |                          0.0 | no         |                   0.0 |
+| feeder          |                         0.0 |                          0.0 | no         |                   0.0 |
+| barge           |                         0.0 |                          0.0 | no         |                   0.0 |
+| train           |                         0.0 |                          0.0 | no         |                   0.0 |
+| truck           |                        -1.0 |                          0.0 | no         |                   0.0 |
++-----------------+-----------------------------+------------------------------+------------+-----------------------+
 (rounding errors might exist)
 """
         self.assertEqual(expected_report, actual_report)
@@ -123,12 +126,15 @@ truck                                 -1.0                       0.0        no  
         )
         actual_report = self.preview_report.get_report_as_text()
         expected_report = """
-vehicle type     maximum capacity (in TEU) required capacity (in TEU) exceeded difference (in TEU)
-deep sea vessel                        0.0                      75.0       yes                75.0
-feeder                               360.0                      75.0        no                 0.0
-barge                                  0.0                      30.0       yes                30.0
-train                                  0.0                     120.0       yes               120.0
-truck                                 -1.0                      60.0        no                 0.0
++-----------------+-----------------------------+------------------------------+------------+-----------------------+
+| vehicle type    |   maximum capacity (in TEU) |   required capacity (in TEU) | exceeded   |   difference (in TEU) |
+|-----------------+-----------------------------+------------------------------+------------+-----------------------|
+| deep sea vessel |                         0.0 |                         75.0 | yes        |                  75.0 |
+| feeder          |                       360.0 |                         75.0 | no         |                   0.0 |
+| barge           |                         0.0 |                         30.0 | yes        |                  30.0 |
+| train           |                         0.0 |                        120.0 | yes        |                 120.0 |
+| truck           |                        -1.0 |                         60.0 | no         |                   0.0 |
++-----------------+-----------------------------+------------------------------+------------+-----------------------+
 (rounding errors might exist)
 """
         self.assertEqual(expected_report, actual_report)

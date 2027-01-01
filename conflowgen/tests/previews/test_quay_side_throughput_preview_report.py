@@ -161,8 +161,11 @@ class TestQuaySideThroughputPreviewReport(unittest.TestCase):
         report = self.preview_report.get_report_as_text()
 
         expected_report = """
-discharged (in containers) loaded (in containers)
-                     12000                   5760
++------------------------------+--------------------------+
+|   discharged (in containers) |   loaded (in containers) |
+|------------------------------+--------------------------|
+|                        12000 |                     5760 |
++------------------------------+--------------------------+
 (rounding errors might exist)
 """
         self.assertEqual(report, expected_report)

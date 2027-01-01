@@ -82,7 +82,10 @@ class TestInboundToOutboundCapacityUtilizationAnalysisReport(
 vehicle type = scheduled vehicles
 start date = none
 end date = none
-vehicle identifier                                 inbound volume (in TEU) outbound volume (in TEU)
++----------------------+---------------------------+----------------------------+
+| vehicle identifier   | inbound volume (in TEU)   | outbound volume (in TEU)   |
+|----------------------+---------------------------+----------------------------|
++----------------------+---------------------------+----------------------------+
 --no vehicles exist--
 """
         self.assertEqual(actual_report, expected_report)
@@ -95,7 +98,10 @@ vehicle identifier                                 inbound volume (in TEU) outbo
 vehicle type = scheduled vehicles
 start date = 2022-09-17T17:58:00
 end date = 2022-09-17T20:58:00
-vehicle identifier                                 inbound volume (in TEU) outbound volume (in TEU)
++----------------------+---------------------------+----------------------------+
+| vehicle identifier   | inbound volume (in TEU)   | outbound volume (in TEU)   |
+|----------------------+---------------------------+----------------------------|
++----------------------+---------------------------+----------------------------+
 --no vehicles exist--
 """
         self.assertEqual(actual_report, expected_report)
@@ -107,8 +113,11 @@ vehicle identifier                                 inbound volume (in TEU) outbo
 vehicle type = scheduled vehicles
 start date = none
 end date = none
-vehicle identifier                                 inbound volume (in TEU) outbound volume (in TEU)
-feeder-TestFeederService-TestFeeder1                                 250.0                      1.0
++--------------------------------------+---------------------------+----------------------------+
+| vehicle identifier                   |   inbound volume (in TEU) |   outbound volume (in TEU) |
+|--------------------------------------+---------------------------+----------------------------|
+| feeder-TestFeederService-TestFeeder1 |                     250.0 |                        1.0 |
++--------------------------------------+---------------------------+----------------------------+
 (rounding errors might exist)
 """
         self.assertEqual(actual_report, expected_report)
