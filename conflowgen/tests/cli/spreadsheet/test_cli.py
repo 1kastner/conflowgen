@@ -97,6 +97,25 @@ class TestCommandLineInterface(unittest.TestCase):
 
         create_analyses.assert_called_once_with(source, destination, True)
 
+    @mock.patch("conflowgen.cli.spreadsheet.create_comparisons")
+    def test_dispatches_comparisons_action(self, create_comparisons):
+        with mock.patch.object(
+            sys, "argv", ["conflowgen", "create_comparisons", "scenario.sqlite"]
+        ):
+            command_line_interface()
+
+        create_comparisons.assert_called_once_with("scenario.sqlite", None, False)
+
+    @mock.patch("conflowgen.cli.spreadsheet.create_comparisons")
+    def test_dispatches_comparisons_with_destination_and_overwrite(self, create_comparisons):
+        source = "postgresql://localhost/conflowgen#demo_poc"
+        with mock.patch.object(
+            sys, "argv", ["conflowgen", "create_comparisons", source, "reports/custom.pdf", "--overwrite"]
+        ):
+            command_line_interface()
+
+        create_comparisons.assert_called_once_with(source, "reports/custom.pdf", True)
+
     def test_missing_destination_is_rejected(self):
         with mock.patch.object(
             sys,

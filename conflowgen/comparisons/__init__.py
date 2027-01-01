@@ -1,3 +1,7 @@
+from collections.abc import Iterable
+
+from conflowgen.reporting import AbstractReport
+
 from .abstract_time_series_comparison import (
     AbstractTimeSeriesComparison,
     TimeSeriesComparisonData,
@@ -32,4 +36,13 @@ __all__ = [
     "YardCapacityComparisonReport",
     "YardThroughputComparison",
     "YardThroughputComparisonReport",
+]
+
+# Like the preview and analysis report registries, these classes can be instantiated without arguments.
+reports: Iterable[type[AbstractReport]] = [
+    QuaySideThroughputComparisonReport,
+    TruckGateThroughputComparisonReport,
+    RailGateThroughputComparisonReport,
+    YardCapacityComparisonReport,
+    YardThroughputComparisonReport,
 ]

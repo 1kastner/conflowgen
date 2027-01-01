@@ -58,7 +58,7 @@ class TestAbstractTimeSeriesComparison(unittest.TestCase):
 
 
 class TestConcreteComparisons(unittest.TestCase):
-    def test_truck_gate_uses_168_hour_week_profile(self):
+    def test_truck_gate_compares_calendar_timestamps(self):
         from unittest.mock import patch
         from types import SimpleNamespace
         from conflowgen.comparisons import TruckGateThroughputComparison
@@ -66,7 +66,10 @@ class TestConcreteComparisons(unittest.TestCase):
         preview = SimpleNamespace(
             start_date=datetime.date(2025, 1, 6),
             end_date=datetime.date(2025, 1, 19),
-            get_weekly_truck_arrivals=lambda inbound, outbound: {0: 8, 1: 4},
+            get_truck_arrivals_over_time=lambda inbound, outbound: {
+                datetime.datetime(2025, 1, 6, 0): 8,
+                datetime.datetime(2025, 1, 6, 1): 4,
+            },
         )
         monday = datetime.datetime(2025, 1, 6, 0)
         tuesday = datetime.datetime(2025, 1, 7, 0)
@@ -75,11 +78,11 @@ class TestConcreteComparisons(unittest.TestCase):
             return_value={monday: 10, tuesday: 6},
         ):
             data = TruckGateThroughputComparison(preview).get_comparison()
-        self.assertEqual(list(data.index), [0, 1, 24])
-        self.assertEqual(data.preview.loc[0], 8)
-        self.assertEqual(data.analysis.loc[0], 10)
-        self.assertEqual(data.difference.loc[0], 2)
-        self.assertTrue(np.isnan(data.preview.loc[24]))
+        self.assertEqual(list(data.index), [monday, monday + datetime.timedelta(hours=1), tuesday])
+        self.assertEqual(data.preview.loc[monday], 8)
+        self.assertEqual(data.analysis.loc[monday], 10)
+        self.assertEqual(data.difference.loc[monday], 2)
+        self.assertTrue(np.isnan(data.preview.loc[tuesday]))
 
     def test_quay_comparison_rejects_hour_period(self):
         from conflowgen.comparisons import QuaySideThroughputComparison
@@ -93,8 +96,8 @@ class TestComparisonReport(unittest.TestCase):
         report = YardThroughputComparisonReport(
             AbstractTimeSeriesComparison({1: 4, 2: 6}, {1: 5, 2: 3})
         )
-        self.assertIn("2 comparable", report.get_text())
-        figure = report.get_figure()
+        self.assertIn("2 comparable", report.get_report_as_text())
+        figure = report.get_report_as_graph()
         self.assertEqual(len(figure.axes), 2)
         self.assertEqual(list(figure.axes[1].lines[0].get_ydata()), [1.0, -3.0])
         import matplotlib.pyplot as plt

@@ -15,6 +15,7 @@ from conflowgen.cli.spreadsheet.constants import (
 )
 from conflowgen.cli.spreadsheet.create_container_flow import (
     create_analyses,
+    create_comparisons,
     create_container_flow,
     create_previews,
 )
@@ -32,6 +33,7 @@ __all__ = [
     "TRUCK_ARRIVAL_DISTRIBUTION_SHEET",
     "command_line_interface",
     "create_analyses",
+    "create_comparisons",
     "create_container_flow",
     "create_input_spreadsheet",
     "create_previews",
@@ -54,6 +56,7 @@ def command_line_interface() -> None:
             "create_previews",
             "create_container_flow",
             "create_analyses",
+            "create_comparisons",
         ],
         help="The action to perform",
     )
@@ -65,6 +68,7 @@ def command_line_interface() -> None:
         "to",
         help=(
             "The path (e.g., XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. "
+            "For create_comparisons, specify the PDF output base path. "
             "If omitted, the source path will be used as destination and SQLite will be used as the default backend."
         ),
         nargs="?",
@@ -91,6 +95,8 @@ def command_line_interface() -> None:
         create_container_flow(args.source, args.to, args.overwrite, args.analyses)
     elif args.action == "create_analyses":
         create_analyses(args.source, args.to, args.overwrite)
+    elif args.action == "create_comparisons":
+        create_comparisons(args.source, args.to, args.overwrite)
     else:
         raise RuntimeError(f"Invalid action: {args.action}")
 

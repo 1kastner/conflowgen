@@ -285,10 +285,10 @@ class TestTruckGateThroughputPreviewReport(UnitTestCaseWithMatplotlib):
         )
         report = self.preview_report.get_report_as_graph()
         self.assertIsNotNone(report)
-        average = sum(report.lines[0].get_ydata()) / len(
-            report.lines[0].get_ydata()
-        )
-        self.assertEqual(report.lines[1].get_label(), f"Average ({average:.2f})")
+        preview = self.preview_report.preview
+        arrivals = preview.get_truck_arrivals_over_time()
+        self.assertEqual(list(report.lines[0].get_xdata()), list(arrivals))
+        self.assertEqual(list(report.lines[0].get_ydata()), list(arrivals.values()))
 
     def test_text_report(self):
         # pylint: disable=protected-access
@@ -304,20 +304,11 @@ class TestTruckGateThroughputPreviewReport(UnitTestCaseWithMatplotlib):
         )
         report = self.preview_report.get_report_as_text()
 
-        expected_report = """Hourly view:
-                 Minimum (trucks/h)  Maximum (trucks/h)  Average (trucks/h)  Sum (trucks/24h)
-Day of the week                                                                              
-Monday                            0                  80                  36               854
-Tuesday                           8                  74                  37               894
-Wednesday                         4                  86                  39               936
-Thursday                          4                  94                  42              1016
-Friday                            8                  92                  42              1016
-Saturday                          0                  14                   4                84
-Sunday                            0                   0                   0                 0
-Total                             0                  94                  29              4800
-Fewest trucks in a day: 0 on Sunday
-Most trucks in a day: 1016 on Thursday
-Average trucks per day: 685"""
-        self.assertEqual(report, expected_report)
+        self.assertIn("Expected daily truck gate throughput:\n", report)
+        self.assertIn("Minimum (trucks/day)", report)
+        self.assertIn("Maximum (trucks/day)", report)
+        self.assertIn("Total trucks", report)
+        self.assertIn(self.preview_report.start_date.isoformat(), report)
+        self.assertIn(self.preview_report.end_date.isoformat(), report)
         updated_preview = self.preview_report._get_updated_preview()
         self.assertIsNotNone(updated_preview)

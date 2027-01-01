@@ -8,6 +8,7 @@ from conflowgen.tools.time_windows import (
     get_month_based_time_window,
     get_next_period,
     get_period_start,
+    get_previous_period,
     get_week_based_date,
     get_week_based_range,
     get_week_based_time_window,
@@ -304,6 +305,31 @@ class TestGetNextPeriod(unittest.TestCase):
         period_start = datetime.datetime(2025, 1, 1, 0, 0, 0)
         with self.assertRaises(ValueError):
             get_next_period("", period_start)
+
+
+class TestGetPreviousPeriod(unittest.TestCase):
+    def test_previous_period_round_trips_at_year_boundary(self):
+        start = datetime.datetime(2025, 1, 1)
+        for period, expected in (
+            ("hour", datetime.datetime(2024, 12, 31, 23)),
+            ("day", datetime.datetime(2024, 12, 31)),
+            ("week", datetime.datetime(2024, 12, 23)),
+            ("month", datetime.datetime(2024, 12, 1)),
+        ):
+            with self.subTest(period=period):
+                period_start = get_period_start(period, start)
+                self.assertEqual(get_previous_period(period, period_start), expected)
+                self.assertEqual(get_next_period(period, expected), period_start)
+
+    def test_hour_period_start(self):
+        self.assertEqual(
+            get_period_start("hour", datetime.datetime(2025, 1, 1, 3, 42)),
+            datetime.datetime(2025, 1, 1, 3),
+        )
+
+    def test_invalid_period(self):
+        with self.assertRaises(ValueError):
+            get_previous_period("year", datetime.datetime(2025, 1, 1))
 
 
 class TestPeriodIteration(unittest.TestCase):

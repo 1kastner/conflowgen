@@ -49,7 +49,7 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
     def get_report_as_text(
         self, inbound: bool = True, outbound: bool = True, **kwargs
     ) -> str:
-        arrivals = self.preview.get_truck_arrivals_over_time(inbound, outbound)
+        arrivals = self._get_updated_preview().get_truck_arrivals_over_time(inbound, outbound)
         if not arrivals:
             return "No expected truck arrivals in the scenario period."
 
@@ -61,9 +61,9 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
             "Total trucks": [daily.sum()],
         }).round(2)
         return (
-            "Expected daily truck gate throughput:\\n"
+            "Expected daily truck gate throughput:\n"
             + daily.rename("Trucks").to_string()
-            + "\\n\\n"
+            + "\n\n"
             + summary.to_string(index=False)
         )
 
@@ -71,7 +71,7 @@ class TruckGateThroughputPreviewReport(AbstractReportWithMatplotlib, ABC):
         self, inbound: bool = True, outbound: bool = True,
         figsize: tuple[float, float] | None = None, **kwargs
     ) -> matplotlib.axes.Axes:
-        arrivals = self.preview.get_truck_arrivals_over_time(inbound, outbound)
+        arrivals = self._get_updated_preview().get_truck_arrivals_over_time(inbound, outbound)
         if figsize is None:
             figsize = (15, 3)
         _fig, ax = plt.subplots(figsize=figsize)
