@@ -174,10 +174,17 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
         start = datetime.datetime.combine(self.preview.start_date, datetime.time.min)
         end = datetime.datetime.combine(self.preview.end_date, datetime.time.min)
         self.assertEqual(len(arrivals), int((end - start).total_seconds() // 3600) + 1)
-        self.assertEqual(arrivals[start + datetime.timedelta(hours=3)], 6.0)
-        self.assertEqual(arrivals[start + datetime.timedelta(hours=4)], 24.0)
+        first_monday = start + datetime.timedelta(days=(-start.weekday()) % 7)
+        self.assertEqual(
+            arrivals[first_monday + datetime.timedelta(hours=3)], 6.0
+        )
+        self.assertEqual(
+            arrivals[first_monday + datetime.timedelta(hours=4)], 24.0
+        )
         self.assertEqual(arrivals[start], 0.0)
-        self.assertEqual(arrivals[end], 0.0)
+        self.assertEqual(
+            arrivals[end + datetime.timedelta(hours=23)], 0.0
+        )
 
     def test_get_truck_arrivals_over_time_requires_a_direction(self):
         with self.assertRaises(ValueError):
