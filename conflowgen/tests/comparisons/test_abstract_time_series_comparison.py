@@ -1,5 +1,5 @@
-import unittest
 import datetime
+import unittest
 
 import numpy as np
 
@@ -55,50 +55,3 @@ class TestAbstractTimeSeriesComparison(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             AbstractTimeSeriesComparison(DuplicateMapping(), {}).get_comparison()
-
-
-class TestConcreteComparisons(unittest.TestCase):
-    def test_truck_gate_compares_calendar_timestamps(self):
-        from unittest.mock import patch
-        from types import SimpleNamespace
-        from conflowgen.comparisons import TruckGateThroughputComparison
-
-        preview = SimpleNamespace(
-            start_date=datetime.date(2025, 1, 6),
-            end_date=datetime.date(2025, 1, 19),
-            get_truck_arrivals_over_time=lambda inbound, outbound: {
-                datetime.datetime(2025, 1, 6, 0): 8,
-                datetime.datetime(2025, 1, 6, 1): 4,
-            },
-        )
-        monday = datetime.datetime(2025, 1, 6, 0)
-        tuesday = datetime.datetime(2025, 1, 7, 0)
-        with patch(
-            "conflowgen.comparisons.time_series_comparisons.TruckGateThroughputAnalysis.get_throughput_over_time",
-            return_value={monday: 10, tuesday: 6},
-        ):
-            data = TruckGateThroughputComparison(preview).get_comparison()
-        self.assertEqual(list(data.index), [monday, monday + datetime.timedelta(hours=1), tuesday])
-        self.assertEqual(data.preview.loc[monday], 8)
-        self.assertEqual(data.analysis.loc[monday], 10)
-        self.assertEqual(data.difference.loc[monday], 2)
-        self.assertTrue(np.isnan(data.preview.loc[tuesday]))
-
-    def test_quay_comparison_rejects_hour_period(self):
-        from conflowgen.comparisons import QuaySideThroughputComparison
-        with self.assertRaises(ValueError):
-            QuaySideThroughputComparison(None, period="hour")
-
-
-class TestComparisonReport(unittest.TestCase):
-    def test_report_creates_two_axes_and_text(self):
-        from conflowgen.comparisons import YardThroughputComparisonReport
-        report = YardThroughputComparisonReport(
-            AbstractTimeSeriesComparison({1: 4, 2: 6}, {1: 5, 2: 3})
-        )
-        self.assertIn("2 comparable", report.get_report_as_text())
-        figure = report.get_report_as_graph()
-        self.assertEqual(len(figure.axes), 2)
-        self.assertEqual(list(figure.axes[1].lines[0].get_ydata()), [1.0, -3.0])
-        import matplotlib.pyplot as plt
-        plt.close(figure)

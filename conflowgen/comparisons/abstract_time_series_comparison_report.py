@@ -5,22 +5,9 @@ import matplotlib.figure
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from conflowgen.analyses.yard_capacity_analysis import YardCapacityAnalysis
-from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputPreview
-from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
-from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
-from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
-from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
 
 from .abstract_time_series_comparison import AbstractTimeSeriesComparison
-from .time_series_comparisons import (
-    QuaySideThroughputComparison,
-    RailGateThroughputComparison,
-    TruckGateThroughputComparison,
-    YardCapacityComparison,
-    YardThroughputComparison,
-)
 
 
 class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
@@ -103,81 +90,3 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
         if kwargs:
             raise TypeError("Comparison report filters must be set on the comparison.")
         return self.get_figure()
-
-
-class QuaySideThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare quay-side container movements."""
-
-    title = "Quay-side throughput comparison"
-    value_label = "Containers"
-    description = (
-        "Compares quay-side container movements (daily by default), including inbound and outbound vessel movements."
-    )
-
-    def _create_comparison(self) -> AbstractTimeSeriesComparison:
-        return QuaySideThroughputComparison(QuaySideThroughputPreview(
-            self.start_date, self.end_date, self.transportation_buffer,
-        ))
-
-
-class TruckGateThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare hourly truck gate throughput across the scenario."""
-
-    title = "Truck-gate throughput comparison"
-    value_label = "Trucks"
-    description = (
-        "Compares hourly truck arrivals across the complete scenario. "
-        "The preview estimates arrivals using the recurring weekly truck arrival distribution."
-    )
-
-    def _create_comparison(self) -> AbstractTimeSeriesComparison:
-        return TruckGateThroughputComparison(TruckGateThroughputPreview(
-            self.start_date, self.end_date, self.transportation_buffer,
-        ))
-
-
-class RailGateThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare rail gate throughput in TEU."""
-
-    title = "Rail-gate throughput comparison"
-    value_label = "TEU"
-    description = (
-        "Compares daily rail gate throughput in TEU. The preview assumes balanced inbound and outbound container flows."
-    )
-
-    def _create_comparison(self) -> AbstractTimeSeriesComparison:
-        return RailGateThroughputComparison(RailGateThroughputPreview(
-            self.start_date, self.end_date, self.transportation_buffer,
-        ))
-
-
-class YardCapacityComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare the hourly used yard capacity in TEU."""
-
-    title = "Yard capacity comparison"
-    value_label = "TEU"
-    description = (
-        "Compares estimated and generated hourly yard occupancy in TEU, with smoothed peaks by default. "
-        "The preview is based on scheduled container flows and estimated dwell times."
-    )
-
-    def _create_comparison(self) -> AbstractTimeSeriesComparison:
-        return YardCapacityComparison(
-            YardCapacityPreview(self.start_date, self.end_date), YardCapacityAnalysis(),
-        )
-
-
-class YardThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare yard throughput in containers."""
-
-    title = "Yard throughput comparison"
-    value_label = "Containers"
-    description = (
-        "Compares yard container movements (daily by default). "
-        "The preview considers scheduled vehicle arrivals, but not unscheduled truck deliveries and pickups."
-    )
-
-    def _create_comparison(self) -> AbstractTimeSeriesComparison:
-        return YardThroughputComparison(YardThroughputPreview(
-            self.start_date, self.end_date, self.transportation_buffer,
-        ))

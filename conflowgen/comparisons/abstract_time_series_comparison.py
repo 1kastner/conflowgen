@@ -1,9 +1,21 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
 from dataclasses import dataclass
 
 import pandas as pd
+
+
+def _as_datetime_bound(value, fallback, *, end=False):
+    """Use a preview's inclusive date horizon when no explicit analysis bound is given."""
+    if value is not None:
+        return value
+    if isinstance(fallback, datetime.datetime):
+        return fallback
+    return datetime.datetime.combine(
+        fallback, datetime.time.max if end else datetime.time.min
+    )
 
 
 @dataclass(frozen=True)
