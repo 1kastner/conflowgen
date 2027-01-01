@@ -18,6 +18,14 @@ class RailGateThroughputComparison(AbstractTimeSeriesComparison):
         self, preview: RailGateThroughputPreview, start_date=None, end_date=None,
         inbound=True, outbound=True,
     ):
+        """
+        Args:
+            preview: The rail gate throughput preview to compare against the generated data.
+            start_date: Start of the analysis time range; defaults to the preview's start date.
+            end_date: End of the analysis time range; defaults to the preview's end date (inclusive).
+            inbound: Include inbound container moves.
+            outbound: Include outbound container moves.
+        """
         if not inbound and not outbound:
             raise ValueError("At least one of inbound or outbound must be True.")
         preview_data = {

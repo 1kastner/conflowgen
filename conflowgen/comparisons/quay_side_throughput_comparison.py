@@ -16,6 +16,14 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
         self, preview: QuaySideThroughputPreview, start_date=None, end_date=None,
         direction="both", period="day",
     ):
+        """
+        Args:
+            preview: The quay-side throughput preview to compare against the generated data.
+            start_date: Start of the analysis time range; defaults to the preview's start date.
+            end_date: End of the analysis time range; defaults to the preview's end date (inclusive).
+            direction: "both" (default), "inbound", or "outbound".
+            period: "day" (default), "week", or "month".
+        """
         if period not in ("day", "week", "month"):
             raise ValueError("Quay-side period must be 'day', 'week', or 'month'.")
         preview_data = preview.get_throughput_over_time(period=period, direction=direction)
