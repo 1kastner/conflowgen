@@ -21,9 +21,11 @@ from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import (
     ALL_MODELS,
     create_tables,
+    ensure_table_modification_tracking,
     set_models_schema,
 )
 from conflowgen.database_connection.random_order import set_random_order_seed
+from conflowgen.database_connection.table_modification_tracking import POSTGRES_TRACKING_FUNCTION
 from conflowgen.domain_models.base_model import database_proxy
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
@@ -277,6 +279,7 @@ class PostgresDatabaseConnection:
             f"{quoted_schema}.{_quote_identifier(model._meta.table_name)}" for model in ALL_MODELS
         )
         db.execute_sql(f"DROP TABLE IF EXISTS {table_list} CASCADE")
+        db.execute_sql(f"DROP FUNCTION IF EXISTS {quoted_schema}.{_quote_identifier(POSTGRES_TRACKING_FUNCTION)}()")
 
     def _drop_schema_contents(self, db: peewee.Database, schema_name: str) -> None:
         if schema_name == PUBLIC_SCHEMA:
@@ -389,6 +392,8 @@ class PostgresDatabaseConnection:
                     "but does not contain ConFlowGen tables."
                 )
 
+            if not create:
+                ensure_table_modification_tracking(target_db)
             self._initialise_random_order(target_db)
         except Exception:
             self._close_failed_target(target_db)
@@ -432,6 +437,8 @@ class PostgresDatabaseConnection:
                     "Please check whether schema isolation was used to create the scenario, "
                     "and use a schema URL (using #schema at the end) instead of a database URL."
                 )
+            if not create:
+                ensure_table_modification_tracking(target_db)
             self._initialise_random_order(target_db)
         except Exception:
             self._close_failed_target(target_db)

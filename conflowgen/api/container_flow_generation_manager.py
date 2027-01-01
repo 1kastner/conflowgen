@@ -9,6 +9,7 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
 )
+from conflowgen.application.repositories.table_modification_repository import TableModificationRepository
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.flow_generator.container_flow_generation_service import (
     ContainerFlowGenerationService,
@@ -116,6 +117,32 @@ class ContainerFlowGenerationManager:
             Whether container flow data exists in the database.
         """
         return self.container_flow_generation_service.container_flow_data_exists()
+
+    def container_flow_data_is_up_to_date(self) -> bool:
+        """Whether stored containers exist and match the last successfully generated scenario inputs."""
+        return self.container_flow_data_exists() and not self.get_modified_input_tables()
+
+    def get_modified_input_tables(self) -> list[str]:
+        """Return input table names changed since the stored flow was generated.
+
+        If no successful tracked generation exists, all input tables are returned conservatively.
+        Random seeds and generated output tables are not considered scenario inputs for this check.
+        """
+        return TableModificationRepository.get_modified_input_tables()
+
+    def get_input_table_last_modified(self) -> dict[str, datetime.datetime | None]:
+        """Return last recorded write timestamps by input table, as naive UTC datetimes.
+
+        A value of None indicates that no write has been recorded since tracking was installed.
+        """
+        return TableModificationRepository.get_input_table_last_modified()
+
+    def get_last_successful_generation(self) -> datetime.datetime | None:
+        """Return the completion time (naive UTC) of the stored flow, if known.
+
+        An interrupted generation or an existing database without generation metadata returns None.
+        """
+        return TableModificationRepository.get_last_successful_generation()
 
     def generate(self, overwrite: bool = True, seed: int | None = None) -> None:
         """

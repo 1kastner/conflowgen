@@ -8,6 +8,8 @@ from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
 )
 from conflowgen.application.models.random_seed_store import RandomSeedStore
+from conflowgen.application.models.table_modification import TableModification
+from conflowgen.database_connection.table_modification_tracking import install_table_modification_tracking
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
     TruckArrivalInformationForPickup,
@@ -46,9 +48,22 @@ from conflowgen.domain_models.vehicle import (
 
 logger = logging.getLogger("conflowgen")
 
-ALL_MODELS: tuple[type[peewee.Model], ...] = (
+# Seeds are runtime state and generated vehicles/containers are outputs, not scenario inputs.
+INPUT_MODELS: tuple[type[peewee.Model], ...] = (
     Schedule,
     Destination,
+    ModeOfTransportDistribution,
+    ContainerWeightDistribution,
+    EmptyContainerWeight,
+    ContainerLengthDistribution,
+    ContainerFlowGenerationProperties,
+    TruckArrivalDistribution,
+    StorageRequirementDistribution,
+    ContainerDwellTimeDistribution,
+)
+INPUT_TABLE_NAMES = tuple(model._meta.table_name for model in INPUT_MODELS)  # pylint: disable=protected-access,no-member
+
+ALL_MODELS: tuple[type[peewee.Model], ...] = INPUT_MODELS + (
     LargeScheduledVehicle,
     DeepSeaVessel,
     Train,
@@ -56,18 +71,15 @@ ALL_MODELS: tuple[type[peewee.Model], ...] = (
     Barge,
     Truck,
     Container,
-    ModeOfTransportDistribution,
-    ContainerWeightDistribution,
-    EmptyContainerWeight,
-    ContainerLengthDistribution,
-    ContainerFlowGenerationProperties,
-    TruckArrivalDistribution,
     TruckArrivalInformationForPickup,
     TruckArrivalInformationForDelivery,
-    StorageRequirementDistribution,
-    ContainerDwellTimeDistribution,
     RandomSeedStore,
+    TableModification,
 )
+
+
+def ensure_table_modification_tracking(database: peewee.Database) -> None:
+    install_table_modification_tracking(database, INPUT_TABLE_NAMES)
 
 
 def set_models_schema(schema: str | None) -> None:
@@ -79,5 +91,6 @@ def set_models_schema(schema: str | None) -> None:
 def create_tables(sql_db_connection: peewee.Database) -> peewee.Database:
     logger.debug("Creating all tables...")
     with sql_db_connection.atomic():
-        sql_db_connection.create_tables(list(ALL_MODELS))
+        sql_db_connection.create_tables([model for model in ALL_MODELS if model is not TableModification])
+        ensure_table_modification_tracking(sql_db_connection)
     return sql_db_connection

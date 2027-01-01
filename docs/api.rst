@@ -74,6 +74,18 @@ These are all required for generating the synthetic data.
 .. autoclass:: conflowgen.ContainerFlowGenerationManager
     :members:
 
+To check whether stored container flow data still matches the schedules, generation
+properties and distributions, use ``container_flow_data_is_up_to_date()``.
+The method conservatively returns false for data generated before input tracking
+was introduced or if generation was interrupted. ``get_modified_input_tables()``
+identifies the affected input tables. Timestamp information is available from
+``get_input_table_last_modified()`` and ``get_last_successful_generation()`` (UTC).
+
+This tracks writes, not semantic differences: writing the same values again may
+invalidate a generated flow. Random seed state and direct edits to generated
+output tables do not participate in this check. As with generation itself, running
+multiple generators concurrently against the same scenario is not supported.
+
 .. autoclass:: conflowgen.DuplicatedContainerFlowGenerationPropertiesEntryException
 
 .. autoclass:: conflowgen.InvalidTimeRangeException
