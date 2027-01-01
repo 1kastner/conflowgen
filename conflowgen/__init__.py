@@ -237,6 +237,7 @@ from conflowgen.reporting.output_style import (
     DisplayAsMarkupLanguage,
     DisplayAsPlainText,
 )
+from conflowgen.reporting.pdf_report_exporter import PdfReportExporter
 
 # Specific classes for distributions
 from conflowgen.tools.continuous_distribution import ContinuousDistribution

@@ -46,7 +46,10 @@ class plot_backend(AbstractContextManager):
 
 
 class PdfReportExporter:
-    """Write report descriptions and graphs to an A4 PDF via Markdown and Pandoc."""
+    """
+    Write report descriptions and graphs to an A4 PDF via Markdown and Pandoc.
+    PDF export requires Pandoc and Chrome or Chromium to be installed.
+    """
 
     plotly_pixels_per_inch = 96
     page_margin = "20mm"
