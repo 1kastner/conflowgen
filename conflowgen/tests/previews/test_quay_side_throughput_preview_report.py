@@ -1,5 +1,8 @@
 import datetime
 import unittest
+from unittest import mock
+
+import matplotlib.pyplot as plt
 
 from conflowgen import ContainerLength, ModeOfTransport
 from conflowgen.application.models.container_flow_generation_properties import (
@@ -113,6 +116,23 @@ class TestQuaySideThroughputPreviewReport(unittest.TestCase):
         )
         axes = self.preview_report.get_report_as_graph()
         self.assertIsNotNone(axes)
+        self.assertEqual(axes.lines[0].get_label(), "Total (222.00)")
+        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Total (222.00)")
+
+    def test_graph_total_sums_all_periods_on_supplied_axes(self):
+        throughput = {
+            datetime.datetime(2025, 1, 1): 12.5,
+            datetime.datetime(2025, 1, 2): 34.75,
+        }
+        figure, axes = plt.subplots()
+        self.addCleanup(plt.close, figure)
+        with mock.patch.object(
+            self.preview_report, "_get_throughput_over_time", return_value=throughput
+        ):
+            result = self.preview_report.get_report_as_graph(ax=axes)
+
+        self.assertIs(result, axes)
+        self.assertEqual(axes.get_legend().get_texts()[0].get_text(), "Total (47.25)")
 
     def test_text_report(self):
         # pylint: disable=protected-access
