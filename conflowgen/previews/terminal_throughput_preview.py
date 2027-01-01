@@ -6,12 +6,13 @@ import typing
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
     AreaThroughput,
+    ContainerVolumeByVehicleType,
+    OutboundUsedAndMaximumCapacity,
     TerminalThroughputComparison,
 )
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
-    ContainerLengthDistributionRepository,
-)
+from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume
+
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
@@ -64,6 +65,23 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         )
         DataSummariesCache.reset_cache()
 
+    @staticmethod
+    def _get_inbound_and_outbound_for_vehicle_type(
+        vehicle_types: set[ModeOfTransport],
+        inbound: ContainerVolumeByVehicleType,
+        outbound: OutboundUsedAndMaximumCapacity,
+    ) -> tuple[float, float]:
+        """Get total TEU and container count for the given vehicle types (inbound + outbound)."""
+        inbound_containers = sum(inbound.containers[vt] for vt in vehicle_types if vt in inbound.containers)
+        inbound_teu = sum(inbound.teu[vt] for vt in vehicle_types if vt in inbound.teu)
+        outbound_containers = sum(outbound.used.containers[vt] for vt in vehicle_types if vt in outbound.used.containers)
+        outbound_teu = sum(
+            outbound.used.teu[vt] for vt in vehicle_types if vt in outbound.used.teu
+        )
+        total_containers = inbound_containers + outbound_containers
+        total_teu = inbound_teu + outbound_teu
+        return total_containers, total_teu
+
     @DataSummariesCache.cache_result
     def get_throughput_comparison(
         self,
@@ -73,7 +91,8 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         Estimate the throughput of the four main terminal areas, scaled to the selected period.
 
         The estimates are based on the scheduled vehicle capacities and input distributions.
-        Each area counts container movements (inbound + outbound) and the corresponding TEU.
+        The quayside and gates count inbound and outbound movements; the yard counts each
+        inbound container once. Both containers and the corresponding TEU are reported.
 
         Args:
             period: The target period for scaling: "day" (default), "week", "month", or "year".
@@ -89,47 +108,20 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         duration_days = scaling.get_scenario_duration_days(
             self.start_date, self.end_date
         )
-
-        teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
-
         inbound = self.capacity_preview.get_inbound_capacity_of_vehicles()
         outbound = self.capacity_preview.get_outbound_capacity_of_vehicles()
 
-        def _get_volume(
-            vehicle_types: set[ModeOfTransport],
-        ) -> tuple[float, float]:
-            """Get total TEU and container count for the given vehicle types (inbound + outbound)."""
-            inbound_teu = sum(inbound.teu[vt] for vt in vehicle_types if vt in inbound.teu)
-            outbound_teu = sum(
-                outbound.used.teu[vt] for vt in vehicle_types if vt in outbound.used.teu
-            )
-            total_teu = inbound_teu + outbound_teu
-            total_containers = total_teu / teu_factor if teu_factor > 0 else 0.0
-            return total_containers, total_teu
-
         # Quayside: deep-sea vessels and feeders
-        quayside_containers, quayside_teu = _get_volume(self.QUAY_SIDE_VEHICLES)
+        quayside_containers, quayside_teu = self._get_inbound_and_outbound_for_vehicle_type(self.QUAY_SIDE_VEHICLES, inbound, outbound)
 
         # Rail gate: trains
-        rail_gate_containers, rail_gate_teu = _get_volume({ModeOfTransport.train})
+        rail_gate_containers, rail_gate_teu = self._get_inbound_and_outbound_for_vehicle_type({ModeOfTransport.train}, inbound, outbound)
 
         # Truck gate: trucks
-        truck_gate_containers, truck_gate_teu = _get_volume({ModeOfTransport.truck})
+        truck_gate_containers, truck_gate_teu = self._get_inbound_and_outbound_for_vehicle_type({ModeOfTransport.truck}, inbound, outbound)
 
-        # Yard: all containers enter and leave the yard (2 movements per container)
-        # Estimate based on total inbound volume of all scheduled vehicles
-        all_scheduled = {
-            ModeOfTransport.deep_sea_vessel,
-            ModeOfTransport.feeder,
-            ModeOfTransport.barge,
-            ModeOfTransport.train,
-        }
-        total_inbound_teu = sum(
-            inbound.teu[vt] for vt in all_scheduled if vt in inbound.teu
-        )
-        # Each container enters and leaves the yard: 2 movements
-        yard_teu = 2 * total_inbound_teu
-        yard_containers = yard_teu / teu_factor if teu_factor > 0 else 0.0
+        yard_teu = sum(inbound.teu.values())
+        yard_containers = sum(inbound.containers.values())
 
         # Scale all values to the target period
         quayside = AreaThroughput(
