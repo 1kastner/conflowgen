@@ -50,7 +50,6 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             )
         )
 
-    @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
         mode_of_transport_distribution: dict[
@@ -66,6 +65,7 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         self.inbound_and_outbound_vehicle_capacity_preview.hypothesize_with_mode_of_transport_distribution(
             mode_of_transport_distribution
         )
+        DataSummariesCache.reset_cache()
 
     @DataSummariesCache.cache_result
     def _get_total_trucks(self) -> ContainersTransportedByTruck:

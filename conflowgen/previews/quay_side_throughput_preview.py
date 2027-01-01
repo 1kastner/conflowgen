@@ -30,6 +30,7 @@ from conflowgen.tools.time_windows import (
     DAY_WEEK_MONTH_PERIODS,
     get_next_period,
     get_period_start,
+    get_previous_period,
 )
 
 
@@ -60,7 +61,6 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             self.transportation_buffer,
         )
 
-    @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
         mode_of_transport_distribution: dict[
@@ -76,6 +76,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         self.container_flow_by_vehicle_type.hypothesize_with_mode_of_transport_distribution(
             mode_of_transport_distribution
         )
+        DataSummariesCache.reset_cache()
 
     @DataSummariesCache.cache_result
     def get_quay_side_throughput(self) -> InboundAndOutboundContainerVolume:
