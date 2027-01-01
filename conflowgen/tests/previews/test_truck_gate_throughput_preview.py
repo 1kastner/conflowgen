@@ -159,6 +159,30 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
         weekly_truck_distribution = self.preview.get_weekly_truck_arrivals(False, True)
         self.assertEqual(weekly_truck_distribution, {3: 6, 4: 24})
 
+    def test_get_truck_arrivals_over_time_covers_scenario_horizon(self):
+        two_days_later = datetime.datetime.now() + datetime.timedelta(days=2)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="TestFeederService",
+            vehicle_arrives_at=two_days_later.date(),
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=two_days_later.time(),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+        )
+        arrivals = self.preview.get_truck_arrivals_over_time(True, False)
+        start = datetime.datetime.combine(self.preview.start_date, datetime.time.min)
+        end = datetime.datetime.combine(self.preview.end_date, datetime.time.min)
+        self.assertEqual(len(arrivals), int((end - start).total_seconds() // 3600) + 1)
+        self.assertEqual(arrivals[start + datetime.timedelta(hours=3)], 6.0)
+        self.assertEqual(arrivals[start + datetime.timedelta(hours=4)], 24.0)
+        self.assertEqual(arrivals[start], 0.0)
+        self.assertEqual(arrivals[end], 0.0)
+
+    def test_get_truck_arrivals_over_time_requires_a_direction(self):
+        with self.assertRaises(ValueError):
+            self.preview.get_truck_arrivals_over_time(False, False)
+
     def test_with_no_outbound_truck_traffic(self):
         ModeOfTransportDistributionRepository().set_mode_of_transport_distributions(
             {
