@@ -4,8 +4,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
-
-from conflowgen.comparisons.truck_gate_throughput_comparison import TruckGateThroughputComparison
+from conflowgen.comparisons.truck_gate_throughput_comparison import (
+    TruckGateThroughputComparison,
+)
 
 
 class TestTruckGateThroughputComparison(unittest.TestCase):

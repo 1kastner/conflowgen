@@ -3,7 +3,10 @@ from __future__ import annotations
 from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
 from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputPreview
 
-from .abstract_time_series_comparison import AbstractTimeSeriesComparison, _as_datetime_bound
+from .abstract_time_series_comparison import (
+    AbstractTimeSeriesComparison,
+    _as_datetime_bound,
+)
 
 
 class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
@@ -25,4 +28,4 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
             end_date=end_date,
             period=period,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

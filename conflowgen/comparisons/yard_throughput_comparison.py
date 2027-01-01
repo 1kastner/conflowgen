@@ -3,7 +3,10 @@ from __future__ import annotations
 from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 
-from .abstract_time_series_comparison import AbstractTimeSeriesComparison, _as_datetime_bound
+from .abstract_time_series_comparison import (
+    AbstractTimeSeriesComparison,
+    _as_datetime_bound,
+)
 
 
 class YardThroughputComparison(AbstractTimeSeriesComparison):
@@ -18,11 +21,20 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
         preview_data = preview.get_throughput_over_time(direction=direction, period=period)
         start_date = _as_datetime_bound(start_date, preview.start_date)
         end_date = _as_datetime_bound(end_date, preview.end_date, end=True)
-        analysis_data = YardThroughputAnalysis.get_throughput_over_time(
-            direction=direction,
-            period=period,
-            start_date=start_date,
-            end_date=end_date,
-            flow_direction=flow_direction,
-        )
-        super().__init__(preview_data, analysis_data)
+        parameters = {
+            "period": period,
+            "start_date": start_date,
+            "end_date": end_date,
+            "flow_direction": flow_direction,
+        }
+        if direction == "both":
+            # The analysis exposes individual directions; sum their counts over the same bounded horizon.
+            inbound = YardThroughputAnalysis.get_throughput_over_time(direction="inbound", **parameters)
+            outbound = YardThroughputAnalysis.get_throughput_over_time(direction="outbound", **parameters)
+            analysis_data = {
+                window: inbound.get(window, 0) + outbound.get(window, 0)
+                for window in inbound.keys() | outbound.keys()
+            }
+        else:
+            analysis_data = YardThroughputAnalysis.get_throughput_over_time(direction=direction, **parameters)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

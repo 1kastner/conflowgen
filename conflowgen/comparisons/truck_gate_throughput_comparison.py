@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import datetime
 
-from conflowgen.analyses.truck_gate_throughput_analysis import TruckGateThroughputAnalysis
+from conflowgen.analyses.truck_gate_throughput_analysis import (
+    TruckGateThroughputAnalysis,
+)
 from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
 
 from .abstract_time_series_comparison import AbstractTimeSeriesComparison
@@ -25,4 +27,4 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
         analysis_data = TruckGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date,
         )
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)

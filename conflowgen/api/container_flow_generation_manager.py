@@ -9,6 +9,9 @@ from conflowgen.application.models.container_flow_generation_properties import (
 from conflowgen.application.repositories.container_flow_generation_properties_repository import (
     ContainerFlowGenerationPropertiesRepository,
 )
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.flow_generator.container_flow_generation_service import (
     ContainerFlowGenerationService,
@@ -116,6 +119,48 @@ class ContainerFlowGenerationManager:
             Whether container flow data exists in the database.
         """
         return self.container_flow_generation_service.container_flow_data_exists()
+
+    def container_flow_data_is_up_to_date(self) -> bool:
+        """
+        Check whether stored container flow data still matches the schedules, generation properties and input
+        distributions used during the last successful generation.
+
+        The freshness check conservatively returns false for data generated before input tracking was introduced
+        or if generation was interrupted. Use :meth:`.ContainerFlowGenerationManager.get_modified_input_tables`
+        to identify the affected input tables. UTC timestamps are available through
+        :meth:`.ContainerFlowGenerationManager.get_input_table_last_modified` and
+        :meth:`.ContainerFlowGenerationManager.get_last_successful_generation`.
+
+        This tracks writes, not semantic differences: writing the same values again may invalidate a generated flow.
+        Random seed state and direct edits to generated output tables do not participate in this check.
+        As with generation itself, running multiple generators concurrently against the same scenario is not supported.
+
+        Returns:
+            Whether stored container flow data exists and its tracked input revisions are current.
+        """
+        return self.container_flow_data_exists() and not self.get_modified_input_tables()
+
+    def get_modified_input_tables(self) -> list[str]:
+        """Return input table names changed since the stored flow was generated.
+
+        If no successful tracked generation exists, all input tables are returned conservatively.
+        Random seeds and generated output tables are not considered scenario inputs for this check.
+        """
+        return TableModificationRepository.get_modified_input_tables()
+
+    def get_input_table_last_modified(self) -> dict[str, datetime.datetime | None]:
+        """Return last recorded write timestamps by input table, as naive UTC datetimes.
+
+        A value of None indicates that no write has been recorded since tracking was installed.
+        """
+        return TableModificationRepository.get_input_table_last_modified()
+
+    def get_last_successful_generation(self) -> datetime.datetime | None:
+        """Return the completion time (naive UTC) of the stored flow, if known.
+
+        An interrupted generation or an existing database without generation metadata returns None.
+        """
+        return TableModificationRepository.get_last_successful_generation()
 
     def generate(self, overwrite: bool = True, seed: int | None = None) -> None:
         """

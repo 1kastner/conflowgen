@@ -19,4 +19,4 @@ class YardCapacityComparison(AbstractTimeSeriesComparison):
         analysis_data = analysis.get_used_yard_capacity_over_time(
             storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks,
         ).teu
-        super().__init__(preview_data, analysis_data)
+        super().__init__(preview_data, analysis_data, check_input_freshness=True)
