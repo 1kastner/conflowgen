@@ -150,7 +150,7 @@ class AreaThroughput(typing.NamedTuple):
 
 
 class DirectionalThroughput(typing.NamedTuple):
-    """Throughput split into inbound and outbound movements."""
+    """Throughput split into inbound and outbound moves."""
 
     inbound: AreaThroughput
     outbound: AreaThroughput

@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 
 from conflowgen.database_connection.random_order import random_order
+from conflowgen.tools.truck_arrival_probabilities import get_truck_arrival_slot_slice
 
 from ..domain_models.arrival_information import TruckArrivalInformationForPickup
 from ..domain_models.container import Container
@@ -48,14 +49,12 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
         minimum_dwell_time_in_hours = container_dwell_time_distribution.minimum
         maximum_dwell_time_in_hours = container_dwell_time_distribution.maximum
 
-        # Example: Given the container arrives at 10:15, do not check for the hour that has already started.
-        # Instead, just check for the truck arrival rate at 11:00. This is done because the truck arrival rate is
-        # provided for the whole hour. If we only had 30 minutes of that hour, we would need to scale the rate
-        # accordingly. This feature could be implemented in the future.
-        truck_arrival_distribution_slice = (
-            truck_arrival_distribution.get_distribution_slice(
-                container_arrival_time.replace(minute=0, second=0, microsecond=0)
-                + datetime.timedelta(hours=1)
+        assert truck_arrival_distribution is not None
+        assert self.time_window_length_in_hours is not None
+        first_window_start, truck_arrival_distribution_slice, close_to_time_window_length = (
+            get_truck_arrival_slot_slice(
+                container_arrival_time, container_dwell_time_distribution, truck_arrival_distribution,
+                self.time_window_length_in_hours, delivery=False,
             )
         )
 
@@ -66,7 +65,6 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
         )
 
         # arrival within the last time slot
-        close_to_time_window_length = self.time_window_length_in_hours - (1 / 60)
         random_time_component: float = self.seeded_random.uniform(
             0, close_to_time_window_length
         )
@@ -84,7 +82,7 @@ class TruckForImportContainersManager(AbstractTruckForContainersManager):
                 )
 
         truck_arrival_time = (
-            container_arrival_time.replace(minute=0, second=0, microsecond=0)
+            first_window_start
             + datetime.timedelta(
                 hours=pickup_time_window_start
             )  # these are several days, comparable to time slot

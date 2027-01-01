@@ -245,7 +245,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         )
 
         # Filter by export_flow (string value)
-        # The inbound and outbound movements occur on different days.
+        # The inbound and outbound moves occur on different days.
         self.assertEqual(
             {datetime.datetime(2021, 12, 2): 1},
             self.analysis.get_throughput_over_time(direction="inbound", flow_direction="export"),
@@ -283,7 +283,7 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         inbound_train = self._create_train(day_1)
         outbound_train = self._create_train(day_3)
 
-        # Train-to-train movements do not match import, export, or transshipment.
+        # Train-to-train moves do not match import, export, or transshipment.
         self._create_container(
             ContainerLength.forty_feet,
             delivered_by=ModeOfTransport.train,

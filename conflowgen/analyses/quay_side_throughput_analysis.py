@@ -54,8 +54,8 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
         Args:
             inbound: Whether to check for vessels which deliver a container on their inbound journey
             outbound: Whether to check for vessels which pick up a container on their outbound journey
-            start_date: The earliest arriving container that is included. Consider all containers if :obj:`None`.
-            end_date: The latest departing container that is included. Consider all containers if :obj:`None`.
+            start_date: The earliest quay crossing time to include, inclusive. No lower bound if :obj:`None`.
+            end_date: The latest quay crossing time to include, inclusive. No upper bound if :obj:`None`.
             period: The time period for aggregation: "hour", "day", "week" (default), or "month"
 
         Returns:
@@ -67,13 +67,11 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
 
         containers_that_pass_quay_side: list[datetime.datetime] = []
 
+        def within_bounds(crossing: datetime.datetime) -> bool:
+            return (start_date is None or crossing >= start_date) and (end_date is None or crossing <= end_date)
+
         container: Container
         for container in Container.select():
-            if start_date and container.get_arrival_time() < start_date:
-                continue
-            if end_date and container.get_departure_time() > end_date:
-                continue
-
             if inbound:
                 mode_of_transport_at_container_arrival: ModeOfTransport = (
                     container.delivered_by
@@ -83,9 +81,10 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
                         container.delivered_by_large_scheduled_vehicle
                     )
                     time_of_container_crossing_quay_side = vehicle.scheduled_arrival
-                    containers_that_pass_quay_side.append(
-                        time_of_container_crossing_quay_side
-                    )
+                    if within_bounds(time_of_container_crossing_quay_side):
+                        containers_that_pass_quay_side.append(
+                            time_of_container_crossing_quay_side
+                        )
 
             if outbound:
                 mode_of_transport_at_container_departure: ModeOfTransport = (
@@ -96,9 +95,10 @@ class QuaySideThroughputAnalysis(AbstractAnalysis):
                         container.picked_up_by_large_scheduled_vehicle
                     )
                     time_of_container_crossing_quay_side = vehicle.scheduled_arrival
-                    containers_that_pass_quay_side.append(
-                        time_of_container_crossing_quay_side
-                    )
+                    if within_bounds(time_of_container_crossing_quay_side):
+                        containers_that_pass_quay_side.append(
+                            time_of_container_crossing_quay_side
+                        )
 
         if len(containers_that_pass_quay_side) == 0:
             return {}

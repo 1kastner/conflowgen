@@ -14,7 +14,7 @@ class TestTruckGateThroughputComparison(unittest.TestCase):
         preview = SimpleNamespace(
             start_date=datetime.date(2025, 1, 6),
             end_date=datetime.date(2025, 1, 7),
-            get_truck_arrivals_over_time=lambda inbound, outbound: {
+            get_truck_arrivals_over_time=lambda inbound, outbound, **kwargs: {
                 datetime.datetime(2025, 1, 6, 0): 2.5,
                 datetime.datetime(2025, 1, 6, 1): 0.0,
             },
@@ -27,7 +27,7 @@ class TestTruckGateThroughputComparison(unittest.TestCase):
             },
         ) as analysis:
             result = TruckGateThroughputComparison(preview).get_comparison()
-        analysis.assert_called_once_with(
+        analysis.assert_any_call(
             inbound=True,
             outbound=True,
             start_date=datetime.datetime(2025, 1, 6, 0, 0),
@@ -41,7 +41,7 @@ class TestTruckGateThroughputComparison(unittest.TestCase):
         preview = SimpleNamespace(
             start_date=datetime.date(2025, 1, 6),
             end_date=datetime.date(2025, 1, 19),
-            get_truck_arrivals_over_time=lambda inbound, outbound: {
+            get_truck_arrivals_over_time=lambda inbound, outbound, **kwargs: {
                 datetime.datetime(2025, 1, 6, 0): 8,
                 datetime.datetime(2025, 1, 6, 1): 4,
             },
@@ -53,7 +53,10 @@ class TestTruckGateThroughputComparison(unittest.TestCase):
             return_value={monday: 10, tuesday: 6},
         ):
             data = TruckGateThroughputComparison(preview).get_comparison()
-        self.assertEqual(list(data.index), [monday, monday + datetime.timedelta(hours=1), tuesday])
+        self.assertEqual(list(data.index), [
+            monday - datetime.timedelta(hours=1), monday, monday + datetime.timedelta(hours=1),
+            tuesday, tuesday + datetime.timedelta(hours=1),
+        ])
         self.assertEqual(data.preview.loc[monday], 8)
         self.assertEqual(data.analysis.loc[monday], 10)
         self.assertEqual(data.difference.loc[monday], 2)

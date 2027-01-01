@@ -141,9 +141,9 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         )
 
         # Scenario: 10 days
-        # Quayside: 1 container inbound (feeder) = 1 movement, 1 TEU
+        # Quayside: 1 container inbound (feeder) = 1 move, 1 TEU
         # Yard: 1 container, 1 TEU
-        # Truck gate: 1 container outbound (truck) = 1 movement, 1 TEU
+        # Truck gate: 1 container outbound (truck) = 1 move, 1 TEU
         # Rail gate: 0
 
         result = self.analysis.get_throughput_comparison(period="day")
@@ -178,7 +178,7 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
 
         result = self.analysis.get_throughput_comparison(period="week")
         # Scenario: 10 days = 10/7 weeks
-        # Quayside: 1 movement, 2 TEU → 2 / (10/7) = 1.4 TEU/week
+        # Quayside: 1 move, 2 TEU → 2 / (10/7) = 1.4 TEU/week
         self.assertAlmostEqual(0.7, result.quayside.inbound.containers, places=5)  # 1 / (10/7)
         self.assertAlmostEqual(1.4, result.quayside.inbound.teu, places=5)  # 2 / (10/7)
 
@@ -200,7 +200,7 @@ class TestTerminalThroughputAnalysis(unittest.TestCase):
         )
 
         result = self.analysis.get_throughput_comparison(period="day")
-        # Rail gate: 1 movement, 2 TEU → 0.2 per day (10 days)
+        # Rail gate: 1 move, 2 TEU → 0.2 per day (10 days)
         self.assertAlmostEqual(0.1, result.rail_gate.inbound.containers, places=5)
         self.assertAlmostEqual(0.2, result.rail_gate.inbound.teu, places=5)
         self.assertEqual(0.0, result.quayside.inbound.containers)

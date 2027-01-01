@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 import logging
 from collections.abc import Mapping
+from copy import copy
 from dataclasses import dataclass
 
 import pandas as pd
@@ -11,6 +12,11 @@ from conflowgen.application.repositories.table_modification_repository import (
     TableModificationRepository,
 )
 from conflowgen.domain_models.base_model import database_proxy
+from conflowgen.tools.time_windows import (
+    get_next_period,
+    get_period_start,
+    get_previous_period,
+)
 
 
 def _warn_if_input_data_is_stale() -> None:
@@ -48,6 +54,85 @@ def _as_datetime_bound(value, fallback, *, end=False):
     return datetime.datetime.combine(
         fallback, datetime.time.max if end else datetime.time.min
     )
+
+
+def _extended_preview(preview, start, end):
+    """Copy a preview while preserving its configuration and extending its schedule horizon."""
+    extended = copy(preview)
+    extended.start_date = min(preview.start_date, start.date())
+    extended.end_date = max(preview.end_date, end.date())
+    return extended
+
+
+def _add_time_buffers(
+    preview_data, analysis_data, period, preview_within, analysis_within,
+    *, preview_start=None, preview_end=None, analysis_start=None, analysis_end=None,
+    extend_series_tails=False, pad_preview_start=False,
+):
+    """Calculate neighboring periods and optionally extend continuous series tails."""
+    keys = list(preview_data) + list(analysis_data)
+    if not keys:
+        return preview_data, analysis_data
+    first = get_previous_period(period, get_period_start(period, min(keys)))
+    last = get_next_period(period, get_period_start(period, max(keys)))
+    end = get_next_period(period, last) - datetime.timedelta(microseconds=1)
+    buffered_preview = preview_within(first, end)
+    buffered_analysis = analysis_within(first, end)
+    if not extend_series_tails:
+        # The analyses pad one period beyond their requested bounds, so the
+        # buffered queries return padding buckets outside of [first, last].
+        # Drop them again so the analysis' own padding does not leak into
+        # the comparison index.
+        buffered_preview = {
+            timestamp: value for timestamp, value in buffered_preview.items()
+            if first <= timestamp <= last
+        }
+        buffered_analysis = {
+            timestamp: value for timestamp, value in buffered_analysis.items()
+            if first <= timestamp <= last
+        }
+    preview_data = dict(preview_data)
+    analysis_data = dict(analysis_data)
+    if pad_preview_start and preview_data:
+        previous = get_previous_period(period, get_period_start(period, min(preview_data)))
+        preview_data[previous] = buffered_preview.get(previous, 0.0)
+    if extend_series_tails and preview_data and analysis_data:
+        preview_first, preview_last = min(preview_data), max(preview_data)
+        analysis_first, analysis_last = min(analysis_data), max(analysis_data)
+        for timestamp in analysis_data:
+            if timestamp < preview_first or timestamp > preview_last:
+                preview_data[timestamp] = buffered_preview.get(timestamp, 0.0)
+        for timestamp in preview_data:
+            if timestamp < analysis_first or timestamp > analysis_last:
+                analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+        for timestamp in buffered_preview:
+            if timestamp < preview_first or timestamp > preview_last:
+                preview_data[timestamp] = buffered_preview[timestamp]
+        for timestamp in buffered_analysis:
+            if timestamp < analysis_first or timestamp > analysis_last:
+                analysis_data[timestamp] = buffered_analysis[timestamp]
+    for timestamp in preview_data:
+        if (
+            preview_start is not None and timestamp < get_period_start(period, preview_start)
+        ) or (
+            preview_end is not None and timestamp > get_period_start(period, preview_end)
+        ):
+            preview_data[timestamp] = buffered_preview.get(timestamp, 0.0)
+    for timestamp in analysis_data.keys() | buffered_analysis.keys():
+        if (
+            analysis_start is not None and timestamp < get_period_start(period, analysis_start)
+        ) or (
+            analysis_end is not None and timestamp > get_period_start(period, analysis_end)
+        ):
+            analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+    has_preview = bool(preview_data)
+    has_analysis = bool(analysis_data)
+    for boundary in (first, last):
+        if has_preview or boundary in buffered_preview:
+            preview_data[boundary] = buffered_preview.get(boundary, 0.0)
+        if has_analysis or boundary in buffered_analysis:
+            analysis_data[boundary] = buffered_analysis.get(boundary, 0.0)
+    return preview_data, analysis_data
 
 
 @dataclass(frozen=True)

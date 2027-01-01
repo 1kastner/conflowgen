@@ -58,7 +58,6 @@ class ContainerFlowByVehicleTypePreview(AbstractPreviewWithTransportationBuffer)
             )
         )
 
-    @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
         mode_of_transport_distribution: dict[
@@ -72,6 +71,10 @@ class ContainerFlowByVehicleTypePreview(AbstractPreviewWithTransportationBuffer)
             values_are_frequencies=True,
         )
         self.mode_of_transport_distribution = mode_of_transport_distribution
+        self.inbound_and_outbound_vehicle_capacity_preview.hypothesize_with_mode_of_transport_distribution(
+            mode_of_transport_distribution
+        )
+        DataSummariesCache.reset_cache()
 
     @DataSummariesCache.cache_result
     def get_inbound_to_outbound_flow(

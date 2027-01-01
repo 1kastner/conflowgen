@@ -44,9 +44,9 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
         """
         Keyword Args:
             start_date (datetime.datetime):
-                Only include containers that arrive after the given start time.
+                Include quay crossings at or after this time.
             end_date (datetime.datetime):
-                Only include containers that depart before the given end time.
+                Include quay crossings at or before this time.
             period (str):
                 The time period for aggregation: "hour", "day", "week" (default), or "month"
 
@@ -91,9 +91,9 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
         Keyword Args:
             start_date (datetime.datetime):
-                Only include containers that arrive after the given start time.
+                Include quay crossings at or after this time.
             end_date (datetime.datetime):
-                Only include containers that depart before the given end time.
+                Include quay crossings at or before this time.
             period (str):
                 The time period for aggregation: "hour", "day", "week" (default), or "month"
             ax (matplotlib.axes.Axes):

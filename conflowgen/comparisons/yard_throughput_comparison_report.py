@@ -13,8 +13,9 @@ class YardThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
     title = "Yard throughput comparison"
     value_label = "Containers"
     description = (
-        "Compares yard container movements (daily by default). "
-        "The preview considers scheduled vehicle arrivals, but not unscheduled truck deliveries and pickups."
+        "Compares yard container moves (daily by default). "
+        "The preview estimates scheduled inbound flows and truck-delivered exports using dwell-time and "
+        "truck-arrival distributions. Both series use the same displayed time periods."
     )
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:

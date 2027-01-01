@@ -1,8 +1,12 @@
 import datetime
 import unittest
+from types import SimpleNamespace
 
 from conflowgen.analyses.truck_gate_throughput_analysis import (
     TruckGateThroughputAnalysis,
+)
+from conflowgen.comparisons.truck_gate_throughput_comparison import (
+    TruckGateThroughputComparison,
 )
 from conflowgen.domain_models.arrival_information import (
     TruckArrivalInformationForDelivery,
@@ -47,6 +51,34 @@ class TestTruckGateThroughputAnalysis(unittest.TestCase):
         """If no schedules are provided, no capacity is needed"""
         no_action_at_truck_gate = self.analysis.get_throughput_over_time()
         self.assertEqual(no_action_at_truck_gate, {})
+
+    def test_comparison_counts_actual_events_outside_selected_range(self):
+        middle = datetime.datetime(2025, 1, 6, 12)
+        for offset in range(-2, 3):
+            arrival = middle + datetime.timedelta(hours=offset, minutes=15)
+            Container.create(
+                weight=20,
+                length=ContainerLength.twenty_feet,
+                storage_requirement=StorageRequirement.standard,
+                delivered_by=ModeOfTransport.truck,
+                picked_up_by=ModeOfTransport.feeder,
+                picked_up_by_initial=ModeOfTransport.feeder,
+                cached_arrival_time=arrival,
+                cached_departure_time=arrival + datetime.timedelta(days=1),
+            )
+        preview = SimpleNamespace(
+            start_date=middle.date(),
+            end_date=middle.date() + datetime.timedelta(days=1),
+            get_truck_arrivals_over_time=lambda inbound, outbound, **kwargs: {middle: 2},
+        )
+        comparison = TruckGateThroughputComparison(
+            preview, start_date=middle, end_date=middle + datetime.timedelta(minutes=59),
+            inbound=True, outbound=False,
+        ).get_comparison()
+
+        self.assertEqual(comparison.index[0], middle - datetime.timedelta(hours=2))
+        self.assertEqual(comparison.index[-1], middle + datetime.timedelta(hours=2))
+        self.assertEqual(list(comparison.analysis), [1, 1, 1, 1, 1])
 
     def test_with_single_container(self):
         now = datetime.datetime.now()

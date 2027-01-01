@@ -52,7 +52,7 @@ class RailGateThroughputAnalysis(AbstractAnalysis):
         assert inbound or outbound, "At least one of the two must be checked for"
         validate_period(period, HOUR_TO_MONTH_PERIODS)
 
-        movements: list[tuple[datetime.datetime, float]] = []
+        moves: list[tuple[datetime.datetime, float]] = []
 
         selected_containers = Container.select().where(
             (Container.delivered_by == ModeOfTransport.train)
@@ -69,18 +69,18 @@ class RailGateThroughputAnalysis(AbstractAnalysis):
             if inbound and container.delivered_by == ModeOfTransport.train:
                 time_of_entering = container.get_arrival_time()
                 if _is_in_range(time_of_entering):
-                    movements.append((time_of_entering, container.occupied_teu))
+                    moves.append((time_of_entering, container.occupied_teu))
 
             if outbound and container.picked_up_by == ModeOfTransport.train:
                 time_of_leaving = container.get_departure_time()
                 if _is_in_range(time_of_leaving):
-                    movements.append((time_of_leaving, container.occupied_teu))
+                    moves.append((time_of_leaving, container.occupied_teu))
 
-        if len(movements) == 0:
+        if len(moves) == 0:
             return {}
 
-        first_time = min(time for time, _ in movements)
-        last_time = max(time for time, _ in movements)
+        first_time = min(time for time, _ in moves)
+        last_time = max(time for time, _ in moves)
         if start_date is not None:
             first_time = min(start_date, first_time)
         if end_date is not None:
@@ -95,7 +95,7 @@ class RailGateThroughputAnalysis(AbstractAnalysis):
             rail_gate_throughput[window] = 0
             window = get_next_period(period, window)
 
-        for time, teu in movements:
+        for time, teu in moves:
             rail_gate_throughput[get_period_start(period, time)] += teu
 
         return rail_gate_throughput

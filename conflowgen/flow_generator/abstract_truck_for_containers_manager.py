@@ -5,6 +5,10 @@ import logging
 import math
 import typing
 
+from conflowgen.tools.truck_arrival_probabilities import (
+    SumOfProbabilitiesDoesNotEqualOneException as _SumOfProbabilitiesDoesNotEqualOneException,
+)
+from conflowgen.tools.truck_arrival_probabilities import get_truck_arrival_probabilities
 from conflowgen.tools.weekly_distribution import WeeklyDistribution
 
 from ..application.repositories.random_seed_store_repository import (
@@ -22,12 +26,9 @@ from ..domain_models.distribution_repositories.truck_arrival_distribution_reposi
 from ..domain_models.factories.vehicle_factory import VehicleFactory
 from ..tools.continuous_distribution import (
     ContinuousDistribution,
-    multiply_discretized_probability_densities,
 )
 
-
-class SumOfProbabilitiesDoesNotEqualOneException(Exception):
-    pass
+SumOfProbabilitiesDoesNotEqualOneException = _SumOfProbabilitiesDoesNotEqualOneException
 
 
 class UnknownDistributionPropertyException(Exception):
@@ -68,7 +69,7 @@ class AbstractTruckForContainersManager(abc.ABC):
         }
 
         self.vehicle_factory = VehicleFactory()
-        self.time_window_length_in_hours: int | None = None
+        self.time_window_length_in_hours: float | None = None
 
     @abc.abstractmethod
     def _get_container_dwell_time_distribution(
@@ -86,9 +87,9 @@ class AbstractTruckForContainersManager(abc.ABC):
 
     def reload_distributions(self) -> None:
         # noinspection PyTypeChecker
-        hour_of_the_week_fraction_pairs: list[
-            tuple[int, float] | tuple[int, int]
-        ] = list(self.truck_arrival_distribution_repository.get_distribution().items())
+        hour_of_the_week_fraction_pairs: list[tuple[float, float]] = list(
+            self.truck_arrival_distribution_repository.get_distribution().items()
+        )
         self.time_window_length_in_hours = (
             hour_of_the_week_fraction_pairs[1][0]
             - hour_of_the_week_fraction_pairs[0][0]
@@ -103,9 +104,7 @@ class AbstractTruckForContainersManager(abc.ABC):
 
     def _update_truck_arrival_and_container_dwell_time_distributions(
         self,
-        hour_of_the_week_fraction_pairs: list[
-            tuple[int, float] | tuple[int, int]
-        ],
+        hour_of_the_week_fraction_pairs: list[tuple[float, float]],
     ) -> None:
         for vehicle_type in ModeOfTransport:
             for storage_requirement in StorageRequirement:
@@ -129,9 +128,7 @@ class AbstractTruckForContainersManager(abc.ABC):
                     container_dwell_time_distribution.minimum,
                     container_dwell_time_distribution.maximum,
                 )
-                maximum_time_window_length = (
-                    container_dwell_time_distribution.maximum
-                )
+                maximum_time_window_length = math.floor(container_dwell_time_distribution.maximum)
                 if self.is_reversed:
                     maximum_time_window_length -= 1
                 self.truck_arrival_distributions[vehicle_type][storage_requirement] = (
@@ -165,31 +162,21 @@ class AbstractTruckForContainersManager(abc.ABC):
     def _get_time_window_of_truck_arrival(
         self,
         container_dwell_time_distribution: ContinuousDistribution,
-        truck_arrival_distribution_slice: dict[int, float],
+        truck_arrival_distribution_slice: dict[float, float],
         _debug_check_distribution_property: str | None = None,
-    ) -> int:
+    ) -> float:
         """
         Returns:
             Number of hours after the earliest possible slot
         """
         time_windows_for_truck_arrival = list(truck_arrival_distribution_slice.keys())
 
-        truck_arrival_probabilities = list(truck_arrival_distribution_slice.values())
-        container_dwell_time_probabilities = (
-            container_dwell_time_distribution.get_probabilities(
-                time_windows_for_truck_arrival, reversed_distribution=self.is_reversed
-            )
-        )
-        total_probabilities = multiply_discretized_probability_densities(
-            truck_arrival_probabilities, container_dwell_time_probabilities
-        )
+        total_probabilities = list(get_truck_arrival_probabilities(
+            container_dwell_time_distribution, truck_arrival_distribution_slice,
+            reversed_distribution=self.is_reversed,
+        ).values())
 
-        if sum(total_probabilities) == 0:  # bad circumstances, no slot available
-            raise SumOfProbabilitiesDoesNotEqualOneException(
-                f"No truck slots available! {truck_arrival_probabilities} and {total_probabilities} just do not match."
-            )
-
-        selected_time_window: int
+        selected_time_window: float
         if _debug_check_distribution_property:
             hours_with_arrivals = self._drop_where_zero(
                 truck_arrival_distribution_slice, total_probabilities
@@ -238,7 +225,7 @@ class AbstractTruckForContainersManager(abc.ABC):
 
     @staticmethod
     def _drop_where_zero(
-        sequence: typing.Sequence, filter_sequence: typing.Sequence
+        sequence: typing.Iterable, filter_sequence: typing.Sequence
     ) -> list:
         new_sequence = []
         for element, filter_element in zip(sequence, filter_sequence):

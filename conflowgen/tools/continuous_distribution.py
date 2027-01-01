@@ -179,7 +179,8 @@ class Uniform(ContinuousDistribution, short_name="uniform"):
     def __init__(
         self, minimum: float, maximum: float, unit: str | None = None
     ):
-        super().__init__(average=None, minimum=minimum, maximum=maximum, unit=unit)
+        average = (minimum + maximum) / 2
+        super().__init__(average=average, minimum=minimum, maximum=maximum, unit=unit)
 
     def _get_probabilities_based_on_distribution(
         self, xs: typing.Sequence[float]

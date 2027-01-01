@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from conflowgen.reporting import AbstractReportWithMatplotlib
+from conflowgen.reporting.no_data_plot import no_data_graph
 
 from .abstract_time_series_comparison import AbstractTimeSeriesComparison
 
@@ -48,6 +49,8 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
 
     def get_text(self) -> str:
         data = self._get_comparison().get_comparison()
+        if data.preview.dropna().empty and data.analysis.dropna().empty:
+            return f"{self.title}: No data."
         overlap = data.difference.dropna()
         if overlap.empty:
             return f"{self.title}: no overlapping timestamps."
@@ -58,9 +61,14 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
 
     def get_figure(self) -> matplotlib.figure.Figure:
         data = self._get_comparison().get_comparison()
+        if data.preview.dropna().empty and data.analysis.dropna().empty:
+            figure, ax = no_data_graph()
+            ax.set_title(self.title)
+            figure.tight_layout()
+            return figure
         figure, axes = plt.subplots(nrows=2, sharex=True)
-        axes[0].plot(data.index, data.preview, label="Preview")
-        axes[0].plot(data.index, data.analysis, label="Analysis")
+        axes[0].plot(data.index, data.preview, label="Preview", linewidth=2.5)
+        axes[0].plot(data.index, data.analysis, label="Analysis", linestyle="--", linewidth=1.5)
         axes[0].set_ylabel(self.value_label)
         axes[0].set_title(self.title)
         axes[0].legend()

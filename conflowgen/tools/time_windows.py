@@ -1,7 +1,7 @@
 """
 Utility functions for working with time windows, periods, and ranges.
 
-These functions help aggregate events (e.g., container movements) into
+These functions help aggregate events (e.g., container moves) into
 time-based buckets such as hours, days, weeks, or months.
 """
 

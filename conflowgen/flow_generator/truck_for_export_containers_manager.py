@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime
 
 from conflowgen.database_connection.random_order import random_order
+from conflowgen.tools.truck_arrival_probabilities import get_truck_arrival_slot_slice
 
 from ..domain_models.arrival_information import TruckArrivalInformationForDelivery
 from ..domain_models.container import Container
@@ -64,30 +65,14 @@ class TruckForExportContainersManager(AbstractTruckForContainersManager):
         minimum_dwell_time_in_hours = container_dwell_time_distribution.minimum
         maximum_dwell_time_in_hours = container_dwell_time_distribution.maximum
 
-        # Example: Given the container departs at 10:15, do not check for the hour that has already started.
-        # Instead, just check for the truck arrival rate at 10:00 and earlier. This is done because the truck arrival
-        # rate is provided for the whole hour. If we only had 30 minutes of that hour, we would need to scale the rate
-        # accordingly. This feature could be implemented in the future.
-        earliest_window_start = (
-            container_departure_time.replace(minute=0, second=0, microsecond=0)
-            - datetime.timedelta(hours=maximum_dwell_time_in_hours - 1)
-        )
-        truck_arrival_distribution_slice = (
-            truck_arrival_distribution.get_distribution_slice(
-                start_as_datetime=earliest_window_start
+        assert truck_arrival_distribution is not None
+        assert self.time_window_length_in_hours is not None
+        earliest_window_start, truck_arrival_distribution_slice, close_to_time_window_length = (
+            get_truck_arrival_slot_slice(
+                container_departure_time, container_dwell_time_distribution, truck_arrival_distribution,
+                self.time_window_length_in_hours, delivery=True,
             )
         )
-
-        close_to_time_window_length = self.time_window_length_in_hours - (1 / 60)
-        latest_delivery_time = container_departure_time - datetime.timedelta(
-            hours=minimum_dwell_time_in_hours
-        )
-        for window_start in truck_arrival_distribution_slice:
-            window_end = earliest_window_start + datetime.timedelta(
-                hours=window_start + close_to_time_window_length
-            )
-            if window_end > latest_delivery_time:
-                truck_arrival_distribution_slice[window_start] = 0
 
         delivery_time_window_start = self._get_time_window_of_truck_arrival(
             container_dwell_time_distribution,

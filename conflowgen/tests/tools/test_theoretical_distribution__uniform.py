@@ -29,7 +29,7 @@ class TestUniform(unittest.TestCase):
     def test_to_dict(self):
         result = self.cln.to_dict()
         self.assertEqual(result["distribution_name"], "uniform")
-        self.assertIsNone(result["average_number_of_hours"])
+        self.assertEqual(result["average_number_of_hours"], 8.0)
         self.assertIsNone(result["variance"])
         self.assertEqual(result["maximum_number_of_hours"], 15)
         self.assertEqual(result["minimum_number_of_hours"], 1)

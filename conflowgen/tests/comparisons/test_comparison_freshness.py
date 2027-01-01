@@ -42,9 +42,11 @@ class TestComparisonFreshness(unittest.TestCase):
             start_date=self.day.date(),
             end_date=self.day.date(),
             get_throughput_over_time=lambda **kwargs: {self.day: 10.0},
+            _get_throughput_over_time=lambda **kwargs: {self.day: 10.0},
             get_daily_teu_over_time=lambda: {self.day.date(): SimpleNamespace(inbound=6.0, outbound=4.0)},
             get_truck_arrivals_over_time=lambda **kwargs: {self.day: 10.0},
             get_used_yard_capacity_over_time=lambda **kwargs: SimpleNamespace(teu={self.day: 10.0}),
+            _get_used_yard_capacity_over_time=lambda **kwargs: SimpleNamespace(teu={self.day: 10.0}),
         )
         analysis = SimpleNamespace(
             get_used_yard_capacity_over_time=lambda **kwargs: SimpleNamespace(teu={self.day: 12.0})

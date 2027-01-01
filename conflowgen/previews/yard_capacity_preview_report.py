@@ -19,10 +19,12 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
     """
 
     report_description = """
-    Preview the used capacity in the yard based on scheduled arrivals and the average container dwell time.
+    Preview the used capacity in the yard based on scheduled arrivals, estimated truck-delivered exports,
+    and their average container dwell times.
     This estimate does not use generated container instances and can differ from the post-generation analysis.
     The graph also shows a horizontal line with the average estimate for the selected storage requirements, based on
-    the scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
+    the scheduled inbound and estimated truck-delivered export volumes and the scenario duration;
+    it is not an estimate of peak capacity.
     """
 
     def __init__(self):

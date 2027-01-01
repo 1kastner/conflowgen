@@ -7,11 +7,7 @@ import numpy as np
 from conflowgen.descriptive_datatypes import TerminalThroughputAnalysisResult
 from conflowgen.tools import scaling
 
-
-def validate_throughput_unit(unit: str) -> None:
-    """Validate the unit used by terminal throughput reports."""
-    if unit not in ("containers", "teu"):
-        raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
+validate_throughput_unit = scaling.validate_throughput_unit
 
 
 def plot_terminal_throughput(

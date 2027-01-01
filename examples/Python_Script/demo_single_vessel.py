@@ -12,12 +12,15 @@ from pathlib import Path
 
 import conflowgen
 from conflowgen.analyses import reports as analysis_reports
+from conflowgen.comparisons import reports as comparison_reports
 from conflowgen.previews import reports as preview_reports
 
 
 def main() -> None:
-    output_root = Path(__file__).resolve().parent / "single_vessel_output"
-    output_root.mkdir(exist_ok=True)
+    output_root = Path(__file__).resolve().parent / "export" / (
+        "single_vessel_output_" + str(datetime.datetime.now()).replace(":", "-").replace(" ", "--").split(".")[0]
+    )
+    output_root.mkdir(parents=True, exist_ok=True)
     output_dir = Path(tempfile.mkdtemp(prefix="run_", dir=output_root))
     print(f"Output directory: {output_dir}", flush=True)
 
@@ -58,14 +61,20 @@ def main() -> None:
             preview_reports,
             str(output_dir / "previews.pdf"),
             title="Single vessel previews",
-            scenario_name="24,000 TEU vessel; approximately 6,000 TEU call",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
         )
         generation.generate(seed=42)
         conflowgen.PdfReportExporter.export(
             analysis_reports,
             str(output_dir / "analyses.pdf"),
             title="Single vessel analyses",
-            scenario_name="24,000 TEU vessel; approximately 6,000 TEU call",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
+        )
+        conflowgen.PdfReportExporter.export(
+            comparison_reports,
+            str(output_dir / "comparisons.pdf"),
+            title="Single vessel comparisons",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
         )
     finally:
         database.close_current_connection()

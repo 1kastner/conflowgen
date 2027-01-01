@@ -63,7 +63,6 @@ class ModalSplitPreview(AbstractPreviewWithTransportationBuffer):
             transportation_buffer=transportation_buffer,
         )
 
-    @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
         mode_of_transport_distribution: dict[
@@ -73,6 +72,7 @@ class ModalSplitPreview(AbstractPreviewWithTransportationBuffer):
         self.container_flow_by_vehicle_type_preview.hypothesize_with_mode_of_transport_distribution(
             mode_of_transport_distribution
         )
+        DataSummariesCache.reset_cache()
 
     @DataSummariesCache.cache_result
     def get_transshipment_and_hinterland_split(self) -> TransshipmentAndHinterlandSplit:

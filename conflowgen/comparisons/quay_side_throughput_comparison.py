@@ -5,7 +5,9 @@ from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputP
 
 from .abstract_time_series_comparison import (
     AbstractTimeSeriesComparison,
+    _add_time_buffers,
     _as_datetime_bound,
+    _extended_preview,
 )
 
 
@@ -35,5 +37,19 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
             start_date=start_date,
             end_date=end_date,
             period=period,
+        )
+        preview_data, analysis_data = _add_time_buffers(
+            preview_data, analysis_data, period,
+            lambda start, end: _extended_preview(preview, start, end).get_throughput_over_time(
+                period=period, direction=direction
+            ),
+            lambda start, end: QuaySideThroughputAnalysis.get_throughput_over_time(
+                inbound=direction in ("both", "inbound"),
+                outbound=direction in ("both", "outbound"),
+                start_date=start, end_date=end, period=period,
+            ),
+            preview_start=_as_datetime_bound(None, preview.start_date),
+            preview_end=_as_datetime_bound(None, preview.end_date, end=True),
+            analysis_start=start_date, analysis_end=end_date,
         )
         super().__init__(preview_data, analysis_data, check_input_freshness=True)

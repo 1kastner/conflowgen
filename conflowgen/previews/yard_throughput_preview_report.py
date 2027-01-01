@@ -24,8 +24,9 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
     report_description = """
     Preview the containers entering and leaving the yard for each time period (daily, weekly, or monthly).
     Based on this, the yard throughput can be estimated and extrapolated to monthly and annual figures.
-    The estimate is based on the schedules and input distributions and does not consider all factors
-    that may impact the actual yard throughput.
+    The estimate uses scheduled arrivals and estimated truck-delivered exports, distributing truck visits
+    according to dwell-time and truck-arrival distributions. Other departures use an average dwell time;
+    it does not consider all factors that may impact the actual yard throughput.
     In the text version of the report, only the statistics are reported.
     In the visual version of the report, the time series is plotted together with a horizontal line
     showing the average of the displayed time periods.
@@ -66,17 +67,21 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
                 Which direction(s) to estimate: "both" (default), "inbound", or "outbound"
             period (str):
                 The time period for aggregation: "day" (default), "week", or "month"
+            unit (str):
+                The unit to report: "teu" (default) or "containers".
 
         Returns:
             The report in text format.
         """
         direction = kwargs.pop("direction", "both")
         period = kwargs.pop("period", "day")
+        unit = kwargs.pop("unit", "teu")
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
         throughput = self._get_updated_preview().get_throughput_over_time(
             direction=direction,
             period=period,
+            unit=unit,
         )
 
         if throughput:
@@ -91,7 +96,8 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         period_label = _PERIOD_LABELS.get(period, period)
 
         report = "\n"
-        report += "                                     (reported in boxes)\n"
+        unit_label = "TEU" if unit == "teu" else "containers"
+        report += f"                                     (reported in {unit_label})\n"
         report += f"maximum {period_label} yard throughput:            {maximum:>10.1f}\n"
         report += f"average {period_label} yard throughput:            {average:>10.1f}\n"
         report += f"standard deviation:                           {stddev:>10.1f}\n"
@@ -108,6 +114,8 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
                 Which direction(s) to estimate: "both" (default), "inbound", or "outbound"
             period (str):
                 The time period for aggregation: "day" (default), "week", or "month"
+            unit (str):
+                The unit to report: "teu" (default) or "containers".
             ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
             figsize (tuple):
@@ -118,6 +126,7 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         """
         direction = kwargs.pop("direction", "both")
         period = kwargs.pop("period", "day")
+        unit = kwargs.pop("unit", "teu")
         ax = kwargs.pop("ax", None)
         figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
@@ -126,9 +135,11 @@ class YardThroughputPreviewReport(AbstractReportWithMatplotlib):
         throughput = preview.get_throughput_over_time(
             direction=direction,
             period=period,
+            unit=unit,
         )
 
-        ax = plot_throughput(throughput, period, "Estimated", "boxes", ax=ax, figsize=figsize)
+        unit_label = "TEU" if unit == "teu" else "containers"
+        ax = plot_throughput(throughput, period, "Estimated", unit_label, ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_title
         if direction == "inbound":

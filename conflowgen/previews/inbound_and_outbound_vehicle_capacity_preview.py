@@ -69,10 +69,9 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreviewWithTransportation
         Thus, this method accounts for both import and export.
         """
         return InboundAndOutboundVehicleCapacityCalculatorService.get_truck_capacity_for_export_containers(
-            inbound_capacity_of_vehicles
+            inbound_capacity_of_vehicles, self.mode_of_transport_distribution
         )
 
-    @DataSummariesCache.cache_result
     def hypothesize_with_mode_of_transport_distribution(
         self,
         mode_of_transport_distribution: dict[
@@ -86,6 +85,7 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreviewWithTransportation
             values_are_frequencies=True,
         )
         self.mode_of_transport_distribution = mode_of_transport_distribution
+        DataSummariesCache.reset_cache()
 
     @DataSummariesCache.cache_result
     def get_inbound_capacity_of_vehicles(self) -> ContainerVolumeByVehicleType:
@@ -95,7 +95,7 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreviewWithTransportation
         generation process.
         """
         return InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
-            self.start_date, self.end_date
+            self.start_date, self.end_date, self.mode_of_transport_distribution
         )
 
     @DataSummariesCache.cache_result
@@ -107,5 +107,8 @@ class InboundAndOutboundVehicleCapacityPreview(AbstractPreviewWithTransportation
         in containers.
         """
         return InboundAndOutboundVehicleCapacityCalculatorService.get_outbound_capacity_of_vehicles(
-            self.start_date, self.end_date, self.transportation_buffer
+            self.start_date,
+            self.end_date,
+            self.transportation_buffer,
+            self.mode_of_transport_distribution,
         )

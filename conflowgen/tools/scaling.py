@@ -2,7 +2,7 @@
 Utility functions for scaling total values to per-period rates.
 
 This module provides functions to convert aggregate totals (e.g., total container
-movements over a scenario duration) into daily, weekly, monthly, or annual rates.
+moves over a scenario duration) into daily, weekly, monthly, or annual rates.
 """
 
 from __future__ import annotations
@@ -19,6 +19,12 @@ DAYS_PER_WEEK = 7
 DAYS_PER_YEAR = 365
 
 VALID_PERIODS = ("day", "week", "month", "year")
+
+
+def validate_throughput_unit(unit: str) -> None:
+    """Raise ValueError if the throughput unit is not supported."""
+    if unit not in ("containers", "teu"):
+        raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
 
 
 def validate_period(period: str, valid_periods: tuple[str, ...] = VALID_PERIODS) -> None:

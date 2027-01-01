@@ -1,9 +1,13 @@
 import datetime
 import unittest
+from unittest.mock import patch
 
 from conflowgen import ContainerLength, ModeOfTransport
 from conflowgen.application.models.container_flow_generation_properties import (
     ContainerFlowGenerationProperties,
+)
+from conflowgen.comparisons.quay_side_throughput_comparison import (
+    QuaySideThroughputComparison,
 )
 from conflowgen.domain_models.distribution_models.container_length_distribution import (
     ContainerLengthDistribution,
@@ -157,14 +161,20 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
             vehicle_arrives_every_k_days=-1,
         )
         daily = self.preview.get_throughput_over_time()
+        self.assertEqual(daily[datetime.datetime(2025, 1, 29)], 0)
+        self.assertEqual(daily[datetime.datetime(2025, 2, 7)], 0)
         self.assertAlmostEqual(daily[datetime.datetime(2025, 1, 30)], 111)
         self.assertAlmostEqual(daily[datetime.datetime(2025, 1, 31)], 0)
         self.assertAlmostEqual(daily[datetime.datetime(2025, 2, 1)], 50)
         self.assertAlmostEqual(daily[datetime.datetime(2025, 2, 6)], 111)
         weekly = self.preview.get_throughput_over_time("week")
+        self.assertEqual(weekly[datetime.datetime(2025, 1, 20)], 0)
+        self.assertEqual(weekly[datetime.datetime(2025, 2, 10)], 0)
         self.assertAlmostEqual(weekly[datetime.datetime(2025, 1, 27)], 161)
         self.assertAlmostEqual(weekly[datetime.datetime(2025, 2, 3)], 111)
         monthly = self.preview.get_throughput_over_time("month")
+        self.assertEqual(monthly[datetime.datetime(2024, 12, 1)], 0)
+        self.assertEqual(monthly[datetime.datetime(2025, 3, 1)], 0)
         self.assertAlmostEqual(monthly[datetime.datetime(2025, 1, 1)], 111)
         self.assertAlmostEqual(monthly[datetime.datetime(2025, 2, 1)], 161)
         for period in ("day", "week", "month"):
@@ -185,6 +195,38 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         aggregate = self.preview.get_quay_side_throughput()
         self.assertAlmostEqual(sum(daily.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
 
+    def test_comparison_recalculates_padding_outside_preview_horizon(self):
+        self.preview = QuaySideThroughputPreview(
+            start_date=datetime.date(2025, 1, 11),
+            end_date=datetime.date(2025, 1, 12),
+            transportation_buffer=0,
+        )
+        for day in (10, 11, 12, 13):
+            Schedule.create(
+                vehicle_type=ModeOfTransport.feeder,
+                service_name=str(day),
+                vehicle_arrives_at=datetime.date(2025, 1, day),
+                vehicle_arrives_at_time=datetime.time(12),
+                average_vehicle_capacity=100,
+                average_inbound_container_volume=100,
+                vehicle_arrives_every_k_days=-1,
+            )
+        previous = datetime.datetime(2025, 1, 10)
+        current = datetime.datetime(2025, 1, 11)
+        following = datetime.datetime(2025, 1, 13)
+        preview = self.preview.get_throughput_over_time(direction="inbound")
+        self.assertEqual(preview[previous], 0)
+        self.assertEqual(preview[following], 0)
+        with patch(
+            "conflowgen.comparisons.quay_side_throughput_comparison.QuaySideThroughputAnalysis.get_throughput_over_time",
+            return_value={current: 50},
+        ):
+            result = QuaySideThroughputComparison(self.preview, direction="inbound").get_comparison()
+        self.assertEqual(result.preview.loc[previous], 50)
+        self.assertEqual(result.preview.loc[current], 50)
+        self.assertEqual(result.preview.loc[following], 50)
+        self.assertEqual(self.preview.start_date, datetime.date(2025, 1, 11))
+
     def test_throughput_over_time_invalid_direction(self):
         with self.assertRaisesRegex(ValueError, "Invalid direction"):
             self.preview.get_throughput_over_time(direction="invalid")
@@ -194,7 +236,7 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
             with self.subTest(direction=direction):
                 self.assertEqual(self.preview.get_throughput_over_time(direction=direction), {})
 
-    def test_truck_exports_use_stored_pickup_and_hypothesized_onward_distribution(self):
+    def test_truck_exports_use_hypothesized_distribution(self):
         arrival = self.preview.start_date + datetime.timedelta(days=1)
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
@@ -205,7 +247,7 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
             average_inbound_container_volume=150,
             vehicle_arrives_every_k_days=-1,
         )
-        initial_movements = self.preview.get_throughput_over_time()
+        initial_moves = self.preview.get_throughput_over_time()
         distribution = ModeOfTransportDistributionRepository().get_distribution()
         distribution[ModeOfTransport.feeder][ModeOfTransport.truck] = 0.1
         distribution[ModeOfTransport.feeder][ModeOfTransport.train] = 0.5
@@ -213,11 +255,11 @@ class TestQuaySideThroughputPreview(unittest.TestCase):
         distribution[ModeOfTransport.truck][ModeOfTransport.deep_sea_vessel] = 0.1
         self.preview.hypothesize_with_mode_of_transport_distribution(distribution)
 
-        movements = self.preview.get_throughput_over_time()
-        self.assertNotEqual(sum(initial_movements.values()), sum(movements.values()))
-        self.assertAlmostEqual(sum(movements.values()), 105)
+        moves = self.preview.get_throughput_over_time()
+        self.assertNotEqual(sum(initial_moves.values()), sum(moves.values()))
+        self.assertAlmostEqual(sum(moves.values()), 101.25)
         aggregate = self.preview.get_quay_side_throughput()
-        self.assertAlmostEqual(sum(movements.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
+        self.assertAlmostEqual(sum(moves.values()), (aggregate.inbound.teu + aggregate.outbound.teu) / 2)
 
     def test_multiple_quayside_vehicles(self):
         """Test with both deep_sea_vessel and feeder (both are quayside vehicles)."""

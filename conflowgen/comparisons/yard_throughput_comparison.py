@@ -5,6 +5,7 @@ from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 
 from .abstract_time_series_comparison import (
     AbstractTimeSeriesComparison,
+    _add_time_buffers,
     _as_datetime_bound,
 )
 
@@ -27,23 +28,38 @@ class YardThroughputComparison(AbstractTimeSeriesComparison):
         """
         if period not in ("day", "week", "month"):
             raise ValueError("Yard-throughput period must be 'day', 'week', or 'month'.")
-        preview_data = preview.get_throughput_over_time(direction=direction, period=period)
         start_date = _as_datetime_bound(start_date, preview.start_date)
         end_date = _as_datetime_bound(end_date, preview.end_date, end=True)
-        parameters = {
-            "period": period,
-            "start_date": start_date,
-            "end_date": end_date,
-            "flow_direction": flow_direction,
-        }
-        if direction == "both":
-            # The analysis counts one direction at a time and fills the requested time horizon.
-            inbound = YardThroughputAnalysis.get_throughput_over_time(direction="inbound", **parameters)
-            outbound = YardThroughputAnalysis.get_throughput_over_time(direction="outbound", **parameters)
-            analysis_data = {
-                window: inbound.get(window, 0) + outbound.get(window, 0)
-                for window in inbound.keys() | outbound.keys()
-            }
-        else:
-            analysis_data = YardThroughputAnalysis.get_throughput_over_time(direction=direction, **parameters)
+        preview_data = preview.get_throughput_over_time(
+            direction=direction, period=period, unit="containers", start_time=start_date, end_time=end_date,
+        )
+        directions = ("inbound", "outbound") if direction == "both" else (direction,)
+
+        def _analysis_data(start, end):
+            result = {}
+            for selected_direction in directions:
+                values = YardThroughputAnalysis.get_throughput_over_time(
+                    direction=selected_direction,
+                    period=period,
+                    start_date=start,
+                    end_date=end,
+                    flow_direction=flow_direction,
+                )
+                for timestamp, value in values.items():
+                    result[timestamp] = result.get(timestamp, 0) + value
+            return result
+
+        analysis_data = _analysis_data(start_date, end_date)
+        preview_data, analysis_data = _add_time_buffers(
+            preview_data, analysis_data, period,
+            lambda start, end: preview._get_throughput_over_time(
+                direction=direction, period=period, unit="containers",
+                start_date=min(preview.start_date, start.date()), end_date=max(preview.end_date, end.date()),
+                include_prior_arrivals=True, start_time=start, end_time=end,
+            ),
+            _analysis_data,
+            analysis_start=start_date, analysis_end=end_date,
+            extend_series_tails=True,
+            pad_preview_start=True,
+        )
         super().__init__(preview_data, analysis_data, check_input_freshness=True)
