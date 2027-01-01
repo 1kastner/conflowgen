@@ -153,8 +153,7 @@ class YardThroughputPreview(AbstractPreviewWithTransportationBuffer):
         )
         distribution = self._mode_of_transport_distribution
         if distribution is None:
-            self._mode_of_transport_distribution = ModeOfTransportDistributionRepository.get_distribution()
-            distribution = self._mode_of_transport_distribution
+            distribution = ModeOfTransportDistributionRepository.get_distribution()
         dwell_distributions = ContainerDwellTimeDistributionRepository.get_distributions()
         weights = get_storage_requirement_weights()
         storage_weights = {
