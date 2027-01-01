@@ -157,7 +157,13 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
                 )
                 ax.set_ylabel("")
 
-        fig.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+        handles_by_label = {}
+        for ax in axes:
+            handles, labels = ax.get_legend_handles_labels()
+            handles_by_label.update(zip(labels, handles))
+        axes[-1].legend(
+            list(handles_by_label.values()), list(handles_by_label), loc="center left", bbox_to_anchor=(1, 0.5)
+        )
 
         plt.tight_layout()
 
