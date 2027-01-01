@@ -20,7 +20,9 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
 
     def test_quay_side_forwards_period_and_direction_consistently(self):
         preview = SimpleNamespace(
-            get_throughput_over_time=lambda period, direction: {self.day: 10.0}
+            start_date=self.day.date(),
+            end_date=self.day.date(),
+            get_throughput_over_time=lambda period, direction: {self.day: 10.0},
         )
         with patch(
             "conflowgen.comparisons.time_series_comparisons.QuaySideThroughputAnalysis.get_throughput_over_time",
@@ -41,6 +43,8 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
 
     def test_rail_gate_selects_inbound_only_and_converts_dates(self):
         preview = SimpleNamespace(
+            start_date=self.day.date(),
+            end_date=self.day.date(),
             get_daily_teu_over_time=lambda: {
                 self.day.date(): SimpleNamespace(inbound=18.0, outbound=7.0)
             }
@@ -106,7 +110,9 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
 
     def test_yard_throughput_forwards_period_and_flow_direction(self):
         preview = SimpleNamespace(
-            get_throughput_over_time=lambda direction, period: {self.day: 5.0}
+            start_date=self.day.date(),
+            end_date=self.day.date(),
+            get_throughput_over_time=lambda direction, period: {self.day: 5.0},
         )
         with patch(
             "conflowgen.comparisons.time_series_comparisons.YardThroughputAnalysis.get_throughput_over_time",
