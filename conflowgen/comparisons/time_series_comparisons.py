@@ -50,29 +50,22 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
 
 
 class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
-    """Compare hourly truck-gate throughput using a 168-hour typical-week profile."""
+    """Compare hourly truck-gate throughput over the complete scenario horizon."""
 
     def __init__(
         self, preview: TruckGateThroughputPreview, start_date=None, end_date=None,
         inbound=True, outbound=True,
     ):
-        # The preview is a typical-week profile. Aggregate calendar analysis into
-        # the same Monday-based hour-of-week buckets to avoid mixing key types.
-        preview_data = preview.get_weekly_truck_arrivals(inbound=inbound, outbound=outbound)
+        preview_data = preview.get_truck_arrivals_over_time(
+            inbound=inbound, outbound=outbound,
+        )
         if start_date is None:
             start_date = datetime.datetime.combine(preview.start_date, datetime.time.min)
         if end_date is None:
             end_date = datetime.datetime.combine(preview.end_date, datetime.time.max)
-        calendar_data = TruckGateThroughputAnalysis.get_throughput_over_time(
+        analysis_data = TruckGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date,
         )
-        grouped: dict[int, list[float]] = {}
-        for timestamp, value in calendar_data.items():
-            hour_of_week = timestamp.weekday() * 24 + timestamp.hour
-            grouped.setdefault(hour_of_week, []).append(value)
-        analysis_data = {
-            hour: sum(values) / len(values) for hour, values in grouped.items()
-        }
         super().__init__(preview_data, analysis_data)
 
 
