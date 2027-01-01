@@ -378,8 +378,13 @@ class TestYardThroughputAnalysis(unittest.TestCase):
             report._get_throughput("both", "day", None, None, "all"),
         )
         self.assertIn("0.7", report.get_report_as_text())
-        ax = report.get_report_as_graph()
+        ax = report.get_report_as_graph(flow_direction=FlowDirection.undefined, figsize=(10, 5))
         self.assertEqual([1, 0, 1], list(ax.lines[0].get_ydata()))
+        self.assertEqual("Actual", ax.lines[0].get_label())
+        self.assertAlmostEqual(2 / 3, ax.lines[1].get_ydata()[0])
+        self.assertEqual("Average (0.7 boxes)", ax.lines[1].get_label())
+        self.assertIn("(undefined)", ax.get_title())
+        self.assertEqual((10, 5), tuple(ax.figure.get_size_inches()))
 
         self.assertEqual(
             {datetime.datetime(2021, 12, 1): 1},
@@ -399,3 +404,12 @@ class TestYardThroughputAnalysis(unittest.TestCase):
         report = YardThroughputAnalysisReport().get_report_as_text(period="month")
         self.assertIn("maximum monthly yard throughput", report)
         self.assertIn("average monthly yard throughput", report)
+
+    def test_report_graph_no_data_with_figsize_and_existing_axes(self):
+        report = YardThroughputAnalysisReport()
+        ax = report.get_report_as_graph(figsize=(8, 4))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))
+        self.assertEqual(0, len(ax.lines))
+        self.assertTrue(any(text.get_text() == "No data" for text in ax.texts))
+        self.assertIs(ax, report.get_report_as_graph(ax=ax, figsize=(12, 6)))
+        self.assertEqual((8, 4), tuple(ax.figure.get_size_inches()))

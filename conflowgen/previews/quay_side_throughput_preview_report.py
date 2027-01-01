@@ -8,6 +8,8 @@ from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTranspor
 from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
 from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.tools.scaling import validate_period
+from conflowgen.tools.time_windows import DAY_WEEK_MONTH_PERIODS
 
 _PERIOD_Y_LABELS = {
     "day": "Number of containers (daily count)",
@@ -89,8 +91,7 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
-        if period not in ("day", "week", "month"):
-            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        validate_period(period, DAY_WEEK_MONTH_PERIODS)
 
         throughput = self._get_throughput_over_time(period=period)
 

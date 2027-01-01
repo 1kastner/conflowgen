@@ -10,6 +10,8 @@ from __future__ import annotations
 import datetime
 
 SECONDS_IN_WEEK = 604800
+DAY_WEEK_MONTH_PERIODS = ("day", "week", "month")
+HOUR_TO_MONTH_PERIODS = ("hour", *DAY_WEEK_MONTH_PERIODS)
 
 
 def get_hour_based_time_window(point_in_time: datetime.datetime) -> datetime.datetime:

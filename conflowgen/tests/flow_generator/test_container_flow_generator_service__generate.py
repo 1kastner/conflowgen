@@ -153,7 +153,9 @@ class TestContainerFlowGeneratorService__generate(unittest.TestCase):  # pylint:
         container_flow_generation_properties_manager = (
             ContainerFlowGenerationPropertiesRepository()
         )
-        properties: ContainerFlowGenerationProperties = container_flow_generation_properties_manager.get_container_flow_generation_properties()
+        properties: ContainerFlowGenerationProperties = (
+            container_flow_generation_properties_manager.get_container_flow_generation_properties()
+        )
         properties.ramp_up_period = 5
         properties.ramp_down_period = 5
         container_flow_generation_properties_manager.set_container_flow_generation_properties(

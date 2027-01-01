@@ -25,7 +25,12 @@ from conflowgen.previews.abstract_preview import AbstractPreviewWithTransportati
 from conflowgen.previews.container_flow_by_vehicle_type_preview import (
     ContainerFlowByVehicleTypePreview,
 )
-from conflowgen.tools.time_windows import get_next_period, get_period_start
+from conflowgen.tools.scaling import validate_period
+from conflowgen.tools.time_windows import (
+    DAY_WEEK_MONTH_PERIODS,
+    get_next_period,
+    get_period_start,
+)
 
 
 class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
@@ -127,8 +132,7 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         Returns:
             Estimated container movements per period, keyed by period start.
         """
-        if period not in ("day", "week", "month"):
-            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        validate_period(period, DAY_WEEK_MONTH_PERIODS)
         if direction not in ("both", "inbound", "outbound"):
             raise ValueError(f"Invalid direction '{direction}'. Must be 'both', 'inbound', or 'outbound'.")
 

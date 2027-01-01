@@ -3,13 +3,11 @@ from __future__ import annotations
 import statistics
 
 import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
 
 from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.reporting.yard_throughput_plot import plot_yard_throughput
 from conflowgen.tools.time_windows import get_next_period
 
 _PERIOD_LABELS = {
@@ -17,13 +15,6 @@ _PERIOD_LABELS = {
     "week": "weekly",
     "month": "monthly",
 }
-
-_PERIOD_Y_LABELS = {
-    "day": "Number of boxes (daily count)",
-    "week": "Number of boxes (weekly count)",
-    "month": "Number of boxes (monthly count)",
-}
-
 
 class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
@@ -35,7 +26,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
     Analyze the containers entering and leaving the yard for each time period (daily, weekly, or monthly).
     Based on this, the yard throughput can be deduced and extrapolated to monthly and annual figures.
     In the text version of the report, only the statistics are reported.
-    In the visual version of the report, the time series is plotted.
+    In the visual version of the report, the time series is plotted with its average.
     """
 
     plot_title = "Analysis of yard throughput"
@@ -139,6 +130,8 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 or a collection of FlowDirections.
             ax (matplotlib.axis.Axis):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the plot over time.
@@ -149,6 +142,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
         period = kwargs.pop("period", "day")
         flow_direction = kwargs.pop("flow_direction", "all")
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, f"The following keys have not been processed: {list(kwargs.keys())}"
 
         throughput = self._get_throughput(
@@ -159,17 +153,7 @@ class YardThroughputAnalysisReport(AbstractReportWithMatplotlib):
             flow_direction=flow_direction,
         )
 
-        if len(throughput) == 0:
-            ax = no_data_text(ax)
-        else:
-            series = pd.Series(throughput)
-            if ax is None:
-                ax = series.plot()
-            else:
-                series.plot(ax=ax)
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "Number of boxes"))
+        ax = plot_yard_throughput(throughput, period, "Actual", ax=ax, figsize=figsize)
 
         current_plot_title = self.plot_title
         if direction == "inbound":

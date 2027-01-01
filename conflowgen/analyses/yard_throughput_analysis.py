@@ -8,7 +8,12 @@ from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import FlowDirection
 from conflowgen.domain_models.container import Container
 from conflowgen.tools import hashable
-from conflowgen.tools.time_windows import get_next_period, get_period_start
+from conflowgen.tools.scaling import validate_period
+from conflowgen.tools.time_windows import (
+    DAY_WEEK_MONTH_PERIODS,
+    get_next_period,
+    get_period_start,
+)
 
 
 class YardThroughputAnalysis(AbstractAnalysis):
@@ -74,8 +79,7 @@ class YardThroughputAnalysis(AbstractAnalysis):
         """
         if direction not in ("inbound", "outbound"):
             raise ValueError(f"Invalid direction '{direction}'. Must be 'inbound' or 'outbound'.")
-        if period not in ("day", "week", "month"):
-            raise ValueError(f"Invalid period '{period}'. Must be 'day', 'week', or 'month'.")
+        validate_period(period, DAY_WEEK_MONTH_PERIODS)
 
         inbound = direction == "inbound"
         outbound = direction == "outbound"

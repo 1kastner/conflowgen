@@ -11,8 +11,6 @@ from conflowgen.descriptive_datatypes import (
     TerminalThroughputComparison,
 )
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume
-
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
@@ -71,7 +69,9 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         inbound: ContainerVolumeByVehicleType,
         outbound: OutboundUsedAndMaximumCapacity,
     ) -> tuple[float, float]:
-        """Get total TEU and container count for the given vehicle types (inbound + outbound)."""
+        """Get total container count and TEU for the given vehicle types (inbound + outbound)."""
+        assert inbound.containers is not None
+        assert outbound.used.containers is not None
         inbound_containers = sum(inbound.containers[vt] for vt in vehicle_types if vt in inbound.containers)
         inbound_teu = sum(inbound.teu[vt] for vt in vehicle_types if vt in inbound.teu)
         outbound_containers = sum(outbound.used.containers[vt] for vt in vehicle_types if vt in outbound.used.containers)
@@ -112,15 +112,22 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         outbound = self.capacity_preview.get_outbound_capacity_of_vehicles()
 
         # Quayside: deep-sea vessels and feeders
-        quayside_containers, quayside_teu = self._get_inbound_and_outbound_for_vehicle_type(self.QUAY_SIDE_VEHICLES, inbound, outbound)
+        quayside_containers, quayside_teu = self._get_inbound_and_outbound_for_vehicle_type(
+            self.QUAY_SIDE_VEHICLES, inbound, outbound
+        )
 
         # Rail gate: trains
-        rail_gate_containers, rail_gate_teu = self._get_inbound_and_outbound_for_vehicle_type({ModeOfTransport.train}, inbound, outbound)
+        rail_gate_containers, rail_gate_teu = self._get_inbound_and_outbound_for_vehicle_type(
+            {ModeOfTransport.train}, inbound, outbound
+        )
 
         # Truck gate: trucks
-        truck_gate_containers, truck_gate_teu = self._get_inbound_and_outbound_for_vehicle_type({ModeOfTransport.truck}, inbound, outbound)
+        truck_gate_containers, truck_gate_teu = self._get_inbound_and_outbound_for_vehicle_type(
+            {ModeOfTransport.truck}, inbound, outbound
+        )
 
         yard_teu = sum(inbound.teu.values())
+        assert inbound.containers is not None
         yard_containers = sum(inbound.containers.values())
 
         # Scale all values to the target period

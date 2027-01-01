@@ -21,11 +21,11 @@ DAYS_PER_YEAR = 365
 VALID_PERIODS = ("day", "week", "month", "year")
 
 
-def validate_period(period: str) -> None:
-    """Raise ValueError if the target scaling period is invalid."""
-    if period not in VALID_PERIODS:
+def validate_period(period: str, valid_periods: tuple[str, ...] = VALID_PERIODS) -> None:
+    """Raise ValueError if the period is not among the valid periods."""
+    if period not in valid_periods:
         raise ValueError(
-            f"Invalid period '{period}'. Must be one of {VALID_PERIODS}."
+            f"Invalid period '{period}'. Must be one of {valid_periods}."
         )
 
 
@@ -108,10 +108,7 @@ def get_period_label(period: str) -> str:
         "month": "monthly",
         "year": "annual",
     }
-    if period not in labels:
-        raise ValueError(
-            f"Invalid period '{period}'. Must be one of {VALID_PERIODS}."
-        )
+    validate_period(period)
     return labels[period]
 
 
@@ -134,8 +131,5 @@ def get_period_unit_label(period: str) -> str:
         "month": "(monthly)",
         "year": "(annual)",
     }
-    if period not in labels:
-        raise ValueError(
-            f"Invalid period '{period}'. Must be one of {VALID_PERIODS}."
-        )
+    validate_period(period)
     return labels[period]

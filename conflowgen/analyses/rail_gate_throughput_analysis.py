@@ -6,7 +6,9 @@ from conflowgen.analyses.abstract_analysis import AbstractAnalysis
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.domain_models.container import Container
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.tools.scaling import validate_period
 from conflowgen.tools.time_windows import (
+    HOUR_TO_MONTH_PERIODS,
     get_next_period,
     get_period_start,
     get_previous_period,
@@ -48,10 +50,7 @@ class RailGateThroughputAnalysis(AbstractAnalysis):
             keyed by the beginning of the period.
         """
         assert inbound or outbound, "At least one of the two must be checked for"
-        if period not in ("hour", "day", "week", "month"):
-            raise ValueError(
-                f"Invalid period '{period}'. Must be 'hour', 'day', 'week', or 'month'."
-            )
+        validate_period(period, HOUR_TO_MONTH_PERIODS)
 
         movements: list[tuple[datetime.datetime, float]] = []
 

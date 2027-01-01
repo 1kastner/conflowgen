@@ -111,3 +111,13 @@ class TestGetPeriodUnitLabel(unittest.TestCase):
 class TestValidPeriods(unittest.TestCase):
     def test_valid_periods(self):
         self.assertEqual(("day", "week", "month", "year"), scaling.VALID_PERIODS)
+
+    def test_validate_period_with_custom_periods(self):
+        periods = ("hour", "day")
+        scaling.validate_period("hour", periods)
+        with self.assertRaisesRegex(ValueError, "Invalid period 'year'"):
+            scaling.validate_period("year", periods)
+
+    def test_default_periods_reject_hour(self):
+        with self.assertRaisesRegex(ValueError, "Invalid period 'hour'"):
+            scaling.validate_period("hour")

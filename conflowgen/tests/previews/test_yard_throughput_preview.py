@@ -48,6 +48,12 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
         result = self.preview.get_throughput_over_time()
         self.assertEqual({}, result)
 
+    def test_hourly_period_is_not_supported(self):
+        with self.assertRaises(ValueError):
+            self.preview.get_throughput_over_time(period="hour")
+        with self.assertRaises(ValueError):
+            self.preview.get_average_throughput(period="hour")
+
     def test_single_schedule_daily(self):
         # One feeder arrival on day 1 with 100 TEU (= 100 boxes with 20-foot containers)
         Schedule.create(
@@ -487,7 +493,6 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
             self.preview.get_average_throughput(period="year")
 
     def test_report_as_graph_has_average_line(self):
-        """The graph should have 2 lines: the time series and the average horizontal line."""
         Schedule.create(
             vehicle_type=ModeOfTransport.feeder,
             service_name="TestFeederService",
@@ -500,16 +505,16 @@ class TestYardThroughputPreview(UnitTestCaseWithMatplotlib):
         with mock.patch(
             "conflowgen.previews.yard_throughput_preview."
             "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
-            return_value=24,
+            return_value=48,
         ):
             report = YardThroughputPreviewReport()
             ax = report.get_report_as_graph()
-            # Should have 2 lines: time series + average horizontal line
             self.assertEqual(2, len(ax.lines))
-            # The second line should be the average (horizontal line)
-            avg_line = ax.lines[1]
-            # Average = 100 boxes / 14 days ≈ 7.14
-            expected_average = 100.0 / 14
-            y_data = avg_line.get_ydata()
-            self.assertAlmostEqual(expected_average, y_data[0])
-            self.assertAlmostEqual(expected_average, y_data[1])
+            self.assertEqual([100, 0, 100], list(ax.lines[0].get_ydata()))
+            self.assertEqual("Estimated", ax.lines[0].get_label())
+            self.assertAlmostEqual(200 / 3, ax.lines[1].get_ydata()[0])
+            self.assertIn("66.7", report.get_report_as_text())
+            self.assertEqual("Average (66.7 boxes)", ax.lines[1].get_label())
+
+            inbound_ax = report.get_report_as_graph(direction="inbound")
+            self.assertEqual(100, inbound_ax.lines[1].get_ydata()[0])
