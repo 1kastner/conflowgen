@@ -11,8 +11,6 @@ from conflowgen.descriptive_datatypes import (
     TerminalThroughputComparison,
 )
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
-from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume
-
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
