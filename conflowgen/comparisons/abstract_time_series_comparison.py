@@ -68,7 +68,7 @@ def _add_time_buffers(
             preview_end is not None and timestamp > get_period_start(period, preview_end)
         ):
             preview_data[timestamp] = buffered_preview.get(timestamp, 0.0)
-    for timestamp in analysis_data:
+    for timestamp in analysis_data.keys() | buffered_analysis.keys():
         if (
             analysis_start is not None and timestamp < get_period_start(period, analysis_start)
         ) or (
