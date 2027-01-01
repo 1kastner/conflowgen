@@ -67,7 +67,12 @@ class TestConcreteTimeSeriesComparisons(unittest.TestCase):
         next_monday = datetime.datetime(2025, 1, 13, 0)
         with patch(
             "conflowgen.comparisons.time_series_comparisons.TruckGateThroughputAnalysis.get_throughput_over_time",
-            return_value={monday: 10, next_monday: 14},
+            return_value={
+                monday: 10,
+                datetime.datetime(2025, 1, 7, 0): 0,
+                next_monday: 14,
+                datetime.datetime(2025, 1, 14, 0): 0,
+            },
         ) as analysis:
             result = TruckGateThroughputComparison(preview).get_comparison()
         analysis.assert_called_once_with(
