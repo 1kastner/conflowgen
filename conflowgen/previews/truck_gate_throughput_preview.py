@@ -104,13 +104,20 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
 
     @DataSummariesCache.cache_result
     def get_truck_arrivals_over_time(
-        self, inbound: bool = True, outbound: bool = True
+        self, inbound: bool = True, outbound: bool = True,
+        start_time: datetime | None = None, end_time: datetime | None = None,
     ) -> dict[datetime, float]:
         """
         Estimate truck arrivals for every hour in the complete scenario horizon.
 
         The weekly arrival distribution is repeated over the scenario horizon.
         Values are expected truck counts and can therefore be fractional.
+
+        Args:
+            inbound: Include trucks delivering containers.
+            outbound: Include trucks picking up containers.
+            start_time: First hour to estimate, defaulting to the scenario start.
+            end_time: Last hour to estimate, defaulting to the scenario end.
         """
         if not inbound and not outbound:
             raise ValueError("At least one of inbound or outbound must be True.")
@@ -122,10 +129,14 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             + (weekly_trucks.outbound if outbound else 0.0)
         )
 
-        start = datetime.combine(self.start_date, datetime.min.time())
-        end = datetime.combine(
+        start = start_time or datetime.combine(self.start_date, datetime.min.time())
+        end = end_time or datetime.combine(
             self.end_date, datetime.max.time()
-        ).replace(minute=0, second=0, microsecond=0)
+        )
+        if start > end:
+            raise ValueError("The start time must not be after the end time.")
+        start = start.replace(minute=0, second=0, microsecond=0)
+        end = end.replace(minute=0, second=0, microsecond=0)
         result: dict[datetime, float] = {}
         current = start
         while current <= end:

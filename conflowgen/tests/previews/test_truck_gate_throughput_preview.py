@@ -190,6 +190,32 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.preview.get_truck_arrivals_over_time(False, False)
 
+    def test_get_truck_arrivals_outside_scenario_uses_same_weekly_rate(self):
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="Feeder",
+            vehicle_arrives_at=self.preview.start_date,
+            vehicle_arrives_every_k_days=-1,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=300,
+            average_inbound_container_volume=300,
+        )
+        end = datetime.datetime.combine(self.preview.end_date, datetime.time.min)
+        monday = end + datetime.timedelta(days=7 + (-end.weekday()) % 7)
+        arrivals = self.preview.get_truck_arrivals_over_time(
+            inbound=True, outbound=False,
+            start_time=monday + datetime.timedelta(hours=3),
+            end_time=monday + datetime.timedelta(hours=4),
+        )
+        self.assertEqual(list(arrivals.values()), [6, 24])
+
+    def test_get_truck_arrivals_rejects_reversed_times_in_same_hour(self):
+        start = datetime.datetime(2025, 1, 1, 12, 45)
+        with self.assertRaises(ValueError):
+            self.preview.get_truck_arrivals_over_time(
+                start_time=start, end_time=start - datetime.timedelta(minutes=1)
+            )
+
     def test_with_no_outbound_truck_traffic(self):
         ModeOfTransportDistributionRepository().set_mode_of_transport_distributions(
             {

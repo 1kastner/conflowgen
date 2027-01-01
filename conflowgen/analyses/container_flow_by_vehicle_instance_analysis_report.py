@@ -157,7 +157,7 @@ class ContainerFlowByVehicleInstanceAnalysisReport(AbstractReportWithMatplotlib)
                 )
                 ax.set_ylabel("")
 
-        plt.legend(loc="center left", bbox_to_anchor=(1, 0.5))
+        fig.legend(loc="center left", bbox_to_anchor=(1, 0.5))
 
         plt.tight_layout()
 

@@ -8,12 +8,12 @@ from .quay_side_throughput_comparison import QuaySideThroughputComparison
 
 
 class QuaySideThroughputComparisonReport(AbstractTimeSeriesComparisonReport):
-    """Compare quay-side container movements."""
+    """Compare quayside container moves."""
 
-    title = "Quay-side throughput comparison"
+    title = "Quayside throughput comparison"
     value_label = "Containers"
     description = (
-        "Compares quay-side container movements (daily by default), including inbound and outbound vessel movements."
+        "Compares quayside container moves (daily by default), including inbound (discharging) and outbound (loading) moves."
     )
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:

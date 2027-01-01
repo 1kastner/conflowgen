@@ -15,7 +15,8 @@ class YardCapacityComparisonReport(AbstractTimeSeriesComparisonReport):
     value_label = "TEU"
     description = (
         "Compares estimated and generated hourly yard occupancy in TEU, with smoothed peaks by default. "
-        "The preview is based on scheduled container flows and estimated dwell times."
+        "The preview is based on scheduled container flows and estimated dwell times. "
+        "Outside each occupancy series, the comparison includes recalculated preview occupancy or zero."
     )
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:

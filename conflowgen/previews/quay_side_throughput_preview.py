@@ -128,7 +128,8 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
             direction: "inbound" for discharged, "outbound" for loaded, or "both" (default).
 
         Returns:
-            Estimated container movements per period, keyed by period start.
+            Estimated container movements per period, keyed by period start. One zero-valued
+            period is included before the first and after the last scheduled movement.
         """
         validate_period(period, DAY_WEEK_MONTH_PERIODS)
         if direction not in ("both", "inbound", "outbound"):
@@ -180,8 +181,8 @@ class QuaySideThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         if not movements:
             return {}
 
-        first_window = get_period_start(period, min(movements))
-        last_window = get_period_start(period, max(movements))
+        first_window = get_previous_period(period, get_period_start(period, min(movements)))
+        last_window = get_next_period(period, get_period_start(period, max(movements)))
         result: dict[datetime, float] = {}
         window = first_window
         while window <= last_window:

@@ -84,4 +84,18 @@ class TestAverageContainerDwellTimeCalculatorService(unittest.TestCase):
                 start_date, end_date
             )
 
+            inbound_capacity.containers[ModeOfTransport.truck] = 2
+            mode_distribution[ModeOfTransport.truck][ModeOfTransport.feeder] = 1
+            dwell_time_distributions[ModeOfTransport.truck][ModeOfTransport.feeder][
+                StorageRequirement.standard
+            ].average = 40
+            all_modes = AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time(
+                start_date, end_date
+            )
+            scheduled_only = AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time(
+                start_date, end_date, delivering_vehicle_types=ModeOfTransport.get_scheduled_vehicles()
+            )
+
         self.assertEqual(result, 25)
+        self.assertEqual(all_modes, 32.5)
+        self.assertEqual(scheduled_only, 25)

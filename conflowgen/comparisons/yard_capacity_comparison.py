@@ -3,7 +3,10 @@ from __future__ import annotations
 from conflowgen.analyses.yard_capacity_analysis import YardCapacityAnalysis
 from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
 
-from .abstract_time_series_comparison import AbstractTimeSeriesComparison
+from .abstract_time_series_comparison import (
+    AbstractTimeSeriesComparison,
+    _add_time_buffers,
+)
 
 
 class YardCapacityComparison(AbstractTimeSeriesComparison):
@@ -19,4 +22,14 @@ class YardCapacityComparison(AbstractTimeSeriesComparison):
         analysis_data = analysis.get_used_yard_capacity_over_time(
             storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks,
         ).teu
+        preview_data, analysis_data = _add_time_buffers(
+            preview_data, analysis_data, "hour",
+            lambda start, end: preview._get_used_yard_capacity_over_time(
+                storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks,
+                start_date=min(preview.start_date, start.date()), end_date=max(preview.end_date, end.date()),
+                include_prior_arrivals=True,
+            ).teu,
+            lambda _start, _end: analysis_data,
+            extend_series_tails=True,
+        )
         super().__init__(preview_data, analysis_data)

@@ -1,7 +1,12 @@
 import datetime
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 
+from conflowgen.api.container_dwell_time_distribution_manager import (
+    ContainerDwellTimeDistributionManager,
+)
+from conflowgen.comparisons.yard_capacity_comparison import YardCapacityComparison
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.data_types.container_length import ContainerLength
@@ -13,12 +18,16 @@ from conflowgen.domain_models.distribution_models.container_dwell_time_distribut
 from conflowgen.domain_models.distribution_repositories.container_length_distribution_repository import (
     ContainerLengthDistributionRepository,
 )
+from conflowgen.domain_models.distribution_repositories.mode_of_transport_distribution_repository import (
+    ModeOfTransportDistributionRepository,
+)
 from conflowgen.domain_models.distribution_repositories.storage_requirement_distribution_repository import (
     StorageRequirementDistributionRepository,
 )
 from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
+from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -37,6 +46,162 @@ class TestYardCapacityPreview(unittest.TestCase):
         result = self.preview.get_used_yard_capacity_over_time()
         self.assertEqual(result.teu, {})
         self.assertEqual(result.containers, {})
+
+    def test_truck_delivered_exports_occupy_yard_before_loading(self):
+        start, end = datetime.date(2025, 1, 1), datetime.date(2025, 1, 11)
+        self.preview.update(start_date=start, end_date=end)
+        distribution = {
+            delivered: {
+                picked_up: float(picked_up == (
+                    ModeOfTransport.feeder if delivered == ModeOfTransport.truck else ModeOfTransport.truck
+                ))
+                for picked_up in ModeOfTransport
+            }
+            for delivered in ModeOfTransport
+        }
+        ModeOfTransportDistributionRepository.set_mode_of_transport_distributions(distribution)
+        ContainerLengthDistributionRepository.set_distribution({
+            length: float(length == ContainerLength.twenty_feet) for length in ContainerLength
+        })
+        ContainerDwellTimeDistribution.update(
+            distribution_name="uniform", average_number_of_hours=24,
+            minimum_number_of_hours=0, maximum_number_of_hours=48, variance=100,
+        ).where(
+            (ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.truck)
+            & (ContainerDwellTimeDistribution.picked_up_by == ModeOfTransport.feeder)
+        ).execute()
+        ContainerDwellTimeDistribution.update(
+            distribution_name="lognormal", average_number_of_hours=48,
+            minimum_number_of_hours=0, maximum_number_of_hours=96, variance=100,
+        ).where(
+            (ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.feeder)
+            & (ContainerDwellTimeDistribution.picked_up_by == ModeOfTransport.truck)
+        ).execute()
+        DataSummariesCache.reset_cache()
+        arrival = datetime.datetime(2025, 1, 6, 12)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder, service_name="Feeder",
+            vehicle_arrives_at=arrival.date(), vehicle_arrives_at_time=arrival.time(),
+            average_vehicle_capacity=300, average_inbound_container_volume=300,
+            vehicle_arrives_every_k_days=-1,
+        )
+        self.assertAlmostEqual(ContainerDwellTimeDistributionManager.get_average_container_dwell_time(start, end), 36)
+        result = self.preview.get_used_yard_capacity_over_time()
+        overlapping = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
+        average = self.preview.get_average_used_yard_capacity()
+
+        self.assertEqual(result.teu[arrival - datetime.timedelta(hours=24)], 300)
+        self.assertEqual(result.containers[arrival - datetime.timedelta(hours=24)], 300)
+        self.assertEqual(result.teu[arrival], 300)
+        self.assertEqual(overlapping.teu[arrival], 600)
+        self.assertEqual(result.teu[arrival + datetime.timedelta(hours=48)], 0)
+        self.assertAlmostEqual(average, 300 * (48 + 24) / 240)
+
+        future_arrival = datetime.datetime(2025, 1, 12, 12)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder, service_name="Future feeder",
+            vehicle_arrives_at=future_arrival.date(), vehicle_arrives_at_time=future_arrival.time(),
+            average_vehicle_capacity=300, average_inbound_container_volume=300,
+            vehicle_arrives_every_k_days=-1,
+        )
+        with mock.patch.object(self.preview, "_get_average_container_dwell_time", return_value=48):
+            buffered = self.preview._get_used_yard_capacity_over_time(
+                "all", True, start, end, include_prior_arrivals=True
+            )
+        self.assertEqual(buffered.teu[future_arrival - datetime.timedelta(hours=12)], 300)
+
+        transshipment = {mode: row.copy() for mode, row in distribution.items()}
+        transshipment[ModeOfTransport.feeder] = {
+            mode: float(mode == ModeOfTransport.feeder) for mode in ModeOfTransport
+        }
+        self.preview.hypothesize_with_mode_of_transport_distribution(transshipment)
+        with mock.patch.object(self.preview, "_get_average_container_dwell_time", return_value=48):
+            transshipment_result = self.preview.get_used_yard_capacity_over_time()
+            transshipment_average = self.preview.get_average_used_yard_capacity()
+        self.assertEqual(transshipment_result.teu.get(arrival - datetime.timedelta(hours=24), 0), 0)
+        self.assertEqual(transshipment_result.teu[arrival], 300)
+        self.assertAlmostEqual(transshipment_average, 300 * 48 / 240)
+        self.assertEqual(ModeOfTransportDistributionRepository.get_distribution(), distribution)
+
+    def test_export_loads_follow_destination_and_vehicle_capacity(self):
+        self.preview.update(start_date=datetime.date(2025, 1, 1), end_date=datetime.date(2025, 1, 11))
+        distribution = {
+            delivered: {
+                picked_up: float(picked_up == (
+                    ModeOfTransport.train if delivered == ModeOfTransport.truck else ModeOfTransport.truck
+                ))
+                for picked_up in ModeOfTransport
+            }
+            for delivered in ModeOfTransport
+        }
+        ModeOfTransportDistributionRepository.set_mode_of_transport_distributions(distribution)
+        ContainerDwellTimeDistribution.update(
+            distribution_name="uniform", average_number_of_hours=12,
+            minimum_number_of_hours=0, maximum_number_of_hours=24, variance=50,
+        ).where(
+            (ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.truck)
+            & (ContainerDwellTimeDistribution.picked_up_by == ModeOfTransport.train)
+        ).execute()
+        DataSummariesCache.reset_cache()
+        for service, mode, day, capacity, volume in (
+            ("feeder", ModeOfTransport.feeder, 3, 400, 400),
+            ("small train", ModeOfTransport.train, 8, 100, 0),
+            ("large train", ModeOfTransport.train, 9, 300, 0),
+        ):
+            Schedule.create(
+                vehicle_type=mode, service_name=service, vehicle_arrives_at=datetime.date(2025, 1, day),
+                vehicle_arrives_at_time=datetime.time(12), average_vehicle_capacity=capacity,
+                average_inbound_container_volume=volume, vehicle_arrives_every_k_days=-1,
+            )
+        with mock.patch.object(self.preview, "_get_average_container_dwell_time", return_value=24):
+            result = self.preview.get_used_yard_capacity_over_time()
+
+        self.assertEqual(result.teu[datetime.datetime(2025, 1, 8, 0)], 100)
+        self.assertEqual(result.teu[datetime.datetime(2025, 1, 9, 0)], 300)
+
+        throughput = YardThroughputPreview(datetime.date(2025, 1, 1), datetime.date(2025, 1, 11), 0)
+        with mock.patch(
+            "conflowgen.previews.yard_throughput_preview."
+            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            return_value=24,
+        ):
+            inbound = throughput.get_throughput_over_time(direction="inbound")
+            outbound = throughput.get_throughput_over_time(direction="outbound")
+        self.assertAlmostEqual(sum(inbound.values()), 800)
+        self.assertGreater(inbound[datetime.datetime(2025, 1, 8)], 100)
+        self.assertGreater(inbound[datetime.datetime(2025, 1, 9)], 0)
+        self.assertLess(inbound[datetime.datetime(2025, 1, 9)], 300)
+        self.assertGreaterEqual(outbound[datetime.datetime(2025, 1, 8)], 100)
+        self.assertGreaterEqual(outbound[datetime.datetime(2025, 1, 9)], 300)
+        self.assertEqual(throughput.get_average_throughput(), 80)
+
+    def test_comparison_buffer_includes_stays_from_before_the_buffer(self):
+        start = datetime.date(2025, 1, 1)
+        end = datetime.date(2025, 1, 15)
+        self.preview.update(start_date=start, end_date=end)
+        for arrival in (datetime.date(2024, 12, 29), datetime.date(2025, 1, 5)):
+            Schedule.create(
+                vehicle_type=ModeOfTransport.feeder,
+                service_name=str(arrival),
+                vehicle_arrives_at=arrival,
+                vehicle_arrives_at_time=datetime.time(12),
+                average_vehicle_capacity=100,
+                average_inbound_container_volume=100,
+                vehicle_arrives_every_k_days=-1,
+            )
+        analysis = SimpleNamespace(
+            get_used_yard_capacity_over_time=lambda **kwargs: SimpleNamespace(
+                teu={datetime.datetime(2025, 1, 2, 13): 0}
+            )
+        )
+        with mock.patch.object(self.preview, "_get_average_container_dwell_time", return_value=120), mock.patch.object(
+            self.preview, "_get_export_estimates", return_value={}
+        ):
+            result = YardCapacityComparison(self.preview, analysis).get_comparison()
+
+        self.assertEqual(result.preview.loc[datetime.datetime(2025, 1, 2, 12)], 100)
+        self.assertEqual(result.preview.loc[datetime.datetime(2025, 1, 2, 13)], 100)
+        self.assertEqual((self.preview.start_date, self.preview.end_date), (start, end))
 
     def test_average_capacity_without_scheduled_volume(self):
         self.assertEqual(self.preview.get_average_used_yard_capacity(), 0.0)
@@ -89,15 +254,18 @@ class TestYardCapacityPreview(unittest.TestCase):
 
         with mock.patch(
             "conflowgen.previews.yard_capacity_preview."
-            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
+            "AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time",
             return_value=48,
-        ) as average_dwell_time, mock.patch.object(
+        ) as average_dwell_time, mock.patch.object(self.preview, "_get_export_estimates", return_value={}), mock.patch.object(
             self.preview, "get_used_yard_capacity_over_time",
             side_effect=AssertionError("Hourly preview must not be used"),
         ):
             result = self.preview.get_average_used_yard_capacity()
             self.assertAlmostEqual(result, 500 * 48 / (14 * 24))
-            average_dwell_time.assert_called_once_with(start, end)
+            average_dwell_time.assert_called_once_with(
+                start, end, mode_of_transport_distribution=None,
+                delivering_vehicle_types=ModeOfTransport.get_scheduled_vehicles(),
+            )
 
             self.preview.update(
                 start_date=start,
@@ -127,14 +295,15 @@ class TestYardCapacityPreview(unittest.TestCase):
             variance=100,
         ).execute()
 
-        self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), 48)
+        truck_share = ModeOfTransportDistributionRepository.get_distribution()[ModeOfTransport.feeder][ModeOfTransport.truck]
+        self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), 48 * (1 + truck_share))
 
         by_requirement = [
             self.preview.get_average_used_yard_capacity(storage_requirement=requirement)
             for requirement in StorageRequirement
         ]
-        self.assertTrue(all(0 <= value < 48 for value in by_requirement))
-        self.assertAlmostEqual(sum(by_requirement), 48)
+        self.assertTrue(all(0 <= value < 48 * (1 + truck_share) for value in by_requirement))
+        self.assertAlmostEqual(sum(by_requirement), 48 * (1 + truck_share))
 
     def test_single_schedule(self):
         arrival = datetime.datetime.now() + datetime.timedelta(days=2)
@@ -177,10 +346,10 @@ class TestYardCapacityPreview(unittest.TestCase):
 
         with mock.patch(
             "conflowgen.previews.yard_capacity_preview."
-            "ContainerDwellTimeDistributionManager."
+            "AverageContainerDwellTimeCalculatorService."
             "get_average_container_dwell_time",
             return_value=1,
-        ):
+        ), mock.patch.object(self.preview, "_get_export_estimates", return_value={}):
             result = self.preview.get_used_yard_capacity_over_time(
                 smoothen_peaks=False
             )

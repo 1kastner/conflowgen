@@ -46,6 +46,86 @@ class TestQuaySideThroughputAnalysis(unittest.TestCase):
         no_action_at_quay_side = self.analysis.get_throughput_over_time()
         self.assertEqual(no_action_at_quay_side, {})
 
+    def test_date_bounds_apply_to_each_quay_crossing(self):
+        crossing = datetime.datetime(2025, 1, 11, 12)
+        schedule = Schedule.create(
+            vehicle_type=ModeOfTransport.feeder, service_name="Feeder",
+            vehicle_arrives_at=crossing.date(), vehicle_arrives_at_time=crossing.time(),
+            average_vehicle_capacity=300, average_inbound_container_volume=100,
+        )
+        vehicles = [
+            LargeScheduledVehicle.create(
+                vehicle_name=name, capacity_in_teu=300, inbound_container_volume=100,
+                scheduled_arrival=crossing + offset, schedule=schedule,
+            )
+            for name, offset in (
+                ("before", -datetime.timedelta(hours=1)),
+                ("at", datetime.timedelta(0)),
+                ("after", datetime.timedelta(hours=1)),
+            )
+        ]
+        pickup = TruckArrivalInformationForPickup.create(
+            realized_container_pickup_time=crossing + datetime.timedelta(days=2)
+        )
+        delivery = TruckArrivalInformationForDelivery.create(
+            realized_container_delivery_time=crossing - datetime.timedelta(days=2)
+        )
+        pickup_truck = Truck.create(
+            delivers_container=False, picks_up_container=True,
+            truck_arrival_information_for_pickup=pickup,
+        )
+        delivery_truck = Truck.create(
+            delivers_container=True, picks_up_container=False,
+            truck_arrival_information_for_delivery=delivery,
+        )
+        common = {
+            "weight": 20, "length": ContainerLength.twenty_feet,
+            "storage_requirement": StorageRequirement.standard,
+        }
+        Container.create(
+            **common, delivered_by=ModeOfTransport.feeder,
+            delivered_by_large_scheduled_vehicle=vehicles[1],
+            picked_up_by=ModeOfTransport.truck, picked_up_by_initial=ModeOfTransport.truck,
+            picked_up_by_truck=pickup_truck,
+        )
+        Container.create(
+            **common, delivered_by=ModeOfTransport.truck, delivered_by_truck=delivery_truck,
+            picked_up_by=ModeOfTransport.feeder, picked_up_by_initial=ModeOfTransport.feeder,
+            picked_up_by_large_scheduled_vehicle=vehicles[1],
+        )
+        for inbound, outbound in ((0, 1), (1, 2), (1, 1)):
+            Container.create(
+                **common, delivered_by=ModeOfTransport.feeder,
+                delivered_by_large_scheduled_vehicle=vehicles[inbound],
+                picked_up_by=ModeOfTransport.feeder, picked_up_by_initial=ModeOfTransport.feeder,
+                picked_up_by_large_scheduled_vehicle=vehicles[outbound],
+            )
+
+        for inbound, outbound, expected in ((True, True, 6), (True, False, 3), (False, True, 3)):
+            with self.subTest(inbound=inbound, outbound=outbound):
+                result = self.analysis.get_throughput_over_time(
+                    inbound=inbound, outbound=outbound, start_date=crossing, end_date=crossing, period="hour",
+                )
+                self.assertEqual(result[crossing], expected)
+                self.assertEqual(sum(result.values()), expected)
+        no_crossing = crossing - datetime.timedelta(hours=2)
+        self.assertEqual(self.analysis.get_throughput_over_time(
+            start_date=no_crossing, end_date=no_crossing, period="hour"
+        ), {})
+        self.assertEqual(sum(self.analysis.get_throughput_over_time(period="hour").values()), 8)
+        self.assertEqual(sum(self.analysis.get_throughput_over_time(
+            start_date=crossing, period="hour"
+        ).values()), 7)
+        self.assertEqual(sum(self.analysis.get_throughput_over_time(
+            end_date=crossing, period="hour"
+        ).values()), 7)
+        self.assertEqual(sum(self.analysis.get_throughput_over_time(
+            start_date=crossing + datetime.timedelta(microseconds=1), period="hour"
+        ).values()), 1)
+        self.assertEqual(sum(self.analysis.get_throughput_over_time(
+            end_date=crossing - datetime.timedelta(microseconds=1), period="hour"
+        ).values()), 1)
+
     def test_with_single_container(self):
         now = datetime.datetime.now()
         schedule = Schedule.create(

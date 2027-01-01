@@ -21,6 +21,12 @@ DAYS_PER_YEAR = 365
 VALID_PERIODS = ("day", "week", "month", "year")
 
 
+def validate_throughput_unit(unit: str) -> None:
+    """Raise ValueError if the throughput unit is not supported."""
+    if unit not in ("containers", "teu"):
+        raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
+
+
 def validate_period(period: str, valid_periods: tuple[str, ...] = VALID_PERIODS) -> None:
     """Raise ValueError if the period is not among the valid periods."""
     if period not in valid_periods:

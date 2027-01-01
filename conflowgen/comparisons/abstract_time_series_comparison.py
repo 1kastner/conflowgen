@@ -2,9 +2,16 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
+from copy import copy
 from dataclasses import dataclass
 
 import pandas as pd
+
+from conflowgen.tools.time_windows import (
+    get_next_period,
+    get_period_start,
+    get_previous_period,
+)
 
 
 def _as_datetime_bound(value, fallback, *, end=False):
@@ -16,6 +23,62 @@ def _as_datetime_bound(value, fallback, *, end=False):
     return datetime.datetime.combine(
         fallback, datetime.time.max if end else datetime.time.min
     )
+
+
+def _extended_preview(preview, start, end):
+    """Copy a preview while preserving its configuration and extending its schedule horizon."""
+    extended = copy(preview)
+    extended.start_date = min(preview.start_date, start.date())
+    extended.end_date = max(preview.end_date, end.date())
+    return extended
+
+
+def _add_time_buffers(
+    preview_data, analysis_data, period, preview_within, analysis_within,
+    *, preview_start=None, preview_end=None, analysis_start=None, analysis_end=None,
+    extend_series_tails=False, pad_preview_start=False,
+):
+    """Calculate neighboring periods and optionally extend continuous series tails."""
+    keys = list(preview_data) + list(analysis_data)
+    if not keys:
+        return preview_data, analysis_data
+    first = get_previous_period(period, get_period_start(period, min(keys)))
+    last = get_next_period(period, get_period_start(period, max(keys)))
+    end = get_next_period(period, last) - datetime.timedelta(microseconds=1)
+    buffered_preview = preview_within(first, end)
+    buffered_analysis = analysis_within(first, end)
+    preview_data = dict(preview_data)
+    analysis_data = dict(analysis_data)
+    if pad_preview_start and preview_data:
+        previous = get_previous_period(period, get_period_start(period, min(preview_data)))
+        preview_data[previous] = buffered_preview.get(previous, 0.0)
+    if extend_series_tails and preview_data and analysis_data:
+        preview_first, preview_last = min(preview_data), max(preview_data)
+        analysis_first, analysis_last = min(analysis_data), max(analysis_data)
+        for timestamp in analysis_data:
+            if timestamp < preview_first or timestamp > preview_last:
+                preview_data[timestamp] = buffered_preview.get(timestamp, 0.0)
+        for timestamp in preview_data:
+            if timestamp < analysis_first or timestamp > analysis_last:
+                analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+    for timestamp in preview_data:
+        if (
+            preview_start is not None and timestamp < get_period_start(period, preview_start)
+        ) or (
+            preview_end is not None and timestamp > get_period_start(period, preview_end)
+        ):
+            preview_data[timestamp] = buffered_preview.get(timestamp, 0.0)
+    for timestamp in analysis_data:
+        if (
+            analysis_start is not None and timestamp < get_period_start(period, analysis_start)
+        ) or (
+            analysis_end is not None and timestamp > get_period_start(period, analysis_end)
+        ):
+            analysis_data[timestamp] = buffered_analysis.get(timestamp, 0.0)
+    for boundary in (first, last):
+        preview_data[boundary] = buffered_preview.get(boundary, 0.0)
+        analysis_data[boundary] = buffered_analysis.get(boundary, 0.0)
+    return preview_data, analysis_data
 
 
 @dataclass(frozen=True)

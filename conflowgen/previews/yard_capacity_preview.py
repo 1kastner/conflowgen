@@ -3,14 +3,14 @@ from __future__ import annotations
 import datetime
 import typing
 
-from conflowgen.api.container_dwell_time_distribution_manager import (
-    ContainerDwellTimeDistributionManager,
-)
 from conflowgen.application.services.average_container_dwell_time_calculator_service import (
     AverageContainerDwellTimeCalculatorService,
 )
 from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
     InboundAndOutboundVehicleCapacityCalculatorService,
+)
+from conflowgen.application.services.truck_export_estimation_service import (
+    get_truck_export_estimates,
 )
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
@@ -41,9 +41,9 @@ class YardCapacityPreview(AbstractPreview):
     """
     Preview the yard capacity required by the scheduled container flow.
 
-    The preview uses the expected container dwell time and scheduled vehicle arrivals,
-    but does not create container instances. It is therefore suitable as a pre-generation
-    estimate and can be compared with :class:`.YardCapacityAnalysis`.
+    The preview uses scheduled vehicle arrivals, expected dwell times, and the estimated
+    truck-delivered exports loaded onto scheduled vehicles. It does not create container
+    instances and can be compared with :class:`.YardCapacityAnalysis`.
     """
 
     def __init__(
@@ -77,8 +77,8 @@ class YardCapacityPreview(AbstractPreview):
         ],
     ) -> None:
         """
-        Use a different mode of transport distribution for weighting the container dwell times.
-        The stored distribution remains unchanged.
+        Use a different mode of transport distribution for weighting the container dwell times
+        and estimating truck-delivered exports. The stored distribution remains unchanged.
 
         Args:
             mode_of_transport_distribution: A mode of transport distribution to try out
@@ -94,14 +94,19 @@ class YardCapacityPreview(AbstractPreview):
     def _get_average_container_dwell_time(self) -> float:
         assert self.start_date is not None
         assert self.end_date is not None
-        if self._mode_of_transport_distribution is None:
-            return ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
-                self.start_date, self.end_date
-            )
         return AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time(
             self.start_date,
             self.end_date,
             mode_of_transport_distribution=self._mode_of_transport_distribution,
+            delivering_vehicle_types=ModeOfTransport.get_scheduled_vehicles(),
+        )
+
+    def _get_export_estimates(self) -> dict[ModeOfTransport, tuple[float, float, float]]:
+        """Return estimated export TEU, scheduled capacity, and dwell hours by pickup mode."""
+        assert self.start_date is not None
+        assert self.end_date is not None
+        return get_truck_export_estimates(
+            self.start_date, self.end_date, self._mode_of_transport_distribution
         )
 
     @DataSummariesCache.cache_result
@@ -112,12 +117,11 @@ class YardCapacityPreview(AbstractPreview):
         """
         Estimate average yard occupancy in TEU without constructing an hourly time series.
 
-        The estimate is scheduled inbound TEU multiplied by the weighted average dwell
-        time in hours, divided by the scenario duration in hours (end date minus start
-        date). Scheduled arrivals on both dates are included, consistent with other
-        previews. Unscheduled truck deliveries are excluded from the scheduled volume;
-        the dwell-time average uses the existing distribution-weighted calculation.
-        This is an average estimate, not the peak capacity needed by the yard.
+        The estimate combines scheduled inbound TEU and truck-delivered export TEU,
+        multiplied by their expected dwell times and divided by the scenario duration
+        in hours. Truck exports are allocated across available scheduled pickup modes
+        using the mode distribution and their vehicle capacities. Scheduled arrivals
+        on both dates are included. This is an average estimate, not peak capacity.
 
         Args:
             storage_requirement: ``"all"``, a collection of storage requirements,
@@ -137,14 +141,16 @@ class YardCapacityPreview(AbstractPreview):
             inbound.teu[vehicle_type]
             for vehicle_type in ModeOfTransport.get_scheduled_vehicles()
         )
-        if scheduled_teu == 0:
+        exports = self._get_export_estimates()
+        if scheduled_teu == 0 and not exports:
             return 0.0
         dwell_hours = self._get_average_container_dwell_time()
         duration_hours = (self.end_date - self.start_date).total_seconds() / 3600
         teu_fraction, _ = self._get_storage_fractions(
             self._get_selected_storage_requirements(storage_requirement)
         )
-        return scheduled_teu * teu_fraction * dwell_hours / duration_hours
+        export_teu_hours = sum(teu * hours for teu, _capacity, hours in exports.values())
+        return (scheduled_teu * dwell_hours + export_teu_hours) * teu_fraction / duration_hours
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(
@@ -160,11 +166,33 @@ class YardCapacityPreview(AbstractPreview):
                 or one storage requirement. The result is restricted to the expected share
                 of TEU and containers with the selected storage requirements.
             smoothen_peaks: Whether to omit the final departure time window.
+
+        Truck-delivered exports are estimated from truck-bound imports, allocated
+        by pickup mode and scheduled capacity, and placed in the yard before loading.
+        Scheduled-to-scheduled containers are included only in their inbound stay.
         """
+        return self._get_used_yard_capacity_over_time(
+            storage_requirement, smoothen_peaks, self.start_date, self.end_date
+        )
+
+    def _get_used_yard_capacity_over_time(
+        self, storage_requirement, smoothen_peaks, start_date, end_date, *, include_prior_arrivals=False
+    ) -> UsedYardCapacityOverTime:
         if not Schedule.select().exists():
             return UsedYardCapacityOverTime(teu={}, containers={})
 
         average_dwell_time = max(self._get_average_container_dwell_time(), 0)
+        exports = self._get_export_estimates()
+        if include_prior_arrivals:
+            start_date = (
+                datetime.datetime.combine(start_date, datetime.time.min)
+                - datetime.timedelta(hours=average_dwell_time)
+            ).date()
+            if exports:
+                end_date = (
+                    datetime.datetime.combine(end_date, datetime.time.max)
+                    + datetime.timedelta(hours=max(hours for _teu, _capacity, hours in exports.values()))
+                ).date()
 
         container_stays: list[
             tuple[datetime.datetime, datetime.datetime, float]
@@ -177,9 +205,9 @@ class YardCapacityPreview(AbstractPreview):
         )
         for schedule in Schedule.select():
             arrivals = create_arrivals_within_time_range(
-                self.start_date,
+                start_date,
                 schedule.vehicle_arrives_at,
-                self.end_date,
+                end_date,
                 schedule.vehicle_arrives_every_k_days,
                 schedule.vehicle_arrives_at_time,
             )
@@ -194,6 +222,13 @@ class YardCapacityPreview(AbstractPreview):
                         float(schedule.average_inbound_container_volume),
                     )
                 )
+                if schedule.vehicle_type in exports:
+                    export_teu, mode_capacity, dwell_hours = exports[schedule.vehicle_type]
+                    container_stays.append((
+                        arrival - datetime.timedelta(hours=dwell_hours),
+                        arrival,
+                        export_teu * schedule.average_vehicle_capacity / mode_capacity,
+                    ))
 
         if not container_stays:
             return UsedYardCapacityOverTime(teu={}, containers={})
@@ -223,16 +258,15 @@ class YardCapacityPreview(AbstractPreview):
             ):
                 if time_window in used_teu:
                     used_teu[time_window] += teu
-
         used_containers = {
             time_window: round(teu / teu_factor * container_fraction)
             for time_window, teu in used_teu.items()
         }
+
         used_teu = {
             time_window: teu * teu_fraction
             for time_window, teu in used_teu.items()
         }
-
         return UsedYardCapacityOverTime(
             teu=used_teu,
             containers=used_containers,

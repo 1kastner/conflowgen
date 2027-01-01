@@ -61,20 +61,20 @@ def main() -> None:
             preview_reports,
             str(output_dir / "previews.pdf"),
             title="Single vessel previews",
-            scenario_name="24,000 TEU vessel; approximately 6,000 TEU call",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
         )
         generation.generate(seed=42)
         conflowgen.PdfReportExporter.export(
             analysis_reports,
             str(output_dir / "analyses.pdf"),
             title="Single vessel analyses",
-            scenario_name="24,000 TEU vessel; approximately 6,000 TEU call",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
         )
         conflowgen.PdfReportExporter.export(
             comparison_reports,
             str(output_dir / "comparisons.pdf"),
             title="Single vessel comparisons",
-            scenario_name="24,000 TEU vessel; approximately 6,000 TEU call",
+            scenario_name="24,000 TEU vessel; 6,000 TEU call",
         )
     finally:
         database.close_current_connection()
