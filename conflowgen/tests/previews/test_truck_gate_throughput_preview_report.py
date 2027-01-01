@@ -285,6 +285,10 @@ class TestTruckGateThroughputPreviewReport(UnitTestCaseWithMatplotlib):
         )
         report = self.preview_report.get_report_as_graph()
         self.assertIsNotNone(report)
+        average = sum(report.lines[0].get_ydata()) / len(
+            report.lines[0].get_ydata()
+        )
+        self.assertEqual(report.lines[1].get_label(), f"Average ({average:.2f})")
 
     def test_text_report(self):
         # pylint: disable=protected-access
