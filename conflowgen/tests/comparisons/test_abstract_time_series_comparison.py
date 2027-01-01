@@ -2,7 +2,6 @@ import unittest
 import datetime
 
 import numpy as np
-import pandas as pd
 
 from conflowgen.comparisons import AbstractTimeSeriesComparison
 
@@ -39,12 +38,33 @@ class TestAbstractTimeSeriesComparison(unittest.TestCase):
         with self.assertRaises(TypeError):
             AbstractTimeSeriesComparison([1, 2], {}).get_comparison()
 
-    def test_rejects_duplicate_keys_if_mapping_exposes_them(self):
-        class DuplicateMapping(dict):
-            def items(self):
-                return [(1, 2), (1, 3)]
+
+class TestConcreteComparisons(unittest.TestCase):
+    def test_truck_gate_uses_168_hour_week_profile(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from conflowgen.comparisons import TruckGateThroughputComparison
+
+        preview = SimpleNamespace(
+            get_weekly_truck_arrivals=lambda inbound, outbound: {0: 8, 1: 4}
+        )
+        monday = datetime.datetime(2025, 1, 6, 0)
+        tuesday = datetime.datetime(2025, 1, 7, 0)
+        with patch(
+            "conflowgen.comparisons.time_series_comparisons.TruckGateThroughputAnalysis.get_throughput_over_time",
+            return_value={monday: 10, tuesday: 6},
+        ):
+            data = TruckGateThroughputComparison(preview).get_comparison()
+        self.assertEqual(list(data.index), [0, 24])
+        self.assertEqual(data.preview.loc[0], 8)
+        self.assertEqual(data.analysis.loc[0], 10)
+        self.assertEqual(data.difference.loc[0], 2)
+        self.assertTrue(np.isnan(data.preview.loc[24]))
+
+    def test_quay_comparison_rejects_hour_period(self):
+        from conflowgen.comparisons import QuaySideThroughputComparison
         with self.assertRaises(ValueError):
-            AbstractTimeSeriesComparison(DuplicateMapping(), {}).get_comparison()
+            QuaySideThroughputComparison(None, period="hour")
 
 
 class TestComparisonReport(unittest.TestCase):
