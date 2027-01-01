@@ -1,0 +1,84 @@
+from __future__ import annotations
+
+import datetime
+from collections.abc import Mapping
+from typing import Any
+
+from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
+from conflowgen.analyses.rail_gate_throughput_analysis import RailGateThroughputAnalysis
+from conflowgen.analyses.truck_gate_throughput_analysis import TruckGateThroughputAnalysis
+from conflowgen.analyses.yard_capacity_analysis import YardCapacityAnalysis
+from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
+from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputPreview
+from conflowgen.previews.rail_gate_throughput_preview import RailGateThroughputPreview
+from conflowgen.previews.truck_gate_throughput_preview import TruckGateThroughputPreview
+from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
+from conflowgen.previews.yard_throughput_preview import YardThroughputPreview
+
+from .abstract_time_series_comparison import AbstractTimeSeriesComparison
+
+
+class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
+    """Compare estimated and generated quay-side throughput."""
+
+    def __init__(self, preview: QuaySideThroughputPreview, start_date=None, end_date=None, direction="both", period="day"):
+        if period not in ("day", "week", "month"):
+            raise ValueError("Quay-side period must be 'day', 'week', or 'month'.")
+        preview_data = preview.get_throughput_over_time(period=period, direction=direction)
+        analysis_data = QuaySideThroughputAnalysis.get_throughput_over_time(
+            inbound=direction in ("both", "inbound"), outbound=direction in ("both", "outbound"),
+            start_date=start_date, end_date=end_date)
+        super().__init__(preview_data, analysis_data)
+
+
+class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
+    """Compare hourly truck-gate throughput using calendar-hour timestamps."""
+
+    def __init__(self, preview: TruckGateThroughputPreview, start_date=None, end_date=None, inbound=True, outbound=True):
+        # The preview is a 168-bucket typical-week profile, not a calendar time series.
+        # It is retained as a profile rather than falsely aligning it to calendar timestamps.
+        preview_data = preview.get_weekly_truck_arrivals(inbound=inbound, outbound=outbound)
+        analysis_data = TruckGateThroughputAnalysis.get_throughput_over_time(
+            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date)
+        self.preview_is_typical_week_profile = True
+        super().__init__(preview_data, analysis_data)
+
+
+class RailGateThroughputComparison(AbstractTimeSeriesComparison):
+    """Compare daily rail-gate throughput in TEU."""
+
+    def __init__(self, preview: RailGateThroughputPreview, start_date=None, end_date=None, inbound=True, outbound=True):
+        preview_data = {
+            datetime.datetime.combine(day, datetime.time.min): (
+                values.inbound if inbound and not outbound else
+                values.outbound if outbound and not inbound else values.inbound + values.outbound
+            )
+            for day, values in preview.get_daily_teu_over_time().items()
+        }
+        analysis_data = RailGateThroughputAnalysis.get_throughput_over_time(
+            inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date)
+        super().__init__(preview_data, analysis_data)
+
+
+class YardCapacityComparison(AbstractTimeSeriesComparison):
+    """Compare hourly yard occupancy in TEU."""
+
+    def __init__(self, preview: YardCapacityPreview, analysis: YardCapacityAnalysis, storage_requirement="all", smoothen_peaks=True):
+        preview_data = preview.get_used_yard_capacity_over_time(
+            storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks).teu
+        analysis_data = analysis.get_used_yard_capacity_over_time(
+            storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks).teu
+        super().__init__(preview_data, analysis_data)
+
+
+class YardThroughputComparison(AbstractTimeSeriesComparison):
+    """Compare yard throughput in boxes for a common day/week/month period."""
+
+    def __init__(self, preview: YardThroughputPreview, direction="both", period="day", start_date=None, end_date=None, flow_direction="all"):
+        if period not in ("day", "week", "month"):
+            raise ValueError("Yard-throughput period must be 'day', 'week', or 'month'.")
+        preview_data = preview.get_throughput_over_time(direction=direction, period=period)
+        analysis_data = YardThroughputAnalysis.get_throughput_over_time(
+            direction=direction, period=period, start_date=start_date, end_date=end_date,
+            flow_direction=flow_direction)
+        super().__init__(preview_data, analysis_data)
