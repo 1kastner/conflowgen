@@ -1,6 +1,6 @@
 ---
 name: conflowgen
-description: Use when creating, configuring, running, validating, or exporting ConFlowGen synthetic container-flow scenarios; covers the stateful Python API, SQLite and PostgreSQL workflows, previews, analyses, and reproducibility.
+description: Use when creating, configuring, running, validating, or exporting ConFlowGen synthetic container-flow scenarios; covers the stateful Python API, the conflowgen CLI, SQLite and PostgreSQL workflows, previews, analyses, and reproducibility.
 user-invocable: true
 ---
 
@@ -10,27 +10,43 @@ Use this skill for tasks involving ConFlowGen scenarios, databases, distribution
 
 ## Core model
 
-- ConFlowGen is a **stateful Python library**, not a CLI application or web service. There are no console entry points; use the public Python API.
+- ConFlowGen provides both a **stateful Python API** and a **`conflowgen` CLI** for its spreadsheet interface. Use the Python API for custom scripts and the CLI for spreadsheet-based workflows.
 - Inputs and random seeds are persisted in the selected SQL database to make scenarios reproducible. SQLite is the default; PostgreSQL is also supported.
 - Python 3.11 or newer is required.
 - Read the repository `AGENTS.md` and the relevant API documentation before implementing a workflow.
 
 ## Recommended workflow
 
-1. Clarify the scenario, database, time range, transport modes, input distributions, and desired export format.
+1. Choose the interface: use the CLI for spreadsheet-based workflows or the Python API for custom scripts. Clarify the scenario, database, time range, transport modes, input distributions, and desired export format.
 2. Install the development package from the repository root when needed:
 
    ```bash
    pip install -e .[dev]
    ```
 
-3. Use `examples/Python_Script/demo_poc.py` as the canonical minimal end-to-end example. Do not invent a ConFlowGen CLI.
-4. Select or create a SQLite or PostgreSQL database with `DatabaseChooser`. For PostgreSQL, use `DatabaseType.POSTGRESQL` with `PostgresConnectionConfig` and install the `postgres` extra. Then configure the scenario with `ContainerFlowGenerationManager.set_properties`.
-5. Configure vehicle services with `PortCallManager` and input distributions with the public `*DistributionManager` classes.
-6. Run `run_all_previews()` before generation and review capacity, utilization, and other warnings.
-7. Generate flows with `ContainerFlowGenerationManager.generate()`, then run `run_all_analyses()`.
-8. Export results with `ExportContainerFlowManager` when downstream simulation or optimization needs tabular data.
-9. Close the database connection with `database_chooser.close_current_connection()` when finished.
+   For PostgreSQL, install the `postgres` extra:
+
+   ```bash
+   pip install -e .[dev,postgres]
+   ```
+
+3. For the CLI, run `conflowgen -h` and follow `examples/Spreadsheet_Interface/Readme.md`. The available actions are `create_input_spreadsheet`, `create_previews`, `create_container_flow`, `create_analyses`, and `create_comparisons`.
+
+   ```bash
+   conflowgen create_input_spreadsheet SpreadsheetInterface.xlsx
+   conflowgen create_previews SpreadsheetInterface.xlsx
+   conflowgen create_container_flow SpreadsheetInterface.xlsx --analyses
+   conflowgen create_comparisons SpreadsheetInterface.sqlite
+   ```
+
+   PostgreSQL URLs can be used as source or destination instead of SQLite file paths; see the README for the URL formats.
+
+4. For the Python API, use `examples/Python_Script/demo_poc.py` as the canonical minimal end-to-end example. Select or create a database with `DatabaseChooser`, using `DatabaseType.POSTGRESQL` with `PostgresConnectionConfig` for PostgreSQL, then configure the scenario with `ContainerFlowGenerationManager.set_properties`.
+5. Configure vehicle services with `PortCallManager` and input distributions with the public `*DistributionManager` classes when using the Python API.
+6. Run previews before generation: use the CLI `create_previews` action or `run_all_previews()` with the Python API, and review capacity, utilization, and other warnings.
+7. Generate flows with the CLI `create_container_flow` action or `ContainerFlowGenerationManager.generate()` with the Python API. Then run analyses with the CLI `create_analyses` action, `--analyses`, or `run_all_analyses()` as appropriate.
+8. Export results with `ExportContainerFlowManager` when downstream simulation or optimization needs tabular data; the CLI generation action also provides CSV export.
+9. Close the database connection with `database_chooser.close_current_connection()` when finished using the Python API.
 
 ## Safety and reproducibility
 
@@ -47,11 +63,19 @@ For an end-to-end smoke test, run from the repository root:
 MPLBACKEND=agg python examples/Python_Script/demo_poc.py
 ```
 
+For a CLI smoke test, run:
+
+```bash
+conflowgen -h
+```
+
 Run focused tests for affected APIs when changing code. On Windows PowerShell, set `$env:MPLBACKEND="agg"` instead of prefixing the command.
 
 ## References
 
 - `examples/Python_Script/demo_poc.py`
+- `examples/Spreadsheet_Interface/Readme.md` for the CLI workflow
+- `conflowgen/cli/spreadsheet/__init__.py` for CLI argument handling
 - `conflowgen/__init__.py` for the public API facade
 - `conflowgen/api/database_chooser.py` and `conflowgen/database_connection/postgres_database_connection.py` for database selection and PostgreSQL configuration
 - `docs/` for background, API documentation, and notebooks
