@@ -282,45 +282,41 @@ with the generated container flow in the selected database.
 
 .. autofunction:: conflowgen.run_all_comparisons
 
+.. autoclass:: conflowgen.comparisons.AbstractTimeSeriesComparison
+    :members:
+
+.. autoclass:: conflowgen.comparisons.AbstractTimeSeriesComparisonReport
+    :members:
+
 .. autoclass:: conflowgen.QuaySideThroughputComparison
-    :members: get_comparison
-    :inherited-members:
+    :members:
 
 .. autoclass:: conflowgen.QuaySideThroughputComparisonReport
-    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
-    :inherited-members: AbstractReport
+    :members:
 
 .. autoclass:: conflowgen.TruckGateThroughputComparison
-    :members: get_comparison
-    :inherited-members:
+    :members:
 
 .. autoclass:: conflowgen.TruckGateThroughputComparisonReport
-    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
-    :inherited-members: AbstractReport
+    :members:
 
 .. autoclass:: conflowgen.RailGateThroughputComparison
-    :members: get_comparison
-    :inherited-members:
+    :members:
 
 .. autoclass:: conflowgen.RailGateThroughputComparisonReport
-    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
-    :inherited-members: AbstractReport
+    :members:
 
 .. autoclass:: conflowgen.YardCapacityComparison
-    :members: get_comparison
-    :inherited-members:
+    :members:
 
 .. autoclass:: conflowgen.YardCapacityComparisonReport
-    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
-    :inherited-members: AbstractReport
+    :members:
 
 .. autoclass:: conflowgen.YardThroughputComparison
-    :members: get_comparison
-    :inherited-members:
+    :members:
 
 .. autoclass:: conflowgen.YardThroughputComparisonReport
-    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
-    :inherited-members: AbstractReport
+    :members:
 
 Using distributions
 ===================
