@@ -1,7 +1,7 @@
 import datetime
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from conflowgen.comparisons.yard_throughput_comparison import YardThroughputComparison
 
@@ -31,3 +31,29 @@ class TestYardThroughputComparison(unittest.TestCase):
             flow_direction="export",
         )
         self.assertEqual(result.difference.loc[self.day], 3.0)
+
+    def test_default_direction_combines_inbound_and_outbound(self):
+        next_day = self.day + datetime.timedelta(days=1)
+        preview = SimpleNamespace(
+            start_date=self.day.date(),
+            end_date=next_day.date(),
+            get_throughput_over_time=lambda direction, period: {self.day: 5.0, next_day: 4.0},
+        )
+        with patch(
+            "conflowgen.comparisons.yard_throughput_comparison.YardThroughputAnalysis.get_throughput_over_time",
+            side_effect=[{self.day: 3, next_day: 0}, {self.day: 2, next_day: 5}],
+        ) as analysis:
+            result = YardThroughputComparison(preview).get_comparison()
+
+        parameters = {
+            "period": "day",
+            "start_date": self.day,
+            "end_date": next_day.replace(hour=23, minute=59, second=59, microsecond=999999),
+            "flow_direction": "all",
+        }
+        self.assertEqual(analysis.call_args_list, [
+            call(direction="inbound", **parameters),
+            call(direction="outbound", **parameters),
+        ])
+        self.assertEqual(result.analysis.to_dict(), {self.day: 5.0, next_day: 5.0})
+        self.assertEqual(result.difference.to_dict(), {self.day: 0.0, next_day: 1.0})

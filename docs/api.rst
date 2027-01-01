@@ -28,6 +28,9 @@ Domain datatypes
 .. autoclass:: conflowgen.StorageRequirement
     :members:
 
+.. autoclass:: conflowgen.TimeSeriesComparisonData
+    :members:
+
 .. autonamedtuple:: conflowgen.TransshipmentAndHinterlandSplit
 
 .. autonamedtuple:: conflowgen.UsedYardCapacityOverTime
@@ -270,6 +273,55 @@ Running analyses
 .. autoclass:: conflowgen.YardThroughputAnalysisReport
     :members:
 
+Running comparisons
+===================
+
+Comparisons align the expected values calculated by previews with the actual values obtained by analyses.
+The reports reconstruct previews from the currently stored schedules and input distributions and compare them
+with the generated container flow in the selected database.
+
+.. autofunction:: conflowgen.run_all_comparisons
+
+.. autoclass:: conflowgen.QuaySideThroughputComparison
+    :members: get_comparison
+    :inherited-members:
+
+.. autoclass:: conflowgen.QuaySideThroughputComparisonReport
+    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
+    :inherited-members: AbstractReport
+
+.. autoclass:: conflowgen.TruckGateThroughputComparison
+    :members: get_comparison
+    :inherited-members:
+
+.. autoclass:: conflowgen.TruckGateThroughputComparisonReport
+    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
+    :inherited-members: AbstractReport
+
+.. autoclass:: conflowgen.RailGateThroughputComparison
+    :members: get_comparison
+    :inherited-members:
+
+.. autoclass:: conflowgen.RailGateThroughputComparisonReport
+    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
+    :inherited-members: AbstractReport
+
+.. autoclass:: conflowgen.YardCapacityComparison
+    :members: get_comparison
+    :inherited-members:
+
+.. autoclass:: conflowgen.YardCapacityComparisonReport
+    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
+    :inherited-members: AbstractReport
+
+.. autoclass:: conflowgen.YardThroughputComparison
+    :members: get_comparison
+    :inherited-members:
+
+.. autoclass:: conflowgen.YardThroughputComparisonReport
+    :members: report_description, get_report_as_text, get_report_as_graph, show_report_as_graph
+    :inherited-members: AbstractReport
+
 Using distributions
 ===================
 
@@ -290,8 +342,9 @@ In some cases, such as container dwell times, continuous distributions are requi
 Working with reports
 ====================
 
-When working with :func:`.run_all_previews` or :func:`.run_all_analyses`, there is some common functionality.
-If you wish to add another markup language besides plaintext and markdown for these two lists of reports,
+When working with :func:`.run_all_previews`, :func:`.run_all_analyses`, or :func:`.run_all_comparisons`,
+there is some common functionality.
+If you wish to add another markup language besides plaintext and markdown for these lists of reports,
 you can define them here and pass them as parameters to the aforementioned functions.
 
 .. autoclass:: conflowgen.PdfReportExporter

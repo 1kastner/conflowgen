@@ -18,6 +18,11 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
     description = ""
 
     def __init__(self, comparison: AbstractTimeSeriesComparison | None = None):
+        """
+        Args:
+            comparison: A preconfigured comparison. If omitted, the report constructs a comparison using the
+                selected database and the stored scenario properties.
+        """
         # Explicit comparisons are also supported without an active database.
         self.comparison = comparison
         if comparison is None:

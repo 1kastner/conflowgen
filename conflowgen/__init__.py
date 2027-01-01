@@ -78,18 +78,6 @@ from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.analyses.yard_throughput_analysis_report import (
     YardThroughputAnalysisReport,
 )
-from conflowgen.comparisons import (
-    QuaySideThroughputComparison,
-    QuaySideThroughputComparisonReport,
-    RailGateThroughputComparison,
-    RailGateThroughputComparisonReport,
-    TruckGateThroughputComparison,
-    TruckGateThroughputComparisonReport,
-    YardCapacityComparison,
-    YardCapacityComparisonReport,
-    YardThroughputComparison,
-    YardThroughputComparisonReport,
-)
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )
@@ -132,6 +120,20 @@ from conflowgen.application.repositories.container_flow_generation_properties_re
 from conflowgen.application.services.export_container_flow_service import (
     CastingException,
     ExportOnlyAllowedToNotExistingFolderException,
+)
+from conflowgen.comparisons import (
+    QuaySideThroughputComparison,
+    QuaySideThroughputComparisonReport,
+    RailGateThroughputComparison,
+    RailGateThroughputComparisonReport,
+    TimeSeriesComparisonData,
+    TruckGateThroughputComparison,
+    TruckGateThroughputComparisonReport,
+    YardCapacityComparison,
+    YardCapacityComparisonReport,
+    YardThroughputComparison,
+    YardThroughputComparisonReport,
+    run_all_comparisons,
 )
 
 # Cache for analyses and previews

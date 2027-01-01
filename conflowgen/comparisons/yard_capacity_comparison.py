@@ -13,6 +13,13 @@ class YardCapacityComparison(AbstractTimeSeriesComparison):
         self, preview: YardCapacityPreview, analysis: YardCapacityAnalysis,
         storage_requirement="all", smoothen_peaks=True,
     ):
+        """
+        Args:
+            preview: The yard capacity preview to compare against the generated data.
+            analysis: The corresponding yard capacity analysis.
+            storage_requirement: Restrict both series by storage requirement, or use "all".
+            smoothen_peaks: Whether to smoothen the peaks in both series.
+        """
         preview_data = preview.get_used_yard_capacity_over_time(
             storage_requirement=storage_requirement, smoothen_peaks=smoothen_peaks,
         ).teu

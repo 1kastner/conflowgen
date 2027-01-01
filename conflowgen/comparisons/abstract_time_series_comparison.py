@@ -22,12 +22,16 @@ def _as_datetime_bound(value, fallback, *, end=False):
 class TimeSeriesComparisonData:
     """Aligned absolute values and the signed analysis-minus-preview difference."""
 
+    #: Expected values calculated by the preview.
     preview: pd.Series
+    #: Values observed in the generated data.
     analysis: pd.Series
+    #: Analysis minus preview, with NaN for non-overlapping timestamps.
     difference: pd.Series
 
     @property
     def index(self) -> pd.Index:
+        """The sorted union of the preview and analysis timestamps."""
         return self.preview.index
 
 
@@ -58,7 +62,12 @@ class AbstractTimeSeriesComparison:
         return values.sort_index()
 
     def get_comparison(self) -> TimeSeriesComparisonData:
-        """Return both series on their sorted union of timestamps; absent values remain NaN."""
+        """
+        Return both series on their sorted union of timestamps; absent values remain NaN.
+
+        Returns:
+            TimeSeriesComparisonData: The aligned preview and analysis values and their signed difference.
+        """
         preview = self._as_series(self.preview_data, "preview")
         analysis = self._as_series(self.analysis_data, "analysis")
         try:
