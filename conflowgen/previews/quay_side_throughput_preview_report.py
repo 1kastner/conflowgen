@@ -1,21 +1,14 @@
 from __future__ import annotations
 
-import matplotlib.axis
-import pandas as pd
+import matplotlib.axes
 
 from conflowgen.descriptive_datatypes import InboundAndOutboundContainerVolume
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
 from conflowgen.previews.quay_side_throughput_preview import QuaySideThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_text
+from conflowgen.reporting.throughput_plot import plot_throughput
 from conflowgen.tools.scaling import validate_period
 from conflowgen.tools.time_windows import DAY_WEEK_MONTH_PERIODS
-
-_PERIOD_Y_LABELS = {
-    "day": "Number of containers (daily count)",
-    "week": "Number of containers (weekly count)",
-    "month": "Number of containers (monthly count)",
-}
 
 
 class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
@@ -73,21 +66,24 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
         report += "(rounding errors might exist)\n"
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
         Keyword Args:
             period (str):
                 The time period for aggregation: "day" (default), "week", or "month".
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the plot over time.
         """
         period = kwargs.pop("period", "day")
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
@@ -95,17 +91,8 @@ class QuaySideThroughputPreviewReport(AbstractReportWithMatplotlib):
 
         throughput = self._get_throughput_over_time(period=period)
 
-        if not throughput:
-            ax = no_data_text(ax)
-        else:
-            series = pd.Series(throughput)
-            ax = series.plot(ax=ax, label=f"Total ({series.sum():.2f})")
-            average = series.mean()
-            ax.axhline(average, color="orange", linestyle="--", label="Average")
-            ax.legend()
-            ax.tick_params(axis="x", labelrotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel(_PERIOD_Y_LABELS[period])
+        series_label = f"Estimated (total: {sum(throughput.values()):.2f})"
+        ax = plot_throughput(throughput, period, series_label, "boxes", ax=ax, figsize=figsize)
 
         ax.set_title(self.plot_title)
         return ax

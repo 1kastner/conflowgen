@@ -2,13 +2,11 @@ from __future__ import annotations
 
 import statistics
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import pandas as pd
+import matplotlib.axes
 
 from conflowgen.analyses.quay_side_throughput_analysis import QuaySideThroughputAnalysis
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.reporting.no_data_plot import no_data_graph
+from conflowgen.reporting.throughput_plot import plot_throughput
 
 _PERIOD_LABELS = {
     "hour": "hourly",
@@ -16,14 +14,6 @@ _PERIOD_LABELS = {
     "week": "weekly",
     "month": "monthly",
 }
-
-_PERIOD_Y_LABELS = {
-    "hour": "Number of boxes (hourly count)",
-    "day": "Number of boxes (daily count)",
-    "week": "Number of boxes (weekly count)",
-    "month": "Number of boxes (monthly count)",
-}
-
 
 class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
     """
@@ -37,7 +27,7 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
     report_description = """
     Analyse the throughput at the quay side for each time period (hourly, daily, weekly, or monthly).
     In the text version of the report, only the statistics are reported.
-    In the visual version of the report, the time series is plotted.
+    In the visual version of the report, the time series is plotted with its average.
     There is no concept of handling times in the data generation process (as this is the task of the simulation or
     optimization model using this data on a later stage) and thus all containers are loaded and discharged at once.
     The impact of this fact is mitigated by averaging the data over certain time ranges.
@@ -94,7 +84,7 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
         The report as a graph is represented as a line graph using pandas.
 
@@ -105,29 +95,22 @@ class QuaySideThroughputAnalysisReport(AbstractReportWithMatplotlib):
                 Only include containers that depart before the given end time.
             period (str):
                 The time period for aggregation: "hour", "day", "week" (default), or "month"
-            ax (matplotlib.axis.Axis):
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
+            figsize (tuple):
+                The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
 
         Returns:
              The matplotlib axis of the line chart over time.
         """
         quay_side_throughput, period = self._get_analysis_result(kwargs)
         ax = kwargs.pop("ax", None)
+        figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"Keyword(s) {list(kwargs.keys())} have not been processed."
         )
 
-        if len(quay_side_throughput) == 0:
-            _fig, ax = no_data_graph()
-        else:
-            series = pd.Series(quay_side_throughput)
-            if ax is None:
-                ax = series.plot()
-            else:
-                series.plot(ax=ax)
-            plt.xticks(rotation=45)
-            ax.set_xlabel("Date")
-            ax.set_ylabel(_PERIOD_Y_LABELS.get(period, "Number of boxes"))
+        ax = plot_throughput(quay_side_throughput, period, "Actual", "boxes", ax=ax, figsize=figsize)
         ax.set_title(self.plot_title)
         return ax
 

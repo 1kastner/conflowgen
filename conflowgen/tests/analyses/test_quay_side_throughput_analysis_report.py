@@ -189,8 +189,14 @@ standard deviation:                                 -1.0
     def test_graph_with_no_data(self):
         empty_graph = self.analysis.get_report_as_graph()
         self.assertIsNotNone(empty_graph)
+        self.assertTrue(any(text.get_text() == "No data" for text in empty_graph.texts))
+        self.assertIs(empty_graph, self.analysis.get_report_as_graph(ax=empty_graph))
 
     def test_graph_with_single_feeder(self):
         setup_feeder_data()
-        graph = self.analysis.get_report_as_graph()
-        self.assertIsNotNone(graph)
+        graph = self.analysis.get_report_as_graph(figsize=(8, 4))
+        self.assertEqual((8, 4), tuple(graph.figure.get_size_inches()))
+        self.assertEqual([0, 2, 0], list(graph.lines[0].get_ydata()))
+        self.assertEqual("Actual", graph.lines[0].get_label())
+        self.assertAlmostEqual(2 / 3, graph.lines[1].get_ydata()[0])
+        self.assertEqual("Average (0.7 boxes)", graph.lines[1].get_label())
