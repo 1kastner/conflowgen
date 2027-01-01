@@ -30,6 +30,32 @@ def get_truck_arrival_probabilities(
     return dict(zip(windows, probabilities))
 
 
+def get_truck_arrival_slot_slice(
+    anchor: datetime.datetime,
+    dwell_time: ContinuousDistribution,
+    weekly: WeeklyDistribution,
+    slot_length_hours: float,
+    *,
+    delivery: bool,
+) -> tuple[datetime.datetime, dict[float, float], float]:
+    """Return the first slot, weekly slice, and duration. Dwell bounds must be rounded to whole hours."""
+    duration_hours = slot_length_hours - 1 / 60
+    # Weekly weights use whole-hour anchors; partial hours are not rescaled.
+    anchor_hour = anchor.replace(minute=0, second=0, microsecond=0)
+    if delivery:
+        first = anchor_hour - datetime.timedelta(hours=dwell_time.maximum - 1)
+        arrival_slice = weekly.get_distribution_slice(start_as_datetime=first)
+        latest = anchor - datetime.timedelta(hours=dwell_time.minimum)
+        for offset in arrival_slice:
+            if first + datetime.timedelta(hours=offset + duration_hours) > latest:
+                arrival_slice[offset] = 0
+    else:
+        # Pickup offsets start at the anchor hour, but use the next hour's weekly weights.
+        first = anchor_hour
+        arrival_slice = weekly.get_distribution_slice(anchor_hour + datetime.timedelta(hours=1))
+    return first, arrival_slice, duration_hours
+
+
 def get_expected_truck_arrival_slots(
     anchor: datetime.datetime,
     dwell_time: ContinuousDistribution,
@@ -50,17 +76,9 @@ def get_expected_truck_arrival_slots(
         raise ValueError("Truck arrival slot duration must exceed one minute.")
     maximum = math.floor(dwell.maximum) - int(delivery)
     weekly = WeeklyDistribution(hour_fraction_pairs=pairs, size_of_time_window_in_hours=maximum)
-    anchor_hour = anchor.replace(minute=0, second=0, microsecond=0)
-    if delivery:
-        first = anchor_hour - datetime.timedelta(hours=dwell.maximum - 1)
-        arrival_slice = weekly.get_distribution_slice(first)
-        latest = anchor - datetime.timedelta(hours=dwell.minimum)
-        for offset in arrival_slice:
-            if first + datetime.timedelta(hours=offset) + duration > latest:
-                arrival_slice[offset] = 0
-    else:
-        first = anchor_hour
-        arrival_slice = weekly.get_distribution_slice(anchor_hour + datetime.timedelta(hours=1))
+    first, arrival_slice, _ = get_truck_arrival_slot_slice(
+        anchor, dwell, weekly, slot_hours, delivery=delivery,
+    )
     probabilities = get_truck_arrival_probabilities(dwell, arrival_slice, reversed_distribution=delivery)
     return {
         first + datetime.timedelta(hours=offset): probability

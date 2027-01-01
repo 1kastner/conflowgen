@@ -40,7 +40,10 @@ from conflowgen.flow_generator.truck_for_export_containers_manager import (
     TruckForExportContainersManager,
 )
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
-from conflowgen.tools.continuous_distribution import ContinuousDistribution
+from conflowgen.tools.continuous_distribution import ContinuousDistribution, Uniform
+from conflowgen.tools.truck_arrival_probabilities import (
+    get_expected_truck_arrival_slots,
+)
 from conflowgen.tools.weekly_distribution import WeeklyDistribution
 
 
@@ -77,6 +80,38 @@ class TestTruckForExportContainersManager(unittest.TestCase):
 
         self.manager = TruckForExportContainersManager()
         self.manager.reload_distributions()
+
+    def test_seeded_delivery_times_and_random_state(self):
+        pairs = [(hour, float(hour % 7 != 0)) for hour in range(168)]
+        weekly = WeeklyDistribution(pairs, 9)
+        self.manager.seeded_random = random.Random(12345)
+        self.manager.time_window_length_in_hours = 1.0
+        anchor = datetime.datetime(2025, 1, 6, 12, 15, 23, 456789)
+        with unittest.mock.patch.object(
+            self.manager, "_get_distributions", return_value=(Uniform(2, 10), weekly)
+        ), unittest.mock.patch.object(
+            self.manager.seeded_random, "choices", wraps=self.manager.seeded_random.choices,
+        ) as choices:
+            times = [self.manager._get_container_delivery_time(Container(), anchor) for _ in range(5)]
+
+        self.assertEqual(times, [
+            datetime.datetime(2025, 1, 6, 5, 0, 35, 998860),
+            datetime.datetime(2025, 1, 6, 8, 17, 37, 185087),
+            datetime.datetime(2025, 1, 6, 5, 11, 25, 561176),
+            datetime.datetime(2025, 1, 6, 6, 9, 32, 374897),
+            datetime.datetime(2025, 1, 6, 3, 25, 32, 594389),
+        ])
+        self.assertEqual(self.manager.seeded_random.random(), 0.5620784880758429)
+        state = self.manager.seeded_random.getstate()
+        expected, _duration = get_expected_truck_arrival_slots(anchor, Uniform(2, 10), dict(pairs), delivery=True)
+        self.assertEqual(self.manager.seeded_random.getstate(), state)
+        selected = choices.call_args_list[0].kwargs
+        first = anchor.replace(minute=0, second=0, microsecond=0) - datetime.timedelta(hours=9)
+        generator_slots = {
+            first + datetime.timedelta(hours=offset): probability
+            for offset, probability in zip(selected["population"], selected["weights"]) if probability > 0
+        }
+        self.assertEqual(expected, generator_slots)
 
     def visualize_probabilities(
         self, container: Container, drawn_times, container_departure_time
