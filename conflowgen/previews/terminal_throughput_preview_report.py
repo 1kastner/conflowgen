@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import numpy as np
+import matplotlib.axes
 
-from conflowgen.descriptive_datatypes import TerminalThroughputComparison
 from conflowgen.previews.terminal_throughput_preview import TerminalThroughputPreview
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.tools import scaling
+from conflowgen.reporting.terminal_throughput_plot import (
+    plot_terminal_throughput,
+    validate_throughput_unit,
+)
 
 
 class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
@@ -21,7 +21,9 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
     report_description = """
     Preview the throughput of the quayside, yard, truck gate, and rail gate.
     The throughput is scaled to the selected period (daily, weekly, monthly, or annual)
-    and expressed in both containers and TEU.
+    and expressed in the selected unit. Yard-flow categories are estimated from the
+    transport-mode distribution, assuming container length is independent of mode.
+    Gate outbound estimates are calculated separately and may not match those categories.
     The estimate is based on the schedules and input distributions.
     """
 
@@ -71,8 +73,7 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
-        if unit not in ("containers", "teu"):
-            raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
+        validate_throughput_unit(unit)
 
         comparison = self._get_updated_preview().get_throughput_comparison(period=period)
 
@@ -89,14 +90,16 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """
-        The report as a graph is represented as a grouped horizontal bar chart.
+        The report as a graph is represented as a stacked horizontal bar chart.
 
         Keyword Args:
             period (str):
                 The target period for scaling: "day" (default), "week", "month", or "year".
-            ax (matplotlib.axis.Axis):
+            unit (str):
+                The unit to report: "teu" (default) or "containers".
+            ax (matplotlib.axes.Axes):
                 Which matplotlib axis to plot on.
             figsize (tuple[float, float] | None):
                 The size of the figure in inches (width, height). Only used when ``ax`` is not provided.
@@ -105,57 +108,14 @@ class TerminalThroughputPreviewReport(AbstractReportWithMatplotlib):
              The matplotlib axis of the bar chart.
         """
         period = kwargs.pop("period", "day")
+        unit = kwargs.pop("unit", "teu")
         ax = kwargs.pop("ax", None)
         figsize = kwargs.pop("figsize", None)
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
-        comparison: TerminalThroughputComparison = (
-            self._get_updated_preview().get_throughput_comparison(period=period)
-        )
-        period_label = scaling.get_period_label(period)
+        validate_throughput_unit(unit)
 
-        areas = ["Quayside", "Yard", "Truck gate", "Rail gate"]
-        container_values = [
-            comparison.quayside.containers,
-            comparison.yard.containers,
-            comparison.truck_gate.containers,
-            comparison.rail_gate.containers,
-        ]
-        teu_values = [
-            comparison.quayside.teu,
-            comparison.yard.teu,
-            comparison.truck_gate.teu,
-            comparison.rail_gate.teu,
-        ]
-
-        if ax is None:
-            if figsize is not None:
-                _fig, ax = plt.subplots(figsize=figsize)
-            else:
-                _fig, ax = plt.subplots(figsize=(10, 6))
-
-        y = np.arange(len(areas))
-        height = 0.35
-
-        bars_containers = ax.barh(
-            y - height / 2, container_values, height, label="Containers", color="tab:blue"
-        )
-        bars_teu = ax.barh(
-            y + height / 2, teu_values, height, label="TEU", color="tab:orange"
-        )
-
-        ax.set_xlabel(f"Throughput {scaling.get_period_unit_label(period)}")
-        ax.set_ylabel("Terminal area")
-        ax.set_title(f"{self.plot_title} ({period_label})")
-        ax.set_yticks(y)
-        ax.set_yticklabels(areas)
-        ax.invert_yaxis()
-        ax.legend()
-
-        # Add value labels on bars
-        ax.bar_label(bars_containers, fmt="%.1f")
-        ax.bar_label(bars_teu, fmt="%.1f")
-
-        return ax
+        comparison = self._get_updated_preview().get_throughput_breakdown(period=period)
+        return plot_terminal_throughput(comparison, period, unit, self.plot_title, ax=ax, figsize=figsize)

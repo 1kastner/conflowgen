@@ -1,14 +1,15 @@
 from __future__ import annotations
 
-import matplotlib.axis
-import matplotlib.pyplot as plt
-import numpy as np
+import matplotlib.axes
 
 from conflowgen.analyses.terminal_throughput_analysis import (
     TerminalThroughputAnalysis,
 )
 from conflowgen.reporting import AbstractReportWithMatplotlib
-from conflowgen.tools import scaling
+from conflowgen.reporting.terminal_throughput_plot import (
+    plot_terminal_throughput,
+    validate_throughput_unit,
+)
 
 _PERIOD_UNIT_LABELS = {
     "day": "day",
@@ -61,8 +62,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
 
-        if unit not in ("containers", "teu"):
-            raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
+        validate_throughput_unit(unit)
 
         comparison = self.analysis.get_throughput_comparison(
             period=period, start_date=start_date, end_date=end_date
@@ -93,7 +93,7 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
 
         return report
 
-    def get_report_as_graph(self, **kwargs) -> matplotlib.axis.Axis:
+    def get_report_as_graph(self, **kwargs) -> matplotlib.axes.Axes:
         """Return a stacked horizontal bar chart in the selected unit."""
 
         start_date = kwargs.pop("start_date", None)
@@ -105,65 +105,9 @@ class TerminalThroughputAnalysisReport(AbstractReportWithMatplotlib):
         assert len(kwargs) == 0, (
             f"The following keys have not been processed: {list(kwargs.keys())}"
         )
-        if unit not in ("containers", "teu"):
-            raise ValueError(f"Invalid unit '{unit}'. Must be 'containers' or 'teu'.")
+        validate_throughput_unit(unit)
 
         comparison = self.analysis.get_throughput_comparison(
             period=period, start_date=start_date, end_date=end_date
         )
-        period_label = scaling.get_period_label(period)
-        areas = ["Quayside", "Yard", "Truck gate", "Rail gate"]
-
-        def value(area):
-            return getattr(area, unit)
-
-        categories = [
-            ("Inbound", [
-                value(comparison.quayside.inbound), 0.0,
-                value(comparison.truck_gate.inbound), value(comparison.rail_gate.inbound),
-            ]),
-            ("Outbound", [
-                value(comparison.quayside.outbound), 0.0,
-                value(comparison.truck_gate.outbound), value(comparison.rail_gate.outbound),
-            ]),
-            ("Import", [
-                0.0, value(comparison.yard.import_flow), 0.0, 0.0,
-            ]),
-            ("Export", [
-                0.0, value(comparison.yard.export_flow), 0.0, 0.0,
-            ]),
-            ("Transshipment", [
-                0.0, value(comparison.yard.transshipment_flow), 0.0, 0.0,
-            ]),
-            ("Undefined", [
-                0.0, value(comparison.yard.undefined), 0.0, 0.0,
-            ]),
-        ]
-
-        if ax is None:
-            _fig, ax = plt.subplots(figsize=figsize or (10, 6))
-
-        y = np.arange(len(areas))
-        left = np.zeros(len(areas))
-        bars = []
-        for label, values in categories:
-            values_array = np.asarray(values, dtype=float)
-            container = ax.barh(y, values_array, left=left, label=label)
-            bars.append(container)
-            left += values_array
-
-        ax.set_xlabel(f"Throughput ({unit}) per {scaling.get_period_unit_label(period)}")
-        ax.set_ylabel("Terminal area")
-        ax.set_title(f"{self.plot_title} ({period_label})")
-        ax.set_yticks(y)
-        ax.set_yticklabels(areas)
-        ax.invert_yaxis()
-        ax.legend()
-        for bar_group in bars:
-            labels = [
-                f"{patch.get_width():.1f}" if patch.get_width() > 0 else ""
-                for patch in bar_group.patches
-            ]
-            ax.bar_label(bar_group, labels=labels, label_type="center", padding=2)
-
-        return ax
+        return plot_terminal_throughput(comparison, period, unit, self.plot_title, ax=ax, figsize=figsize)

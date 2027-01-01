@@ -7,10 +7,18 @@ from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import (
     AreaThroughput,
     ContainerVolumeByVehicleType,
+    DirectionalThroughput,
+    FlowDirection,
     OutboundUsedAndMaximumCapacity,
+    TerminalThroughputAnalysisResult,
     TerminalThroughputComparison,
+    YardThroughputByFlowDirection,
 )
+from conflowgen.domain_models.container import flow_direction_for_modes
 from conflowgen.domain_models.data_types.mode_of_transport import ModeOfTransport
+from conflowgen.domain_models.distribution_repositories import (
+    ensure_all_frequencies_sum_up_to_one,
+)
 from conflowgen.domain_models.distribution_validators import (
     validate_distribution_with_one_dependent_variable,
 )
@@ -82,6 +90,22 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         total_teu = inbound_teu + outbound_teu
         return total_containers, total_teu
 
+    def _get_capacity_inputs(
+        self,
+    ) -> tuple[ContainerVolumeByVehicleType, OutboundUsedAndMaximumCapacity]:
+        assert self.start_date is not None
+        assert self.end_date is not None
+        assert self.transportation_buffer is not None
+        self.capacity_preview.update(
+            start_date=self.start_date,
+            end_date=self.end_date,
+            transportation_buffer=self.transportation_buffer,
+        )
+        return (
+            self.capacity_preview.get_inbound_capacity_of_vehicles(),
+            self.capacity_preview.get_outbound_capacity_of_vehicles(),
+        )
+
     @DataSummariesCache.cache_result
     def get_throughput_comparison(
         self,
@@ -108,8 +132,7 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
         duration_days = scaling.get_scenario_duration_days(
             self.start_date, self.end_date
         )
-        inbound = self.capacity_preview.get_inbound_capacity_of_vehicles()
-        outbound = self.capacity_preview.get_outbound_capacity_of_vehicles()
+        inbound, outbound = self._get_capacity_inputs()
 
         # Quayside: deep-sea vessels and feeders
         quayside_containers, quayside_teu = self._get_inbound_and_outbound_for_vehicle_type(
@@ -153,4 +176,80 @@ class TerminalThroughputPreview(AbstractPreviewWithTransportationBuffer):
             yard=yard,
             truck_gate=truck_gate,
             rail_gate=rail_gate,
+        )
+
+    @DataSummariesCache.cache_result
+    def get_throughput_breakdown(self, period: str = "day") -> TerminalThroughputAnalysisResult:
+        """
+        Estimate area throughput split by direction and yard flow.
+
+        Yard flows use the inbound volumes and normalized transport-mode distribution,
+        assuming container lengths are independent of transport mode. Gate outbound
+        volumes are separate balanced-capacity estimates and may not match the
+        distribution-derived yard categories. Inbound volumes, including truck
+        volumes, use the stored distribution even when a hypothesis is supplied.
+
+        Args:
+            period: The target period: "day", "week", "month", or "year".
+
+        Returns:
+            Estimated directional and yard-flow throughput in containers and TEU.
+        """
+        scaling.validate_period(period)
+        assert self.start_date is not None
+        assert self.end_date is not None
+        duration_days = scaling.get_scenario_duration_days(self.start_date, self.end_date)
+        inbound, outbound = self._get_capacity_inputs()
+        inbound_containers = inbound.containers
+        outbound_containers = outbound.used.containers
+        assert inbound_containers is not None
+        assert outbound_containers is not None
+
+        def _area(containers: float, teu: float) -> AreaThroughput:
+            return AreaThroughput(
+                containers=scaling.scale_value(containers, duration_days, period),
+                teu=scaling.scale_value(teu, duration_days, period),
+            )
+
+        def _directional(modes: set[ModeOfTransport]) -> DirectionalThroughput:
+            return DirectionalThroughput(
+                inbound=_area(
+                    sum(inbound_containers.get(mode, 0) for mode in modes),
+                    sum(inbound.teu.get(mode, 0) for mode in modes),
+                ),
+                outbound=_area(
+                    sum(outbound_containers.get(mode, 0) for mode in modes),
+                    sum(outbound.used.teu.get(mode, 0) for mode in modes),
+                ),
+            )
+
+        yard_values = {direction: (0.0, 0.0) for direction in FlowDirection}
+        for delivered_by in inbound.teu.keys() | inbound_containers.keys():
+            containers = inbound_containers.get(delivered_by, 0)
+            teu = inbound.teu.get(delivered_by, 0)
+            if containers == 0 and teu == 0:
+                continue
+            distribution = self.capacity_preview.mode_of_transport_distribution[delivered_by]
+            if sum(distribution.values()) <= 0:
+                raise ValueError(f"No outbound transport distribution for {delivered_by}.")
+            for picked_up_by, fraction in ensure_all_frequencies_sum_up_to_one(
+                distribution, context=delivered_by
+            ).items():
+                direction = flow_direction_for_modes(delivered_by, picked_up_by)
+                total_containers, total_teu = yard_values[direction]
+                yard_values[direction] = (
+                    total_containers + containers * fraction,
+                    total_teu + teu * fraction,
+                )
+
+        return TerminalThroughputAnalysisResult(
+            quayside=_directional(self.QUAY_SIDE_VEHICLES),
+            yard=YardThroughputByFlowDirection(
+                import_flow=_area(*yard_values[FlowDirection.import_flow]),
+                export_flow=_area(*yard_values[FlowDirection.export_flow]),
+                transshipment_flow=_area(*yard_values[FlowDirection.transshipment_flow]),
+                undefined=_area(*yard_values[FlowDirection.undefined]),
+            ),
+            truck_gate=_directional({ModeOfTransport.truck}),
+            rail_gate=_directional({ModeOfTransport.train}),
         )
