@@ -27,7 +27,7 @@ class QuaySideThroughputComparison(AbstractTimeSeriesComparison):
         preview_data = preview.get_throughput_over_time(period=period, direction=direction)
         analysis_data = QuaySideThroughputAnalysis.get_throughput_over_time(
             inbound=direction in ("both", "inbound"), outbound=direction in ("both", "outbound"),
-            start_date=start_date, end_date=end_date)
+            start_date=start_date, end_date=end_date, period=period)
         super().__init__(preview_data, analysis_data)
 
 
