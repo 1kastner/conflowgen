@@ -46,6 +46,10 @@ class TruckGateThroughputComparison(AbstractTimeSeriesComparison):
         # The preview is a typical-week profile. Aggregate calendar analysis into
         # the same Monday-based hour-of-week buckets to avoid mixing key types.
         preview_data = preview.get_weekly_truck_arrivals(inbound=inbound, outbound=outbound)
+        if start_date is None:
+            start_date = datetime.datetime.combine(preview.start_date, datetime.time.min)
+        if end_date is None:
+            end_date = datetime.datetime.combine(preview.end_date, datetime.time.max)
         calendar_data = TruckGateThroughputAnalysis.get_throughput_over_time(
             inbound=inbound, outbound=outbound, start_date=start_date, end_date=end_date,
         )
@@ -66,6 +70,8 @@ class RailGateThroughputComparison(AbstractTimeSeriesComparison):
         self, preview: RailGateThroughputPreview, start_date=None, end_date=None,
         inbound=True, outbound=True,
     ):
+        if not inbound and not outbound:
+            raise ValueError("At least one of inbound or outbound must be True.")
         preview_data = {
             datetime.datetime.combine(day, datetime.time.min): (
                 values.inbound if inbound and not outbound else
