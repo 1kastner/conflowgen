@@ -3,8 +3,6 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import numpy as np
-
 from conflowgen.comparisons import (
     QuaySideThroughputComparison,
     RailGateThroughputComparison,
