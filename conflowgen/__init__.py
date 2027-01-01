@@ -78,6 +78,18 @@ from conflowgen.analyses.yard_throughput_analysis import YardThroughputAnalysis
 from conflowgen.analyses.yard_throughput_analysis_report import (
     YardThroughputAnalysisReport,
 )
+from conflowgen.comparisons import (
+    QuaySideThroughputComparison,
+    QuaySideThroughputComparisonReport,
+    RailGateThroughputComparison,
+    RailGateThroughputComparisonReport,
+    TruckGateThroughputComparison,
+    TruckGateThroughputComparisonReport,
+    YardCapacityComparison,
+    YardCapacityComparisonReport,
+    YardThroughputComparison,
+    YardThroughputComparisonReport,
+)
 from conflowgen.api.container_dwell_time_distribution_manager import (
     ContainerDwellTimeDistributionManager,
 )

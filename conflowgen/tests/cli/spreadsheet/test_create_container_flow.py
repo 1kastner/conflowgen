@@ -9,6 +9,7 @@ from unittest import mock
 from conflowgen.cli.spreadsheet import (
     SCHEDULED_VEHICLES_SHEET,
     create_analyses,
+    create_comparisons,
     create_container_flow,
     create_input_spreadsheet,
     create_previews,
@@ -96,6 +97,48 @@ class TestCreateContainerFlow(unittest.TestCase):
             "scenario.xlsx", overwrite=False
         )
         create_pdf.assert_called_once_with("scenario", overwrite=True)
+
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.create_comparisons_pdf")
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database")
+    def test_create_comparisons_uses_existing_database_and_default_output(self, connect, create_pdf):
+        connect.return_value.output_path_without_ending = "scenario.v2"
+        connect.return_value.container_flow_data_exists = True
+        connect.return_value.scenario_name = "Scenario"
+        with mock.patch.object(ContainerFlowGenerationManager, "generate") as generate, mock.patch(
+            "conflowgen.cli.spreadsheet.create_container_flow.create_new_database"
+        ) as create_database:
+            create_comparisons("scenario.v2.sqlite", overwrite=True)
+
+        connect.assert_called_once_with("scenario.v2.sqlite")
+        create_pdf.assert_called_once_with("scenario.v2", overwrite=True, scenario_name="Scenario")
+        generate.assert_not_called()
+        create_database.assert_not_called()
+
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.create_comparisons_pdf")
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database")
+    def test_create_comparisons_honors_custom_output_path(self, connect, create_pdf):
+        connect.return_value.container_flow_data_exists = True
+        connect.return_value.scenario_name = "demo"
+        source = "postgresql://localhost/conflowgen#demo"
+        create_comparisons(source, "reports/custom.pdf")
+        connect.assert_called_once_with(source)
+        create_pdf.assert_called_once_with("reports/custom", overwrite=False, scenario_name="demo")
+
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.create_comparisons_pdf")
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database")
+    def test_create_comparisons_requires_generated_flow(self, connect, create_pdf):
+        connect.return_value.container_flow_data_exists = False
+        with self.assertRaisesRegex(ValueError, "Run create_container_flow first"):
+            create_comparisons("scenario.sqlite")
+        create_pdf.assert_not_called()
+
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.create_new_database")
+    @mock.patch("conflowgen.cli.spreadsheet.create_container_flow.connect_to_existing_database")
+    def test_create_comparisons_never_creates_missing_database(self, connect, create_database):
+        connect.side_effect = FileNotFoundError("missing.sqlite")
+        with self.assertRaises(FileNotFoundError):
+            create_comparisons("missing.sqlite", overwrite=True)
+        create_database.assert_not_called()
 
     def test_container_flow_loads_workbook_and_generates(self):
         connected_database = mock.MagicMock()

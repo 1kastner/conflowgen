@@ -25,6 +25,7 @@ from conflowgen.cli.spreadsheet.constants import (
 )
 from conflowgen.cli.spreadsheet.create_reports import (
     create_analyses_pdf,
+    create_comparisons_pdf,
     create_previews_pdf,
 )
 from conflowgen.cli.spreadsheet.database_connector import (
@@ -324,6 +325,36 @@ def create_analyses(
 
     create_analyses_pdf(
         connected_database.output_path_without_ending, overwrite=overwrite
+    )
+
+
+def create_comparisons(
+    source: str,
+    to: str | None = None,
+    overwrite: bool = False,
+) -> None:
+    """
+    Create a preview-versus-analysis PDF from an existing, generated scenario.
+
+    Args:
+        source: The path to an existing SQLite database or a PostgreSQL scenario URL.
+        to: Optional output base path (a trailing .pdf is allowed).
+        overwrite: Whether to replace an existing comparison PDF, never the source database.
+    """
+    connected_database = connect_to_existing_database(source)
+    if not connected_database.container_flow_data_exists:
+        raise ValueError(
+            "No generated container flow data exists in the source database. "
+            "Run create_container_flow first."
+        )
+
+    output_base = connected_database.output_path_without_ending
+    if to is not None:
+        output_base = os.path.splitext(to)[0] if to.lower().endswith(".pdf") else to
+    create_comparisons_pdf(
+        output_base,
+        overwrite=overwrite,
+        scenario_name=connected_database.scenario_name,
     )
 
 

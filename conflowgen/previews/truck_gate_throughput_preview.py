@@ -1,7 +1,7 @@
 import typing
 from abc import ABC
 from builtins import bool
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from conflowgen.api.truck_arrival_distribution_manager import (
     TruckArrivalDistributionManager,
@@ -28,7 +28,7 @@ class NumberTrucksPerWeek(typing.NamedTuple):
 
 class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
     """
-    This preview shows the distribution of truck traffic throughout a given week
+    This preview estimates truck traffic for every hour in the complete scenario period.
 
     The preview returns a data structure that can be used for generating reports (e.g., in text or as a figure). The
     preview is intended to provide an estimate of the truck gate throughput for the given inputs. It does not
@@ -101,6 +101,40 @@ class TruckGateThroughputPreview(AbstractPreviewWithTransportationBuffer, ABC):
         )
 
         return total_weekly_trucks
+
+    @DataSummariesCache.cache_result
+    def get_truck_arrivals_over_time(
+        self, inbound: bool = True, outbound: bool = True
+    ) -> dict[datetime, float]:
+        """
+        Estimate truck arrivals for every hour in the complete scenario horizon.
+
+        The weekly arrival distribution is repeated over the scenario horizon.
+        Values are expected truck counts and can therefore be fractional.
+        """
+        if not inbound and not outbound:
+            raise ValueError("At least one of inbound or outbound must be True.")
+
+        distribution = TruckArrivalDistributionManager().get_truck_arrival_distribution()
+        weekly_trucks = self._get_number_of_trucks_per_week()
+        selected_weekly_trucks = (
+            (weekly_trucks.inbound if inbound else 0.0)
+            + (weekly_trucks.outbound if outbound else 0.0)
+        )
+
+        start = datetime.combine(self.start_date, datetime.min.time())
+        end = datetime.combine(
+            self.end_date, datetime.max.time()
+        ).replace(minute=0, second=0, microsecond=0)
+        result: dict[datetime, float] = {}
+        current = start
+        while current <= end:
+            hour_of_week = current.weekday() * 24 + current.hour
+            result[current] = selected_weekly_trucks * distribution.get(
+                hour_of_week, 0.0
+            )
+            current += timedelta(hours=1)
+        return result
 
     @DataSummariesCache.cache_result
     def get_weekly_truck_arrivals(

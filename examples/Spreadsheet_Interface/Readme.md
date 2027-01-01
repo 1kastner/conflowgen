@@ -9,13 +9,13 @@ It comes with its own help function:
 
 ```
 $ conflowgen -h
-usage: conflowgen [-h] [--overwrite] [--analyses] {create_input_spreadsheet,create_previews,create_container_flow,create_analyses} source [to]
+usage: conflowgen [-h] [--overwrite] [--analyses] {create_input_spreadsheet,create_previews,create_container_flow,create_analyses,create_comparisons} source [to]
 
 ConFlowGen Spreadsheet Interface -- the command line tool allows to create an XLSX file with all input distributions which the user can change and then read in again to create synthetic container flows and PDF
 reports.
 
 positional arguments:
-  {create_input_spreadsheet,create_previews,create_container_flow,create_analyses}
+  {create_input_spreadsheet,create_previews,create_container_flow,create_analyses,create_comparisons}
                         The action to perform
   source                The path (e.g., XLSX/SQLite filepath or PostgreSQL URL) to take as input for the action
   to                    The path (e.g.,XLSX/SQLite path or PostgreSQL URL) where the results of the action shall be stored. If omitted, the source path will be used as destination and SQLite will be used as the
@@ -37,11 +37,17 @@ A short explanation of the commands:
 - The command `create_analyses` prepares the scenario from the workbook and creates `<name>_analyses.pdf` without
   generating containers. To generate the container flow and analyses together, use `create_container_flow` with
   `--analyses`.
+- The command `create_comparisons` opens an existing generated SQLite or PostgreSQL scenario and creates
+  `<name>_comparisons.pdf`. It reconstructs the previews from the currently stored inputs and compares them with the
+  generated data. The report includes quay-side, truck gate, rail gate, yard capacity, and yard throughput time series
+  and their signed differences (analysis minus preview). No container flow is regenerated.
 
 Every action requires a source path. For actions other than `create_input_spreadsheet`, the destination is optional and
 defaults to a SQLite database with the source workbook's base name. Specify a SQLite path or PostgreSQL URL as the
 destination to override this default. For SQLite, output files are stored next to the destination database. For
 PostgreSQL, they are stored in the current working directory and named after the scenario.
+For `create_comparisons`, the optional destination instead specifies a local PDF output base path, optionally ending in
+`.pdf`. The suffix `_comparisons.pdf` is appended. The `--overwrite` flag only replaces the comparison PDF.
 
 The PDFs contain every report registered in ConFlowGen, including its description and graph. Reports are assembled as
 temporary Markdown documents, converted to self-contained HTML with A4 styling by Pandoc, and printed to PDF with
@@ -73,6 +79,18 @@ containers. Whether or not you created previews, generate the container flow, CS
 ```
 $ conflowgen create_container_flow SpreadsheetInterface.xlsx --analyses
 ```
+
+To compare the previews with the generated flow, run:
+
+```
+$ conflowgen create_comparisons SpreadsheetInterface.sqlite
+$ conflowgen create_comparisons SpreadsheetInterface.sqlite reports/custom.pdf --overwrite
+```
+
+The first command writes `SpreadsheetInterface_comparisons.pdf`; the second writes `reports/custom_comparisons.pdf`
+(the output directory must already exist). A PostgreSQL scenario URL can be used instead of the SQLite file.
+Use the same inputs that were used to generate the flow: the preview is calculated anew, not loaded from a previously
+exported PDF. Missing time buckets are not filled with zero, so differences are only shown where both series have data.
 
 
 ## Workbook structure
