@@ -34,7 +34,7 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
         if self.comparison is None:
             description += (
                 f" Scenario: {self.start_date} to {self.end_date}. The preview is reconstructed"
-                " from the currently stored schedules and input distributions; it is not a historical snapshot."
+                " from the currently stored schedules and input distributions."
             )
         return description + (
             " The lower graph shows analysis minus preview. Missing time buckets are not interpreted as zero;"
