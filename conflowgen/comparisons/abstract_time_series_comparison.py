@@ -30,18 +30,29 @@ class AbstractTimeSeriesComparison:
     def _as_series(data: Mapping, name: str) -> pd.Series:
         if not isinstance(data, Mapping):
             raise TypeError(f"{name} data must be a mapping.")
-        if not data:
-            return pd.Series(dtype="float64", name=name)
-        series = pd.Series(dict(data), dtype="float64", name=name)
-        if not series.index.is_unique:
+        items = list(data.items())
+        index = [key for key, _ in items]
+        if len(index) != len(set(index)):
             raise ValueError(f"{name} data contains duplicate time keys.")
-        return series.sort_index()
+        if not items:
+            return pd.Series(dtype="float64", name=name)
+        try:
+            values = pd.to_numeric(
+                pd.Series([value for _, value in items], index=index, name=name),
+                errors="raise",
+            ).astype("float64")
+        except (TypeError, ValueError) as error:
+            raise TypeError(f"{name} data values must be numeric.") from error
+        return values.sort_index()
 
     def get_comparison(self) -> TimeSeriesComparisonData:
         """Return both series on their sorted union of timestamps; absent values remain NaN."""
         preview = self._as_series(self.preview_data, "preview")
         analysis = self._as_series(self.analysis_data, "analysis")
-        index = preview.index.union(analysis.index).sort_values()
+        try:
+            index = preview.index.union(analysis.index).sort_values()
+        except TypeError as error:
+            raise TypeError("Preview and analysis time keys must be mutually sortable and use the same key type.") from error
         preview = preview.reindex(index)
         analysis = analysis.reindex(index)
         return TimeSeriesComparisonData(
