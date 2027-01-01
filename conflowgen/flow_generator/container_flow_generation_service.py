@@ -10,6 +10,9 @@ from conflowgen.application.repositories.container_flow_generation_properties_re
 from conflowgen.application.repositories.random_seed_store_repository import (
     get_initialised_random_object,
 )
+from conflowgen.application.repositories.table_modification_repository import (
+    TableModificationRepository,
+)
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.random_order import overridden_random_order_seed
 from conflowgen.domain_models.container import Container
@@ -130,6 +133,7 @@ class ContainerFlowGenerationService:
         return len(Container.select().limit(1)) == 1
 
     def generate(self, seed: int | None = None):
+        input_revisions = TableModificationRepository.begin_generation()
         self.logger.info("Resetting preview and analysis cache...")
         DataSummariesCache.reset_cache()
         self._reseed_random_number_generators(seed)
@@ -142,6 +146,7 @@ class ContainerFlowGenerationService:
         try:
             with overridden_random_order_seed(random_order_bits):
                 self._generate_container_flow()
+            TableModificationRepository.finish_generation(input_revisions)
         finally:
             DistributionApproximator.seed_override = None
 

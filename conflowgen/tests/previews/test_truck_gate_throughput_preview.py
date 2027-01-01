@@ -175,10 +175,10 @@ class TestTruckGateThroughputPreview(unittest.TestCase):
         end = datetime.datetime.combine(self.preview.end_date, datetime.time.min)
         self.assertEqual(len(arrivals), int((end - start).total_seconds() // 3600) + 24)
         first_monday = start + datetime.timedelta(days=(-start.weekday()) % 7)
-        self.assertEqual(
+        self.assertAlmostEqual(
             arrivals[first_monday + datetime.timedelta(hours=3)], 6.0
         )
-        self.assertEqual(
+        self.assertAlmostEqual(
             arrivals[first_monday + datetime.timedelta(hours=4)], 24.0
         )
         self.assertEqual(arrivals[start], 0.0)

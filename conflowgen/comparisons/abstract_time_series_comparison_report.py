@@ -19,6 +19,11 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
     description = ""
 
     def __init__(self, comparison: AbstractTimeSeriesComparison | None = None):
+        """
+        Args:
+            comparison: A preconfigured comparison. If omitted, the report constructs a comparison using the
+                selected database and the stored scenario properties.
+        """
         # Explicit comparisons are also supported without an active database.
         self.comparison = comparison
         if comparison is None:
@@ -28,8 +33,11 @@ class AbstractTimeSeriesComparisonReport(AbstractReportWithMatplotlib):
     def report_description(self) -> str:
         description = self.description
         if self.comparison is None:
-            description += " The preview is reconstructed from the currently stored schedules and input distributions."
-        return description
+            description += (
+                f" Scenario: {self.start_date} to {self.end_date}. The preview is reconstructed"
+                " from the currently stored schedules and input distributions."
+            )
+        return description + " The lower graph shows analysis minus preview."
 
     def _create_comparison(self) -> AbstractTimeSeriesComparison:
         raise NotImplementedError("Provide a comparison or use a concrete comparison report.")
