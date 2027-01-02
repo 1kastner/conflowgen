@@ -3,8 +3,10 @@ import re
 from collections.abc import Callable
 from textwrap import dedent, fill
 
+
 def _remove_unnecessary_spaces(text):
     return dedent(text).strip()
+
 
 class DisplayAsMarkupLanguage(abc.ABC):
     """
@@ -46,6 +48,7 @@ class DisplayAsMarkupLanguage(abc.ABC):
                   Different paragraphs are separated by repeated invocations of this method.
         """
 
+
 class DisplayAsPlainText(DisplayAsMarkupLanguage):
     """
     With this style, the output is simply returned in a plain manner.
@@ -67,6 +70,7 @@ class DisplayAsPlainText(DisplayAsMarkupLanguage):
     def display_explanation(self, text: str) -> None:
         text = fill(_remove_unnecessary_spaces(text), width=self.DESIRED_LINE_LENGTH)
         self.display_func(text)
+
 
 class DisplayAsMarkdown(DisplayAsMarkupLanguage):
     """
