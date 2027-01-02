@@ -1,0 +1,2 @@
+This report previews the number of TEU arriving and departing by train for each day as defined by schedules and input distributions. The graph shows the average of the displayed daily values. The text also reports the separate scenario-wide daily rate.
+

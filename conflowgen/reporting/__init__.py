@@ -33,6 +33,11 @@ class AbstractReport(abc.ABC):
     #: Each report can log to the console
     logger = logging.getLogger("conflowgen")
 
+    #: The table format used by the tabulate library in the text reports, e.g., ``"psql"`` or ``"github"``. Users can
+    #: overwrite this attribute on a report (sub)class or a report instance to obtain a different table style, e.g.,
+    #: Markdown-compatible tables with ``"github"``.
+    table_format: typing.ClassVar[str] = "psql"
+
     #: Some entries are too long to be printed to console, such as vehicle identifiers
     maximum_length_for_readable_name = 50
 
@@ -119,9 +124,12 @@ class AbstractReport(abc.ABC):
         The additional keyword arguments are passed to the analysis instance in case it accepts them.
         """
 
-    @staticmethod
-    def _format_as_table(rows, headers, **kwargs) -> str:
+    @classmethod
+    def _format_as_table(cls, rows, headers, **kwargs) -> str:
         """Format tabular data with the tabulate library so that all text-based reports share a consistent look.
+
+        The table style is taken from :attr:`.AbstractReport.table_format` so that users can overwrite it, e.g., to
+        obtain Markdown-compatible tables with ``"github"``.
 
         Args:
             rows: The data to print, e.g., a list of lists or a :class:`pandas.DataFrame`.
@@ -130,7 +138,7 @@ class AbstractReport(abc.ABC):
             kwargs: Additional keyword arguments are passed to :func:`tabulate.tabulate`, e.g., ``floatfmt``.
         """
         kwargs.setdefault("intfmt", "d")
-        return tabulate(rows, headers=headers, tablefmt="psql", **kwargs)
+        return tabulate(rows, headers=headers, tablefmt=cls.table_format, **kwargs)
 
     @staticmethod
     def _get_enum_or_enum_set_representation(

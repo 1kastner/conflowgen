@@ -1,0 +1,92 @@
+<document ids="test" names="test" source="<string>" title="Test">
+    <title>
+        Test
+    <container>
+        <table>
+            <tgroup cols="4">
+                <colspec colwidth="77">
+                <colspec colwidth="118">
+                <colspec colwidth="144">
+                <colspec colwidth="155">
+                <thead>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                vehicle type
+                        <entry>
+                            <paragraph>
+                                inbound volume (in TEU)
+                        <entry>
+                            <paragraph>
+                                outbound avg volume (in TEU)
+                        <entry>
+                            <paragraph>
+                                outbound max capacity (in TEU)
+                <tbody>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                deep sea vessel
+                        <entry>
+                            <paragraph>
+                                76777.0
+                        <entry>
+                            <paragraph>
+                                76777.0
+                        <entry>
+                            <paragraph>
+                                92132.4
+                    <row>
+                        <entry>
+                            <paragraph>
+                                feeder
+                        <entry>
+                            <paragraph>
+                                36459.0
+                        <entry>
+                            <paragraph>
+                                36459.0
+                        <entry>
+                            <paragraph>
+                                43750.8
+                    <row>
+                        <entry>
+                            <paragraph>
+                                barge
+                        <entry>
+                            <paragraph>
+                                3712.0
+                        <entry>
+                            <paragraph>
+                                3712.0
+                        <entry>
+                            <paragraph>
+                                4454.4
+                    <row>
+                        <entry>
+                            <paragraph>
+                                train
+                        <entry>
+                            <paragraph>
+                                26784.0
+                        <entry>
+                            <paragraph>
+                                26784.0
+                        <entry>
+                            <paragraph>
+                                26784.0
+                    <row>
+                        <entry>
+                            <paragraph>
+                                truck
+                        <entry>
+                            <paragraph>
+                                33234.9
+                        <entry>
+                            <paragraph>
+                                33234.9
+                        <entry>
+                            <paragraph>
+                                -1.0
+        <paragraph>
+            (rounding errors might exist)

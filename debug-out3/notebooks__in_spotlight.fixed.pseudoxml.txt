@@ -1,0 +1,767 @@
+<document nbsphinx_code_css="1" source="/home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/in_spotlight.ipynb" translation_progress="{'total': 0, 'translated': 0}">
+    <raw format="html" xml:space="preserve">
+        <!-- nbsphinx prolog - start -->
+        
+        <style>
+            /* Hide the prompts, i.e. the leading numbers in square brackets of Jupyter Notebooks such as '[1]' */
+            .nbinput .prompt,
+            .nboutput .prompt {
+                display: none;
+            }
+        
+            /* Set output in gray to distinguish it from the remaining Jupyter Notebook */
+            div.nboutput.container {
+                background-color: #efefef;
+            }
+        
+            /* Add some white space between the input cell and the remaining cells, especially to the output */
+            div.nbinput {
+                padding-top: 5px;
+                padding-bottom: 5px;
+            }
+        
+            /* Some of the log statements are too long and a scrolling bar appears. This needs to be avoided */
+            div pre {
+                white-space: pre-wrap !important;
+            }
+        
+            /* Add listing symbol (without this, the template does not create a proper list but just paragraphs) */
+            ul.simple>li {
+                list-style: square;
+                margin: 20px;
+            }
+        
+        </style>
+        
+        <div class="admonition note">
+            This page was generated from
+            <a class="reference external" href="https://github.com/1kastner/conflowgen/blob/main/docs/notebooks/in_spotlight.ipynb">
+                docs/notebooks/in_spotlight.ipynb
+            </a>.
+        
+            Interactive online version:
+            <span style="white-space: nowrap;"><a href="https://mybinder.org/v2/gh/1kastner/conflowgen/main?filepath=docs/notebooks/in_spotlight.ipynb">
+                <img alt="Binder badge" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>.
+            </span>
+        
+            <a href="in_spotlight.ipynb" class="reference download internal" download>
+                Download notebook
+            </a>.
+        </div>
+    <only expr="latex">
+        <raw format="latex" xml:space="preserve">
+            \nbsphinxstartnotebook{\scriptsize\noindent\strut
+            \textcolor{gray}{The following section was generated from
+            \sphinxcode{\sphinxupquote{\strut docs/notebooks/in\_spotlight.ipynb}} \dotfill}}
+            
+            <!-- nbsphinx prolog - end -->
+    <highlightlang force="0" lang="none" linenothreshold="9223372036854775807">
+    <comment xml:space="preserve">
+    <section ids="In-Spotlight" names="in\ spotlight">
+        <title>
+            In Spotlight
+        <paragraph>
+            In this chapter, selected aspects of the 
+            <pending_xref refdoc="notebooks/in_spotlight" refdomain="std" refexplicit="1" reftarget="/background.rst#data-generation-process" reftype="ref" refwarn="1">
+                Data Generation Process
+             are explained on a more detailed level and supported by visuals. In this scope, some internal functions and methods are imported that are not part of the official interface.
+        <comment xml:space="preserve">
+        <container classes="nbinput nblast">
+            <only expr="html">
+                <literal_block classes="prompt" language="none" xml:space="preserve">
+                    [1]:
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                    import datetime
+                    
+                    import conflowgen
+                    import matplotlib.pyplot as plt
+                    import pandas as pd
+        <comment xml:space="preserve">
+        <paragraph>
+            Load some internal classes and functions that are not part of the regular API.
+        <comment xml:space="preserve">
+        <container classes="nbinput nblast">
+            <only expr="html">
+                <literal_block classes="prompt" language="none" xml:space="preserve">
+                    [2]:
+            <CodeAreaNode prompt="[2]:" stderr="0">
+                <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                    from conflowgen.domain_models.container import Container
+                    from conflowgen.flow_generator.truck_for_export_containers_manager import (
+                        TruckForExportContainersManager,
+                    )
+                    from conflowgen.flow_generator.truck_for_import_containers_manager import (
+                        TruckForImportContainersManager,
+                    )
+                    from conflowgen.tools.continuous_distribution import (
+                        multiply_discretized_probability_densities,
+                    )
+        <comment xml:space="preserve">
+        <paragraph>
+            Set a style for matplotlib.
+        <comment xml:space="preserve">
+        <container classes="nbinput nblast">
+            <only expr="html">
+                <literal_block classes="prompt" language="none" xml:space="preserve">
+                    [3]:
+            <CodeAreaNode prompt="[3]:" stderr="0">
+                <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                    plt.style.use("seaborn-v0_8-colorblind")
+        <comment xml:space="preserve">
+        <paragraph>
+            Initialize ConFlowGen.
+        <comment xml:space="preserve">
+        <container classes="nbinput nblast">
+            <only expr="html">
+                <literal_block classes="prompt" language="none" xml:space="preserve">
+                    [4]:
+            <CodeAreaNode prompt="[4]:" stderr="0">
+                <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                    database_chooser = conflowgen.DatabaseChooser()
+                    database_chooser.create_new_sqlite_database(":memory:")
+        <comment xml:space="preserve">
+        <section ids="Combining-truck-arrival-and-container-dwell-time-distribution" names="combining\ truck\ arrival\ and\ container\ dwell\ time\ distribution">
+            <title>
+                Combining truck arrival and container dwell time distribution
+            <paragraph>
+                It is a challenge to synthetically generate container flows that take both the truck arrival distribution and the container dwell time distribution into account. This is, however, necessary in two cases:
+            <bullet_list bullet="-">
+                <list_item>
+                    <paragraph>
+                        When a container is picked up by a truck
+                <list_item>
+                    <paragraph>
+                        When a container is delivered by a truck
+            <paragraph>
+                The approach chosen in ConFlowGen is presented in the following, first for the import and then for the export process.
+            <comment xml:space="preserve">
+            <section ids="Picking-up-a-container-by-truck" names="picking\ up\ a\ container\ by\ truck">
+                <title>
+                    Picking up a container by truck
+                <paragraph>
+                    When a container is delivered to the container terminal by a vessel and a truck is to be generated to pick up the container, two naive approaches exist. First, a truck arrival time might be drawn from the truck arrival distribution. This, e.g., ensures that no truck arrivals happen on a Sunday. However, only considering the truck arrival distribution means that the container dwell time distribution is ignored. Second, the container dwell time distribution might be picked to draw the arrival of
+                    the truck. This ensures that the container dwell times are realistic. At the same time, the truck arrival patterns are ignored.
+                <comment xml:space="preserve">
+                <paragraph>
+                    Prepare the container that arrives at the terminal with a deep sea vessel and departs with a truck
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [5]:
+                    <CodeAreaNode prompt="[5]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            container = Container.create(
+                                weight=20,
+                                delivered_by=conflowgen.ModeOfTransport.deep_sea_vessel,
+                                picked_up_by=conflowgen.ModeOfTransport.truck,
+                                picked_up_by_initial=conflowgen.ModeOfTransport.truck,
+                                length=conflowgen.ContainerLength.twenty_feet,
+                                storage_requirement=conflowgen.StorageRequirement.standard,
+                            )
+                            container_arrival_time = datetime.datetime.now().replace(second=0, microsecond=0)
+                            container_arrival_time_hour = container_arrival_time.replace(
+                                minute=0
+                            ) + datetime.timedelta(hours=1)  # turn 8:45 into 09:00
+                            
+                            print(
+                                f"The container arrives at the terminal at {container_arrival_time.isoformat()} "
+                                f"which is counted as {container_arrival_time_hour.isoformat()}"
+                            )
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                The container arrives at the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T10:00:00
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                The container arrives at the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T10:00:00
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                The container arrives at the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T10:00:00
+                <comment xml:space="preserve">
+                <paragraph>
+                    Load the two distributions that fit the container charateristics.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [6]:
+                    <CodeAreaNode prompt="[6]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            manager = TruckForImportContainersManager()
+                            manager.reload_distributions()
+                            (
+                                container_dwell_time_distribution,
+                                truck_arrival_distribution,
+                            ) = manager._get_distributions(container)
+                            
+                            print(container_dwell_time_distribution)
+                            print(truck_arrival_distribution)
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                &lt;ClippedLogNormal: avg=72.0h, min=3.0h, max=216.0h, var=3600.0h², sd=60.0h&gt;
+                                &lt;WeeklyDistribution: size_of_time_window_in_hours=216h&gt;
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                <ClippedLogNormal: avg=72.0h, min=3.0h, max=216.0h, var=3600.0h², sd=60.0h>
+                                <WeeklyDistribution: size\_of\_time\_window\_in\_hours=216h>
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                <ClippedLogNormal: avg=72.0h, min=3.0h, max=216.0h, var=3600.0h², sd=60.0h>
+                                <WeeklyDistribution: size_of_time_window_in_hours=216h>
+                <comment xml:space="preserve">
+                <paragraph>
+                    Then, the earliest truck time slot is chosen, i.e., when it can arrive first on the terminal.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [7]:
+                    <CodeAreaNode prompt="[7]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            earliest_truck_time_slot = container_arrival_time_hour + datetime.timedelta(
+                                hours=container_dwell_time_distribution.minimum
+                            )
+                            print(
+                                f"The earliest available truck time slot is {earliest_truck_time_slot.isoformat()}"
+                            )
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                The earliest available truck time slot is 2027-01-02T13:00:00
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                The earliest available truck time slot is 2027-01-02T13:00:00
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                The earliest available truck time slot is 2027-01-02T13:00:00
+                <comment xml:space="preserve">
+                <paragraph>
+                    Now the truck arrival distribution is converted to a distribution that reflects the probability that the container is picked up at a given time. While the truck arrival distribution only covers a work week, the derived distribution must cover the whole time range from the time the container has arrived at the terminal until the point that is determined as the maximum dwell time. This time range is often longer than a week.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [8]:
+                    <CodeAreaNode prompt="[8]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            truck_arrival_distribution_slice = truck_arrival_distribution.get_distribution_slice(
+                                earliest_truck_time_slot
+                            )
+                            
+                            truck_arrival_distribution_slice_as_dates = {
+                                (container_arrival_time_hour + datetime.timedelta(hours=hours_from_now)): fraction
+                                * 100
+                                for hours_from_now, fraction in truck_arrival_distribution_slice.items()
+                            }
+                            
+                            df_truck_arrival_distribution = pd.Series(
+                                truck_arrival_distribution_slice_as_dates
+                            ).to_frame("Truck Arrival Distribution")
+                            
+                            df_truck_arrival_distribution.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_17_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    After having loaded the truck arrival distribution, now it is time to turn to the container dwell time distribution. It assigns a probability of the container being picked up to any suggested time slot.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [9]:
+                    <CodeAreaNode prompt="[9]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            time_windows_for_truck_arrival = list(truck_arrival_distribution_slice.keys())
+                            container_dwell_time_probabilities = (
+                                container_dwell_time_distribution.get_probabilities(time_windows_for_truck_arrival)
+                            )
+                            
+                            container_dwell_time_probabilities_as_dates = {
+                                earliest_truck_time_slot + datetime.timedelta(hours=hours_from_now): fraction * 100
+                                for hours_from_now, fraction in enumerate(container_dwell_time_probabilities)
+                            }
+                            
+                            df_container_dwell_time_distribution = pd.Series(
+                                container_dwell_time_probabilities_as_dates
+                            ).to_frame("Container Dwell Time Distribution")
+                            
+                            df_container_dwell_time_distribution.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_19_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    In the last step, the two distributions are merged by multiplication.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [10]:
+                    <CodeAreaNode prompt="[10]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            merged_distribution = multiply_discretized_probability_densities(
+                                list(truck_arrival_distribution_slice.values()), container_dwell_time_probabilities
+                            )
+                            
+                            merged_distribution_as_dates = {
+                                (
+                                    earliest_truck_time_slot
+                                    - datetime.timedelta(hours=container_dwell_time_distribution.minimum)
+                                    + datetime.timedelta(hours=hours_from_now)
+                                ): fraction * 100
+                                for hours_from_now, fraction in enumerate(merged_distribution)
+                            }
+                            
+                            df_merged_distributions = pd.Series(merged_distribution_as_dates).to_frame(
+                                "Multiplication of Both Distributions"
+                            )
+                            
+                            df_merged_distributions.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_21_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    Let’s re-check how the multiplication of the two distributions affected the merged distribution.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [11]:
+                    <CodeAreaNode prompt="[11]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            df_merged = pd.concat(
+                                [
+                                    df_truck_arrival_distribution,
+                                    df_container_dwell_time_distribution,
+                                    df_merged_distributions,
+                                ],
+                                axis=1,
+                            )
+                            
+                            ax = df_merged[
+                                ["Container Dwell Time Distribution", "Truck Arrival Distribution"]
+                            ].plot(
+                                color={
+                                    "Truck Arrival Distribution": "navy",
+                                    "Container Dwell Time Distribution": "dimgray",
+                                },
+                                alpha=0.5,
+                                style="--",
+                            )
+                            
+                            plt.axvline(
+                                earliest_truck_time_slot
+                                + datetime.timedelta(hours=container_dwell_time_distribution.minimum),
+                                color="dimgray",
+                            )
+                            plt.axvline(
+                                earliest_truck_time_slot
+                                + datetime.timedelta(hours=container_dwell_time_distribution.maximum),
+                                color="dimgray",
+                            )
+                            
+                            plt.axvline(container_arrival_time, color="black")
+                            
+                            df_merged[["Multiplication of Both Distributions"]].plot(ax=ax, alpha=1, color="k")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_23_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    The multiplication of the two distributions clearly leads to a new distribution that will help to approximate both the container dwell time distribution and the truck arrival distribution likewise.
+                <comment xml:space="preserve">
+            <section ids="Delivering-a-container-by-truck" names="delivering\ a\ container\ by\ truck">
+                <title>
+                    Delivering a container by truck
+                <paragraph>
+                    When a container is delivered by truck, ConFlowGen actually first allocated the container on a vessel and only then decides on the truck arrival time. The process is thus very similar to the previous case, only that both distributions needs to be reversed. This is because we look backwards: Given the chosen vessel, how many hours before the truck most likely has arrived?
+                <comment xml:space="preserve">
+                <paragraph>
+                    Prepare the container that departs from the terminal with a deep sea vessel.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [12]:
+                    <CodeAreaNode prompt="[12]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            container = Container.create(
+                                weight=20,
+                                delivered_by=conflowgen.ModeOfTransport.truck,
+                                picked_up_by=conflowgen.ModeOfTransport.deep_sea_vessel,
+                                picked_up_by_initial=conflowgen.ModeOfTransport.deep_sea_vessel,
+                                length=conflowgen.ContainerLength.forty_feet,
+                                storage_requirement=conflowgen.StorageRequirement.standard,
+                            )
+                            container_departure_time = datetime.datetime.now().replace(second=0, microsecond=0)
+                            container_departure_time_hour = container_departure_time.replace(minute=0)
+                            
+                            print(
+                                f"The container departs from the terminal at {container_departure_time.isoformat()} "
+                                f"which is counted as {container_departure_time_hour.isoformat()}"
+                            )
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                The container departs from the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T09:00:00
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                The container departs from the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T09:00:00
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                The container departs from the terminal at 2027-01-02T09:41:00 which is counted as 2027-01-02T09:00:00
+                <comment xml:space="preserve">
+                <paragraph>
+                    Load the two distributions that fit the container charateristics.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [13]:
+                    <CodeAreaNode prompt="[13]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            manager = TruckForExportContainersManager()
+                            manager.reload_distributions()
+                            (
+                                container_dwell_time_distribution,
+                                truck_arrival_distribution,
+                            ) = manager._get_distributions(container)
+                            
+                            print(container_dwell_time_distribution)
+                            print(truck_arrival_distribution)
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                &lt;ClippedLogNormal: avg=156.0h, min=12.0h, max=468.0h, var=7800.0h², sd=88.3h&gt;
+                                &lt;WeeklyDistribution: size_of_time_window_in_hours=467h&gt;
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                <ClippedLogNormal: avg=156.0h, min=12.0h, max=468.0h, var=7800.0h², sd=88.3h>
+                                <WeeklyDistribution: size\_of\_time\_window\_in\_hours=467h>
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                <ClippedLogNormal: avg=156.0h, min=12.0h, max=468.0h, var=7800.0h², sd=88.3h>
+                                <WeeklyDistribution: size_of_time_window_in_hours=467h>
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [14]:
+                    <CodeAreaNode prompt="[14]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            earliest_truck_time_slot = container_departure_time_hour - datetime.timedelta(
+                                hours=container_dwell_time_distribution.maximum
+                            )
+                            
+                            print(
+                                f"The earliest available truck time slot is {earliest_truck_time_slot.isoformat()}"
+                            )
+                <comment xml:space="preserve">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <CodeAreaNode prompt="" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                The earliest available truck time slot is 2026-12-13T21:00:00
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                The earliest available truck time slot is 2026-12-13T21:00:00
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                The earliest available truck time slot is 2026-12-13T21:00:00
+                <comment xml:space="preserve">
+                <paragraph>
+                    The truck arrival distribution is prepared like before.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [15]:
+                    <CodeAreaNode prompt="[15]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            truck_arrival_distribution_slice = truck_arrival_distribution.get_distribution_slice(
+                                earliest_truck_time_slot
+                            )
+                            
+                            truck_arrival_distribution_slice_as_dates = {
+                                earliest_truck_time_slot + datetime.timedelta(hours=hours_from_now): fraction * 100
+                                for hours_from_now, fraction in truck_arrival_distribution_slice.items()
+                            }
+                            
+                            df_truck_arrival_distribution = pd.Series(
+                                truck_arrival_distribution_slice_as_dates
+                            ).to_frame("Truck Arrival Distribution")
+                            
+                            df_truck_arrival_distribution.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_32_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    Likewise, the container dwell time distribution is prepared.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [16]:
+                    <CodeAreaNode prompt="[16]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            time_windows_for_truck_arrival = list(truck_arrival_distribution_slice.keys())
+                            container_dwell_time_probabilities = (
+                                container_dwell_time_distribution.get_probabilities(
+                                    time_windows_for_truck_arrival, reversed_distribution=True
+                                )
+                            )
+                            
+                            container_dwell_time_probabilities_as_dates = {
+                                earliest_truck_time_slot + datetime.timedelta(hours=hours_from_now): fraction * 100
+                                for hours_from_now, fraction in enumerate(container_dwell_time_probabilities)
+                            }
+                            
+                            df_container_dwell_time_distribution = pd.Series(
+                                container_dwell_time_probabilities_as_dates
+                            ).to_frame("Container Dwell Time Distribution")
+                            
+                            df_container_dwell_time_distribution.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_34_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    In the last step, the two distributions are merged by multiplication.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [17]:
+                    <CodeAreaNode prompt="[17]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            merged_distribution = multiply_discretized_probability_densities(
+                                list(truck_arrival_distribution_slice.values()), container_dwell_time_probabilities
+                            )
+                            
+                            merged_distribution_as_dates = {
+                                earliest_truck_time_slot + datetime.timedelta(hours=hours_from_now): fraction * 100
+                                for hours_from_now, fraction in enumerate(merged_distribution)
+                            }
+                            
+                            df_merged_distributions = pd.Series(merged_distribution_as_dates).to_frame(
+                                "Multiplication of Both Distributions"
+                            )
+                            
+                            df_merged_distributions.plot(legend=False)
+                            plt.ylabel("Probability (as percentage overall)")
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_36_0.pdf">
+                <comment xml:space="preserve">
+                <paragraph>
+                    Let’s re-check how the multiplication of the two distributions affected the merged distribution.
+                <comment xml:space="preserve">
+                <container classes="nbinput">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [18]:
+                    <CodeAreaNode prompt="[18]:" stderr="0">
+                        <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                            df_merged = pd.concat(
+                                [
+                                    df_truck_arrival_distribution,
+                                    df_container_dwell_time_distribution,
+                                    df_merged_distributions,
+                                ],
+                                axis=1,
+                            )
+                            
+                            ax = df_merged[
+                                ["Container Dwell Time Distribution", "Truck Arrival Distribution"]
+                            ].plot(
+                                color={
+                                    "Truck Arrival Distribution": "navy",
+                                    "Container Dwell Time Distribution": "dimgray",
+                                },
+                                alpha=0.5,
+                                style="--",
+                            )
+                            
+                            plt.axvline(
+                                earliest_truck_time_slot
+                                + datetime.timedelta(hours=container_dwell_time_distribution.minimum),
+                                color="dimgray",
+                            )
+                            plt.axvline(
+                                earliest_truck_time_slot
+                                + datetime.timedelta(hours=container_dwell_time_distribution.maximum),
+                                color="dimgray",
+                            )
+                            
+                            plt.axvline(container_departure_time, color="black")
+                            
+                            df_merged[["Multiplication of Both Distributions"]].plot(ax=ax, alpha=1, color="k")
+                            
+                            left, right = plt.xlim()
+                            plt.xlim(right=right + datetime.timedelta(hours=15).total_seconds() / 3600)
+                            
+                            plt.show()
+                <comment xml:space="preserve">
+                <only expr="html">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.svg'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.svg" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.svg">
+                <only expr="latex">
+                    <container classes="nboutput nblast">
+                        <only expr="html">
+                            <container classes="prompt empty">
+                        <FancyOutputNode prompt="">
+                            <container classes="output_area ">
+                                <image candidates="{'*': '../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.pdf'}" original_uri="../../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.pdf" uri="../debug-html/.doctrees/nbsphinx/notebooks_in_spotlight_38_0.pdf">
+                <comment xml:space="preserve">
+        <section ids="Further-topics" names="further\ topics">
+            <title>
+                Further topics
+            <paragraph>
+                If you have a topic in mind that should be presented step-by-step like the previous one, please reach out to 
+                <reference refuri="https://github.com/1kastner/conflowgen/issues">
+                    https://github.com/1kastner/conflowgen/issues
+                 or write a mail directly to 
+                <reference refuri="mailto:marvin.kastner@tuhh.de">
+                    marvin.kastner@tuhh.de
+                .
+            <comment xml:space="preserve">

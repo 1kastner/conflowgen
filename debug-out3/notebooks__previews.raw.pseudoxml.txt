@@ -1,0 +1,2310 @@
+<document nbsphinx_code_css="1" source="/home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/previews.ipynb" translation_progress="{'total': 0, 'translated': 0}">
+    <raw format="html" xml:space="preserve">
+        <!-- nbsphinx prolog - start -->
+        
+        <style>
+            /* Hide the prompts, i.e. the leading numbers in square brackets of Jupyter Notebooks such as '[1]' */
+            .nbinput .prompt,
+            .nboutput .prompt {
+                display: none;
+            }
+        
+            /* Set output in gray to distinguish it from the remaining Jupyter Notebook */
+            div.nboutput.container {
+                background-color: #efefef;
+            }
+        
+            /* Add some white space between the input cell and the remaining cells, especially to the output */
+            div.nbinput {
+                padding-top: 5px;
+                padding-bottom: 5px;
+            }
+        
+            /* Some of the log statements are too long and a scrolling bar appears. This needs to be avoided */
+            div pre {
+                white-space: pre-wrap !important;
+            }
+        
+            /* Add listing symbol (without this, the template does not create a proper list but just paragraphs) */
+            ul.simple>li {
+                list-style: square;
+                margin: 20px;
+            }
+        
+        </style>
+        
+        <div class="admonition note">
+            This page was generated from
+            <a class="reference external" href="https://github.com/1kastner/conflowgen/blob/main/docs/notebooks/previews.ipynb">
+                docs/notebooks/previews.ipynb
+            </a>.
+        
+            Interactive online version:
+            <span style="white-space: nowrap;"><a href="https://mybinder.org/v2/gh/1kastner/conflowgen/main?filepath=docs/notebooks/previews.ipynb">
+                <img alt="Binder badge" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>.
+            </span>
+        
+            <a href="previews.ipynb" class="reference download internal" download>
+                Download notebook
+            </a>.
+        </div>
+    <only expr="latex">
+        <raw format="latex" xml:space="preserve">
+            \nbsphinxstartnotebook{\scriptsize\noindent\strut
+            \textcolor{gray}{The following section was generated from
+            \sphinxcode{\sphinxupquote{\strut docs/notebooks/previews.ipynb}} \dotfill}}
+            
+            <!-- nbsphinx prolog - end -->
+    <highlightlang force="0" lang="none" linenothreshold="9223372036854775807">
+    <comment xml:space="preserve">
+    <section ids="Previews" names="previews">
+        <title>
+            Previews
+        <paragraph>
+            Previews are typically invoked before running the often time-consuming generation process triggered by
+            <pending_xref py:class="True" py:module="True" refdoc="notebooks/previews" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager.generate" reftype="meth" refwarn="0">
+                <literal classes="xref py py-meth">
+                    ContainerFlowGenerationManager.generate()
+            .
+            A preview provides a first impression on what kind of data will be generated based on the input distributions and schedules.
+            At this stage, some simplifications are made to actually save some time.
+            Among others, no container instances are generated and operational constraints are neglected.
+            The steps are explained according to the database created by the
+            <reference name="demo script for CTA" refuri="https://github.com/1kastner/conflowgen/blob/main/examples/Python_Script/demo_DEHAM_CTA.py/">
+                demo script for CTA
+            <target ids="demo-script-for-cta" names="demo\ script\ for\ cta" refuri="https://github.com/1kastner/conflowgen/blob/main/examples/Python_Script/demo_DEHAM_CTA.py/">
+             ,
+            but you can still use any other ConFlowGen database.
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <only expr="html">
+                <literal_block classes="prompt" language="none" xml:space="preserve">
+                    [1]:
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                    import datetime
+                    
+                    import conflowgen
+                    import matplotlib
+                    import matplotlib.pyplot as plt
+                    from IPython.display import Markdown
+                    
+                    database_chooser = conflowgen.DatabaseChooser(
+                        sqlite_databases_directory="./data/prepared_dbs"  # subdirectory relative to Jupyter Notebook
+                    )
+                    database_chooser.load_existing_sqlite_database("demo_deham_cta.sqlite")
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <only expr="html">
+                <container classes="prompt empty">
+            <CodeAreaNode prompt="" stderr="1">
+                <container classes="output_area stderr">
+                    <raw classes="highlight" format="html" xml:space="preserve">
+                        <pre>
+                        The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+                        </pre>
+                    <raw format="latex" xml:space="preserve">
+                        \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                        The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+                        \end{sphinxVerbatim}
+                    <raw format="text" xml:space="preserve">
+                        The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+        <comment xml:space="preserve">
+        <section ids="Instantiating-a-Preview" names="instantiating\ a\ preview">
+            <title>
+                Instantiating a Preview
+            <paragraph>
+                Each preview is a standardized approach of how the data existent in the database is digested. The resulting objects are part of the API but it requires some programming to further work with them.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [2]:
+                <CodeAreaNode prompt="[2]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        inbound_and_outbound_vehicle_capacity_preview = (
+                            conflowgen.InboundAndOutboundVehicleCapacityPreview(
+                                start_date=datetime.date(2021, 7, 1),
+                                end_date=datetime.date(2021, 7, 31),
+                                transportation_buffer=0.2,
+                            )
+                        )
+                        display(
+                            inbound_and_outbound_vehicle_capacity_preview.get_inbound_capacity_of_vehicles()
+                        )
+                        outbound_capacities = (
+                            inbound_and_outbound_vehicle_capacity_preview.get_outbound_capacity_of_vehicles()
+                        )
+                        display(outbound_capacities.used)
+                        display(outbound_capacities.maximum)
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            ContainerVolumeByVehicleType(teu={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: 33234.91667936, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 26784, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 36459, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 76777, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 3712}, containers={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: 19901.147712191614, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 16038.32335329341, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 21831.736526946093, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 45974.25149700598, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 2222.754491017964})
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            ContainerVolumeByVehicleType(teu=\{<ModeOfTransport.truck: 'truck'>: 33234.91667936, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 36459, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 76777, <ModeOfTransport.barge: 'barge'>: 3712\}, containers=\{<ModeOfTransport.truck: 'truck'>: 19901.147712191614, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 21831.736526946093, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 45974.25149700598, <ModeOfTransport.barge: 'barge'>: 2222.754491017964\})
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            ContainerVolumeByVehicleType(teu={<ModeOfTransport.truck: 'truck'>: 33234.91667936, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 36459, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 76777, <ModeOfTransport.barge: 'barge'>: 3712}, containers={<ModeOfTransport.truck: 'truck'>: 19901.147712191614, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 21831.736526946093, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 45974.25149700598, <ModeOfTransport.barge: 'barge'>: 2222.754491017964})
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            ContainerVolumeByVehicleType(teu={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: 33234.91667936, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 26784, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 36459, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 76777, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 3712}, containers={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: 19901.147712191614, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 16038.32335329341, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 21831.736526946093, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 45974.25149700598, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 2222.754491017964})
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            ContainerVolumeByVehicleType(teu=\{<ModeOfTransport.truck: 'truck'>: 33234.91667936, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 36459, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 76777, <ModeOfTransport.barge: 'barge'>: 3712\}, containers=\{<ModeOfTransport.truck: 'truck'>: 19901.147712191614, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 21831.736526946093, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 45974.25149700598, <ModeOfTransport.barge: 'barge'>: 2222.754491017964\})
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            ContainerVolumeByVehicleType(teu={<ModeOfTransport.truck: 'truck'>: 33234.91667936, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 36459, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 76777, <ModeOfTransport.barge: 'barge'>: 3712}, containers={<ModeOfTransport.truck: 'truck'>: 19901.147712191614, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 21831.736526946093, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 45974.25149700598, <ModeOfTransport.barge: 'barge'>: 2222.754491017964})
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            ContainerVolumeByVehicleType(teu={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: nan, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 26784, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 43750.80000000001, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 92132.4, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 4454.400000000001}, containers={&lt;ModeOfTransport.truck: &#39;truck&#39;&gt;: nan, &lt;ModeOfTransport.train: &#39;train&#39;&gt;: 16038.32335329341, &lt;ModeOfTransport.feeder: &#39;feeder&#39;&gt;: 26198.083832335327, &lt;ModeOfTransport.deep_sea_vessel: &#39;deep_sea_vessel&#39;&gt;: 55169.10179640718, &lt;ModeOfTransport.barge: &#39;barge&#39;&gt;: 2667.305389221557})
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            ContainerVolumeByVehicleType(teu=\{<ModeOfTransport.truck: 'truck'>: nan, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 43750.80000000001, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 92132.4, <ModeOfTransport.barge: 'barge'>: 4454.400000000001\}, containers=\{<ModeOfTransport.truck: 'truck'>: nan, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 26198.083832335327, <ModeOfTransport.deep\_sea\_vessel: 'deep\_sea\_vessel'>: 55169.10179640718, <ModeOfTransport.barge: 'barge'>: 2667.305389221557\})
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            ContainerVolumeByVehicleType(teu={<ModeOfTransport.truck: 'truck'>: nan, <ModeOfTransport.train: 'train'>: 26784, <ModeOfTransport.feeder: 'feeder'>: 43750.80000000001, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 92132.4, <ModeOfTransport.barge: 'barge'>: 4454.400000000001}, containers={<ModeOfTransport.truck: 'truck'>: nan, <ModeOfTransport.train: 'train'>: 16038.32335329341, <ModeOfTransport.feeder: 'feeder'>: 26198.083832335327, <ModeOfTransport.deep_sea_vessel: 'deep_sea_vessel'>: 55169.10179640718, <ModeOfTransport.barge: 'barge'>: 2667.305389221557})
+            <comment xml:space="preserve">
+        <section ids="Instantiating-a-Preview-Report" names="instantiating\ a\ preview\ report">
+            <title>
+                Instantiating a Preview Report
+            <paragraph>
+                The data structures returned by a preview are further digestible by code. If you, however, prefer to have the data in a format better to read, you might rather look for the report. For every preview, a corresponding report exists. It auto-fills the parameters for the preview with the data already stored in the database. Thus, we do not need to provide a 
+                <literal>
+                    start_date
+                , 
+                <literal>
+                    end_date
+                , or a 
+                <literal>
+                    transportation_buffer
+                .
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [3]:
+                <CodeAreaNode prompt="[3]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        preview_report = conflowgen.InboundAndOutboundVehicleCapacityPreviewReport()
+                        print(preview_report.get_report_as_text())
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+                            
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+                            
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+            <paragraph>
+                Instead of reading tables, one might prefer to see the data visualized. Occasionally, the visualization and text of some reports will be slightly different, but here they complement each other well.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [4]:
+                <CodeAreaNode prompt="[4]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        preview_report.show_report_as_graph()
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_7_0.svg">
+            <only expr="latex">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_7_0.pdf">
+            <comment xml:space="preserve">
+            <paragraph>
+                Furthermore, there is also the option to obtain the graph as an object without it being plotted. This allows you to further manipulate the visuals according to your needs. Each report might return a different kind of object, so please check the documentation of the respective report.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [5]:
+                <CodeAreaNode prompt="[5]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        plt_ax = preview_report.get_report_as_graph()
+                        
+                        rectangles = list(
+                            filter(lambda x: isinstance(x, matplotlib.patches.Rectangle), plt_ax.get_children())
+                        )
+                        
+                        first_bar = rectangles[0]
+                        
+                        first_bar.set_color("black")
+                        
+                        plt.show()
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_9_0.svg">
+            <only expr="latex">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_9_0.pdf">
+            <comment xml:space="preserve">
+            <paragraph>
+                For more information on this preview report, please check
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/previews" refdomain="py" refexplicit="0" refspecific="1" reftarget="InboundAndOutboundVehicleCapacityPreviewReport" reftype="class" refwarn="0">
+                    <literal classes="xref py py-class">
+                        InboundAndOutboundVehicleCapacityPreviewReport
+                .
+                A list of all previews including their corresponding reports shipped with ConFlowGen is available at
+                <pending_xref refdoc="notebooks/previews" refdomain="std" refexplicit="0" reftarget="generating previews" reftype="ref" refwarn="1">
+                    <inline classes="xref std std-ref">
+                        Generating previews
+                .
+            <comment xml:space="preserve">
+        <section ids="Showing-all-Previews-as-Text" names="showing\ all\ previews\ as\ text">
+            <title>
+                Showing all Previews as Text
+            <paragraph>
+                Following the approach sketched out above, you could generate every preview report you are interested in. If you are interested in all of then, a convenience function exists. It can simply print all information to the standard output.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [6]:
+                <CodeAreaNode prompt="[6]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        conflowgen.run_all_previews(
+                            as_text=True,
+                            display_text_func=print,
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Run all previews for the input distributions in combination with the schedules.
+                            
+                            Inbound And Outbound Vehicle Capacity Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland.
+                            
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Vehicle Capacity Utilization On Outbound Journey Preview Report
+                            
+                            This report previews the inbound and outbound traffic with a focus on up to
+                            which extend the vehicle capacities will be exceeded. This is only an estimate,
+                            additional restrictions (such as the dwell time restrictions) might further
+                            reduce the number of containers one vehicle can in fact pick up for its outbound
+                            journey.
+                            
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            | vehicle type    |   maximum capacity (in TEU) |   required capacity (in TEU) | exceeded   |   difference (in TEU) |
+                            |-----------------+-----------------------------+------------------------------+------------+-----------------------|
+                            | deep sea vessel |                     92132.4 |                      71135.8 | no         |                   0.0 |
+                            | feeder          |                     43750.8 |                      41294.5 | no         |                   0.0 |
+                            | barge           |                      4454.4 |                        185.4 | no         |                   0.0 |
+                            | train           |                     26784.0 |                      31116.4 | yes        |                4332.4 |
+                            | truck           |                        -1.0 |                      33234.9 | no         |                   0.0 |
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Container Flow By Vehicle Type Preview Report
+                            
+                            This report previews the container flow between vehicle types as defined by
+                            schedules and input distributions.
+                            
+                            +-----------------------+---------------------+------------------------------+
+                            | vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+                            |-----------------------+---------------------+------------------------------|
+                            | deep sea vessel       | deep sea vessel     |                          0.0 |
+                            | deep sea vessel       | feeder              |                      22850.0 |
+                            | deep sea vessel       | barge               |                        154.9 |
+                            | deep sea vessel       | train               |                      26000.9 |
+                            | deep sea vessel       | truck               |                      27771.2 |
+                            | feeder                | deep sea vessel     |                      25849.3 |
+                            | feeder                | feeder              |                          0.0 |
+                            | feeder                | barge               |                         30.5 |
+                            | feeder                | train               |                       5115.4 |
+                            | feeder                | truck               |                       5463.7 |
+                            | barge                 | deep sea vessel     |                       3162.1 |
+                            | barge                 | feeder              |                        549.9 |
+                            | barge                 | barge               |                          0.0 |
+                            | barge                 | train               |                          0.0 |
+                            | barge                 | truck               |                          0.0 |
+                            | train                 | deep sea vessel     |                      18798.4 |
+                            | train                 | feeder              |                       7985.6 |
+                            | train                 | barge               |                          0.0 |
+                            | train                 | train               |                          0.0 |
+                            | train                 | truck               |                          0.0 |
+                            | truck                 | deep sea vessel     |                      23326.0 |
+                            | truck                 | feeder              |                       9908.9 |
+                            | truck                 | barge               |                          0.0 |
+                            | truck                 | train               |                          0.0 |
+                            | truck                 | truck               |                          0.0 |
+                            +-----------------------+---------------------+------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Modal Split Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland. The reported statistics of the hinterland are
+                            separated into three groups: The containers that have been delivered to the
+                            container terminal on the inbound journey of a vehicle, the containers that have
+                            been picked up from the container terminal on the outbound journey of a vehicle,
+                            and the combination of both of them.
+                            
+                            Role in network
+                            transshipment traffic (in TEU):    48699.35 (27.52%)
+                            inland gateway traffic (in TEU):  128267.56 (72.48%)
+                            
+                            Modal split in hinterland traffic (only inbound traffic)
+                            trucks (in TEU):    33234.9 (52.15%)
+                            barges (in TEU):     3712.0 (5.82%)
+                            trains (in TEU):    26784.0 (42.03%)
+                            
+                            Modal split in hinterland traffic (only outbound traffic)
+                            trucks (in TEU):    33234.9 (51.50%)
+                            barges (in TEU):      185.4 (0.29%)
+                            trains (in TEU):    31116.4 (48.22%)
+                            
+                            Modal split in hinterland traffic (both inbound and outbound traffic)
+                            trucks (in TEU):    66469.8 (51.82%)
+                            barges (in TEU):     3897.4 (3.04%)
+                            trains (in TEU):    57900.4 (45.14%)
+                            (rounding errors might exist)
+                            
+                            
+                            Quay Side Throughput Preview Report
+                            
+                            This report previews the inbound and outbound traffic at the quay side. This is
+                            only an estimate, additional restrictions (such as the dwell time restrictions)
+                            might further reduce the number of containers one vehicle can in fact pick up
+                            for its outbound journey.
+                            
+                            +------------------------------+--------------------------+
+                            |   discharged (in containers) |   loaded (in containers) |
+                            |------------------------------+--------------------------|
+                            |                        67806 |                    67323 |
+                            +------------------------------+--------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Truck Gate Throughput Preview Report
+                            
+                            This report previews the expected hourly truck gate throughput over the
+                            complete scenario period, based on schedules and input distributions.
+                            Expected daily truck gate throughput:
+                            +---------------------+----------+
+                            | date                |   Trucks |
+                            |---------------------+----------|
+                            | 2021-07-01 00:00:00 |  1831.95 |
+                            | 2021-07-02 00:00:00 |  1831.95 |
+                            | 2021-07-03 00:00:00 |   163.89 |
+                            | 2021-07-04 00:00:00 |     0.00 |
+                            | 2021-07-05 00:00:00 |  1795.53 |
+                            | 2021-07-06 00:00:00 |  1831.95 |
+                            | 2021-07-07 00:00:00 |  1831.95 |
+                            | 2021-07-08 00:00:00 |  1831.95 |
+                            | 2021-07-09 00:00:00 |  1831.95 |
+                            | 2021-07-10 00:00:00 |   163.89 |
+                            | 2021-07-11 00:00:00 |     0.00 |
+                            | 2021-07-12 00:00:00 |  1795.53 |
+                            | 2021-07-13 00:00:00 |  1831.95 |
+                            | 2021-07-14 00:00:00 |  1831.95 |
+                            | 2021-07-15 00:00:00 |  1831.95 |
+                            | 2021-07-16 00:00:00 |  1831.95 |
+                            | 2021-07-17 00:00:00 |   163.89 |
+                            | 2021-07-18 00:00:00 |     0.00 |
+                            | 2021-07-19 00:00:00 |  1795.53 |
+                            | 2021-07-20 00:00:00 |  1831.95 |
+                            | 2021-07-21 00:00:00 |  1831.95 |
+                            | 2021-07-22 00:00:00 |  1831.95 |
+                            | 2021-07-23 00:00:00 |  1831.95 |
+                            | 2021-07-24 00:00:00 |   163.89 |
+                            | 2021-07-25 00:00:00 |     0.00 |
+                            | 2021-07-26 00:00:00 |  1795.53 |
+                            | 2021-07-27 00:00:00 |  1831.95 |
+                            | 2021-07-28 00:00:00 |  1831.95 |
+                            | 2021-07-29 00:00:00 |  1831.95 |
+                            | 2021-07-30 00:00:00 |  1831.95 |
+                            | 2021-07-31 00:00:00 |   163.89 |
+                            +---------------------+----------+
+                            
+                            +------------------------+------------------------+------------------------+----------------+
+                            |   Minimum (trucks/day) |   Maximum (trucks/day) |   Average (trucks/day) |   Total trucks |
+                            |------------------------+------------------------+------------------------+----------------|
+                            |                   0.00 |                1831.95 |                1321.83 |       40976.59 |
+                            +------------------------+------------------------+------------------------+----------------+
+                            
+                            Rail Gate Throughput Preview Report
+                            
+                            This report previews the number of TEU arriving and departing by train for each
+                            day     as defined by schedules and input distributions. The graph shows the
+                            average of the displayed daily values.     The text also reports the separate
+                            scenario-wide daily rate.
+                            
+                                                              (reported in TEU per 24h)
+                            average inbound rail gate throughput:           892.8
+                            average outbound rail gate throughput:          892.8
+                            average total rail gate throughput:            1785.6
+                            displayed series average:                       1728.0
+                            (rounding errors might exist)
+                            
+                            
+                            Terminal Throughput Preview Report
+                            
+                            Preview the throughput of the quayside, yard, truck gate, and rail gate. The
+                            throughput is scaled to the selected period (daily, weekly, monthly, or annual)
+                            and expressed in the selected unit. Yard-flow categories are estimated from the
+                            transport-mode distribution, assuming container length is independent of mode.
+                            Gate outbound estimates are calculated separately and may not match those
+                            categories. The estimate is based on the schedules and input distributions.
+                            
+                                                                 (reported in containers per day)
+                            quayside:        4520.4
+                            yard:            3532.3
+                            truck gate:      1326.7
+                            rail gate:       1069.2
+                            (estimated from schedules and distributions, rounding errors might exist)
+                            
+                            
+                            Yard Capacity Preview Report
+                            
+                            Preview the used capacity in the yard based on scheduled arrivals and the
+                            average container dwell time. This estimate does not use generated container
+                            instances and can differ from the post-generation analysis. The graph also shows
+                            a horizontal line with the average estimate for the selected storage
+                            requirements, based on the scheduled inbound volume and the scenario duration;
+                            it is not an estimate of peak capacity.
+                            
+                            storage requirement = all
+                                                                  (reported in TEU)
+                            maximum used yard capacity:                    34663.0
+                            average used yard capacity:                    23179.1
+                            standard deviation:                             8634.0
+                            (rounding errors might exist)
+                            
+                            
+                            Yard Throughput Preview Report
+                            
+                            Preview the containers entering and leaving the yard for each time period
+                            (daily, weekly, or monthly). Based on this, the yard throughput can be estimated
+                            and extrapolated to monthly and annual figures. The estimate is based on the
+                            schedules and input distributions and does not consider all factors that may
+                            impact the actual yard throughput. In the text version of the report, only the
+                            statistics are reported. In the visual version of the report, the time series is
+                            plotted together with a horizontal line showing the average of the displayed
+                            time periods.
+                            
+                                                                 (reported in boxes)
+                            maximum daily yard throughput:                7769.5
+                            average daily yard throughput:                4652.3
+                            standard deviation:                               1859.6
+                            (rounding errors might exist)
+                            
+                            All previews have been presented.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Run all previews for the input distributions in combination with the schedules.
+                            
+                            Inbound And Outbound Vehicle Capacity Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland.
+                            
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Vehicle Capacity Utilization On Outbound Journey Preview Report
+                            
+                            This report previews the inbound and outbound traffic with a focus on up to
+                            which extend the vehicle capacities will be exceeded. This is only an estimate,
+                            additional restrictions (such as the dwell time restrictions) might further
+                            reduce the number of containers one vehicle can in fact pick up for its outbound
+                            journey.
+                            
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            | vehicle type    |   maximum capacity (in TEU) |   required capacity (in TEU) | exceeded   |   difference (in TEU) |
+                            |-----------------+-----------------------------+------------------------------+------------+-----------------------|
+                            | deep sea vessel |                     92132.4 |                      71135.8 | no         |                   0.0 |
+                            | feeder          |                     43750.8 |                      41294.5 | no         |                   0.0 |
+                            | barge           |                      4454.4 |                        185.4 | no         |                   0.0 |
+                            | train           |                     26784.0 |                      31116.4 | yes        |                4332.4 |
+                            | truck           |                        -1.0 |                      33234.9 | no         |                   0.0 |
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Container Flow By Vehicle Type Preview Report
+                            
+                            This report previews the container flow between vehicle types as defined by
+                            schedules and input distributions.
+                            
+                            +-----------------------+---------------------+------------------------------+
+                            | vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+                            |-----------------------+---------------------+------------------------------|
+                            | deep sea vessel       | deep sea vessel     |                          0.0 |
+                            | deep sea vessel       | feeder              |                      22850.0 |
+                            | deep sea vessel       | barge               |                        154.9 |
+                            | deep sea vessel       | train               |                      26000.9 |
+                            | deep sea vessel       | truck               |                      27771.2 |
+                            | feeder                | deep sea vessel     |                      25849.3 |
+                            | feeder                | feeder              |                          0.0 |
+                            | feeder                | barge               |                         30.5 |
+                            | feeder                | train               |                       5115.4 |
+                            | feeder                | truck               |                       5463.7 |
+                            | barge                 | deep sea vessel     |                       3162.1 |
+                            | barge                 | feeder              |                        549.9 |
+                            | barge                 | barge               |                          0.0 |
+                            | barge                 | train               |                          0.0 |
+                            | barge                 | truck               |                          0.0 |
+                            | train                 | deep sea vessel     |                      18798.4 |
+                            | train                 | feeder              |                       7985.6 |
+                            | train                 | barge               |                          0.0 |
+                            | train                 | train               |                          0.0 |
+                            | train                 | truck               |                          0.0 |
+                            | truck                 | deep sea vessel     |                      23326.0 |
+                            | truck                 | feeder              |                       9908.9 |
+                            | truck                 | barge               |                          0.0 |
+                            | truck                 | train               |                          0.0 |
+                            | truck                 | truck               |                          0.0 |
+                            +-----------------------+---------------------+------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Modal Split Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland. The reported statistics of the hinterland are
+                            separated into three groups: The containers that have been delivered to the
+                            container terminal on the inbound journey of a vehicle, the containers that have
+                            been picked up from the container terminal on the outbound journey of a vehicle,
+                            and the combination of both of them.
+                            
+                            Role in network
+                            transshipment traffic (in TEU):    48699.35 (27.52\%)
+                            inland gateway traffic (in TEU):  128267.56 (72.48\%)
+                            
+                            Modal split in hinterland traffic (only inbound traffic)
+                            trucks (in TEU):    33234.9 (52.15\%)
+                            barges (in TEU):     3712.0 (5.82\%)
+                            trains (in TEU):    26784.0 (42.03\%)
+                            
+                            Modal split in hinterland traffic (only outbound traffic)
+                            trucks (in TEU):    33234.9 (51.50\%)
+                            barges (in TEU):      185.4 (0.29\%)
+                            trains (in TEU):    31116.4 (48.22\%)
+                            
+                            Modal split in hinterland traffic (both inbound and outbound traffic)
+                            trucks (in TEU):    66469.8 (51.82\%)
+                            barges (in TEU):     3897.4 (3.04\%)
+                            trains (in TEU):    57900.4 (45.14\%)
+                            (rounding errors might exist)
+                            
+                            
+                            Quay Side Throughput Preview Report
+                            
+                            This report previews the inbound and outbound traffic at the quay side. This is
+                            only an estimate, additional restrictions (such as the dwell time restrictions)
+                            might further reduce the number of containers one vehicle can in fact pick up
+                            for its outbound journey.
+                            
+                            +------------------------------+--------------------------+
+                            |   discharged (in containers) |   loaded (in containers) |
+                            |------------------------------+--------------------------|
+                            |                        67806 |                    67323 |
+                            +------------------------------+--------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Truck Gate Throughput Preview Report
+                            
+                            This report previews the expected hourly truck gate throughput over the
+                            complete scenario period, based on schedules and input distributions.
+                            Expected daily truck gate throughput:
+                            +---------------------+----------+
+                            | date                |   Trucks |
+                            |---------------------+----------|
+                            | 2021-07-01 00:00:00 |  1831.95 |
+                            | 2021-07-02 00:00:00 |  1831.95 |
+                            | 2021-07-03 00:00:00 |   163.89 |
+                            | 2021-07-04 00:00:00 |     0.00 |
+                            | 2021-07-05 00:00:00 |  1795.53 |
+                            | 2021-07-06 00:00:00 |  1831.95 |
+                            | 2021-07-07 00:00:00 |  1831.95 |
+                            | 2021-07-08 00:00:00 |  1831.95 |
+                            | 2021-07-09 00:00:00 |  1831.95 |
+                            | 2021-07-10 00:00:00 |   163.89 |
+                            | 2021-07-11 00:00:00 |     0.00 |
+                            | 2021-07-12 00:00:00 |  1795.53 |
+                            | 2021-07-13 00:00:00 |  1831.95 |
+                            | 2021-07-14 00:00:00 |  1831.95 |
+                            | 2021-07-15 00:00:00 |  1831.95 |
+                            | 2021-07-16 00:00:00 |  1831.95 |
+                            | 2021-07-17 00:00:00 |   163.89 |
+                            | 2021-07-18 00:00:00 |     0.00 |
+                            | 2021-07-19 00:00:00 |  1795.53 |
+                            | 2021-07-20 00:00:00 |  1831.95 |
+                            | 2021-07-21 00:00:00 |  1831.95 |
+                            | 2021-07-22 00:00:00 |  1831.95 |
+                            | 2021-07-23 00:00:00 |  1831.95 |
+                            | 2021-07-24 00:00:00 |   163.89 |
+                            | 2021-07-25 00:00:00 |     0.00 |
+                            | 2021-07-26 00:00:00 |  1795.53 |
+                            | 2021-07-27 00:00:00 |  1831.95 |
+                            | 2021-07-28 00:00:00 |  1831.95 |
+                            | 2021-07-29 00:00:00 |  1831.95 |
+                            | 2021-07-30 00:00:00 |  1831.95 |
+                            | 2021-07-31 00:00:00 |   163.89 |
+                            +---------------------+----------+
+                            
+                            +------------------------+------------------------+------------------------+----------------+
+                            |   Minimum (trucks/day) |   Maximum (trucks/day) |   Average (trucks/day) |   Total trucks |
+                            |------------------------+------------------------+------------------------+----------------|
+                            |                   0.00 |                1831.95 |                1321.83 |       40976.59 |
+                            +------------------------+------------------------+------------------------+----------------+
+                            
+                            Rail Gate Throughput Preview Report
+                            
+                            This report previews the number of TEU arriving and departing by train for each
+                            day     as defined by schedules and input distributions. The graph shows the
+                            average of the displayed daily values.     The text also reports the separate
+                            scenario-wide daily rate.
+                            
+                                                              (reported in TEU per 24h)
+                            average inbound rail gate throughput:           892.8
+                            average outbound rail gate throughput:          892.8
+                            average total rail gate throughput:            1785.6
+                            displayed series average:                       1728.0
+                            (rounding errors might exist)
+                            
+                            
+                            Terminal Throughput Preview Report
+                            
+                            Preview the throughput of the quayside, yard, truck gate, and rail gate. The
+                            throughput is scaled to the selected period (daily, weekly, monthly, or annual)
+                            and expressed in the selected unit. Yard-flow categories are estimated from the
+                            transport-mode distribution, assuming container length is independent of mode.
+                            Gate outbound estimates are calculated separately and may not match those
+                            categories. The estimate is based on the schedules and input distributions.
+                            
+                                                                 (reported in containers per day)
+                            quayside:        4520.4
+                            yard:            3532.3
+                            truck gate:      1326.7
+                            rail gate:       1069.2
+                            (estimated from schedules and distributions, rounding errors might exist)
+                            
+                            
+                            Yard Capacity Preview Report
+                            
+                            Preview the used capacity in the yard based on scheduled arrivals and the
+                            average container dwell time. This estimate does not use generated container
+                            instances and can differ from the post-generation analysis. The graph also shows
+                            a horizontal line with the average estimate for the selected storage
+                            requirements, based on the scheduled inbound volume and the scenario duration;
+                            it is not an estimate of peak capacity.
+                            
+                            storage requirement = all
+                                                                  (reported in TEU)
+                            maximum used yard capacity:                    34663.0
+                            average used yard capacity:                    23179.1
+                            standard deviation:                             8634.0
+                            (rounding errors might exist)
+                            
+                            
+                            Yard Throughput Preview Report
+                            
+                            Preview the containers entering and leaving the yard for each time period
+                            (daily, weekly, or monthly). Based on this, the yard throughput can be estimated
+                            and extrapolated to monthly and annual figures. The estimate is based on the
+                            schedules and input distributions and does not consider all factors that may
+                            impact the actual yard throughput. In the text version of the report, only the
+                            statistics are reported. In the visual version of the report, the time series is
+                            plotted together with a horizontal line showing the average of the displayed
+                            time periods.
+                            
+                                                                 (reported in boxes)
+                            maximum daily yard throughput:                7769.5
+                            average daily yard throughput:                4652.3
+                            standard deviation:                               1859.6
+                            (rounding errors might exist)
+                            
+                            All previews have been presented.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Run all previews for the input distributions in combination with the schedules.
+                            
+                            Inbound And Outbound Vehicle Capacity Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland.
+                            
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                            |-----------------+---------------------------+--------------------------------+----------------------------------|
+                            | deep sea vessel |                   76777.0 |                        76777.0 |                          92132.4 |
+                            | feeder          |                   36459.0 |                        36459.0 |                          43750.8 |
+                            | barge           |                    3712.0 |                         3712.0 |                           4454.4 |
+                            | train           |                   26784.0 |                        26784.0 |                          26784.0 |
+                            | truck           |                   33234.9 |                        33234.9 |                             -1.0 |
+                            +-----------------+---------------------------+--------------------------------+----------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Vehicle Capacity Utilization On Outbound Journey Preview Report
+                            
+                            This report previews the inbound and outbound traffic with a focus on up to
+                            which extend the vehicle capacities will be exceeded. This is only an estimate,
+                            additional restrictions (such as the dwell time restrictions) might further
+                            reduce the number of containers one vehicle can in fact pick up for its outbound
+                            journey.
+                            
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            | vehicle type    |   maximum capacity (in TEU) |   required capacity (in TEU) | exceeded   |   difference (in TEU) |
+                            |-----------------+-----------------------------+------------------------------+------------+-----------------------|
+                            | deep sea vessel |                     92132.4 |                      71135.8 | no         |                   0.0 |
+                            | feeder          |                     43750.8 |                      41294.5 | no         |                   0.0 |
+                            | barge           |                      4454.4 |                        185.4 | no         |                   0.0 |
+                            | train           |                     26784.0 |                      31116.4 | yes        |                4332.4 |
+                            | truck           |                        -1.0 |                      33234.9 | no         |                   0.0 |
+                            +-----------------+-----------------------------+------------------------------+------------+-----------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Container Flow By Vehicle Type Preview Report
+                            
+                            This report previews the container flow between vehicle types as defined by
+                            schedules and input distributions.
+                            
+                            +-----------------------+---------------------+------------------------------+
+                            | vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+                            |-----------------------+---------------------+------------------------------|
+                            | deep sea vessel       | deep sea vessel     |                          0.0 |
+                            | deep sea vessel       | feeder              |                      22850.0 |
+                            | deep sea vessel       | barge               |                        154.9 |
+                            | deep sea vessel       | train               |                      26000.9 |
+                            | deep sea vessel       | truck               |                      27771.2 |
+                            | feeder                | deep sea vessel     |                      25849.3 |
+                            | feeder                | feeder              |                          0.0 |
+                            | feeder                | barge               |                         30.5 |
+                            | feeder                | train               |                       5115.4 |
+                            | feeder                | truck               |                       5463.7 |
+                            | barge                 | deep sea vessel     |                       3162.1 |
+                            | barge                 | feeder              |                        549.9 |
+                            | barge                 | barge               |                          0.0 |
+                            | barge                 | train               |                          0.0 |
+                            | barge                 | truck               |                          0.0 |
+                            | train                 | deep sea vessel     |                      18798.4 |
+                            | train                 | feeder              |                       7985.6 |
+                            | train                 | barge               |                          0.0 |
+                            | train                 | train               |                          0.0 |
+                            | train                 | truck               |                          0.0 |
+                            | truck                 | deep sea vessel     |                      23326.0 |
+                            | truck                 | feeder              |                       9908.9 |
+                            | truck                 | barge               |                          0.0 |
+                            | truck                 | train               |                          0.0 |
+                            | truck                 | truck               |                          0.0 |
+                            +-----------------------+---------------------+------------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Modal Split Preview Report
+                            
+                            This report previews the container flow in terms of transshipment share and
+                            modal split for the hinterland. The reported statistics of the hinterland are
+                            separated into three groups: The containers that have been delivered to the
+                            container terminal on the inbound journey of a vehicle, the containers that have
+                            been picked up from the container terminal on the outbound journey of a vehicle,
+                            and the combination of both of them.
+                            
+                            Role in network
+                            transshipment traffic (in TEU):    48699.35 (27.52%)
+                            inland gateway traffic (in TEU):  128267.56 (72.48%)
+                            
+                            Modal split in hinterland traffic (only inbound traffic)
+                            trucks (in TEU):    33234.9 (52.15%)
+                            barges (in TEU):     3712.0 (5.82%)
+                            trains (in TEU):    26784.0 (42.03%)
+                            
+                            Modal split in hinterland traffic (only outbound traffic)
+                            trucks (in TEU):    33234.9 (51.50%)
+                            barges (in TEU):      185.4 (0.29%)
+                            trains (in TEU):    31116.4 (48.22%)
+                            
+                            Modal split in hinterland traffic (both inbound and outbound traffic)
+                            trucks (in TEU):    66469.8 (51.82%)
+                            barges (in TEU):     3897.4 (3.04%)
+                            trains (in TEU):    57900.4 (45.14%)
+                            (rounding errors might exist)
+                            
+                            
+                            Quay Side Throughput Preview Report
+                            
+                            This report previews the inbound and outbound traffic at the quay side. This is
+                            only an estimate, additional restrictions (such as the dwell time restrictions)
+                            might further reduce the number of containers one vehicle can in fact pick up
+                            for its outbound journey.
+                            
+                            +------------------------------+--------------------------+
+                            |   discharged (in containers) |   loaded (in containers) |
+                            |------------------------------+--------------------------|
+                            |                        67806 |                    67323 |
+                            +------------------------------+--------------------------+
+                            (rounding errors might exist)
+                            
+                            
+                            Truck Gate Throughput Preview Report
+                            
+                            This report previews the expected hourly truck gate throughput over the
+                            complete scenario period, based on schedules and input distributions.
+                            Expected daily truck gate throughput:
+                            +---------------------+----------+
+                            | date                |   Trucks |
+                            |---------------------+----------|
+                            | 2021-07-01 00:00:00 |  1831.95 |
+                            | 2021-07-02 00:00:00 |  1831.95 |
+                            | 2021-07-03 00:00:00 |   163.89 |
+                            | 2021-07-04 00:00:00 |     0.00 |
+                            | 2021-07-05 00:00:00 |  1795.53 |
+                            | 2021-07-06 00:00:00 |  1831.95 |
+                            | 2021-07-07 00:00:00 |  1831.95 |
+                            | 2021-07-08 00:00:00 |  1831.95 |
+                            | 2021-07-09 00:00:00 |  1831.95 |
+                            | 2021-07-10 00:00:00 |   163.89 |
+                            | 2021-07-11 00:00:00 |     0.00 |
+                            | 2021-07-12 00:00:00 |  1795.53 |
+                            | 2021-07-13 00:00:00 |  1831.95 |
+                            | 2021-07-14 00:00:00 |  1831.95 |
+                            | 2021-07-15 00:00:00 |  1831.95 |
+                            | 2021-07-16 00:00:00 |  1831.95 |
+                            | 2021-07-17 00:00:00 |   163.89 |
+                            | 2021-07-18 00:00:00 |     0.00 |
+                            | 2021-07-19 00:00:00 |  1795.53 |
+                            | 2021-07-20 00:00:00 |  1831.95 |
+                            | 2021-07-21 00:00:00 |  1831.95 |
+                            | 2021-07-22 00:00:00 |  1831.95 |
+                            | 2021-07-23 00:00:00 |  1831.95 |
+                            | 2021-07-24 00:00:00 |   163.89 |
+                            | 2021-07-25 00:00:00 |     0.00 |
+                            | 2021-07-26 00:00:00 |  1795.53 |
+                            | 2021-07-27 00:00:00 |  1831.95 |
+                            | 2021-07-28 00:00:00 |  1831.95 |
+                            | 2021-07-29 00:00:00 |  1831.95 |
+                            | 2021-07-30 00:00:00 |  1831.95 |
+                            | 2021-07-31 00:00:00 |   163.89 |
+                            +---------------------+----------+
+                            
+                            +------------------------+------------------------+------------------------+----------------+
+                            |   Minimum (trucks/day) |   Maximum (trucks/day) |   Average (trucks/day) |   Total trucks |
+                            |------------------------+------------------------+------------------------+----------------|
+                            |                   0.00 |                1831.95 |                1321.83 |       40976.59 |
+                            +------------------------+------------------------+------------------------+----------------+
+                            
+                            Rail Gate Throughput Preview Report
+                            
+                            This report previews the number of TEU arriving and departing by train for each
+                            day     as defined by schedules and input distributions. The graph shows the
+                            average of the displayed daily values.     The text also reports the separate
+                            scenario-wide daily rate.
+                            
+                                                              (reported in TEU per 24h)
+                            average inbound rail gate throughput:           892.8
+                            average outbound rail gate throughput:          892.8
+                            average total rail gate throughput:            1785.6
+                            displayed series average:                       1728.0
+                            (rounding errors might exist)
+                            
+                            
+                            Terminal Throughput Preview Report
+                            
+                            Preview the throughput of the quayside, yard, truck gate, and rail gate. The
+                            throughput is scaled to the selected period (daily, weekly, monthly, or annual)
+                            and expressed in the selected unit. Yard-flow categories are estimated from the
+                            transport-mode distribution, assuming container length is independent of mode.
+                            Gate outbound estimates are calculated separately and may not match those
+                            categories. The estimate is based on the schedules and input distributions.
+                            
+                                                                 (reported in containers per day)
+                            quayside:        4520.4
+                            yard:            3532.3
+                            truck gate:      1326.7
+                            rail gate:       1069.2
+                            (estimated from schedules and distributions, rounding errors might exist)
+                            
+                            
+                            Yard Capacity Preview Report
+                            
+                            Preview the used capacity in the yard based on scheduled arrivals and the
+                            average container dwell time. This estimate does not use generated container
+                            instances and can differ from the post-generation analysis. The graph also shows
+                            a horizontal line with the average estimate for the selected storage
+                            requirements, based on the scheduled inbound volume and the scenario duration;
+                            it is not an estimate of peak capacity.
+                            
+                            storage requirement = all
+                                                                  (reported in TEU)
+                            maximum used yard capacity:                    34663.0
+                            average used yard capacity:                    23179.1
+                            standard deviation:                             8634.0
+                            (rounding errors might exist)
+                            
+                            
+                            Yard Throughput Preview Report
+                            
+                            Preview the containers entering and leaving the yard for each time period
+                            (daily, weekly, or monthly). Based on this, the yard throughput can be estimated
+                            and extrapolated to monthly and annual figures. The estimate is based on the
+                            schedules and input distributions and does not consider all factors that may
+                            impact the actual yard throughput. In the text version of the report, only the
+                            statistics are reported. In the visual version of the report, the time series is
+                            plotted together with a horizontal line showing the average of the displayed
+                            time periods.
+                            
+                                                                 (reported in boxes)
+                            maximum daily yard throughput:                7769.5
+                            average daily yard throughput:                4652.3
+                            standard deviation:                               1859.6
+                            (rounding errors might exist)
+                            
+                            All previews have been presented.
+            <comment xml:space="preserve">
+        <section ids="Displaying-Previews-as-Graphs" names="displaying\ previews\ as\ graphs">
+            <title>
+                Displaying Previews as Graphs
+            <paragraph>
+                The same is possible for the graph reports. For emphasis, in the following the text version and graph version of the report are presented side-by-side. In addition, we also use the Markdown capabilities of the convenience function. This makes the presented previews blend into the remaining content.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [7]:
+                <CodeAreaNode prompt="[7]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        conflowgen.run_all_previews(
+                            as_text=True,
+                            as_graph=True,
+                            display_text_func=lambda text: display(Markdown(text)),
+                            display_in_markup_language="markdown",
+                            display_as_ipython_svg=True,
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Run all previews for the input distributions in combination with the schedules.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Inbound-And-Outbound-Vehicle-Capacity-Preview-Report" names="inbound\ and\ outbound\ vehicle\ capacity\ preview\ report">
+                            <title>
+                                Inbound And Outbound Vehicle Capacity Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the container flow in terms of transshipment share and modal split for the hinterland.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="4">
+                                <colspec colwidth="76">
+                                <colspec colwidth="121">
+                                <colspec colwidth="144">
+                                <colspec colwidth="153">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                vehicle type
+                                        <entry>
+                                            <paragraph>
+                                                inbound volume (in TEU)
+                                        <entry>
+                                            <paragraph>
+                                                outbound avg volume (in TEU)
+                                        <entry>
+                                            <paragraph>
+                                                outbound max capacity (in TEU)
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                76777.0
+                                        <entry>
+                                            <paragraph>
+                                                76777.0
+                                        <entry>
+                                            <paragraph>
+                                                92132.4
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                36459.0
+                                        <entry>
+                                            <paragraph>
+                                                36459.0
+                                        <entry>
+                                            <paragraph>
+                                                43750.8
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                3712.0
+                                        <entry>
+                                            <paragraph>
+                                                3712.0
+                                        <entry>
+                                            <paragraph>
+                                                4454.4
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                26784.0
+                                        <entry>
+                                            <paragraph>
+                                                26784.0
+                                        <entry>
+                                            <paragraph>
+                                                26784.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                33234.9
+                                        <entry>
+                                            <paragraph>
+                                                33234.9
+                                        <entry>
+                                            <paragraph>
+                                                -1.0
+                        <paragraph>
+                            +—————–+—————————+——————————–+———————————-+ (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_4.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_4.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Vehicle-Capacity-Utilization-On-Outbound-Journey-Preview-Report" names="vehicle\ capacity\ utilization\ on\ outbound\ journey\ preview\ report">
+                            <title>
+                                Vehicle Capacity Utilization On Outbound Journey Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the inbound and outbound traffic with a focus on up to which extend the vehicle capacities will be exceeded. This is only an estimate, additional restrictions (such as the dwell time restrictions) might further reduce the number of containers one vehicle can in fact pick up for its outbound journey.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="5">
+                                <colspec colwidth="75">
+                                <colspec colwidth="129">
+                                <colspec colwidth="134">
+                                <colspec colwidth="53">
+                                <colspec colwidth="102">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                vehicle type
+                                        <entry>
+                                            <paragraph>
+                                                maximum capacity (in TEU)
+                                        <entry>
+                                            <paragraph>
+                                                required capacity (in TEU)
+                                        <entry>
+                                            <paragraph>
+                                                exceeded
+                                        <entry>
+                                            <paragraph>
+                                                difference (in TEU)
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                92132.4
+                                        <entry>
+                                            <paragraph>
+                                                71135.8
+                                        <entry>
+                                            <paragraph>
+                                                no
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                43750.8
+                                        <entry>
+                                            <paragraph>
+                                                41294.5
+                                        <entry>
+                                            <paragraph>
+                                                no
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                4454.4
+                                        <entry>
+                                            <paragraph>
+                                                185.4
+                                        <entry>
+                                            <paragraph>
+                                                no
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                26784.0
+                                        <entry>
+                                            <paragraph>
+                                                31116.4
+                                        <entry>
+                                            <paragraph>
+                                                yes
+                                        <entry>
+                                            <paragraph>
+                                                4332.4
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                -1.0
+                                        <entry>
+                                            <paragraph>
+                                                33234.9
+                                        <entry>
+                                            <paragraph>
+                                                no
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                        <paragraph>
+                            +—————–+—————————–+——————————+————+———————–+ (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_8.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_8.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Container-Flow-By-Vehicle-Type-Preview-Report" names="container\ flow\ by\ vehicle\ type\ preview\ report">
+                            <title>
+                                Container Flow By Vehicle Type Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the container flow between vehicle types as defined by schedules and input distributions.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="3">
+                                <colspec colwidth="154">
+                                <colspec colwidth="140">
+                                <colspec colwidth="201">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                vehicle type (from)
+                                        <entry>
+                                            <paragraph>
+                                                vehicle type (to)
+                                        <entry>
+                                            <paragraph>
+                                                required capacity (in TEU)
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                22850.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                154.9
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                26000.9
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                27771.2
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                25849.3
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                30.5
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                5115.4
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                5463.7
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                3162.1
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                549.9
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                18798.4
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                7985.6
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                deep sea vessel
+                                        <entry>
+                                            <paragraph>
+                                                23326.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                feeder
+                                        <entry>
+                                            <paragraph>
+                                                9908.9
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                barge
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                train
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                truck
+                                        <entry>
+                                            <paragraph>
+                                                0.0
+                        <paragraph>
+                            +———————–+———————+——————————+ (rounding errors might exist)
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_12.svg">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Modal-Split-Preview-Report" names="modal\ split\ preview\ report">
+                            <title>
+                                Modal Split Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the container flow in terms of transshipment share and modal split for the hinterland. The reported statistics of the hinterland are separated into three groups: The containers that have been delivered to the container terminal on the inbound journey of a vehicle, the containers that have been picked up from the container terminal on the outbound journey of a vehicle, and the combination of both of them.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Role in network
+                            transshipment traffic (in TEU):    48699.35 (27.52%)
+                            inland gateway traffic (in TEU):  128267.56 (72.48%)
+                            
+                            Modal split in hinterland traffic (only inbound traffic)
+                            trucks (in TEU):    33234.9 (52.15%)
+                            barges (in TEU):     3712.0 (5.82%)
+                            trains (in TEU):    26784.0 (42.03%)
+                            
+                            Modal split in hinterland traffic (only outbound traffic)
+                            trucks (in TEU):    33234.9 (51.50%)
+                            barges (in TEU):      185.4 (0.29%)
+                            trains (in TEU):    31116.4 (48.22%)
+                            
+                            Modal split in hinterland traffic (both inbound and outbound traffic)
+                            trucks (in TEU):    66469.8 (51.82%)
+                            barges (in TEU):     3897.4 (3.04%)
+                            trains (in TEU):    57900.4 (45.14%)
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_16.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_16.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Quay-Side-Throughput-Preview-Report" names="quay\ side\ throughput\ preview\ report">
+                            <title>
+                                Quay Side Throughput Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the inbound and outbound traffic at the quay side. This is only an estimate, additional restrictions (such as the dwell time restrictions) might further reduce the number of containers one vehicle can in fact pick up for its outbound journey.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="2">
+                                <colspec colwidth="26">
+                                <colspec colwidth="22">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                discharged (in containers)
+                                        <entry>
+                                            <paragraph>
+                                                loaded (in containers)
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                67806
+                                        <entry>
+                                            <paragraph>
+                                                67323
+                        <paragraph>
+                            +——————————+————————–+ (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_20.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_20.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Truck-Gate-Throughput-Preview-Report" names="truck\ gate\ throughput\ preview\ report">
+                            <title>
+                                Truck Gate Throughput Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the expected hourly truck gate throughput over the complete scenario period, based on schedules and input distributions.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Expected daily truck gate throughput: +———————+———-+
+                        <table>
+                            <tgroup cols="2">
+                                <colspec colwidth="19">
+                                <colspec colwidth="7">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                date
+                                        <entry>
+                                            <paragraph>
+                                                Trucks
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-01 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-02 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-03 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                163.89
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-04 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                0.00
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-05 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1795.53
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-06 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-07 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-08 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-09 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-10 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                163.89
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-11 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                0.00
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-12 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1795.53
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-13 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-14 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-15 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-16 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-17 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                163.89
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-18 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                0.00
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-19 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1795.53
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-20 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-21 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-22 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-23 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-24 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                163.89
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-25 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                0.00
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-26 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1795.53
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-27 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-28 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-29 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-30 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                2021-07-31 00:00:00
+                                        <entry>
+                                            <paragraph>
+                                                163.89
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+                        <table>
+                            <tgroup cols="4">
+                                <colspec colwidth="135">
+                                <colspec colwidth="135">
+                                <colspec colwidth="135">
+                                <colspec colwidth="89">
+                                <thead>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                Minimum (trucks/day)
+                                        <entry>
+                                            <paragraph>
+                                                Maximum (trucks/day)
+                                        <entry>
+                                            <paragraph>
+                                                Average (trucks/day)
+                                        <entry>
+                                            <paragraph>
+                                                Total trucks
+                                <tbody>
+                                    <row>
+                                        <entry>
+                                            <paragraph>
+                                                0.00
+                                        <entry>
+                                            <paragraph>
+                                                1831.95
+                                        <entry>
+                                            <paragraph>
+                                                1321.83
+                                        <entry>
+                                            <paragraph>
+                                                40976.59
+                        <table>
+                            <tgroup cols="0">
+                                <tbody>
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_24.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_24.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Rail-Gate-Throughput-Preview-Report" names="rail\ gate\ throughput\ preview\ report">
+                            <title>
+                                Rail Gate Throughput Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            This report previews the number of TEU arriving and departing by train for each day as defined by schedules and input distributions. The graph shows the average of the displayed daily values. The text also reports the separate scenario-wide daily rate.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                                                              (reported in TEU per 24h)
+                            average inbound rail gate throughput:           892.8
+                            average outbound rail gate throughput:          892.8
+                            average total rail gate throughput:            1785.6
+                            displayed series average:                       1728.0
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_28.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_28.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Terminal-Throughput-Preview-Report" names="terminal\ throughput\ preview\ report">
+                            <title>
+                                Terminal Throughput Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Preview the throughput of the quayside, yard, truck gate, and rail gate. The throughput is scaled to the selected period (daily, weekly, monthly, or annual) and expressed in the selected unit. Yard-flow categories are estimated from the transport-mode distribution, assuming container length is independent of mode. Gate outbound estimates are calculated separately and may not match those categories. The estimate is based on the schedules and input distributions.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                                                                 (reported in containers per day)
+                            quayside:        4520.4
+                            yard:            3532.3
+                            truck gate:      1326.7
+                            rail gate:       1069.2
+                            (estimated from schedules and distributions, rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_32.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_32.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Yard-Capacity-Preview-Report" names="yard\ capacity\ preview\ report">
+                            <title>
+                                Yard Capacity Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Preview the used capacity in the yard based on scheduled arrivals and the average container dwell time. This estimate does not use generated container instances and can differ from the post-generation analysis. The graph also shows a horizontal line with the average estimate for the selected storage requirements, based on the scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            storage requirement = all
+                                                                  (reported in TEU)
+                            maximum used yard capacity:                    34663.0
+                            average used yard capacity:                    23179.1
+                            standard deviation:                             8634.0
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_36.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_36.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Yard-Throughput-Preview-Report" names="yard\ throughput\ preview\ report">
+                            <title>
+                                Yard Throughput Preview Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Preview the containers entering and leaving the yard for each time period (daily, weekly, or monthly). Based on this, the yard throughput can be estimated and extrapolated to monthly and annual figures. The estimate is based on the schedules and input distributions and does not consider all factors that may impact the actual yard throughput. In the text version of the report, only the statistics are reported. In the visual version of the report, the time series is plotted together with a
+                            horizontal line showing the average of the displayed time periods.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                                                                 (reported in boxes)
+                            maximum daily yard throughput:                7769.5
+                            average daily yard throughput:                4652.3
+                            standard deviation:                               1859.6
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_40.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_previews_14_40.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            All previews have been presented.
+            <comment xml:space="preserve">
+        <section ids="Formulating-Your-Own-Previews" names="formulating\ your\ own\ previews">
+            <title>
+                Formulating Your Own Previews
+            <paragraph>
+                A preview is a description of what the output is expected to look like before it is actually generated.
+                Some previews are already shipped with ConFlowGen and more are planned in the future.
+                If you have an idea for a preview that might be worth sharing, please have a look at
+                <pending_xref refdoc="notebooks/previews" refdomain="std" refexplicit="0" reftarget="contributing" reftype="ref" refwarn="1">
+                    <inline classes="xref std std-ref">
+                        Contributing
+                .
+                In addition, it is suggested to cross-check your expectations separately, e.g. by using spreadsheets or simple pen and paper.
+            <comment xml:space="preserve">

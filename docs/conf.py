@@ -79,6 +79,21 @@ exclude_patterns = [
     "**.virtual_documents",  # specific for Jupyter Notebooks
 ]
 
+# TEMPORARY (debug aid): dump the RST that nbsphinx generates from notebook sources and the
+# doctrees into a folder that is published alongside the HTML build for inspection.
+_RST_DUMP_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_rst_dump")
+os.makedirs(_RST_DUMP_DIR, exist_ok=True)
+html_extra_path = ["_rst_dump"]
+
+
+def _dump_source(app: Sphinx, docname: str, source: list[str]) -> None:
+    del app
+    text = source[0] if isinstance(source, list) else str(source)
+    target = os.path.join(_RST_DUMP_DIR, docname.replace("/", "__") + ".rst.txt")
+    with open(target, "w") as f:
+        f.write(text)
+
+
 napoleon_preprocess_types = (
     True  # convert the type definitions in the docstrings as references
 )
@@ -278,6 +293,27 @@ def move_imprint_in_latex(app: Sphinx, doctree: nodes.document) -> None:
             entries.insert(0, imprint)
 
 
+def remove_empty_tables(app: Sphinx, doctree: nodes.document) -> None:
+    """
+    Remove tables without any rows from the document.
+
+    The Markdown outputs of the Jupyter notebooks that are converted with pandoc can contain empty
+    tables. In the LaTeX output, such empty tables result in a `tabulary` environment with an empty
+    column preamble, which breaks the PDF build with
+    "Package array Error: Empty preamble: `l' used".
+    """
+    docname = app.env.docname
+    target = os.path.join(_RST_DUMP_DIR, docname.replace("/", "__") + ".pseudoxml.txt")
+    try:
+        with open(target, "w") as f:
+            f.write(doctree.pformat())
+    except Exception:  # noqa: BLE001
+        pass
+    for table in list(doctree.findall(nodes.table)):
+        if not list(table.findall(nodes.row)):
+            table.parent.remove(table)
+
+
 def reread_root_document(
     app: Sphinx, env: BuildEnvironment, added: set[str], changed: set[str], removed: set[str]
 ) -> list[str]:
@@ -294,6 +330,10 @@ def setup(app: Sphinx) -> None:
     app.connect("missing-reference", fix_reference)
     app.connect("doctree-read", move_imprint_in_latex, priority=400)
     app.connect("env-get-outdated", reread_root_document)
+    app.connect("doctree-read", remove_empty_tables)
+    # TEMPORARY (debug aid): dump sources before and after nbsphinx has converted them
+    app.connect("source-read", _dump_source, priority=-1000)
+    app.connect("source-read", _dump_source, priority=1000)
 
 
 if os.environ.get("IS_RTD", None):

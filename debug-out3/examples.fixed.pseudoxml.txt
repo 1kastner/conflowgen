@@ -1,0 +1,45 @@
+<document source="/home/runner/work/conflowgen/conflowgen/debug-docs/examples.rst" translation_progress="{'total': 0, 'translated': 0}">
+    <substitution_definition ltrim="1" names="nbsp" rtrim="1">
+         
+    <section ids="examples" names="examples">
+        <title>
+            Examples
+        <section ids="spreadsheet-interface" names="spreadsheet\ interface">
+            <title>
+                Spreadsheet interface
+            <paragraph>
+                ConFlowGen also provides a spreadsheet interface for editing input distributions and scheduled vehicle services in an
+                Excel-compatible workbook. Open a command line interface of your choice. Create a spreadsheet by typing
+                <literal>
+                    conflowgen create_input_spreadsheet <path-to-filename>.xlsx
+                ,
+                edit its worksheets, and pass it to 
+                <literal>
+                    conflowgen create_container_flow <path-to-filename>.xlsx
+                 to generate
+                container-flow data. Pass 
+                <literal>
+                    --overwrite
+                 to replace existing output files. The workbook includes five example
+                scheduled services. After generation, run 
+                <literal>
+                    conflowgen create_comparisons <path-to-filename>.sqlite
+                 to create
+                <literal>
+                    <path-to-filename>_comparisons.pdf
+                , comparing newly calculated previews with generated data without regenerating
+                containers. For setup and worksheet details, see the
+                <reference name="Spreadsheet Interface README" refuri="https://github.com/1kastner/conflowgen/blob/main/examples/Spreadsheet_Interface/Readme.md">
+                    Spreadsheet Interface README
+                <target ids="spreadsheet-interface-readme" names="spreadsheet\ interface\ readme" refuri="https://github.com/1kastner/conflowgen/blob/main/examples/Spreadsheet_Interface/Readme.md">
+                .
+        <section ids="scripting-and-simulation-integration" names="scripting\ and\ simulation\ integration">
+            <title>
+                Scripting and Simulation integration
+            <paragraph>
+                For having a look at further examples, please visit
+                <reference refuri="https://github.com/1kastner/conflowgen/tree/main/examples">
+                    https://github.com/1kastner/conflowgen/tree/main/examples
+                .
+                You can download the files by the default means of GitHub - either by cloning the repository or by using the option to
+                download the whole repository as a ZIP file.

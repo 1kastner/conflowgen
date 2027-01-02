@@ -1,0 +1,2 @@
+Preview the throughput of the quayside, yard, truck gate, and rail gate. The throughput is scaled to the selected period (daily, weekly, monthly, or annual) and expressed in the selected unit. Yard-flow categories are estimated from the transport-mode distribution, assuming container length is independent of mode. Gate outbound estimates are calculated separately and may not match those categories. The estimate is based on the schedules and input distributions.
+

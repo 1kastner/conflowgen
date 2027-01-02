@@ -1,0 +1,2 @@
+This report previews the expected hourly truck gate throughput over the
+    complete scenario period, based on schedules and input distributions.

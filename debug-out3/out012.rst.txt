@@ -1,0 +1,23 @@
+::
+
+
+   Role in network
+   transshipment traffic (in TEU):    48699.35 (27.52%)
+   inland gateway traffic (in TEU):  128267.56 (72.48%)
+
+   Modal split in hinterland traffic (only inbound traffic)
+   trucks (in TEU):    33234.9 (52.15%)
+   barges (in TEU):     3712.0 (5.82%)
+   trains (in TEU):    26784.0 (42.03%)
+
+   Modal split in hinterland traffic (only outbound traffic)
+   trucks (in TEU):    33234.9 (51.50%)
+   barges (in TEU):      185.4 (0.29%)
+   trains (in TEU):    31116.4 (48.22%)
+
+   Modal split in hinterland traffic (both inbound and outbound traffic)
+   trucks (in TEU):    66469.8 (51.82%)
+   barges (in TEU):     3897.4 (3.04%)
+   trains (in TEU):    57900.4 (45.14%)
+   (rounding errors might exist)
+

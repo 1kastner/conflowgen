@@ -1,0 +1,8 @@
+name: Debug pandoc conversion (disabled)
+on: push
+jobs:
+  debug:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo disabled

@@ -1,0 +1,9 @@
+::
+
+
+                                        (reported in boxes)
+   maximum daily yard throughput:                7769.5
+   average daily yard throughput:                4652.3
+   standard deviation:                               1859.6
+   (rounding errors might exist)
+

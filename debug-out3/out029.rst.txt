@@ -1,0 +1,3 @@
+Preview the containers entering and leaving the yard for each time period (daily, weekly, or monthly). Based on this, the yard throughput can be estimated and extrapolated to monthly and annual figures. The estimate is based on the schedules and input distributions and does not consider all factors that may impact the actual yard throughput. In the text version of the report, only the statistics are reported. In the visual version of the report, the time series is plotted together with a
+horizontal line showing the average of the displayed time periods.
+

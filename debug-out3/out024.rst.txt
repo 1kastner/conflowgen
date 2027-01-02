@@ -1,0 +1,10 @@
+::
+
+
+                                        (reported in containers per day)
+   quayside:        4520.4
+   yard:            3532.3
+   truck gate:      1326.7
+   rail gate:       1069.2
+   (estimated from schedules and distributions, rounding errors might exist)
+

@@ -1,0 +1,1974 @@
+<document nbsphinx_code_css="1" source="/home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/first_steps.ipynb" translation_progress="{'total': 0, 'translated': 0}">
+    <raw format="html" xml:space="preserve">
+        <!-- nbsphinx prolog - start -->
+        
+        <style>
+            /* Hide the prompts, i.e. the leading numbers in square brackets of Jupyter Notebooks such as '[1]' */
+            .nbinput .prompt,
+            .nboutput .prompt {
+                display: none;
+            }
+        
+            /* Set output in gray to distinguish it from the remaining Jupyter Notebook */
+            div.nboutput.container {
+                background-color: #efefef;
+            }
+        
+            /* Add some white space between the input cell and the remaining cells, especially to the output */
+            div.nbinput {
+                padding-top: 5px;
+                padding-bottom: 5px;
+            }
+        
+            /* Some of the log statements are too long and a scrolling bar appears. This needs to be avoided */
+            div pre {
+                white-space: pre-wrap !important;
+            }
+        
+            /* Add listing symbol (without this, the template does not create a proper list but just paragraphs) */
+            ul.simple>li {
+                list-style: square;
+                margin: 20px;
+            }
+        
+        </style>
+        
+        <div class="admonition note">
+            This page was generated from
+            <a class="reference external" href="https://github.com/1kastner/conflowgen/blob/main/docs/notebooks/first_steps.ipynb">
+                docs/notebooks/first_steps.ipynb
+            </a>.
+        
+            Interactive online version:
+            <span style="white-space: nowrap;"><a href="https://mybinder.org/v2/gh/1kastner/conflowgen/main?filepath=docs/notebooks/first_steps.ipynb">
+                <img alt="Binder badge" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>.
+            </span>
+        
+            <a href="first_steps.ipynb" class="reference download internal" download>
+                Download notebook
+            </a>.
+        </div>
+    <only expr="latex">
+        <raw format="latex" xml:space="preserve">
+            \nbsphinxstartnotebook{\scriptsize\noindent\strut
+            \textcolor{gray}{The following section was generated from
+            \sphinxcode{\sphinxupquote{\strut docs/notebooks/first\_steps.ipynb}} \dotfill}}
+            
+            <!-- nbsphinx prolog - end -->
+    <highlightlang force="0" lang="none" linenothreshold="9223372036854775807">
+    <comment xml:space="preserve">
+    <section ids="First-steps" names="first\ steps">
+        <title>
+            First steps
+        <paragraph>
+            ConFlowGen has been developed with Jupyter Notebooks in mind. While it is also possible to write your code as pure Python Scripts (see e.g. the 
+            <reference name="Python Script examples" refuri="https://github.com/1kastner/conflowgen/tree/main/examples/Python_Script">
+                Python Script examples
+            ), Jupyter Notebooks allow to mix the code with explanatory texts, LaTeX formulas, etc. in a single document. In addition, the generated visualisations neatly blend in.
+        <paragraph>
+            For newcomers it is suggested to download the 
+            <reference name="Anaconda distribution" refuri="https://www.anaconda.com/">
+                Anaconda distribution
+             and first to familiarize yourself with the newly installed tools. Then, it is suggested to create a separate environment as described for the 
+            <reference name="Jupyter Notebook examples" refuri="https://github.com/1kastner/conflowgen/tree/main/examples/Jupyter_Notebook">
+                Jupyter Notebook examples
+            . During the environment set up, ConFlowGen is automatically installed. Then, you can start JupyterLab 
+            <reference name="from Anaconda Navigator" refuri="https://docs.anaconda.com/free/navigator/">
+                from Anaconda
+                Navigator
+             or 
+            <reference name="from the CLI" refuri="https://jupyterlab.readthedocs.io/en/stable/getting_started/starting.html">
+                from the CLI
+            . Please ensure that you are in the correct conda environment (it should be 
+            <literal>
+                conflowgen
+            ) when you work.
+        <comment xml:space="preserve">
+        <section ids="Prerequisites" names="prerequisites">
+            <title>
+                Prerequisites
+            <comment xml:space="preserve">
+            <paragraph>
+                To start, we first import ConFlowGen as a module.
+            <comment xml:space="preserve">
+            <container classes="nbinput nblast">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [1]:
+                <CodeAreaNode prompt="[1]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        import datetime
+                        import os
+                        
+                        import conflowgen
+                        import pandas as pd
+            <comment xml:space="preserve">
+            <paragraph>
+                Then, we set up the logger
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [2]:
+                <CodeAreaNode prompt="[2]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        logger = conflowgen.setup_logger(
+                            logging_directory="./data/logger",  # use subdirectory relative to Jupyter Notebook
+                            format_string="%(message)s",  # only show log messages, discard timestamp etc.
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Creating log directory at ./data/logger
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Creating log directory at ./data/logger
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Creating log directory at ./data/logger
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
+            <comment xml:space="preserve">
+        <section ids="Database-selection" names="database\ selection">
+            <title>
+                Database selection
+            <comment xml:space="preserve">
+            <paragraph>
+                Now, we select a database to work in.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [3]:
+                <CodeAreaNode prompt="[3]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        database_chooser = conflowgen.DatabaseChooser(
+                            sqlite_databases_directory="./data/db"  # use subdirectory relative to Jupyter Notebook
+                        )
+                        demo_file_name = "my_demo.sqlite"
+                        
+                        database_chooser.create_new_sqlite_database(demo_file_name, overwrite=True)
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Creating SQLite directory at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db
+                            No previous database detected, creating new at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            Opening file /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            journal_mode: wal
+                            cache_size: -32768
+                            page_size: 4096
+                            foreign_keys: 1
+                            Creating new database at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            Creating all tables...
+                            Seed with default values...
+                            Number entries in table &#39;DeepSeaVessel&#39;: 0
+                            Number entries in table &#39;Feeder&#39;: 0
+                            Number entries in table &#39;Barge&#39;: 0
+                            Number entries in table &#39;Train&#39;: 0
+                            Number entries in table &#39;Truck&#39;: 0
+                            Number entries in table &#39;Container&#39;: 0
+                            Randomly set seed 1798882904149895670 for &#39;SqliteDatabaseConnection&#39;
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Creating SQLite directory at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db
+                            No previous database detected, creating new at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my\_demo.sqlite
+                            Opening file /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my\_demo.sqlite
+                            journal\_mode: wal
+                            cache\_size: -32768
+                            page\_size: 4096
+                            foreign\_keys: 1
+                            Creating new database at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my\_demo.sqlite
+                            Creating all tables{\ldots}
+                            Seed with default values{\ldots}
+                            Number entries in table 'DeepSeaVessel': 0
+                            Number entries in table 'Feeder': 0
+                            Number entries in table 'Barge': 0
+                            Number entries in table 'Train': 0
+                            Number entries in table 'Truck': 0
+                            Number entries in table 'Container': 0
+                            Randomly set seed 1798882904149895670 for 'SqliteDatabaseConnection'
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Creating SQLite directory at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db
+                            No previous database detected, creating new at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            Opening file /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            journal_mode: wal
+                            cache_size: -32768
+                            page_size: 4096
+                            foreign_keys: 1
+                            Creating new database at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db/my_demo.sqlite
+                            Creating all tables...
+                            Seed with default values...
+                            Number entries in table 'DeepSeaVessel': 0
+                            Number entries in table 'Feeder': 0
+                            Number entries in table 'Barge': 0
+                            Number entries in table 'Train': 0
+                            Number entries in table 'Truck': 0
+                            Number entries in table 'Container': 0
+                            Randomly set seed 1798882904149895670 for 'SqliteDatabaseConnection'
+            <comment xml:space="preserve">
+        <section ids="General-settings" names="general\ settings">
+            <title>
+                General settings
+            <comment xml:space="preserve">
+            <paragraph>
+                We use
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager.set_properties" reftype="meth" refwarn="0">
+                    <literal classes="xref py py-meth">
+                        ContainerFlowGenerationManager.set_properties()
+                
+                to set a 
+                <literal>
+                    name
+                , the 
+                <literal>
+                    start_date
+                 and the 
+                <literal>
+                    end_date
+                 for the
+                generation process.
+                The 
+                <literal>
+                    start_date
+                 and 
+                <literal>
+                    end_date
+                 parameters must be provided as a 
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="datetime.date" reftype="class" refwarn="0">
+                    <literal classes="xref py py-class">
+                        datetime.date
+                .
+                In our example, the 
+                <literal>
+                    end_time
+                 is set as a 21 day interval on top of the 
+                <literal>
+                    start_date
+                
+                which is set to the time of execution.
+                Other general settings can be set here, see the 
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager" reftype="class" refwarn="0">
+                    <literal classes="xref py py-class">
+                        ContainerFlowGenerationManager
+                 class for more information.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [4]:
+                <CodeAreaNode prompt="[4]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        today = datetime.datetime.now().date()
+                        container_flow_generation_manager = conflowgen.ContainerFlowGenerationManager()
+                        container_flow_generation_manager.set_properties(
+                            name="Demo file", start_date=today, end_date=today + datetime.timedelta(days=21)
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Randomly set seed 1798882904154812491 for &#39;TruckForImportContainersManager&#39;
+                            Randomly set seed 1798882904155657250 for &#39;TruckForExportContainersManager&#39;
+                            Randomly set seed 1798882904156612321 for &#39;ContainerFactory&#39;
+                            Randomly set seed 1798882904157405774 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39;
+                            Randomly set seed 1798882904160818695 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39;
+                            Replace seed 1798882904156612321 with 1798882904161572730 for &#39;ContainerFactory&#39; for the new round.
+                            Randomly set seed 1798882904162325102 for &#39;AssignDestinationToContainerService&#39;
+                            Loading destination distribution...
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Randomly set seed 1798882904154812491 for 'TruckForImportContainersManager'
+                            Randomly set seed 1798882904155657250 for 'TruckForExportContainersManager'
+                            Randomly set seed 1798882904156612321 for 'ContainerFactory'
+                            Randomly set seed 1798882904157405774 for 'LargeScheduledVehicleForOnwardTransportationManager'
+                            Randomly set seed 1798882904160818695 for 'AllocateSpaceForContainersDeliveredByTruckService'
+                            Replace seed 1798882904156612321 with 1798882904161572730 for 'ContainerFactory' for the new round.
+                            Randomly set seed 1798882904162325102 for 'AssignDestinationToContainerService'
+                            Loading destination distribution{\ldots}
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Randomly set seed 1798882904154812491 for 'TruckForImportContainersManager'
+                            Randomly set seed 1798882904155657250 for 'TruckForExportContainersManager'
+                            Randomly set seed 1798882904156612321 for 'ContainerFactory'
+                            Randomly set seed 1798882904157405774 for 'LargeScheduledVehicleForOnwardTransportationManager'
+                            Randomly set seed 1798882904160818695 for 'AllocateSpaceForContainersDeliveredByTruckService'
+                            Replace seed 1798882904156612321 with 1798882904161572730 for 'ContainerFactory' for the new round.
+                            Randomly set seed 1798882904162325102 for 'AssignDestinationToContainerService'
+                            Loading destination distribution...
+            <comment xml:space="preserve">
+        <section ids="Creating-schedules" names="creating\ schedules">
+            <title>
+                Creating schedules
+            <comment xml:space="preserve">
+            <paragraph>
+                In the next step, we add a feeder liner service to the database.
+                We do this by using
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="PortCallManager.add_vehicle" reftype="meth" refwarn="0">
+                    <literal classes="xref py py-meth">
+                        PortCallManager.add_vehicle()
+                .
+                The concrete vehicle instances are only generated when
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager.generate" reftype="meth" refwarn="0">
+                    <literal classes="xref py py-meth">
+                        ContainerFlowGenerationManager.generate()
+                
+                is invoked.
+            <comment xml:space="preserve">
+            <container classes="nbinput nblast">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [5]:
+                <CodeAreaNode prompt="[5]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        port_call_manager = conflowgen.PortCallManager()
+            <comment xml:space="preserve">
+            <paragraph>
+                At first we define a name for our new feeder liner service.
+            <comment xml:space="preserve">
+            <container classes="nbinput nblast">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [6]:
+                <CodeAreaNode prompt="[6]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        feeder_service_name = "LX050"
+            <comment xml:space="preserve">
+            <paragraph>
+                By using
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="PortCallManager.add_service_that_calls_terminal" reftype="meth" refwarn="0">
+                    <literal classes="xref py py-meth">
+                        PortCallManager.add_service_that_calls_terminal()
+                ,
+                we can define the attributes for our feeder service.
+            <bullet_list bullet="-">
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            vehicle_type
+                         defines, that we deal with a feeder as the mode of transport.
+                        Other valid modes of transport are deep_sea_vessel, barge, or train.
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            service_name
+                         defines a fictional name for that service.
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            vehicle_arrives_at
+                         specifies the date where the first port call of this particular line is usually happening.
+                        This parameter must be a 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="datetime.date" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                datetime.date
+                        .
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            vehicle_arrives_at_time
+                         sets the scheduled timeslot of the port call.
+                        This parameter must be a 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="datetime.time" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                datetime.time
+                        .
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            average_vehicle_capacity
+                         defines the average capacity of the vessels utilized on this line.
+                        Parameter must be 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="int" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                int
+                         or 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="float" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                float
+                        .
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            average_inbound_container_volume
+                         sets the capacity which is in average moved between the feeder and the terminal at each call.
+                        Parameter must be 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="int" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                int
+                         or 
+                        <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" reftarget="float" reftype="obj" refwarn="0">
+                            <literal classes="xref py py-obj">
+                                float
+                        .
+                <list_item>
+                    <paragraph>
+                        <literal>
+                            next_destinations
+                         can be set, consisting of name and frequency which can, e.g., be used as implication for storage and stacking problems.
+                        A list of name-frequency pairs is expected here.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [7]:
+                <CodeAreaNode prompt="[7]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        port_call_manager.add_service_that_calls_terminal(
+                            vehicle_type=conflowgen.ModeOfTransport.feeder,
+                            service_name=feeder_service_name,
+                            vehicle_arrives_at=datetime.date(2021, 7, 9),
+                            vehicle_arrives_at_time=datetime.time(11),
+                            average_vehicle_capacity=800,
+                            average_inbound_container_volume=100,
+                            next_destinations=[
+                                ("DEBRV", 0.4),  # 40% of the containers go here...
+                                ("RULED", 0.6),  # and the other 60% of the containers go here.
+                            ],
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Adding destination &#39;DEBRV&#39; for schedule &#39;LX050&#39; at the position 1 with a frequency of 40.00%
+                            Adding destination &#39;RULED&#39; for schedule &#39;LX050&#39; at the position 2 with a frequency of 60.00%
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Adding destination 'DEBRV' for schedule 'LX050' at the position 1 with a frequency of 40.00\%
+                            Adding destination 'RULED' for schedule 'LX050' at the position 2 with a frequency of 60.00\%
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Adding destination 'DEBRV' for schedule 'LX050' at the position 1 with a frequency of 40.00%
+                            Adding destination 'RULED' for schedule 'LX050' at the position 2 with a frequency of 60.00%
+            <comment xml:space="preserve">
+            <paragraph>
+                Following the same principle and structure we can also add schedules for trains and deep sea vessels:
+            <comment xml:space="preserve">
+            <container classes="nbinput nblast">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [8]:
+                <CodeAreaNode prompt="[8]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        port_call_manager.add_service_that_calls_terminal(
+                            vehicle_type=conflowgen.ModeOfTransport.train,
+                            service_name="JR03A",
+                            vehicle_arrives_at=datetime.date(2021, 7, 12),
+                            vehicle_arrives_at_time=datetime.time(17),
+                            average_vehicle_capacity=90,
+                            average_inbound_container_volume=90,
+                            next_destinations=None,  # Here we don't have containers that need to be grouped by destination
+                        )
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [9]:
+                <CodeAreaNode prompt="[9]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        port_call_manager.add_service_that_calls_terminal(
+                            vehicle_type=conflowgen.ModeOfTransport.deep_sea_vessel,
+                            service_name="LX050",
+                            vehicle_arrives_at=datetime.date(2021, 7, 10),
+                            vehicle_arrives_at_time=datetime.time(19),
+                            average_vehicle_capacity=16000,
+                            average_inbound_container_volume=150,  # to speed up the code
+                            next_destinations=[
+                                ("ZADUR", 0.3),  # 30% of the containers go to ZADUR...
+                                ("CNSHG", 0.7),  # and the other 70% of the containers go to CNSHG.
+                            ],
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Adding destination &#39;ZADUR&#39; for schedule &#39;LX050&#39; at the position 1 with a frequency of 30.00%
+                            Adding destination &#39;CNSHG&#39; for schedule &#39;LX050&#39; at the position 2 with a frequency of 70.00%
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Adding destination 'ZADUR' for schedule 'LX050' at the position 1 with a frequency of 30.00\%
+                            Adding destination 'CNSHG' for schedule 'LX050' at the position 2 with a frequency of 70.00\%
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Adding destination 'ZADUR' for schedule 'LX050' at the position 1 with a frequency of 30.00%
+                            Adding destination 'CNSHG' for schedule 'LX050' at the position 2 with a frequency of 70.00%
+            <comment xml:space="preserve">
+        <section ids="Generate-the-data" names="generate\ the\ data">
+            <title>
+                Generate the data
+            <comment xml:space="preserve">
+            <paragraph>
+                After we have set some exemplary schedules, we can now come to the actual generation.
+                The generation process of the synthetic container flow data is started with
+                <pending_xref py:class="True" py:module="True" refdoc="notebooks/first_steps" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager.generate" reftype="meth" refwarn="0">
+                    <literal classes="xref py py-meth">
+                        ContainerFlowGenerationManager.generate()
+                ,
+                based on the information you set earlier.
+                With the optional parameter 
+                <literal>
+                    overwrite
+                 you determine the behavior if already some data exists - with the default behavior 
+                <literal>
+                    overwrite=True
+                , any previous container flow data is overwritten, with 
+                <literal>
+                    overwrite=False
+                 the generation step is skipped if any data is detected.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [10]:
+                <CodeAreaNode prompt="[10]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        container_flow_generation_manager.generate()
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Resetting preview and analysis cache...
+                            Replace seed 1798882904154812491 with 1798882904192525501 for &#39;TruckForImportContainersManager&#39; for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for &#39;TruckForExportContainersManager&#39; for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for &#39;ContainerFactory&#39; for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39; for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39; for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for &#39;ContainerFactory&#39; for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for &#39;AssignDestinationToContainerService&#39; for the new round.
+                            Remove previous data...
+                            Reloading properties and distributions...
+                            Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
+                            Use transport buffer of 0.2 for allocating containers delivered by trucks.
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 684h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement dangerous_goods, the container dwell times need to range from 0h to 208h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 3h to 979h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement dangerous_goods, the container dwell times need to range from 3h to 223h
+                            For vehicle type deep_sea_vessel and storage requirement empty, the container dwell times need to range from 3h to 878h
+                            For vehicle type deep_sea_vessel and storage requirement standard, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep_sea_vessel and storage requirement reefer, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep_sea_vessel and storage requirement dangerous_goods, the container dwell times need to range from 3h to 216h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 691h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement dangerous_goods, the container dwell times need to range from 0h to 576h
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 828h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement dangerous_goods, the container dwell times need to range from 0h to 122h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 12h to 936h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement dangerous_goods, the container dwell times need to range from 12h to 257h
+                            For vehicle type deep_sea_vessel and storage requirement empty, the container dwell times need to range from 12h to 964h
+                            For vehicle type deep_sea_vessel and storage requirement standard, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep_sea_vessel and storage requirement reefer, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep_sea_vessel and storage requirement dangerous_goods, the container dwell times need to range from 12h to 468h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 532h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement dangerous_goods, the container dwell times need to range from 0h to 720h
+                            Loading destination distribution...
+                            Load destination distribution for service &#39;LX050&#39; by feeder with 2 destinations
+                            Load destination distribution for service &#39;LX050&#39; by deep_sea_vessel with 2 destinations
+                            Create fleet including their delivered containers for given time range for each schedule...
+                            Create vehicles and containers for service &#39;LX050&#39; of type &#39;feeder&#39;, progress: 1 / 3 (33.33%)
+                            Create vehicles and containers for service &#39;LX050&#39; of type &#39;deep_sea_vessel&#39;, progress: 2 / 3 (66.67%)
+                            Create vehicles and containers for service &#39;JR03A&#39; of type &#39;train&#39;, progress: 3 / 3 (100.00%)
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 90.00
+                            Maximum: 180.00
+                            Mean:    135.00
+                            Stddev:  40.62
+                            (rounding errors might exist)
+                            
+                            Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance...
+                            Assign containers to departing vehicles that move according to a schedule...
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
+                            Progress: 1 / 510 (0.20%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78%. These will be re-assigned to another vehicle type, such as a truck.
+                            All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 180.00
+                            Mean:    58.75
+                            Stddev:  55.37
+                            (rounding errors might exist)
+                            
+                            Generate trucks that pick up containers...
+                            In total 170 containers are picked up by truck, creating these trucks now...
+                            Progress: 1 / 170 (0.59%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
+                            Generate containers that are delivered by trucks...
+                            Progress: 1 / 139 (0.72%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+                            
+                            Generate trucks that deliver containers...
+                            In total 139 containers are delivered by truck, creating these trucks now...
+                            Progress: 1 / 139 (0.72%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
+                            Assign containers to next destinations...
+                            Assign destinations to containers that leave the terminal with the service &#39;LX050&#39; of the vehicle type feeder, progress: 1 / 2 (50.00%)
+                            Assign destinations to containers that leave the terminal with the service &#39;LX050&#39; of the vehicle type deep_sea_vessel, progress: 2 / 2 (100.00%)
+                            Container flow generation finished
+                            Final capacity status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+                            
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Resetting preview and analysis cache{\ldots}
+                            Replace seed 1798882904154812491 with 1798882904192525501 for 'TruckForImportContainersManager' for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for 'TruckForExportContainersManager' for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for 'AssignDestinationToContainerService' for the new round.
+                            Remove previous data{\ldots}
+                            Reloading properties and distributions{\ldots}
+                            Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
+                            Use transport buffer of 0.2 for allocating containers delivered by trucks.
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 684h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 208h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 3h to 979h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement dangerous\_goods, the container dwell times need to range from 3h to 223h
+                            For vehicle type deep\_sea\_vessel and storage requirement empty, the container dwell times need to range from 3h to 878h
+                            For vehicle type deep\_sea\_vessel and storage requirement standard, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep\_sea\_vessel and storage requirement reefer, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep\_sea\_vessel and storage requirement dangerous\_goods, the container dwell times need to range from 3h to 216h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 691h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 576h
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 828h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 122h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 12h to 936h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement dangerous\_goods, the container dwell times need to range from 12h to 257h
+                            For vehicle type deep\_sea\_vessel and storage requirement empty, the container dwell times need to range from 12h to 964h
+                            For vehicle type deep\_sea\_vessel and storage requirement standard, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep\_sea\_vessel and storage requirement reefer, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep\_sea\_vessel and storage requirement dangerous\_goods, the container dwell times need to range from 12h to 468h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 532h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement dangerous\_goods, the container dwell times need to range from 0h to 720h
+                            Loading destination distribution{\ldots}
+                            Load destination distribution for service 'LX050' by feeder with 2 destinations
+                            Load destination distribution for service 'LX050' by deep\_sea\_vessel with 2 destinations
+                            Create fleet including their delivered containers for given time range for each schedule{\ldots}
+                            Create vehicles and containers for service 'LX050' of type 'feeder', progress: 1 / 3 (33.33\%)
+                            Create vehicles and containers for service 'LX050' of type 'deep\_sea\_vessel', progress: 2 / 3 (66.67\%)
+                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 3 / 3 (100.00\%)
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 90.00
+                            Maximum: 180.00
+                            Mean:    135.00
+                            Stddev:  40.62
+                            (rounding errors might exist)
+                            
+                            Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance{\ldots}
+                            Assign containers to departing vehicles that move according to a schedule{\ldots}
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles{\ldots}
+                            Progress: 1 / 510 (0.20\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78\%. These will be re-assigned to another vehicle type, such as a truck.
+                            All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 180.00
+                            Mean:    58.75
+                            Stddev:  55.37
+                            (rounding errors might exist)
+                            
+                            Generate trucks that pick up containers{\ldots}
+                            In total 170 containers are picked up by truck, creating these trucks now{\ldots}
+                            Progress: 1 / 170 (0.59\%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00\%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
+                            Generate containers that are delivered by trucks{\ldots}
+                            Progress: 1 / 139 (0.72\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+                            
+                            Generate trucks that deliver containers{\ldots}
+                            In total 139 containers are delivered by truck, creating these trucks now{\ldots}
+                            Progress: 1 / 139 (0.72\%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00\%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
+                            Assign containers to next destinations{\ldots}
+                            Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type feeder, progress: 1 / 2 (50.00\%)
+                            Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type deep\_sea\_vessel, progress: 2 / 2 (100.00\%)
+                            Container flow generation finished
+                            Final capacity status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+                            
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Resetting preview and analysis cache...
+                            Replace seed 1798882904154812491 with 1798882904192525501 for 'TruckForImportContainersManager' for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for 'TruckForExportContainersManager' for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for 'AssignDestinationToContainerService' for the new round.
+                            Remove previous data...
+                            Reloading properties and distributions...
+                            Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
+                            Use transport buffer of 0.2 for allocating containers delivered by trucks.
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 684h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 208h
+                            For vehicle type train and storage requirement dangerous_goods, the container dwell times need to range from 0h to 208h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 3h to 979h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 3h to 223h
+                            For vehicle type feeder and storage requirement dangerous_goods, the container dwell times need to range from 3h to 223h
+                            For vehicle type deep_sea_vessel and storage requirement empty, the container dwell times need to range from 3h to 878h
+                            For vehicle type deep_sea_vessel and storage requirement standard, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep_sea_vessel and storage requirement reefer, the container dwell times need to range from 3h to 216h
+                            For vehicle type deep_sea_vessel and storage requirement dangerous_goods, the container dwell times need to range from 3h to 216h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 691h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 576h
+                            For vehicle type barge and storage requirement dangerous_goods, the container dwell times need to range from 0h to 576h
+                            For vehicle type truck and storage requirement empty, the container dwell times need to range from 0h to 1353h
+                            For vehicle type truck and storage requirement standard, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement reefer, the container dwell times need to range from 0h to 511h
+                            For vehicle type truck and storage requirement dangerous_goods, the container dwell times need to range from 0h to 511h
+                            For vehicle type train and storage requirement empty, the container dwell times need to range from 0h to 828h
+                            For vehicle type train and storage requirement standard, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement reefer, the container dwell times need to range from 0h to 122h
+                            For vehicle type train and storage requirement dangerous_goods, the container dwell times need to range from 0h to 122h
+                            For vehicle type feeder and storage requirement empty, the container dwell times need to range from 12h to 936h
+                            For vehicle type feeder and storage requirement standard, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement reefer, the container dwell times need to range from 12h to 257h
+                            For vehicle type feeder and storage requirement dangerous_goods, the container dwell times need to range from 12h to 257h
+                            For vehicle type deep_sea_vessel and storage requirement empty, the container dwell times need to range from 12h to 964h
+                            For vehicle type deep_sea_vessel and storage requirement standard, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep_sea_vessel and storage requirement reefer, the container dwell times need to range from 12h to 468h
+                            For vehicle type deep_sea_vessel and storage requirement dangerous_goods, the container dwell times need to range from 12h to 468h
+                            For vehicle type barge and storage requirement empty, the container dwell times need to range from 0h to 532h
+                            For vehicle type barge and storage requirement standard, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement reefer, the container dwell times need to range from 0h to 720h
+                            For vehicle type barge and storage requirement dangerous_goods, the container dwell times need to range from 0h to 720h
+                            Loading destination distribution...
+                            Load destination distribution for service 'LX050' by feeder with 2 destinations
+                            Load destination distribution for service 'LX050' by deep_sea_vessel with 2 destinations
+                            Create fleet including their delivered containers for given time range for each schedule...
+                            Create vehicles and containers for service 'LX050' of type 'feeder', progress: 1 / 3 (33.33%)
+                            Create vehicles and containers for service 'LX050' of type 'deep_sea_vessel', progress: 2 / 3 (66.67%)
+                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 3 / 3 (100.00%)
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 90.00
+                            Maximum: 180.00
+                            Mean:    135.00
+                            Stddev:  40.62
+                            (rounding errors might exist)
+                            
+                            Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance...
+                            Assign containers to departing vehicles that move according to a schedule...
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
+                            Progress: 1 / 510 (0.20%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78%. These will be re-assigned to another vehicle type, such as a truck.
+                            All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 180.00
+                            Mean:    58.75
+                            Stddev:  55.37
+                            (rounding errors might exist)
+                            
+                            Generate trucks that pick up containers...
+                            In total 170 containers are picked up by truck, creating these trucks now...
+                            Progress: 1 / 170 (0.59%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
+                            Generate containers that are delivered by trucks...
+                            Progress: 1 / 139 (0.72%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
+                            Loading status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+                            
+                            Generate trucks that deliver containers...
+                            In total 139 containers are delivered by truck, creating these trucks now...
+                            Progress: 1 / 139 (0.72%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
+                            Assign containers to next destinations...
+                            Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type feeder, progress: 1 / 2 (50.00%)
+                            Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type deep_sea_vessel, progress: 2 / 2 (100.00%)
+                            Container flow generation finished
+                            Final capacity status of vehicles adhering to a schedule:
+                            Use transportation buffer of 0.2 for reporting statistics.
+                            
+                            Free Inbound Capacity Statistics
+                            Minimum: 0.75
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
+                            (rounding errors might exist)
+                            
+                            Free Outbound Capacity Statistics
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
+                            (rounding errors might exist)
+            <comment xml:space="preserve">
+        <section ids="Export-the-data" names="export\ the\ data">
+            <title>
+                Export the data
+            <paragraph>
+                The data is exported with two lines of code.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [11]:
+                <CodeAreaNode prompt="[11]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        export_container_flow_manager = conflowgen.ExportContainerFlowManager()
+                        path_to_exported_data = export_container_flow_manager.export(
+                            "first_steps", "./data/export", overwrite=True
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="0">
+                    <container classes="output_area ">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Creating export folder ./data/export
+                            Creating folder at ./data/export/first_steps
+                            Converting SQL database into file format &#39;.csv&#39;
+                            Resolving column destination of model &lt;Model: Container&gt;...
+                            This is a nested call to resolve the column &#39;destination&#39;
+                            Gathering data for generating the &#39;deep_sea_vessels&#39; table...
+                            Resolving column large_scheduled_vehicle of model &lt;Model: DeepSeaVessel&gt;...
+                            This is a nested call to resolve the column &#39;large_scheduled_vehicle&#39;
+                            Gathering data for generating the &#39;feeders&#39; table...
+                            Resolving column large_scheduled_vehicle of model &lt;Model: Feeder&gt;...
+                            Gathering data for generating the &#39;barges&#39; table...
+                            No content found for the barges table, the file will be empty.
+                            Gathering data for generating the &#39;trains&#39; table...
+                            Resolving column large_scheduled_vehicle of model &lt;Model: Train&gt;...
+                            Resolving column truck_arrival_information_for_pickup of model &lt;Model: Truck&gt;...
+                            This is a nested call to resolve the column &#39;truck_arrival_information_for_pickup&#39;
+                            Resolving column truck_arrival_information_for_delivery of model &lt;Model: Truck&gt;...
+                            This is a nested call to resolve the column &#39;truck_arrival_information_for_delivery&#39;
+                            Saving file containers.csv
+                            Saving file deep_sea_vessels.csv
+                            Saving file feeders.csv
+                            Saving file barges.csv
+                            Saving file trains.csv
+                            Saving file trucks.csv
+                            Saving file metadata.yaml
+                            Export has finished successfully.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Creating export folder ./data/export
+                            Creating folder at ./data/export/first\_steps
+                            Converting SQL database into file format '.csv'
+                            Resolving column destination of model <Model: Container>{\ldots}
+                            This is a nested call to resolve the column 'destination'
+                            Gathering data for generating the 'deep\_sea\_vessels' table{\ldots}
+                            Resolving column large\_scheduled\_vehicle of model <Model: DeepSeaVessel>{\ldots}
+                            This is a nested call to resolve the column 'large\_scheduled\_vehicle'
+                            Gathering data for generating the 'feeders' table{\ldots}
+                            Resolving column large\_scheduled\_vehicle of model <Model: Feeder>{\ldots}
+                            Gathering data for generating the 'barges' table{\ldots}
+                            No content found for the barges table, the file will be empty.
+                            Gathering data for generating the 'trains' table{\ldots}
+                            Resolving column large\_scheduled\_vehicle of model <Model: Train>{\ldots}
+                            Resolving column truck\_arrival\_information\_for\_pickup of model <Model: Truck>{\ldots}
+                            This is a nested call to resolve the column 'truck\_arrival\_information\_for\_pickup'
+                            Resolving column truck\_arrival\_information\_for\_delivery of model <Model: Truck>{\ldots}
+                            This is a nested call to resolve the column 'truck\_arrival\_information\_for\_delivery'
+                            Saving file containers.csv
+                            Saving file deep\_sea\_vessels.csv
+                            Saving file feeders.csv
+                            Saving file barges.csv
+                            Saving file trains.csv
+                            Saving file trucks.csv
+                            Saving file metadata.yaml
+                            Export has finished successfully.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Creating export folder ./data/export
+                            Creating folder at ./data/export/first_steps
+                            Converting SQL database into file format '.csv'
+                            Resolving column destination of model <Model: Container>...
+                            This is a nested call to resolve the column 'destination'
+                            Gathering data for generating the 'deep_sea_vessels' table...
+                            Resolving column large_scheduled_vehicle of model <Model: DeepSeaVessel>...
+                            This is a nested call to resolve the column 'large_scheduled_vehicle'
+                            Gathering data for generating the 'feeders' table...
+                            Resolving column large_scheduled_vehicle of model <Model: Feeder>...
+                            Gathering data for generating the 'barges' table...
+                            No content found for the barges table, the file will be empty.
+                            Gathering data for generating the 'trains' table...
+                            Resolving column large_scheduled_vehicle of model <Model: Train>...
+                            Resolving column truck_arrival_information_for_pickup of model <Model: Truck>...
+                            This is a nested call to resolve the column 'truck_arrival_information_for_pickup'
+                            Resolving column truck_arrival_information_for_delivery of model <Model: Truck>...
+                            This is a nested call to resolve the column 'truck_arrival_information_for_delivery'
+                            Saving file containers.csv
+                            Saving file deep_sea_vessels.csv
+                            Saving file feeders.csv
+                            Saving file barges.csv
+                            Saving file trains.csv
+                            Saving file trucks.csv
+                            Saving file metadata.yaml
+                            Export has finished successfully.
+            <comment xml:space="preserve">
+        <section ids="Examining-the-exported-data" names="examining\ the\ exported\ data">
+            <title>
+                Examining the exported data
+            <paragraph>
+                The CSV files we can open e.g. with pandas. Here, the tabular data is presented.
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [12]:
+                <CodeAreaNode prompt="[12]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        df_containers = pd.read_csv(
+                            os.path.join(path_to_exported_data, "containers.csv"),
+                            index_col="id",
+                            dtype={
+                                "delivered_by_truck": "Int64",
+                                "picked_up_by_truck": "Int64",
+                                "delivered_by_vehicle": "Int64",
+                                "picked_up_by_vehicle": "Int64",
+                                "destination_sequence_id": "Int64",
+                            },
+                        )
+                        df_containers
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [12]:
+                    <FancyOutputNode prompt="[12]:">
+                        <container classes="output_area rendered_html">
+                            <raw format="html" xml:space="preserve">
+                                <div>
+                                <style scoped>
+                                    .dataframe tbody tr th:only-of-type {
+                                        vertical-align: middle;
+                                    }
+                                
+                                    .dataframe tbody tr th {
+                                        vertical-align: top;
+                                    }
+                                
+                                    .dataframe thead th {
+                                        text-align: right;
+                                    }
+                                </style>
+                                <table border="1" class="dataframe">
+                                  <thead>
+                                    <tr style="text-align: right;">
+                                      <th></th>
+                                      <th>weight</th>
+                                      <th>length</th>
+                                      <th>storage_requirement</th>
+                                      <th>delivered_by</th>
+                                      <th>picked_up_by_initial</th>
+                                      <th>picked_up_by</th>
+                                      <th>delivered_by_vehicle</th>
+                                      <th>delivered_by_truck</th>
+                                      <th>picked_up_by_vehicle</th>
+                                      <th>picked_up_by_truck</th>
+                                      <th>emergency_pickup</th>
+                                      <th>destination_sequence_id</th>
+                                      <th>destination_name</th>
+                                    </tr>
+                                    <tr>
+                                      <th>id</th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <th>1</th>
+                                      <td>4</td>
+                                      <td>40</td>
+                                      <td>empty</td>
+                                      <td>feeder</td>
+                                      <td>truck</td>
+                                      <td>truck</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>29</td>
+                                      <td>False</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>2</th>
+                                      <td>12</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>feeder</td>
+                                      <td>train</td>
+                                      <td>train</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>9</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>3</th>
+                                      <td>6</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>feeder</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>6</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>4</th>
+                                      <td>8</td>
+                                      <td>20</td>
+                                      <td>standard</td>
+                                      <td>feeder</td>
+                                      <td>train</td>
+                                      <td>train</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>9</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>5</th>
+                                      <td>12</td>
+                                      <td>40</td>
+                                      <td>reefer</td>
+                                      <td>feeder</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>6</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>1</td>
+                                      <td>ZADUR</td>
+                                    </tr>
+                                    <tr>
+                                      <th>...</th>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                    </tr>
+                                    <tr>
+                                      <th>784</th>
+                                      <td>12</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>truck</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>230</td>
+                                      <td>5</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>785</th>
+                                      <td>6</td>
+                                      <td>20</td>
+                                      <td>standard</td>
+                                      <td>truck</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>249</td>
+                                      <td>4</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>1</td>
+                                      <td>ZADUR</td>
+                                    </tr>
+                                    <tr>
+                                      <th>786</th>
+                                      <td>4</td>
+                                      <td>40</td>
+                                      <td>empty</td>
+                                      <td>truck</td>
+                                      <td>feeder</td>
+                                      <td>feeder</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>224</td>
+                                      <td>2</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>RULED</td>
+                                    </tr>
+                                    <tr>
+                                      <th>787</th>
+                                      <td>8</td>
+                                      <td>40</td>
+                                      <td>reefer</td>
+                                      <td>truck</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>260</td>
+                                      <td>4</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>788</th>
+                                      <td>20</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>truck</td>
+                                      <td>feeder</td>
+                                      <td>feeder</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>171</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>RULED</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                                <p>788 rows × 13 columns</p>
+                                </div>
+            <only expr="latex">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [12]:
+                    <CodeAreaNode prompt="[12]:" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                     weight  length storage_requirement delivered_by picked_up_by_initial  \
+                                id
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep_sea_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep_sea_vessel
+                                ..      ...     ...                 ...          ...                  ...
+                                784      12      40            standard        truck      deep_sea_vessel
+                                785       6      20            standard        truck      deep_sea_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep_sea_vessel
+                                788      20      40            standard        truck               feeder
+                                
+                                        picked_up_by  delivered_by_vehicle  delivered_by_truck  \
+                                id
+                                1              truck                     1                &lt;NA&gt;
+                                2              train                     1                &lt;NA&gt;
+                                3    deep_sea_vessel                     1                &lt;NA&gt;
+                                4              train                     1                &lt;NA&gt;
+                                5    deep_sea_vessel                     1                &lt;NA&gt;
+                                ..               ...                   ...                 ...
+                                784  deep_sea_vessel                  &lt;NA&gt;                 230
+                                785  deep_sea_vessel                  &lt;NA&gt;                 249
+                                786           feeder                  &lt;NA&gt;                 224
+                                787  deep_sea_vessel                  &lt;NA&gt;                 260
+                                788           feeder                  &lt;NA&gt;                 171
+                                
+                                     picked_up_by_vehicle  picked_up_by_truck  emergency_pickup  \
+                                id
+                                1                    &lt;NA&gt;                  29             False
+                                2                       9                &lt;NA&gt;             False
+                                3                       6                &lt;NA&gt;             False
+                                4                       9                &lt;NA&gt;             False
+                                5                       6                &lt;NA&gt;             False
+                                ..                    ...                 ...               ...
+                                784                     5                &lt;NA&gt;             False
+                                785                     4                &lt;NA&gt;             False
+                                786                     2                &lt;NA&gt;             False
+                                787                     4                &lt;NA&gt;             False
+                                788                     1                &lt;NA&gt;             False
+                                
+                                     destination_sequence_id destination_name
+                                id
+                                1                       &lt;NA&gt;              NaN
+                                2                       &lt;NA&gt;              NaN
+                                3                          2            CNSHG
+                                4                       &lt;NA&gt;              NaN
+                                5                          1            ZADUR
+                                ..                       ...              ...
+                                784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
+                                
+                                [788 rows x 13 columns]
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                     weight  length storage\_requirement delivered\_by picked\_up\_by\_initial  \textbackslash{}
+                                id
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep\_sea\_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep\_sea\_vessel
+                                ..      {\ldots}     {\ldots}                 {\ldots}          {\ldots}                  {\ldots}
+                                784      12      40            standard        truck      deep\_sea\_vessel
+                                785       6      20            standard        truck      deep\_sea\_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep\_sea\_vessel
+                                788      20      40            standard        truck               feeder
+                                
+                                        picked\_up\_by  delivered\_by\_vehicle  delivered\_by\_truck  \textbackslash{}
+                                id
+                                1              truck                     1                <NA>
+                                2              train                     1                <NA>
+                                3    deep\_sea\_vessel                     1                <NA>
+                                4              train                     1                <NA>
+                                5    deep\_sea\_vessel                     1                <NA>
+                                ..               {\ldots}                   {\ldots}                 {\ldots}
+                                784  deep\_sea\_vessel                  <NA>                 230
+                                785  deep\_sea\_vessel                  <NA>                 249
+                                786           feeder                  <NA>                 224
+                                787  deep\_sea\_vessel                  <NA>                 260
+                                788           feeder                  <NA>                 171
+                                
+                                     picked\_up\_by\_vehicle  picked\_up\_by\_truck  emergency\_pickup  \textbackslash{}
+                                id
+                                1                    <NA>                  29             False
+                                2                       9                <NA>             False
+                                3                       6                <NA>             False
+                                4                       9                <NA>             False
+                                5                       6                <NA>             False
+                                ..                    {\ldots}                 {\ldots}               {\ldots}
+                                784                     5                <NA>             False
+                                785                     4                <NA>             False
+                                786                     2                <NA>             False
+                                787                     4                <NA>             False
+                                788                     1                <NA>             False
+                                
+                                     destination\_sequence\_id destination\_name
+                                id
+                                1                       <NA>              NaN
+                                2                       <NA>              NaN
+                                3                          2            CNSHG
+                                4                       <NA>              NaN
+                                5                          1            ZADUR
+                                ..                       {\ldots}              {\ldots}
+                                784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
+                                
+                                [788 rows x 13 columns]
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                     weight  length storage_requirement delivered_by picked_up_by_initial  \
+                                id
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep_sea_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep_sea_vessel
+                                ..      ...     ...                 ...          ...                  ...
+                                784      12      40            standard        truck      deep_sea_vessel
+                                785       6      20            standard        truck      deep_sea_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep_sea_vessel
+                                788      20      40            standard        truck               feeder
+                                
+                                        picked_up_by  delivered_by_vehicle  delivered_by_truck  \
+                                id
+                                1              truck                     1                <NA>
+                                2              train                     1                <NA>
+                                3    deep_sea_vessel                     1                <NA>
+                                4              train                     1                <NA>
+                                5    deep_sea_vessel                     1                <NA>
+                                ..               ...                   ...                 ...
+                                784  deep_sea_vessel                  <NA>                 230
+                                785  deep_sea_vessel                  <NA>                 249
+                                786           feeder                  <NA>                 224
+                                787  deep_sea_vessel                  <NA>                 260
+                                788           feeder                  <NA>                 171
+                                
+                                     picked_up_by_vehicle  picked_up_by_truck  emergency_pickup  \
+                                id
+                                1                    <NA>                  29             False
+                                2                       9                <NA>             False
+                                3                       6                <NA>             False
+                                4                       9                <NA>             False
+                                5                       6                <NA>             False
+                                ..                    ...                 ...               ...
+                                784                     5                <NA>             False
+                                785                     4                <NA>             False
+                                786                     2                <NA>             False
+                                787                     4                <NA>             False
+                                788                     1                <NA>             False
+                                
+                                     destination_sequence_id destination_name
+                                id
+                                1                       <NA>              NaN
+                                2                       <NA>              NaN
+                                3                          2            CNSHG
+                                4                       <NA>              NaN
+                                5                          1            ZADUR
+                                ..                       ...              ...
+                                784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
+                                
+                                [788 rows x 13 columns]
+            <comment xml:space="preserve">
+            <paragraph>
+                The column 
+                <literal>
+                    delivered_by
+                 contains the vehicle type a container is delivered by. For trucks, the column 
+                <literal>
+                    delivered_by_truck
+                 mentions the corresponding ID of the vehicle that is stored in the separate table 
+                <literal>
+                    trucks.csv
+                . The same scheme applies to 
+                <literal>
+                    picked_up_by
+                 and 
+                <literal>
+                    picked_up_by_truck
+                .
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [13]:
+                <CodeAreaNode prompt="[13]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        df_trucks = pd.read_csv(
+                            os.path.join(path_to_exported_data, "trucks.csv"), index_col="id"
+                        )
+                        df_trucks
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [13]:
+                    <FancyOutputNode prompt="[13]:">
+                        <container classes="output_area rendered_html">
+                            <raw format="html" xml:space="preserve">
+                                <div>
+                                <style scoped>
+                                    .dataframe tbody tr th:only-of-type {
+                                        vertical-align: middle;
+                                    }
+                                
+                                    .dataframe tbody tr th {
+                                        vertical-align: top;
+                                    }
+                                
+                                    .dataframe thead th {
+                                        text-align: right;
+                                    }
+                                </style>
+                                <table border="1" class="dataframe">
+                                  <thead>
+                                    <tr style="text-align: right;">
+                                      <th></th>
+                                      <th>delivers_container</th>
+                                      <th>picks_up_container</th>
+                                      <th>realized_container_pickup_time</th>
+                                      <th>realized_container_delivery_time</th>
+                                    </tr>
+                                    <tr>
+                                      <th>id</th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <th>1</th>
+                                      <td>False</td>
+                                      <td>True</td>
+                                      <td>2027-01-18 21:50:23.893817</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>2</th>
+                                      <td>False</td>
+                                      <td>True</td>
+                                      <td>2027-01-11 13:47:11.507179</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>3</th>
+                                      <td>False</td>
+                                      <td>True</td>
+                                      <td>2027-01-26 09:15:54.432614</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>4</th>
+                                      <td>False</td>
+                                      <td>True</td>
+                                      <td>2027-01-05 10:48:13.398984</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>5</th>
+                                      <td>False</td>
+                                      <td>True</td>
+                                      <td>2027-01-25 13:43:30.791274</td>
+                                      <td>NaN</td>
+                                    </tr>
+                                    <tr>
+                                      <th>...</th>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                      <td>...</td>
+                                    </tr>
+                                    <tr>
+                                      <th>305</th>
+                                      <td>True</td>
+                                      <td>False</td>
+                                      <td>NaN</td>
+                                      <td>2027-01-06 10:22:32.598160</td>
+                                    </tr>
+                                    <tr>
+                                      <th>306</th>
+                                      <td>True</td>
+                                      <td>False</td>
+                                      <td>NaN</td>
+                                      <td>2026-12-30 09:03:08.799051</td>
+                                    </tr>
+                                    <tr>
+                                      <th>307</th>
+                                      <td>True</td>
+                                      <td>False</td>
+                                      <td>NaN</td>
+                                      <td>2027-01-05 04:43:41.711812</td>
+                                    </tr>
+                                    <tr>
+                                      <th>308</th>
+                                      <td>True</td>
+                                      <td>False</td>
+                                      <td>NaN</td>
+                                      <td>2027-01-14 06:15:15.695607</td>
+                                    </tr>
+                                    <tr>
+                                      <th>309</th>
+                                      <td>True</td>
+                                      <td>False</td>
+                                      <td>NaN</td>
+                                      <td>2027-01-07 13:39:34.961309</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                                <p>309 rows × 4 columns</p>
+                                </div>
+            <only expr="latex">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [13]:
+                    <CodeAreaNode prompt="[13]:" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                     delivers_container  picks_up_container realized_container_pickup_time  \
+                                id
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
+                                ..                  ...                 ...                            ...
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
+                                
+                                    realized_container_delivery_time
+                                id
+                                1                                NaN
+                                2                                NaN
+                                3                                NaN
+                                4                                NaN
+                                5                                NaN
+                                ..                               ...
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
+                                
+                                [309 rows x 4 columns]
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                     delivers\_container  picks\_up\_container realized\_container\_pickup\_time  \textbackslash{}
+                                id
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
+                                ..                  {\ldots}                 {\ldots}                            {\ldots}
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
+                                
+                                    realized\_container\_delivery\_time
+                                id
+                                1                                NaN
+                                2                                NaN
+                                3                                NaN
+                                4                                NaN
+                                5                                NaN
+                                ..                               {\ldots}
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
+                                
+                                [309 rows x 4 columns]
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                     delivers_container  picks_up_container realized_container_pickup_time  \
+                                id
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
+                                ..                  ...                 ...                            ...
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
+                                
+                                    realized_container_delivery_time
+                                id
+                                1                                NaN
+                                2                                NaN
+                                3                                NaN
+                                4                                NaN
+                                5                                NaN
+                                ..                               ...
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
+                                
+                                [309 rows x 4 columns]
+            <comment xml:space="preserve">
+            <paragraph>
+                Here, we can see which trucks deliver a container, pick up a container, and for which time their arrivals are realized.
+            <comment xml:space="preserve">
+            <paragraph>
+                All vehicle types except trucks are considered vehicles that typically arrive according to a schedule and which move larger amounts of containers at once. Thus, the table has a slightly different shape. They all have ids from the same ID range and for each vehicle type the ids might be non-consecutive. So e.g. for trains, in the column 
+                <literal>
+                    delivered_by_vehicle
+                 in the container table the ID is mentioned that we can look up in the table of 
+                <literal>
+                    trains.csv
+                .
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [14]:
+                <CodeAreaNode prompt="[14]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        df_trains = pd.read_csv(
+                            os.path.join(path_to_exported_data, "trains.csv"), index_col="id"
+                        )
+                        df_trains
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [14]:
+                    <FancyOutputNode prompt="[14]:">
+                        <container classes="output_area rendered_html">
+                            <raw format="html" xml:space="preserve">
+                                <div>
+                                <style scoped>
+                                    .dataframe tbody tr th:only-of-type {
+                                        vertical-align: middle;
+                                    }
+                                
+                                    .dataframe tbody tr th {
+                                        vertical-align: top;
+                                    }
+                                
+                                    .dataframe thead th {
+                                        text-align: right;
+                                    }
+                                </style>
+                                <table border="1" class="dataframe">
+                                  <thead>
+                                    <tr style="text-align: right;">
+                                      <th></th>
+                                      <th>vehicle_name</th>
+                                      <th>capacity_in_teu</th>
+                                      <th>inbound_container_volume</th>
+                                      <th>realized_arrival</th>
+                                    </tr>
+                                    <tr>
+                                      <th>id</th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                      <th></th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <th>8</th>
+                                      <td>1</td>
+                                      <td>90</td>
+                                      <td>90</td>
+                                      <td>2027-01-04 17:00:00</td>
+                                    </tr>
+                                    <tr>
+                                      <th>9</th>
+                                      <td>2</td>
+                                      <td>90</td>
+                                      <td>90</td>
+                                      <td>2027-01-11 17:00:00</td>
+                                    </tr>
+                                    <tr>
+                                      <th>10</th>
+                                      <td>3</td>
+                                      <td>90</td>
+                                      <td>90</td>
+                                      <td>2027-01-18 17:00:00</td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                                </div>
+            <only expr="latex">
+                <container classes="nboutput nblast">
+                    <only expr="html">
+                        <literal_block classes="prompt" language="none" xml:space="preserve">
+                            [14]:
+                    <CodeAreaNode prompt="[14]:" stderr="0">
+                        <container classes="output_area ">
+                            <raw classes="highlight" format="html" xml:space="preserve">
+                                <pre>
+                                    vehicle_name  capacity_in_teu  inbound_container_volume  \
+                                id
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
+                                
+                                       realized_arrival
+                                id
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
+                                </pre>
+                            <raw format="latex" xml:space="preserve">
+                                \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                                    vehicle\_name  capacity\_in\_teu  inbound\_container\_volume  \textbackslash{}
+                                id
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
+                                
+                                       realized\_arrival
+                                id
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
+                                \end{sphinxVerbatim}
+                            <raw format="text" xml:space="preserve">
+                                    vehicle_name  capacity_in_teu  inbound_container_volume  \
+                                id
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
+                                
+                                       realized_arrival
+                                id
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
+            <comment xml:space="preserve">
+            <paragraph>
+                Corresponding CSV files exist for the other vehicles as well.
+            <paragraph>
+                In the same folder, you also find a file called 
+                <literal>
+                    metadata.yaml
+                . It contains an explanation for each column of each CSV file. In addition, it includes some general metadata, such as the ConFlowGen version used and the date and time of the scenario generation.
+            <comment xml:space="preserve">

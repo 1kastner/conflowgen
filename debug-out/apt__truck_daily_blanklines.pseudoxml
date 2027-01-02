@@ -1,0 +1,270 @@
+<document ids="test" names="test" source="<string>" title="Test">
+    <title>
+        Test
+    <container>
+        <paragraph>
+            Expected daily truck gate throughput:
+        <table>
+            <tgroup cols="2">
+                <colspec colwidth="19">
+                <colspec colwidth="7">
+                <thead>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                date
+                        <entry>
+                            <paragraph>
+                                Trucks
+                <tbody>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-01 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-02 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-03 00:00:00
+                        <entry>
+                            <paragraph>
+                                163.89
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-04 00:00:00
+                        <entry>
+                            <paragraph>
+                                0.00
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-05 00:00:00
+                        <entry>
+                            <paragraph>
+                                1795.53
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-06 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-07 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-08 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-09 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-10 00:00:00
+                        <entry>
+                            <paragraph>
+                                163.89
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-11 00:00:00
+                        <entry>
+                            <paragraph>
+                                0.00
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-12 00:00:00
+                        <entry>
+                            <paragraph>
+                                1795.53
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-13 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-14 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-15 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-16 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-17 00:00:00
+                        <entry>
+                            <paragraph>
+                                163.89
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-18 00:00:00
+                        <entry>
+                            <paragraph>
+                                0.00
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-19 00:00:00
+                        <entry>
+                            <paragraph>
+                                1795.53
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-20 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-21 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-22 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-23 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-24 00:00:00
+                        <entry>
+                            <paragraph>
+                                163.89
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-25 00:00:00
+                        <entry>
+                            <paragraph>
+                                0.00
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-26 00:00:00
+                        <entry>
+                            <paragraph>
+                                1795.53
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-27 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-28 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-29 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-30 00:00:00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                    <row>
+                        <entry>
+                            <paragraph>
+                                2021-07-31 00:00:00
+                        <entry>
+                            <paragraph>
+                                163.89
+        <table>
+            <tgroup cols="4">
+                <colspec colwidth="137">
+                <colspec colwidth="137">
+                <colspec colwidth="137">
+                <colspec colwidth="82">
+                <thead>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                Minimum (trucks/day)
+                        <entry>
+                            <paragraph>
+                                Maximum (trucks/day)
+                        <entry>
+                            <paragraph>
+                                Average (trucks/day)
+                        <entry>
+                            <paragraph>
+                                Total trucks
+                <tbody>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                0.00
+                        <entry>
+                            <paragraph>
+                                1831.95
+                        <entry>
+                            <paragraph>
+                                1321.83
+                        <entry>
+                            <paragraph>
+                                40976.59

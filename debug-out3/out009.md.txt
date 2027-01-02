@@ -1,0 +1,33 @@
+
++-----------------------+---------------------+------------------------------+
+
+| vehicle type (from)   | vehicle type (to)   |   required capacity (in TEU) |
+|-----------------------+---------------------+------------------------------|
+| deep sea vessel       | deep sea vessel     |                          0.0 |
+| deep sea vessel       | feeder              |                      22850.0 |
+| deep sea vessel       | barge               |                        154.9 |
+| deep sea vessel       | train               |                      26000.9 |
+| deep sea vessel       | truck               |                      27771.2 |
+| feeder                | deep sea vessel     |                      25849.3 |
+| feeder                | feeder              |                          0.0 |
+| feeder                | barge               |                         30.5 |
+| feeder                | train               |                       5115.4 |
+| feeder                | truck               |                       5463.7 |
+| barge                 | deep sea vessel     |                       3162.1 |
+| barge                 | feeder              |                        549.9 |
+| barge                 | barge               |                          0.0 |
+| barge                 | train               |                          0.0 |
+| barge                 | truck               |                          0.0 |
+| train                 | deep sea vessel     |                      18798.4 |
+| train                 | feeder              |                       7985.6 |
+| train                 | barge               |                          0.0 |
+| train                 | train               |                          0.0 |
+| train                 | truck               |                          0.0 |
+| truck                 | deep sea vessel     |                      23326.0 |
+| truck                 | feeder              |                       9908.9 |
+| truck                 | barge               |                          0.0 |
+| truck                 | train               |                          0.0 |
+| truck                 | truck               |                          0.0 |
+
++-----------------------+---------------------+------------------------------+
+(rounding errors might exist)

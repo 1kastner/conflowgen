@@ -52,6 +52,30 @@ class TestAbstractReport(unittest.TestCase):
         result = AbstractReport._get_enum_or_enum_set_representation(None, ModeOfTransport)
         self.assertEqual(result, "all")
 
+    def test_table_format_defaults_to_psql(self):
+        self.assertEqual(AbstractReport.table_format, "psql")
+        self.assertEqual(self.report.table_format, "psql")
+
+    def test_format_as_table_uses_table_format_attribute(self):
+        table = _ConcreteReport._format_as_table(
+            [["deep sea vessel", 42.0]], headers=["vehicle type", "capacity (in TEU)"], floatfmt=".1f"
+        )
+        self.assertIn("+---", table)  # psql style
+        self.assertIn("| deep sea vessel |", table)
+
+    def test_format_as_table_with_overwritten_table_format(self):
+        original_table_format = _ConcreteReport.table_format
+        _ConcreteReport.table_format = "github"
+        try:
+            table = _ConcreteReport._format_as_table(
+                [["deep sea vessel", 42.0]], headers=["vehicle type", "capacity (in TEU)"], floatfmt=".1f"
+            )
+        finally:
+            _ConcreteReport.table_format = original_table_format
+        self.assertNotIn("+---", table)
+        self.assertIn("| deep sea vessel |", table)
+        self.assertIn("---", table)  # Markdown table alignment row
+
     def test_get_enum_or_enum_set_representation_all_string(self):
         result = AbstractReport._get_enum_or_enum_set_representation("all", ModeOfTransport)
         self.assertEqual(result, "all")

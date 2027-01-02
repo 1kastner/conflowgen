@@ -1,0 +1,5 @@
+This report previews the container flow in terms of transshipment share and modal split for the hinterland.
+The reported statistics of the hinterland are separated into three groups:
+The containers that have been delivered to the container terminal on the inbound journey of a vehicle,
+the containers that have been picked up from the container terminal on the outbound journey of a vehicle,
+and the combination of both of them.

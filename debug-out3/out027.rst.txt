@@ -1,0 +1,10 @@
+::
+
+
+   storage requirement = all
+                                         (reported in TEU)
+   maximum used yard capacity:                    34663.0
+   average used yard capacity:                    23179.1
+   standard deviation:                             8634.0
+   (rounding errors might exist)
+
