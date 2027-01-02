@@ -39,11 +39,15 @@ jobs:
           plotly_get_chrome -y || true
       - name: Build previews page with dumps
         run: bash .github/debug_docs_build.sh
+      - name: Dump markdown outputs
+        run: |
+          cd debug-docs
+          python ../.github/debug_nb_dump.py
       - name: Commit debug output
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add debug-out3
           git diff --cached --quiet && echo "nothing to commit" && exit 0
-          git commit -m "debug output 3 [skip ci]"
+          git commit -m "debug output 4 [skip ci]"
           git push
