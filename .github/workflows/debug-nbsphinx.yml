@@ -1,22 +1,26 @@
 name: Debug nbsphinx pipeline
-on: push
+on:
+  push:
+    branches: [debug/pandoc-table-repro]
 permissions:
   contents: write
 jobs:
   debug:
-    if: github.ref == 'refs/heads/debug/pandoc-table-repro'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+        continue-on-error: true
       - name: Install dependencies
+        continue-on-error: true
         run: |
           set -x
           sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
-          pip install sphinx nbsphinx ipykernel nbclient 2>&1 | tail -5
+          pip install sphinx nbsphinx ipykernel nbclient 2>&1 | tail -20
       - name: Set up repro
+        continue-on-error: true
         run: |
           set -x
           mkdir -p repro/src debug-out2
@@ -36,12 +40,15 @@ Test
    test
 EOF
       - name: Make notebook
+        continue-on-error: true
         working-directory: repro
         run: python make_nb.py 2>&1 | tee ../debug-out2/make_nb.log
       - name: Execute notebook
+        continue-on-error: true
         working-directory: repro
         run: jupyter nbconvert --to notebook --execute --inplace src/test.ipynb 2>&1 | tee ../debug-out2/execute.log
       - name: Build pseudoxml and html
+        continue-on-error: true
         working-directory: repro
         run: |
           set -x
@@ -64,5 +71,5 @@ EOF
           git commit -m "add nbsphinx debug output [skip ci]" --allow-empty || true
           for i in 1 2 3 4 5; do
             git pull --rebase --autostash origin debug/pandoc-table-repro && git push && break
-            sleep 20
+            sleep 15
           done
