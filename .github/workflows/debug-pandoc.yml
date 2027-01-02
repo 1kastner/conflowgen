@@ -1,0 +1,28 @@
+name: Debug pandoc conversion
+on: push
+permissions:
+  contents: write
+jobs:
+  debug:
+    if: github.ref == 'refs/heads/debug/pandoc-table-repro'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pandoc versions
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
+          mkdir -p /tmp/pandocs && cd /tmp/pandocs
+          curl -sL https://github.com/jgm/pandoc/releases/download/3.6/pandoc-3.6-linux-amd64.tar.gz | tar xz
+          curl -sL https://github.com/jgm/pandoc/releases/download/2.19.2/pandoc-2.19.2-linux-amd64.tar.gz | tar xz
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install docutils
+      - run: python .github/debug_pandoc.py
+      - name: Commit debug output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug-out
+          git commit -m "add debug output [skip ci]" --allow-empty
+          git push
