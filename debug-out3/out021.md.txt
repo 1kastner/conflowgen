@@ -1,0 +1,11 @@
+
+```
+
+                                  (reported in TEU per 24h)
+average inbound rail gate throughput:           892.8
+average outbound rail gate throughput:          892.8
+average total rail gate throughput:            1785.6
+displayed series average:                       1728.0
+(rounding errors might exist)
+
+```

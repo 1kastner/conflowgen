@@ -6071,7 +6071,7 @@
                         <raw classes="highlight" format="html" xml:space="preserve">
                             <pre>
                             
-                            vehicle type = deep_sea_vessel &amp; feeder
+                            vehicle type = feeder &amp; deep_sea_vessel
                             start date = none
                             end date = none
                             +-------------------------+---------------------------+----------------------------+
@@ -6090,7 +6090,7 @@
                         <raw format="latex" xml:space="preserve">
                             \begin{sphinxVerbatim}[commandchars=\\\{\}]
                             
-                            vehicle type = deep\_sea\_vessel \& feeder
+                            vehicle type = feeder \& deep\_sea\_vessel
                             start date = none
                             end date = none
                             +-------------------------+---------------------------+----------------------------+
@@ -6107,7 +6107,7 @@
                             
                             \end{sphinxVerbatim}
                         <raw format="text" xml:space="preserve">
-                            vehicle type = deep_sea_vessel & feeder
+                            vehicle type = feeder & deep_sea_vessel
                             start date = none
                             end date = none
                             +-------------------------+---------------------------+----------------------------+

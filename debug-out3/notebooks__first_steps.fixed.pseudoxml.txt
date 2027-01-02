@@ -125,16 +125,16 @@
                         <raw classes="highlight" format="html" xml:space="preserve">
                             <pre>
                             Creating log directory at ./data/logger
-                            Creating log file at ./data/logger/2027-01-02--09-35-14.log
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
                             </pre>
                         <raw format="latex" xml:space="preserve">
                             \begin{sphinxVerbatim}[commandchars=\\\{\}]
                             Creating log directory at ./data/logger
-                            Creating log file at ./data/logger/2027-01-02--09-35-14.log
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
                             \end{sphinxVerbatim}
                         <raw format="text" xml:space="preserve">
                             Creating log directory at ./data/logger
-                            Creating log file at ./data/logger/2027-01-02--09-35-14.log
+                            Creating log file at ./data/logger/2027-01-02--09-41-44.log
             <comment xml:space="preserve">
         <section ids="Database-selection" names="database\ selection">
             <title>
@@ -179,7 +179,7 @@
                             Number entries in table &#39;Train&#39;: 0
                             Number entries in table &#39;Truck&#39;: 0
                             Number entries in table &#39;Container&#39;: 0
-                            Randomly set seed 1798882514158897636 for &#39;SqliteDatabaseConnection&#39;
+                            Randomly set seed 1798882904149895670 for &#39;SqliteDatabaseConnection&#39;
                             </pre>
                         <raw format="latex" xml:space="preserve">
                             \begin{sphinxVerbatim}[commandchars=\\\{\}]
@@ -199,7 +199,7 @@
                             Number entries in table 'Train': 0
                             Number entries in table 'Truck': 0
                             Number entries in table 'Container': 0
-                            Randomly set seed 1798882514158897636 for 'SqliteDatabaseConnection'
+                            Randomly set seed 1798882904149895670 for 'SqliteDatabaseConnection'
                             \end{sphinxVerbatim}
                         <raw format="text" xml:space="preserve">
                             Creating SQLite directory at /home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/data/db
@@ -218,7 +218,7 @@
                             Number entries in table 'Train': 0
                             Number entries in table 'Truck': 0
                             Number entries in table 'Container': 0
-                            Randomly set seed 1798882514158897636 for 'SqliteDatabaseConnection'
+                            Randomly set seed 1798882904149895670 for 'SqliteDatabaseConnection'
             <comment xml:space="preserve">
         <section ids="General-settings" names="general\ settings">
             <title>
@@ -285,34 +285,34 @@
                     <container classes="output_area ">
                         <raw classes="highlight" format="html" xml:space="preserve">
                             <pre>
-                            Randomly set seed 1798882514163669561 for &#39;TruckForImportContainersManager&#39;
-                            Randomly set seed 1798882514164428218 for &#39;TruckForExportContainersManager&#39;
-                            Randomly set seed 1798882514165286703 for &#39;ContainerFactory&#39;
-                            Randomly set seed 1798882514165828802 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39;
-                            Randomly set seed 1798882514169195024 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39;
-                            Replace seed 1798882514165286703 with 1798882514169703146 for &#39;ContainerFactory&#39; for the new round.
-                            Randomly set seed 1798882514170578836 for &#39;AssignDestinationToContainerService&#39;
+                            Randomly set seed 1798882904154812491 for &#39;TruckForImportContainersManager&#39;
+                            Randomly set seed 1798882904155657250 for &#39;TruckForExportContainersManager&#39;
+                            Randomly set seed 1798882904156612321 for &#39;ContainerFactory&#39;
+                            Randomly set seed 1798882904157405774 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39;
+                            Randomly set seed 1798882904160818695 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39;
+                            Replace seed 1798882904156612321 with 1798882904161572730 for &#39;ContainerFactory&#39; for the new round.
+                            Randomly set seed 1798882904162325102 for &#39;AssignDestinationToContainerService&#39;
                             Loading destination distribution...
                             </pre>
                         <raw format="latex" xml:space="preserve">
                             \begin{sphinxVerbatim}[commandchars=\\\{\}]
-                            Randomly set seed 1798882514163669561 for 'TruckForImportContainersManager'
-                            Randomly set seed 1798882514164428218 for 'TruckForExportContainersManager'
-                            Randomly set seed 1798882514165286703 for 'ContainerFactory'
-                            Randomly set seed 1798882514165828802 for 'LargeScheduledVehicleForOnwardTransportationManager'
-                            Randomly set seed 1798882514169195024 for 'AllocateSpaceForContainersDeliveredByTruckService'
-                            Replace seed 1798882514165286703 with 1798882514169703146 for 'ContainerFactory' for the new round.
-                            Randomly set seed 1798882514170578836 for 'AssignDestinationToContainerService'
+                            Randomly set seed 1798882904154812491 for 'TruckForImportContainersManager'
+                            Randomly set seed 1798882904155657250 for 'TruckForExportContainersManager'
+                            Randomly set seed 1798882904156612321 for 'ContainerFactory'
+                            Randomly set seed 1798882904157405774 for 'LargeScheduledVehicleForOnwardTransportationManager'
+                            Randomly set seed 1798882904160818695 for 'AllocateSpaceForContainersDeliveredByTruckService'
+                            Replace seed 1798882904156612321 with 1798882904161572730 for 'ContainerFactory' for the new round.
+                            Randomly set seed 1798882904162325102 for 'AssignDestinationToContainerService'
                             Loading destination distribution{\ldots}
                             \end{sphinxVerbatim}
                         <raw format="text" xml:space="preserve">
-                            Randomly set seed 1798882514163669561 for 'TruckForImportContainersManager'
-                            Randomly set seed 1798882514164428218 for 'TruckForExportContainersManager'
-                            Randomly set seed 1798882514165286703 for 'ContainerFactory'
-                            Randomly set seed 1798882514165828802 for 'LargeScheduledVehicleForOnwardTransportationManager'
-                            Randomly set seed 1798882514169195024 for 'AllocateSpaceForContainersDeliveredByTruckService'
-                            Replace seed 1798882514165286703 with 1798882514169703146 for 'ContainerFactory' for the new round.
-                            Randomly set seed 1798882514170578836 for 'AssignDestinationToContainerService'
+                            Randomly set seed 1798882904154812491 for 'TruckForImportContainersManager'
+                            Randomly set seed 1798882904155657250 for 'TruckForExportContainersManager'
+                            Randomly set seed 1798882904156612321 for 'ContainerFactory'
+                            Randomly set seed 1798882904157405774 for 'LargeScheduledVehicleForOnwardTransportationManager'
+                            Randomly set seed 1798882904160818695 for 'AllocateSpaceForContainersDeliveredByTruckService'
+                            Replace seed 1798882904156612321 with 1798882904161572730 for 'ContainerFactory' for the new round.
+                            Randomly set seed 1798882904162325102 for 'AssignDestinationToContainerService'
                             Loading destination distribution...
             <comment xml:space="preserve">
         <section ids="Creating-schedules" names="creating\ schedules">
@@ -560,13 +560,13 @@
                         <raw classes="highlight" format="html" xml:space="preserve">
                             <pre>
                             Resetting preview and analysis cache...
-                            Replace seed 1798882514163669561 with 1798882514200371268 for &#39;TruckForImportContainersManager&#39; for the new round.
-                            Replace seed 1798882514164428218 with 1798882514201213430 for &#39;TruckForExportContainersManager&#39; for the new round.
-                            Replace seed 1798882514169703146 with 1798882514202051031 for &#39;ContainerFactory&#39; for the new round.
-                            Replace seed 1798882514165828802 with 1798882514202617839 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39; for the new round.
-                            Replace seed 1798882514169195024 with 1798882514203300257 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39; for the new round.
-                            Replace seed 1798882514202051031 with 1798882514204111942 for &#39;ContainerFactory&#39; for the new round.
-                            Replace seed 1798882514170578836 with 1798882514204763395 for &#39;AssignDestinationToContainerService&#39; for the new round.
+                            Replace seed 1798882904154812491 with 1798882904192525501 for &#39;TruckForImportContainersManager&#39; for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for &#39;TruckForExportContainersManager&#39; for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for &#39;ContainerFactory&#39; for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for &#39;LargeScheduledVehicleForOnwardTransportationManager&#39; for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for &#39;AllocateSpaceForContainersDeliveredByTruckService&#39; for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for &#39;ContainerFactory&#39; for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for &#39;AssignDestinationToContainerService&#39; for the new round.
                             Remove previous data...
                             Reloading properties and distributions...
                             Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
@@ -616,16 +616,16 @@
                             Load destination distribution for service &#39;LX050&#39; by deep_sea_vessel with 2 destinations
                             Create fleet including their delivered containers for given time range for each schedule...
                             Create vehicles and containers for service &#39;LX050&#39; of type &#39;feeder&#39;, progress: 1 / 3 (33.33%)
-                            Create vehicles and containers for service &#39;JR03A&#39; of type &#39;train&#39;, progress: 2 / 3 (66.67%)
-                            Create vehicles and containers for service &#39;LX050&#39; of type &#39;deep_sea_vessel&#39;, progress: 3 / 3 (100.00%)
+                            Create vehicles and containers for service &#39;LX050&#39; of type &#39;deep_sea_vessel&#39;, progress: 2 / 3 (66.67%)
+                            Create vehicles and containers for service &#39;JR03A&#39; of type &#39;train&#39;, progress: 3 / 3 (100.00%)
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
@@ -637,59 +637,59 @@
                             
                             Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance...
                             Assign containers to departing vehicles that move according to a schedule...
-                            In total, 514 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
-                            Progress: 1 / 514 (0.19%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Progress: 514 / 514 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Containers for which no outgoing vehicle adhering to a schedule could be found: 94.36%. These will be re-assigned to another vehicle type, such as a truck.
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
+                            Progress: 1 / 510 (0.20%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78%. These will be re-assigned to another vehicle type, such as a truck.
                             All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
+                            Minimum: 0.50
                             Maximum: 180.00
-                            Mean:    56.30
-                            Stddev:  57.21
+                            Mean:    58.75
+                            Stddev:  55.37
                             (rounding errors might exist)
                             
                             Generate trucks that pick up containers...
-                            In total 153 containers are picked up by truck, creating these trucks now...
-                            Progress: 1 / 153 (0.65%) trucks generated to pick up containers at the terminal.
-                            Progress: 153 / 153 (100.00%) trucks generated to pick up containers at the terminal.
-                            All 153 trucks that pick up a container have been generated, moving 245.75 TEU.
+                            In total 170 containers are picked up by truck, creating these trucks now...
+                            Progress: 1 / 170 (0.59%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
                             Generate containers that are delivered by trucks...
-                            Progress: 1 / 135 (0.74%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            Progress: 135 / 135 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            All 135 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 216.25 TEU.
+                            Progress: 1 / 139 (0.72%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
                             
                             Generate trucks that deliver containers...
-                            In total 135 containers are delivered by truck, creating these trucks now...
-                            Progress: 1 / 135 (0.74%) trucks generated to deliver containers to the terminal.
-                            Progress: 135 / 135 (100.00%) trucks generated to deliver containers to the terminal.
-                            All 135 trucks that deliver a container are created now, moving 216.25 TEU.
+                            In total 139 containers are delivered by truck, creating these trucks now...
+                            Progress: 1 / 139 (0.72%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
                             Assign containers to next destinations...
                             Assign destinations to containers that leave the terminal with the service &#39;LX050&#39; of the vehicle type feeder, progress: 1 / 2 (50.00%)
                             Assign destinations to containers that leave the terminal with the service &#39;LX050&#39; of the vehicle type deep_sea_vessel, progress: 2 / 2 (100.00%)
@@ -699,29 +699,29 @@
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
                             
                             </pre>
                         <raw format="latex" xml:space="preserve">
                             \begin{sphinxVerbatim}[commandchars=\\\{\}]
                             Resetting preview and analysis cache{\ldots}
-                            Replace seed 1798882514163669561 with 1798882514200371268 for 'TruckForImportContainersManager' for the new round.
-                            Replace seed 1798882514164428218 with 1798882514201213430 for 'TruckForExportContainersManager' for the new round.
-                            Replace seed 1798882514169703146 with 1798882514202051031 for 'ContainerFactory' for the new round.
-                            Replace seed 1798882514165828802 with 1798882514202617839 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
-                            Replace seed 1798882514169195024 with 1798882514203300257 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
-                            Replace seed 1798882514202051031 with 1798882514204111942 for 'ContainerFactory' for the new round.
-                            Replace seed 1798882514170578836 with 1798882514204763395 for 'AssignDestinationToContainerService' for the new round.
+                            Replace seed 1798882904154812491 with 1798882904192525501 for 'TruckForImportContainersManager' for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for 'TruckForExportContainersManager' for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for 'AssignDestinationToContainerService' for the new round.
                             Remove previous data{\ldots}
                             Reloading properties and distributions{\ldots}
                             Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
@@ -771,16 +771,16 @@
                             Load destination distribution for service 'LX050' by deep\_sea\_vessel with 2 destinations
                             Create fleet including their delivered containers for given time range for each schedule{\ldots}
                             Create vehicles and containers for service 'LX050' of type 'feeder', progress: 1 / 3 (33.33\%)
-                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 2 / 3 (66.67\%)
-                            Create vehicles and containers for service 'LX050' of type 'deep\_sea\_vessel', progress: 3 / 3 (100.00\%)
+                            Create vehicles and containers for service 'LX050' of type 'deep\_sea\_vessel', progress: 2 / 3 (66.67\%)
+                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 3 / 3 (100.00\%)
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
@@ -792,59 +792,59 @@
                             
                             Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance{\ldots}
                             Assign containers to departing vehicles that move according to a schedule{\ldots}
-                            In total, 514 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles{\ldots}
-                            Progress: 1 / 514 (0.19\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Progress: 514 / 514 (100.00\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Containers for which no outgoing vehicle adhering to a schedule could be found: 94.36\%. These will be re-assigned to another vehicle type, such as a truck.
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles{\ldots}
+                            Progress: 1 / 510 (0.20\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00\%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78\%. These will be re-assigned to another vehicle type, such as a truck.
                             All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
+                            Minimum: 0.50
                             Maximum: 180.00
-                            Mean:    56.30
-                            Stddev:  57.21
+                            Mean:    58.75
+                            Stddev:  55.37
                             (rounding errors might exist)
                             
                             Generate trucks that pick up containers{\ldots}
-                            In total 153 containers are picked up by truck, creating these trucks now{\ldots}
-                            Progress: 1 / 153 (0.65\%) trucks generated to pick up containers at the terminal.
-                            Progress: 153 / 153 (100.00\%) trucks generated to pick up containers at the terminal.
-                            All 153 trucks that pick up a container have been generated, moving 245.75 TEU.
+                            In total 170 containers are picked up by truck, creating these trucks now{\ldots}
+                            Progress: 1 / 170 (0.59\%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00\%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
                             Generate containers that are delivered by trucks{\ldots}
-                            Progress: 1 / 135 (0.74\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            Progress: 135 / 135 (100.00\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            All 135 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 216.25 TEU.
+                            Progress: 1 / 139 (0.72\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00\%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
                             
                             Generate trucks that deliver containers{\ldots}
-                            In total 135 containers are delivered by truck, creating these trucks now{\ldots}
-                            Progress: 1 / 135 (0.74\%) trucks generated to deliver containers to the terminal.
-                            Progress: 135 / 135 (100.00\%) trucks generated to deliver containers to the terminal.
-                            All 135 trucks that deliver a container are created now, moving 216.25 TEU.
+                            In total 139 containers are delivered by truck, creating these trucks now{\ldots}
+                            Progress: 1 / 139 (0.72\%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00\%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
                             Assign containers to next destinations{\ldots}
                             Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type feeder, progress: 1 / 2 (50.00\%)
                             Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type deep\_sea\_vessel, progress: 2 / 2 (100.00\%)
@@ -854,28 +854,28 @@
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
                             
                             \end{sphinxVerbatim}
                         <raw format="text" xml:space="preserve">
                             Resetting preview and analysis cache...
-                            Replace seed 1798882514163669561 with 1798882514200371268 for 'TruckForImportContainersManager' for the new round.
-                            Replace seed 1798882514164428218 with 1798882514201213430 for 'TruckForExportContainersManager' for the new round.
-                            Replace seed 1798882514169703146 with 1798882514202051031 for 'ContainerFactory' for the new round.
-                            Replace seed 1798882514165828802 with 1798882514202617839 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
-                            Replace seed 1798882514169195024 with 1798882514203300257 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
-                            Replace seed 1798882514202051031 with 1798882514204111942 for 'ContainerFactory' for the new round.
-                            Replace seed 1798882514170578836 with 1798882514204763395 for 'AssignDestinationToContainerService' for the new round.
+                            Replace seed 1798882904154812491 with 1798882904192525501 for 'TruckForImportContainersManager' for the new round.
+                            Replace seed 1798882904155657250 with 1798882904193265475 for 'TruckForExportContainersManager' for the new round.
+                            Replace seed 1798882904161572730 with 1798882904193996976 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904157405774 with 1798882904194834324 for 'LargeScheduledVehicleForOnwardTransportationManager' for the new round.
+                            Replace seed 1798882904160818695 with 1798882904195430735 for 'AllocateSpaceForContainersDeliveredByTruckService' for the new round.
+                            Replace seed 1798882904193996976 with 1798882904196155437 for 'ContainerFactory' for the new round.
+                            Replace seed 1798882904162325102 with 1798882904196983760 for 'AssignDestinationToContainerService' for the new round.
                             Remove previous data...
                             Reloading properties and distributions...
                             Using transportation buffer of 0.2 when choosing the departing vehicles that adhere a schedule.
@@ -925,16 +925,16 @@
                             Load destination distribution for service 'LX050' by deep_sea_vessel with 2 destinations
                             Create fleet including their delivered containers for given time range for each schedule...
                             Create vehicles and containers for service 'LX050' of type 'feeder', progress: 1 / 3 (33.33%)
-                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 2 / 3 (66.67%)
-                            Create vehicles and containers for service 'LX050' of type 'deep_sea_vessel', progress: 3 / 3 (100.00%)
+                            Create vehicles and containers for service 'LX050' of type 'deep_sea_vessel', progress: 2 / 3 (66.67%)
+                            Create vehicles and containers for service 'JR03A' of type 'train', progress: 3 / 3 (100.00%)
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
@@ -946,59 +946,59 @@
                             
                             Assign containers that are picked up from the terminal by a vehicle adhering a schedule to their specific vehicle instance...
                             Assign containers to departing vehicles that move according to a schedule...
-                            In total, 514 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
-                            Progress: 1 / 514 (0.19%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Progress: 514 / 514 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
-                            Containers for which no outgoing vehicle adhering to a schedule could be found: 94.36%. These will be re-assigned to another vehicle type, such as a truck.
+                            In total, 510 containers continue their journey on a vehicle that adhere to a schedule, assigning these containers to their respective vehicles...
+                            Progress: 1 / 510 (0.20%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Progress: 510 / 510 (100.00%) containers have been assigned to a scheduled vehicle to leave the terminal again.
+                            Containers for which no outgoing vehicle adhering to a schedule could be found: 90.78%. These will be re-assigned to another vehicle type, such as a truck.
                             All containers for which a departing vehicle that moves according to a schedule was available have been assigned to one.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
+                            Minimum: 0.50
                             Maximum: 180.00
-                            Mean:    56.30
-                            Stddev:  57.21
+                            Mean:    58.75
+                            Stddev:  55.37
                             (rounding errors might exist)
                             
                             Generate trucks that pick up containers...
-                            In total 153 containers are picked up by truck, creating these trucks now...
-                            Progress: 1 / 153 (0.65%) trucks generated to pick up containers at the terminal.
-                            Progress: 153 / 153 (100.00%) trucks generated to pick up containers at the terminal.
-                            All 153 trucks that pick up a container have been generated, moving 245.75 TEU.
+                            In total 170 containers are picked up by truck, creating these trucks now...
+                            Progress: 1 / 170 (0.59%) trucks generated to pick up containers at the terminal.
+                            Progress: 170 / 170 (100.00%) trucks generated to pick up containers at the terminal.
+                            All 170 trucks that pick up a container have been generated, moving 273.0 TEU.
                             Generate containers that are delivered by trucks...
-                            Progress: 1 / 135 (0.74%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            Progress: 135 / 135 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
-                            All 135 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 216.25 TEU.
+                            Progress: 1 / 139 (0.72%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            Progress: 139 / 139 (100.00%) of the containers which are delivered by truck are allocated on a vehicle adhering to a schedule
+                            All 139 containers that need to be delivered by truck have been assigned to a vehicle that adheres to a schedule, corresponding to 225.25 TEU.
                             Loading status of vehicles adhering to a schedule:
                             Use transportation buffer of 0.2 for reporting statistics.
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
                             
                             Generate trucks that deliver containers...
-                            In total 135 containers are delivered by truck, creating these trucks now...
-                            Progress: 1 / 135 (0.74%) trucks generated to deliver containers to the terminal.
-                            Progress: 135 / 135 (100.00%) trucks generated to deliver containers to the terminal.
-                            All 135 trucks that deliver a container are created now, moving 216.25 TEU.
+                            In total 139 containers are delivered by truck, creating these trucks now...
+                            Progress: 1 / 139 (0.72%) trucks generated to deliver containers to the terminal.
+                            Progress: 139 / 139 (100.00%) trucks generated to deliver containers to the terminal.
+                            All 139 trucks that deliver a container are created now, moving 225.25 TEU.
                             Assign containers to next destinations...
                             Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type feeder, progress: 1 / 2 (50.00%)
                             Assign destinations to containers that leave the terminal with the service 'LX050' of the vehicle type deep_sea_vessel, progress: 2 / 2 (100.00%)
@@ -1008,16 +1008,16 @@
                             
                             Free Inbound Capacity Statistics
                             Minimum: 0.75
-                            Maximum: 121.75
-                            Mean:    13.72
-                            Stddev:  37.96
+                            Maximum: 120.75
+                            Mean:    13.45
+                            Stddev:  37.71
                             (rounding errors might exist)
                             
                             Free Outbound Capacity Statistics
-                            Minimum: 0.00
-                            Maximum: 100.25
-                            Mean:    34.67
-                            Stddev:  30.18
+                            Minimum: 0.50
+                            Maximum: 105.00
+                            Mean:    36.23
+                            Stddev:  29.50
                             (rounding errors might exist)
             <comment xml:space="preserve">
         <section ids="Export-the-data" names="export\ the\ data">
@@ -1213,38 +1213,54 @@
                                   <tbody>
                                     <tr>
                                       <th>1</th>
-                                      <td>14</td>
+                                      <td>4</td>
                                       <td>40</td>
-                                      <td>standard</td>
+                                      <td>empty</td>
                                       <td>feeder</td>
-                                      <td>train</td>
-                                      <td>train</td>
+                                      <td>truck</td>
+                                      <td>truck</td>
                                       <td>1</td>
                                       <td>&lt;NA&gt;</td>
-                                      <td>5</td>
                                       <td>&lt;NA&gt;</td>
+                                      <td>29</td>
                                       <td>False</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>2</th>
-                                      <td>4</td>
+                                      <td>12</td>
                                       <td>40</td>
                                       <td>standard</td>
                                       <td>feeder</td>
-                                      <td>truck</td>
-                                      <td>truck</td>
+                                      <td>train</td>
+                                      <td>train</td>
                                       <td>1</td>
                                       <td>&lt;NA&gt;</td>
+                                      <td>9</td>
                                       <td>&lt;NA&gt;</td>
-                                      <td>69</td>
                                       <td>False</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>3</th>
+                                      <td>6</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>feeder</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>6</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>4</th>
                                       <td>8</td>
                                       <td>20</td>
                                       <td>standard</td>
@@ -1253,43 +1269,27 @@
                                       <td>train</td>
                                       <td>1</td>
                                       <td>&lt;NA&gt;</td>
-                                      <td>5</td>
+                                      <td>9</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>False</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
-                                      <th>4</th>
-                                      <td>14</td>
+                                      <th>5</th>
+                                      <td>12</td>
                                       <td>40</td>
-                                      <td>dangerous_goods</td>
+                                      <td>reefer</td>
                                       <td>feeder</td>
                                       <td>deep_sea_vessel</td>
                                       <td>deep_sea_vessel</td>
                                       <td>1</td>
                                       <td>&lt;NA&gt;</td>
-                                      <td>9</td>
+                                      <td>6</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>False</td>
                                       <td>1</td>
                                       <td>ZADUR</td>
-                                    </tr>
-                                    <tr>
-                                      <th>5</th>
-                                      <td>14</td>
-                                      <td>40</td>
-                                      <td>standard</td>
-                                      <td>feeder</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>1</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>10</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>False</td>
-                                      <td>2</td>
-                                      <td>CNSHG</td>
                                     </tr>
                                     <tr>
                                       <th>...</th>
@@ -1308,88 +1308,88 @@
                                       <td>...</td>
                                     </tr>
                                     <tr>
-                                      <th>780</th>
-                                      <td>12</td>
-                                      <td>20</td>
-                                      <td>reefer</td>
-                                      <td>truck</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>181</td>
-                                      <td>8</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>False</td>
-                                      <td>2</td>
-                                      <td>CNSHG</td>
-                                    </tr>
-                                    <tr>
-                                      <th>781</th>
-                                      <td>14</td>
-                                      <td>40</td>
-                                      <td>standard</td>
-                                      <td>truck</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>deep_sea_vessel</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>263</td>
-                                      <td>7</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>False</td>
-                                      <td>2</td>
-                                      <td>CNSHG</td>
-                                    </tr>
-                                    <tr>
-                                      <th>782</th>
-                                      <td>12</td>
-                                      <td>20</td>
-                                      <td>reefer</td>
-                                      <td>truck</td>
-                                      <td>feeder</td>
-                                      <td>feeder</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>193</td>
-                                      <td>1</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>False</td>
-                                      <td>2</td>
-                                      <td>RULED</td>
-                                    </tr>
-                                    <tr>
-                                      <th>783</th>
-                                      <td>16</td>
-                                      <td>20</td>
-                                      <td>reefer</td>
-                                      <td>truck</td>
-                                      <td>feeder</td>
-                                      <td>feeder</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>177</td>
-                                      <td>1</td>
-                                      <td>&lt;NA&gt;</td>
-                                      <td>False</td>
-                                      <td>2</td>
-                                      <td>RULED</td>
-                                    </tr>
-                                    <tr>
                                       <th>784</th>
-                                      <td>16</td>
+                                      <td>12</td>
                                       <td>40</td>
                                       <td>standard</td>
                                       <td>truck</td>
                                       <td>deep_sea_vessel</td>
                                       <td>deep_sea_vessel</td>
                                       <td>&lt;NA&gt;</td>
-                                      <td>175</td>
-                                      <td>8</td>
+                                      <td>230</td>
+                                      <td>5</td>
                                       <td>&lt;NA&gt;</td>
                                       <td>False</td>
                                       <td>2</td>
                                       <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>785</th>
+                                      <td>6</td>
+                                      <td>20</td>
+                                      <td>standard</td>
+                                      <td>truck</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>249</td>
+                                      <td>4</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>1</td>
+                                      <td>ZADUR</td>
+                                    </tr>
+                                    <tr>
+                                      <th>786</th>
+                                      <td>4</td>
+                                      <td>40</td>
+                                      <td>empty</td>
+                                      <td>truck</td>
+                                      <td>feeder</td>
+                                      <td>feeder</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>224</td>
+                                      <td>2</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>RULED</td>
+                                    </tr>
+                                    <tr>
+                                      <th>787</th>
+                                      <td>8</td>
+                                      <td>40</td>
+                                      <td>reefer</td>
+                                      <td>truck</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>deep_sea_vessel</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>260</td>
+                                      <td>4</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>CNSHG</td>
+                                    </tr>
+                                    <tr>
+                                      <th>788</th>
+                                      <td>20</td>
+                                      <td>40</td>
+                                      <td>standard</td>
+                                      <td>truck</td>
+                                      <td>feeder</td>
+                                      <td>feeder</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>171</td>
+                                      <td>1</td>
+                                      <td>&lt;NA&gt;</td>
+                                      <td>False</td>
+                                      <td>2</td>
+                                      <td>RULED</td>
                                     </tr>
                                   </tbody>
                                 </table>
-                                <p>784 rows × 13 columns</p>
+                                <p>788 rows × 13 columns</p>
                                 </div>
             <only expr="latex">
                 <container classes="nboutput nblast">
@@ -1402,180 +1402,180 @@
                                 <pre>
                                      weight  length storage_requirement delivered_by picked_up_by_initial  \
                                 id
-                                1        14      40            standard       feeder                train
-                                2         4      40            standard       feeder                truck
-                                3         8      20            standard       feeder                train
-                                4        14      40     dangerous_goods       feeder      deep_sea_vessel
-                                5        14      40            standard       feeder      deep_sea_vessel
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep_sea_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep_sea_vessel
                                 ..      ...     ...                 ...          ...                  ...
-                                780      12      20              reefer        truck      deep_sea_vessel
-                                781      14      40            standard        truck      deep_sea_vessel
-                                782      12      20              reefer        truck               feeder
-                                783      16      20              reefer        truck               feeder
-                                784      16      40            standard        truck      deep_sea_vessel
+                                784      12      40            standard        truck      deep_sea_vessel
+                                785       6      20            standard        truck      deep_sea_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep_sea_vessel
+                                788      20      40            standard        truck               feeder
                                 
                                         picked_up_by  delivered_by_vehicle  delivered_by_truck  \
                                 id
-                                1              train                     1                &lt;NA&gt;
-                                2              truck                     1                &lt;NA&gt;
-                                3              train                     1                &lt;NA&gt;
-                                4    deep_sea_vessel                     1                &lt;NA&gt;
+                                1              truck                     1                &lt;NA&gt;
+                                2              train                     1                &lt;NA&gt;
+                                3    deep_sea_vessel                     1                &lt;NA&gt;
+                                4              train                     1                &lt;NA&gt;
                                 5    deep_sea_vessel                     1                &lt;NA&gt;
                                 ..               ...                   ...                 ...
-                                780  deep_sea_vessel                  &lt;NA&gt;                 181
-                                781  deep_sea_vessel                  &lt;NA&gt;                 263
-                                782           feeder                  &lt;NA&gt;                 193
-                                783           feeder                  &lt;NA&gt;                 177
-                                784  deep_sea_vessel                  &lt;NA&gt;                 175
+                                784  deep_sea_vessel                  &lt;NA&gt;                 230
+                                785  deep_sea_vessel                  &lt;NA&gt;                 249
+                                786           feeder                  &lt;NA&gt;                 224
+                                787  deep_sea_vessel                  &lt;NA&gt;                 260
+                                788           feeder                  &lt;NA&gt;                 171
                                 
                                      picked_up_by_vehicle  picked_up_by_truck  emergency_pickup  \
                                 id
-                                1                       5                &lt;NA&gt;             False
-                                2                    &lt;NA&gt;                  69             False
-                                3                       5                &lt;NA&gt;             False
+                                1                    &lt;NA&gt;                  29             False
+                                2                       9                &lt;NA&gt;             False
+                                3                       6                &lt;NA&gt;             False
                                 4                       9                &lt;NA&gt;             False
-                                5                      10                &lt;NA&gt;             False
+                                5                       6                &lt;NA&gt;             False
                                 ..                    ...                 ...               ...
-                                780                     8                &lt;NA&gt;             False
-                                781                     7                &lt;NA&gt;             False
-                                782                     1                &lt;NA&gt;             False
-                                783                     1                &lt;NA&gt;             False
-                                784                     8                &lt;NA&gt;             False
+                                784                     5                &lt;NA&gt;             False
+                                785                     4                &lt;NA&gt;             False
+                                786                     2                &lt;NA&gt;             False
+                                787                     4                &lt;NA&gt;             False
+                                788                     1                &lt;NA&gt;             False
                                 
                                      destination_sequence_id destination_name
                                 id
                                 1                       &lt;NA&gt;              NaN
                                 2                       &lt;NA&gt;              NaN
-                                3                       &lt;NA&gt;              NaN
-                                4                          1            ZADUR
-                                5                          2            CNSHG
+                                3                          2            CNSHG
+                                4                       &lt;NA&gt;              NaN
+                                5                          1            ZADUR
                                 ..                       ...              ...
-                                780                        2            CNSHG
-                                781                        2            CNSHG
-                                782                        2            RULED
-                                783                        2            RULED
                                 784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
                                 
-                                [784 rows x 13 columns]
+                                [788 rows x 13 columns]
                                 </pre>
                             <raw format="latex" xml:space="preserve">
                                 \begin{sphinxVerbatim}[commandchars=\\\{\}]
                                      weight  length storage\_requirement delivered\_by picked\_up\_by\_initial  \textbackslash{}
                                 id
-                                1        14      40            standard       feeder                train
-                                2         4      40            standard       feeder                truck
-                                3         8      20            standard       feeder                train
-                                4        14      40     dangerous\_goods       feeder      deep\_sea\_vessel
-                                5        14      40            standard       feeder      deep\_sea\_vessel
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep\_sea\_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep\_sea\_vessel
                                 ..      {\ldots}     {\ldots}                 {\ldots}          {\ldots}                  {\ldots}
-                                780      12      20              reefer        truck      deep\_sea\_vessel
-                                781      14      40            standard        truck      deep\_sea\_vessel
-                                782      12      20              reefer        truck               feeder
-                                783      16      20              reefer        truck               feeder
-                                784      16      40            standard        truck      deep\_sea\_vessel
+                                784      12      40            standard        truck      deep\_sea\_vessel
+                                785       6      20            standard        truck      deep\_sea\_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep\_sea\_vessel
+                                788      20      40            standard        truck               feeder
                                 
                                         picked\_up\_by  delivered\_by\_vehicle  delivered\_by\_truck  \textbackslash{}
                                 id
-                                1              train                     1                <NA>
-                                2              truck                     1                <NA>
-                                3              train                     1                <NA>
-                                4    deep\_sea\_vessel                     1                <NA>
+                                1              truck                     1                <NA>
+                                2              train                     1                <NA>
+                                3    deep\_sea\_vessel                     1                <NA>
+                                4              train                     1                <NA>
                                 5    deep\_sea\_vessel                     1                <NA>
                                 ..               {\ldots}                   {\ldots}                 {\ldots}
-                                780  deep\_sea\_vessel                  <NA>                 181
-                                781  deep\_sea\_vessel                  <NA>                 263
-                                782           feeder                  <NA>                 193
-                                783           feeder                  <NA>                 177
-                                784  deep\_sea\_vessel                  <NA>                 175
+                                784  deep\_sea\_vessel                  <NA>                 230
+                                785  deep\_sea\_vessel                  <NA>                 249
+                                786           feeder                  <NA>                 224
+                                787  deep\_sea\_vessel                  <NA>                 260
+                                788           feeder                  <NA>                 171
                                 
                                      picked\_up\_by\_vehicle  picked\_up\_by\_truck  emergency\_pickup  \textbackslash{}
                                 id
-                                1                       5                <NA>             False
-                                2                    <NA>                  69             False
-                                3                       5                <NA>             False
+                                1                    <NA>                  29             False
+                                2                       9                <NA>             False
+                                3                       6                <NA>             False
                                 4                       9                <NA>             False
-                                5                      10                <NA>             False
+                                5                       6                <NA>             False
                                 ..                    {\ldots}                 {\ldots}               {\ldots}
-                                780                     8                <NA>             False
-                                781                     7                <NA>             False
-                                782                     1                <NA>             False
-                                783                     1                <NA>             False
-                                784                     8                <NA>             False
+                                784                     5                <NA>             False
+                                785                     4                <NA>             False
+                                786                     2                <NA>             False
+                                787                     4                <NA>             False
+                                788                     1                <NA>             False
                                 
                                      destination\_sequence\_id destination\_name
                                 id
                                 1                       <NA>              NaN
                                 2                       <NA>              NaN
-                                3                       <NA>              NaN
-                                4                          1            ZADUR
-                                5                          2            CNSHG
+                                3                          2            CNSHG
+                                4                       <NA>              NaN
+                                5                          1            ZADUR
                                 ..                       {\ldots}              {\ldots}
-                                780                        2            CNSHG
-                                781                        2            CNSHG
-                                782                        2            RULED
-                                783                        2            RULED
                                 784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
                                 
-                                [784 rows x 13 columns]
+                                [788 rows x 13 columns]
                                 \end{sphinxVerbatim}
                             <raw format="text" xml:space="preserve">
                                      weight  length storage_requirement delivered_by picked_up_by_initial  \
                                 id
-                                1        14      40            standard       feeder                train
-                                2         4      40            standard       feeder                truck
-                                3         8      20            standard       feeder                train
-                                4        14      40     dangerous_goods       feeder      deep_sea_vessel
-                                5        14      40            standard       feeder      deep_sea_vessel
+                                1         4      40               empty       feeder                truck
+                                2        12      40            standard       feeder                train
+                                3         6      40            standard       feeder      deep_sea_vessel
+                                4         8      20            standard       feeder                train
+                                5        12      40              reefer       feeder      deep_sea_vessel
                                 ..      ...     ...                 ...          ...                  ...
-                                780      12      20              reefer        truck      deep_sea_vessel
-                                781      14      40            standard        truck      deep_sea_vessel
-                                782      12      20              reefer        truck               feeder
-                                783      16      20              reefer        truck               feeder
-                                784      16      40            standard        truck      deep_sea_vessel
+                                784      12      40            standard        truck      deep_sea_vessel
+                                785       6      20            standard        truck      deep_sea_vessel
+                                786       4      40               empty        truck               feeder
+                                787       8      40              reefer        truck      deep_sea_vessel
+                                788      20      40            standard        truck               feeder
                                 
                                         picked_up_by  delivered_by_vehicle  delivered_by_truck  \
                                 id
-                                1              train                     1                <NA>
-                                2              truck                     1                <NA>
-                                3              train                     1                <NA>
-                                4    deep_sea_vessel                     1                <NA>
+                                1              truck                     1                <NA>
+                                2              train                     1                <NA>
+                                3    deep_sea_vessel                     1                <NA>
+                                4              train                     1                <NA>
                                 5    deep_sea_vessel                     1                <NA>
                                 ..               ...                   ...                 ...
-                                780  deep_sea_vessel                  <NA>                 181
-                                781  deep_sea_vessel                  <NA>                 263
-                                782           feeder                  <NA>                 193
-                                783           feeder                  <NA>                 177
-                                784  deep_sea_vessel                  <NA>                 175
+                                784  deep_sea_vessel                  <NA>                 230
+                                785  deep_sea_vessel                  <NA>                 249
+                                786           feeder                  <NA>                 224
+                                787  deep_sea_vessel                  <NA>                 260
+                                788           feeder                  <NA>                 171
                                 
                                      picked_up_by_vehicle  picked_up_by_truck  emergency_pickup  \
                                 id
-                                1                       5                <NA>             False
-                                2                    <NA>                  69             False
-                                3                       5                <NA>             False
+                                1                    <NA>                  29             False
+                                2                       9                <NA>             False
+                                3                       6                <NA>             False
                                 4                       9                <NA>             False
-                                5                      10                <NA>             False
+                                5                       6                <NA>             False
                                 ..                    ...                 ...               ...
-                                780                     8                <NA>             False
-                                781                     7                <NA>             False
-                                782                     1                <NA>             False
-                                783                     1                <NA>             False
-                                784                     8                <NA>             False
+                                784                     5                <NA>             False
+                                785                     4                <NA>             False
+                                786                     2                <NA>             False
+                                787                     4                <NA>             False
+                                788                     1                <NA>             False
                                 
                                      destination_sequence_id destination_name
                                 id
                                 1                       <NA>              NaN
                                 2                       <NA>              NaN
-                                3                       <NA>              NaN
-                                4                          1            ZADUR
-                                5                          2            CNSHG
+                                3                          2            CNSHG
+                                4                       <NA>              NaN
+                                5                          1            ZADUR
                                 ..                       ...              ...
-                                780                        2            CNSHG
-                                781                        2            CNSHG
-                                782                        2            RULED
-                                783                        2            RULED
                                 784                        2            CNSHG
+                                785                        1            ZADUR
+                                786                        2            RULED
+                                787                        2            CNSHG
+                                788                        2            RULED
                                 
-                                [784 rows x 13 columns]
+                                [788 rows x 13 columns]
             <comment xml:space="preserve">
             <paragraph>
                 The column 
@@ -1650,35 +1650,35 @@
                                       <th>1</th>
                                       <td>False</td>
                                       <td>True</td>
-                                      <td>2027-01-27 13:55:41.037491</td>
+                                      <td>2027-01-18 21:50:23.893817</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>2</th>
                                       <td>False</td>
                                       <td>True</td>
-                                      <td>2027-01-28 16:04:06.126542</td>
+                                      <td>2027-01-11 13:47:11.507179</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>3</th>
                                       <td>False</td>
                                       <td>True</td>
-                                      <td>2027-01-18 11:13:35.363339</td>
+                                      <td>2027-01-26 09:15:54.432614</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>4</th>
                                       <td>False</td>
                                       <td>True</td>
-                                      <td>2027-01-11 08:43:27.121191</td>
+                                      <td>2027-01-05 10:48:13.398984</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
                                       <th>5</th>
                                       <td>False</td>
                                       <td>True</td>
-                                      <td>2027-01-12 08:55:25.478003</td>
+                                      <td>2027-01-25 13:43:30.791274</td>
                                       <td>NaN</td>
                                     </tr>
                                     <tr>
@@ -1689,43 +1689,43 @@
                                       <td>...</td>
                                     </tr>
                                     <tr>
-                                      <th>284</th>
+                                      <th>305</th>
                                       <td>True</td>
                                       <td>False</td>
                                       <td>NaN</td>
-                                      <td>2026-12-25 03:21:51.318900</td>
+                                      <td>2027-01-06 10:22:32.598160</td>
                                     </tr>
                                     <tr>
-                                      <th>285</th>
+                                      <th>306</th>
                                       <td>True</td>
                                       <td>False</td>
                                       <td>NaN</td>
-                                      <td>2027-01-06 07:39:34.499519</td>
+                                      <td>2026-12-30 09:03:08.799051</td>
                                     </tr>
                                     <tr>
-                                      <th>286</th>
+                                      <th>307</th>
                                       <td>True</td>
                                       <td>False</td>
                                       <td>NaN</td>
-                                      <td>2026-12-25 17:32:06.874030</td>
+                                      <td>2027-01-05 04:43:41.711812</td>
                                     </tr>
                                     <tr>
-                                      <th>287</th>
+                                      <th>308</th>
                                       <td>True</td>
                                       <td>False</td>
                                       <td>NaN</td>
-                                      <td>2026-12-28 17:16:11.718709</td>
+                                      <td>2027-01-14 06:15:15.695607</td>
                                     </tr>
                                     <tr>
-                                      <th>288</th>
+                                      <th>309</th>
                                       <td>True</td>
                                       <td>False</td>
                                       <td>NaN</td>
-                                      <td>2027-01-04 19:37:36.579027</td>
+                                      <td>2027-01-07 13:39:34.961309</td>
                                     </tr>
                                   </tbody>
                                 </table>
-                                <p>288 rows × 4 columns</p>
+                                <p>309 rows × 4 columns</p>
                                 </div>
             <only expr="latex">
                 <container classes="nboutput nblast">
@@ -1738,17 +1738,17 @@
                                 <pre>
                                      delivers_container  picks_up_container realized_container_pickup_time  \
                                 id
-                                1                 False                True     2027-01-27 13:55:41.037491
-                                2                 False                True     2027-01-28 16:04:06.126542
-                                3                 False                True     2027-01-18 11:13:35.363339
-                                4                 False                True     2027-01-11 08:43:27.121191
-                                5                 False                True     2027-01-12 08:55:25.478003
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
                                 ..                  ...                 ...                            ...
-                                284                True               False                            NaN
-                                285                True               False                            NaN
-                                286                True               False                            NaN
-                                287                True               False                            NaN
-                                288                True               False                            NaN
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
                                 
                                     realized_container_delivery_time
                                 id
@@ -1758,29 +1758,29 @@
                                 4                                NaN
                                 5                                NaN
                                 ..                               ...
-                                284       2026-12-25 03:21:51.318900
-                                285       2027-01-06 07:39:34.499519
-                                286       2026-12-25 17:32:06.874030
-                                287       2026-12-28 17:16:11.718709
-                                288       2027-01-04 19:37:36.579027
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
                                 
-                                [288 rows x 4 columns]
+                                [309 rows x 4 columns]
                                 </pre>
                             <raw format="latex" xml:space="preserve">
                                 \begin{sphinxVerbatim}[commandchars=\\\{\}]
                                      delivers\_container  picks\_up\_container realized\_container\_pickup\_time  \textbackslash{}
                                 id
-                                1                 False                True     2027-01-27 13:55:41.037491
-                                2                 False                True     2027-01-28 16:04:06.126542
-                                3                 False                True     2027-01-18 11:13:35.363339
-                                4                 False                True     2027-01-11 08:43:27.121191
-                                5                 False                True     2027-01-12 08:55:25.478003
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
                                 ..                  {\ldots}                 {\ldots}                            {\ldots}
-                                284                True               False                            NaN
-                                285                True               False                            NaN
-                                286                True               False                            NaN
-                                287                True               False                            NaN
-                                288                True               False                            NaN
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
                                 
                                     realized\_container\_delivery\_time
                                 id
@@ -1790,28 +1790,28 @@
                                 4                                NaN
                                 5                                NaN
                                 ..                               {\ldots}
-                                284       2026-12-25 03:21:51.318900
-                                285       2027-01-06 07:39:34.499519
-                                286       2026-12-25 17:32:06.874030
-                                287       2026-12-28 17:16:11.718709
-                                288       2027-01-04 19:37:36.579027
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
                                 
-                                [288 rows x 4 columns]
+                                [309 rows x 4 columns]
                                 \end{sphinxVerbatim}
                             <raw format="text" xml:space="preserve">
                                      delivers_container  picks_up_container realized_container_pickup_time  \
                                 id
-                                1                 False                True     2027-01-27 13:55:41.037491
-                                2                 False                True     2027-01-28 16:04:06.126542
-                                3                 False                True     2027-01-18 11:13:35.363339
-                                4                 False                True     2027-01-11 08:43:27.121191
-                                5                 False                True     2027-01-12 08:55:25.478003
+                                1                 False                True     2027-01-18 21:50:23.893817
+                                2                 False                True     2027-01-11 13:47:11.507179
+                                3                 False                True     2027-01-26 09:15:54.432614
+                                4                 False                True     2027-01-05 10:48:13.398984
+                                5                 False                True     2027-01-25 13:43:30.791274
                                 ..                  ...                 ...                            ...
-                                284                True               False                            NaN
-                                285                True               False                            NaN
-                                286                True               False                            NaN
-                                287                True               False                            NaN
-                                288                True               False                            NaN
+                                305                True               False                            NaN
+                                306                True               False                            NaN
+                                307                True               False                            NaN
+                                308                True               False                            NaN
+                                309                True               False                            NaN
                                 
                                     realized_container_delivery_time
                                 id
@@ -1821,13 +1821,13 @@
                                 4                                NaN
                                 5                                NaN
                                 ..                               ...
-                                284       2026-12-25 03:21:51.318900
-                                285       2027-01-06 07:39:34.499519
-                                286       2026-12-25 17:32:06.874030
-                                287       2026-12-28 17:16:11.718709
-                                288       2027-01-04 19:37:36.579027
+                                305       2027-01-06 10:22:32.598160
+                                306       2026-12-30 09:03:08.799051
+                                307       2027-01-05 04:43:41.711812
+                                308       2027-01-14 06:15:15.695607
+                                309       2027-01-07 13:39:34.961309
                                 
-                                [288 rows x 4 columns]
+                                [309 rows x 4 columns]
             <comment xml:space="preserve">
             <paragraph>
                 Here, we can see which trucks deliver a container, pick up a container, and for which time their arrivals are realized.
@@ -1893,21 +1893,21 @@
                                   </thead>
                                   <tbody>
                                     <tr>
-                                      <th>4</th>
+                                      <th>8</th>
                                       <td>1</td>
                                       <td>90</td>
                                       <td>90</td>
                                       <td>2027-01-04 17:00:00</td>
                                     </tr>
                                     <tr>
-                                      <th>5</th>
+                                      <th>9</th>
                                       <td>2</td>
                                       <td>90</td>
                                       <td>90</td>
                                       <td>2027-01-11 17:00:00</td>
                                     </tr>
                                     <tr>
-                                      <th>6</th>
+                                      <th>10</th>
                                       <td>3</td>
                                       <td>90</td>
                                       <td>90</td>
@@ -1927,42 +1927,42 @@
                                 <pre>
                                     vehicle_name  capacity_in_teu  inbound_container_volume  \
                                 id
-                                4              1               90                        90
-                                5              2               90                        90
-                                6              3               90                        90
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
                                 
                                        realized_arrival
                                 id
-                                4   2027-01-04 17:00:00
-                                5   2027-01-11 17:00:00
-                                6   2027-01-18 17:00:00
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
                                 </pre>
                             <raw format="latex" xml:space="preserve">
                                 \begin{sphinxVerbatim}[commandchars=\\\{\}]
                                     vehicle\_name  capacity\_in\_teu  inbound\_container\_volume  \textbackslash{}
                                 id
-                                4              1               90                        90
-                                5              2               90                        90
-                                6              3               90                        90
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
                                 
                                        realized\_arrival
                                 id
-                                4   2027-01-04 17:00:00
-                                5   2027-01-11 17:00:00
-                                6   2027-01-18 17:00:00
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
                                 \end{sphinxVerbatim}
                             <raw format="text" xml:space="preserve">
                                     vehicle_name  capacity_in_teu  inbound_container_volume  \
                                 id
-                                4              1               90                        90
-                                5              2               90                        90
-                                6              3               90                        90
+                                8              1               90                        90
+                                9              2               90                        90
+                                10             3               90                        90
                                 
                                        realized_arrival
                                 id
-                                4   2027-01-04 17:00:00
-                                5   2027-01-11 17:00:00
-                                6   2027-01-18 17:00:00
+                                8   2027-01-04 17:00:00
+                                9   2027-01-11 17:00:00
+                                10  2027-01-18 17:00:00
             <comment xml:space="preserve">
             <paragraph>
                 Corresponding CSV files exist for the other vehicles as well.

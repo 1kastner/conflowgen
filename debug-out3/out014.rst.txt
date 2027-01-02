@@ -1,0 +1,2 @@
+This report previews the inbound and outbound traffic at the quay side. This is only an estimate, additional restrictions (such as the dwell time restrictions) might further reduce the number of containers one vehicle can in fact pick up for its outbound journey.
+
