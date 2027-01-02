@@ -1,12 +1,43 @@
-name: Debug real docs pipeline (disabled)
+name: Debug lint on PR branch
 
 on:
   push:
     branches: [debug/pandoc-table-repro]
 
+permissions:
+  contents: write
+
 jobs:
-  debug:
-    if: false
+  lint:
     runs-on: ubuntu-latest
     steps:
-      - run: echo disabled
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          ref: configurable-table-format
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: pip install --user -e .[dev]
+      - name: Run linters
+        run: |
+          mkdir -p debug-out4
+          {
+            echo "== pylint conflowgen =="
+            pylint conflowgen; echo "exit: $?"
+            echo "== pylint conflowgen.tests =="
+            pylint conflowgen.tests; echo "exit: $?"
+            echo "== flake8 =="
+            flake8; echo "exit: $?"
+            echo "== ruff =="
+            ruff check; echo "exit: $?"
+          } 2>&1 | tee debug-out4/lint.log
+      - name: Commit lint output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug-out4
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "lint log [skip ci]"
+          git push
