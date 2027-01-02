@@ -2,21 +2,13 @@ from __future__ import annotations
 
 import datetime
 import math
+import statistics
 import typing
 
 import numpy as np
 
-from conflowgen.api.container_dwell_time_distribution_manager import (
-    ContainerDwellTimeDistributionManager,
-)
 from conflowgen.api.mode_of_transport_distribution_manager import (
     ModeOfTransportDistributionManager,
-)
-from conflowgen.application.services.average_container_dwell_time_calculator_service import (
-    AverageContainerDwellTimeCalculatorService,
-)
-from conflowgen.application.services.inbound_and_outbound_vehicle_capacity_calculator_service import (
-    InboundAndOutboundVehicleCapacityCalculatorService,
 )
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.descriptive_datatypes import UsedYardCapacityOverTime
@@ -51,9 +43,11 @@ class YardCapacityPreview(AbstractPreview):
     """
     Preview the yard capacity required by the scheduled container flow.
 
-    The preview uses the container dwell time distributions and scheduled vehicle
-    arrivals, but does not create container instances. It is therefore suitable as a
-    pre-generation estimate and can be compared with :class:`.YardCapacityAnalysis`.
+    The preview uses the container dwell time distributions, scheduled vehicle
+    arrivals, and the truck deliveries of export containers that arrive before the
+    scheduled vehicles, but does not create container instances. It is therefore
+    suitable as a pre-generation estimate and can be compared with
+    :class:`.YardCapacityAnalysis`.
     """
 
     def __init__(
@@ -101,60 +95,35 @@ class YardCapacityPreview(AbstractPreview):
         )
         DataSummariesCache.reset_cache()
 
-    def _get_average_container_dwell_time(self) -> float:
-        assert self.start_date is not None
-        assert self.end_date is not None
-        if self._mode_of_transport_distribution is None:
-            return ContainerDwellTimeDistributionManager.get_average_container_dwell_time(
-                self.start_date, self.end_date
-            )
-        return AverageContainerDwellTimeCalculatorService.get_average_container_dwell_time(
-            self.start_date,
-            self.end_date,
-            mode_of_transport_distribution=self._mode_of_transport_distribution,
-        )
-
     @DataSummariesCache.cache_result
     def get_average_used_yard_capacity(
         self,
         storage_requirement: str | typing.Collection | StorageRequirement = "all",
     ) -> float:
         """
-        Estimate average yard occupancy in TEU without constructing an hourly time series.
+        Estimate the average yard occupancy in TEU based on the hourly estimates.
 
-        The estimate is scheduled inbound TEU multiplied by the weighted average dwell
-        time in hours, divided by the scenario duration in hours (end date minus start
-        date). Scheduled arrivals on both dates are included, consistent with other
-        previews. Unscheduled truck deliveries are excluded from the scheduled volume;
-        the dwell-time average uses the existing distribution-weighted calculation.
-        This is an average estimate, not the peak capacity needed by the yard.
+        The average is the mean of the hourly yard occupancy estimates of
+        :meth:`get_used_yard_capacity_over_time`. Unlike the maximum of the hourly
+        estimates, it accounts for ramp-up and ramp-down periods. It is an average
+        estimate, not the peak capacity needed by the yard.
 
         Args:
             storage_requirement: ``"all"``, a collection of storage requirements,
-                or one storage requirement. The scheduled TEU are scaled by the expected
-                TEU share of the selection; the dwell time is averaged over all requirements,
-                consistent with :meth:`get_used_yard_capacity_over_time`.
+                or one storage requirement. The result is restricted to the expected
+                TEU share of the selection, consistent with
+                :meth:`get_used_yard_capacity_over_time`.
 
         Returns:
-            Expected average occupied yard capacity in TEU, or zero when no TEU are scheduled.
+            Expected average occupied yard capacity in TEU, or zero when no TEU are
+            scheduled.
         """
-        assert self.start_date is not None
-        assert self.end_date is not None
-        inbound = InboundAndOutboundVehicleCapacityCalculatorService.get_inbound_capacity_of_vehicles(
-            self.start_date, self.end_date
+        used_yard_capacity_over_time = self.get_used_yard_capacity_over_time(
+            storage_requirement=storage_requirement
         )
-        scheduled_teu = sum(
-            inbound.teu[vehicle_type]
-            for vehicle_type in ModeOfTransport.get_scheduled_vehicles()
-        )
-        if scheduled_teu == 0:
+        if not used_yard_capacity_over_time.teu:
             return 0.0
-        dwell_hours = self._get_average_container_dwell_time()
-        duration_hours = (self.end_date - self.start_date).total_seconds() / 3600
-        teu_fraction, _ = self._get_storage_fractions(
-            self._get_selected_storage_requirements(storage_requirement)
-        )
-        return scheduled_teu * teu_fraction * dwell_hours / duration_hours
+        return statistics.mean(used_yard_capacity_over_time.teu.values())
 
     @DataSummariesCache.cache_result
     def get_used_yard_capacity_over_time(
@@ -173,6 +142,13 @@ class YardCapacityPreview(AbstractPreview):
         (CDF). This way, e.g., a clipped lognormal dwell time distribution leads to a
         gradual decay of the yard occupancy instead of a sudden drop.
 
+        Containers that trucks deliver for a scheduled vehicle (i.e., export
+        containers) are expected to arrive before the scheduled vehicle: the expected
+        share of these containers that is already in the yard is derived from the
+        survival function of the respective dwell time distribution, evaluated
+        backwards from the scheduled arrival. Container deliveries and pickups that
+        involve no scheduled vehicle at all are still not covered.
+
         Args:
             storage_requirement: ``"all"``, a collection of storage requirements,
                 or one storage requirement. The result is restricted to the expected share
@@ -185,6 +161,13 @@ class YardCapacityPreview(AbstractPreview):
         weighted_dwell_time_distributions = (
             self._get_weighted_dwell_time_distributions()
         )
+        truck_delivered_export_distributions = (
+            self._get_truck_delivered_export_distributions()
+        )
+        maximum_export_dwell_hours = {
+            picked_up_by: max(distribution.maximum for _, distribution in weighted)
+            for picked_up_by, (_, weighted) in truck_delivered_export_distributions.items()
+        }
         maximum_dwell_hours = {
             delivered_by: max(distribution.maximum for _, distribution in weighted)
             for delivered_by, weighted in weighted_dwell_time_distributions.items()
@@ -223,9 +206,24 @@ class YardCapacityPreview(AbstractPreview):
         longest_dwell_hours = max(
             maximum_dwell_hours[vehicle_type] for _, vehicle_type, _ in arrivals
         )
-        first_window = get_hour_based_time_window(first_arrival) - datetime.timedelta(
-            hours=1
-        )
+        first_arrival_window = get_hour_based_time_window(first_arrival)
+        first_window = first_arrival_window - datetime.timedelta(hours=1)
+        vehicle_types_that_pick_up_truck_delivered_containers = [
+            vehicle_type
+            for _, vehicle_type, _ in arrivals
+            if vehicle_type in truck_delivered_export_distributions
+        ]
+        if vehicle_types_that_pick_up_truck_delivered_containers:
+            # trucks deliver export containers before the scheduled vehicles arrive
+            longest_export_dwell_hours = max(
+                maximum_export_dwell_hours[vehicle_type]
+                for vehicle_type in vehicle_types_that_pick_up_truck_delivered_containers
+            )
+            first_window = min(
+                first_window,
+                first_arrival_window
+                - datetime.timedelta(hours=math.ceil(longest_export_dwell_hours) + 1),
+            )
         last_window = get_hour_based_time_window(latest_arrival) + datetime.timedelta(
             hours=math.ceil(longest_dwell_hours) + 1
         )
@@ -238,6 +236,9 @@ class YardCapacityPreview(AbstractPreview):
         teu_factor = ContainerLengthDistributionRepository.get_teu_factor()
 
         survival_functions: dict[
+            tuple[ModeOfTransport, datetime.time], np.ndarray
+        ] = {}
+        export_survival_functions: dict[
             tuple[ModeOfTransport, datetime.time], np.ndarray
         ] = {}
         for arrival, vehicle_type, teu in arrivals:
@@ -264,6 +265,47 @@ class YardCapacityPreview(AbstractPreview):
                 if time_window in used_teu:
                     used_teu[time_window] += teu * share_in_yard
 
+            truck_delivered_export_distribution = (
+                truck_delivered_export_distributions.get(vehicle_type)
+            )
+            if truck_delivered_export_distribution is not None:
+                truck_share, export_dwell_time_distributions = (
+                    truck_delivered_export_distribution
+                )
+                export_key = (vehicle_type, arrival.time())
+                export_survival_function = export_survival_functions.get(export_key)
+                if export_survival_function is None:
+                    offset_in_hours = (
+                        (arrival - enter_window).total_seconds() / 3600
+                    )
+                    elapsed_hours = (
+                        np.arange(
+                            math.ceil(maximum_export_dwell_hours[vehicle_type]) + 2,
+                            dtype=float,
+                        )
+                        + offset_in_hours
+                    )
+                    export_survival_function = np.zeros_like(elapsed_hours)
+                    for weight, distribution in export_dwell_time_distributions:
+                        export_survival_function += weight * (
+                            1.0 - distribution.get_cdf(elapsed_hours)
+                        )
+                    export_survival_functions[export_key] = export_survival_function
+                export_volume = teu * truck_share
+                for hours_before_pickup, share_in_yard in enumerate(
+                    export_survival_function
+                ):
+                    if share_in_yard <= 0:
+                        break
+                    if hours_before_pickup == 0 and smoothen_peaks:
+                        # the containers are picked up in this time window
+                        continue
+                    time_window = enter_window - datetime.timedelta(
+                        hours=hours_before_pickup
+                    )
+                    if time_window in used_teu:
+                        used_teu[time_window] += export_volume * share_in_yard
+
         used_containers = {
             time_window: round(teu / teu_factor * container_fraction)
             for time_window, teu in used_teu.items()
@@ -278,6 +320,43 @@ class YardCapacityPreview(AbstractPreview):
             containers=used_containers,
         )
 
+    def _get_mode_of_transport_distribution(
+        self,
+    ) -> dict[ModeOfTransport, dict[ModeOfTransport, float]]:
+        """
+        Returns:
+            The mode of transport distribution to use, i.e., the hypothesized one if
+            one is set and the stored one otherwise.
+        """
+        if self._mode_of_transport_distribution is None:
+            return (
+                ModeOfTransportDistributionManager()
+                .get_mode_of_transport_distribution()
+            )
+        return self._mode_of_transport_distribution
+
+    def _get_storage_requirement_shares(self) -> dict[StorageRequirement, float]:
+        """
+        Returns:
+            The share of the containers with the respective storage requirement.
+        """
+        container_length_distribution = (
+            ContainerLengthDistributionRepository().get_distribution()
+        )
+        storage_requirement_distribution = (
+            StorageRequirementDistributionRepository().get_distribution()
+        )
+        return {
+            storage_requirement: sum(
+                container_length_distribution[container_length]
+                * storage_requirement_distribution[container_length][
+                    storage_requirement
+                ]
+                for container_length in ContainerLength
+            )
+            for storage_requirement in StorageRequirement
+        }
+
     def _get_weighted_dwell_time_distributions(
         self,
     ) -> dict[ModeOfTransport, list[tuple[float, ContinuousDistribution]]]:
@@ -288,32 +367,11 @@ class YardCapacityPreview(AbstractPreview):
             to. The weights of the distributions of one delivering vehicle type sum up
             to one.
         """
-        if self._mode_of_transport_distribution is None:
-            mode_of_transport_distribution = (
-                ModeOfTransportDistributionManager()
-                .get_mode_of_transport_distribution()
-            )
-        else:
-            mode_of_transport_distribution = self._mode_of_transport_distribution
-        container_length_distribution = (
-            ContainerLengthDistributionRepository().get_distribution()
-        )
-        storage_requirement_distribution = (
-            StorageRequirementDistributionRepository().get_distribution()
-        )
+        mode_of_transport_distribution = self._get_mode_of_transport_distribution()
+        storage_requirement_shares = self._get_storage_requirement_shares()
         dwell_time_distributions = (
             ContainerDwellTimeDistributionRepository().get_distributions()
         )
-        storage_requirement_shares = {
-            storage_requirement: sum(
-                container_length_distribution[container_length]
-                * storage_requirement_distribution[container_length][
-                    storage_requirement
-                ]
-                for container_length in ContainerLength
-            )
-            for storage_requirement in StorageRequirement
-        }
         weighted_dwell_time_distributions: dict[
             ModeOfTransport, list[tuple[float, ContinuousDistribution]]
         ] = {}
@@ -337,6 +395,60 @@ class YardCapacityPreview(AbstractPreview):
             if weighted:
                 weighted_dwell_time_distributions[delivered_by] = weighted
         return weighted_dwell_time_distributions
+
+    def _get_truck_delivered_export_distributions(
+        self,
+    ) -> dict[
+        ModeOfTransport,
+        tuple[float, list[tuple[float, ContinuousDistribution]]],
+    ]:
+        """
+        Returns:
+            For each scheduled vehicle type that picks up containers delivered by
+            trucks, the share of the picked up containers that is delivered by truck
+            and the container dwell time distributions of these containers together
+            with the share of the containers they apply to (based on the storage
+            requirement). Vehicle types for which no containers are delivered by
+            truck are omitted.
+        """
+        mode_of_transport_distribution = self._get_mode_of_transport_distribution()
+        storage_requirement_shares = self._get_storage_requirement_shares()
+        dwell_time_distributions = (
+            ContainerDwellTimeDistributionRepository().get_distributions()
+        )
+        truck_delivered_export_distributions: dict[
+            ModeOfTransport,
+            tuple[float, list[tuple[float, ContinuousDistribution]]],
+        ] = {}
+        for picked_up_by in ModeOfTransport.get_scheduled_vehicles():
+            total_share = sum(
+                mode_of_transport_distribution[delivered_by][picked_up_by]
+                for delivered_by in ModeOfTransport
+            )
+            if total_share <= 0:
+                continue
+            truck_share = (
+                mode_of_transport_distribution[ModeOfTransport.truck][picked_up_by]
+                / total_share
+            )
+            if truck_share <= 0:
+                continue
+            weighted = [
+                (
+                    share,
+                    dwell_time_distributions[ModeOfTransport.truck][picked_up_by][
+                        storage_requirement
+                    ],
+                )
+                for storage_requirement, share in storage_requirement_shares.items()
+                if share > 0
+            ]
+            if weighted:
+                truck_delivered_export_distributions[picked_up_by] = (
+                    truck_share,
+                    weighted,
+                )
+        return truck_delivered_export_distributions
 
     @staticmethod
     def _get_selected_storage_requirements(
