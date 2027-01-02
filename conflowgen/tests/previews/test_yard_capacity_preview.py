@@ -266,7 +266,9 @@ class TestYardCapacityPreview(unittest.TestCase):
             result = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
             self.assertAlmostEqual(
                 self.preview.get_average_used_yard_capacity(),
-                statistics.mean(result.teu.values()),
+                statistics.mean(
+                    self.preview.get_used_yard_capacity_over_time().teu.values()
+                ),
             )
             results[picked_up_by] = result
             # all containers are still in the yard in the time window of the arrival
