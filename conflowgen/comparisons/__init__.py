@@ -69,7 +69,8 @@ def run_all_comparisons(
         display_text_func: The function to use to display the text. Defaults to :meth:`logger.info`.
         display_in_markup_language: The markup language to use. Currently, the options 'markdown' and 'plaintext' exist.
             Defaults to :class:`.DisplayAsPlainText` (same as 'plaintext'), users can provide their own approach with
-            :class:`.DisplayAsMarkupLanguage`.
+            :class:`.DisplayAsMarkupLanguage`. With 'markdown', IPython's rich Markdown display is used automatically
+            when the IPython display package is available.
         static_graphs: Whether the graphs should be static. The current comparison reports use Matplotlib and are
             already static.
         display_as_ipython_svg: Whether to use IPython functionality for graphs. This option is accepted for

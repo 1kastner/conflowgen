@@ -1,5 +1,6 @@
 import datetime
 import unittest
+from unittest import mock
 
 from conflowgen.reporting.auto_reporter import AutoReporter
 
@@ -25,6 +26,28 @@ class ReportWithoutGraph:
 
 
 class TestAutoReporter(unittest.TestCase):
+    def test_markdown_uses_ipython_display_without_separate_display_function(self):
+        markdown = mock.Mock()
+        markdown_instance = object()
+        markdown.side_effect = lambda text: markdown_instance
+        with mock.patch("IPython.display.Markdown", markdown), mock.patch(
+            "IPython.display.display"
+        ) as display:
+            reporter = AutoReporter(
+                as_text=True,
+                as_graph=False,
+                display_text_func=None,
+                display_in_markup_language="markdown",
+                static_graphs=False,
+                display_as_ipython_svg=False,
+                start_date=None,
+                end_date=None,
+            )
+            reporter.present_reports([DateAwareReport])
+
+        display.assert_any_call(markdown_instance)
+        markdown.assert_any_call("A date-aware test report.")
+
     def test_forwards_date_filters_to_text_and_graph_reports(self):
         displayed_text = []
         start_date = datetime.datetime(2025, 1, 1)

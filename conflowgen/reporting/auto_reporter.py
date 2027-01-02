@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import importlib
 import logging
 import typing
 
@@ -32,7 +33,9 @@ class AutoReporter:
         self.as_graph = as_graph
 
         if display_text_func is None:
-            display_text_func = self.logger.info
+            display_text_func = self._get_default_display_text_func(
+                display_in_markup_language
+            )
 
         self.output = {
             None: DisplayAsPlainText(display_text_func),
@@ -45,6 +48,22 @@ class AutoReporter:
 
         self.start_date = start_date
         self.end_date = end_date
+
+    def _get_default_display_text_func(
+        self,
+        display_in_markup_language: DisplayAsMarkupLanguage | str | None,
+    ) -> typing.Callable:
+        if display_in_markup_language == "markdown":
+            try:
+                ipython_display = importlib.import_module("IPython.display")
+            except ImportError:
+                pass
+            else:
+                def display_markdown(text: str) -> None:
+                    ipython_display.display(ipython_display.Markdown(text))
+
+                return display_markdown
+        return self.logger.info
 
     @staticmethod
     def _get_report_name(report_instance: object) -> str:

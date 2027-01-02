@@ -1,6 +1,6 @@
 import datetime
+import statistics
 import unittest
-from unittest import mock
 
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import create_tables
@@ -20,9 +20,25 @@ from conflowgen.domain_models.distribution_seeders import seed_all_distributions
 from conflowgen.domain_models.large_vehicle_schedule import Schedule
 from conflowgen.previews.yard_capacity_preview import YardCapacityPreview
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
+from conflowgen.tools.continuous_distribution import ClippedLogNormal
 
 
 class TestYardCapacityPreview(unittest.TestCase):
+    def hypothesize_no_truck_deliveries(self) -> None:
+        """
+        Hypothesizes a mode of transport distribution in which trucks only exchange
+        containers with trucks so that no export containers are delivered by truck.
+        """
+        self.preview.hypothesize_with_mode_of_transport_distribution({
+            delivered_by: {
+                mode_of_transport: float(
+                    delivered_by == mode_of_transport
+                )
+                for mode_of_transport in ModeOfTransport
+            }
+            for delivered_by in ModeOfTransport
+        })
+
     def setUp(self) -> None:
         self.sqlite_db = setup_sqlite_in_memory_db()
         create_tables(self.sqlite_db)
@@ -55,7 +71,7 @@ class TestYardCapacityPreview(unittest.TestCase):
         )
         self.assertEqual(self.preview.get_average_used_yard_capacity(), 0.0)
 
-    def test_average_capacity_uses_scheduled_volume_and_scenario_duration(self):
+    def test_average_capacity_is_mean_of_hourly_estimates(self) -> None:
         start = datetime.date(2025, 1, 1)
         end = datetime.date(2025, 1, 15)
         self.preview.update(start_date=start, end_date=end)
@@ -77,34 +93,14 @@ class TestYardCapacityPreview(unittest.TestCase):
             average_inbound_container_volume=200,
             vehicle_arrives_every_k_days=-1,
         )
-        Schedule.create(
-            vehicle_type=ModeOfTransport.barge,
-            service_name="Outside",
-            vehicle_arrives_at=end + datetime.timedelta(days=1),
-            vehicle_arrives_at_time=datetime.time(0),
-            average_vehicle_capacity=1000,
-            average_inbound_container_volume=1000,
-            vehicle_arrives_every_k_days=-1,
-        )
 
-        with mock.patch(
-            "conflowgen.previews.yard_capacity_preview."
-            "ContainerDwellTimeDistributionManager.get_average_container_dwell_time",
-            return_value=48,
-        ) as average_dwell_time, mock.patch.object(
-            self.preview, "get_used_yard_capacity_over_time",
-            side_effect=AssertionError("Hourly preview must not be used"),
-        ):
-            result = self.preview.get_average_used_yard_capacity()
-            self.assertAlmostEqual(result, 500 * 48 / (14 * 24))
-            average_dwell_time.assert_called_once_with(start, end)
+        result = self.preview.get_used_yard_capacity_over_time()
+        average = self.preview.get_average_used_yard_capacity()
 
-            self.preview.update(
-                start_date=start,
-                end_date=start + datetime.timedelta(days=7),
-            )
-            result = self.preview.get_average_used_yard_capacity()
-            self.assertAlmostEqual(result, 200 * 48 / (7 * 24))
+        self.assertGreater(len(result.teu), 0)
+        self.assertAlmostEqual(average, statistics.mean(result.teu.values()))
+        self.assertGreater(average, 0)
+        self.assertLess(average, max(result.teu.values()))
 
     def test_average_capacity_with_stored_dwell_distributions(self):
         start = datetime.date(2025, 1, 1)
@@ -127,14 +123,19 @@ class TestYardCapacityPreview(unittest.TestCase):
             variance=100,
         ).execute()
 
-        self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), 48)
+        average = self.preview.get_average_used_yard_capacity()
+        hourly = self.preview.get_used_yard_capacity_over_time().teu
+        self.assertGreater(len(hourly), 0)
+        self.assertAlmostEqual(average, statistics.mean(hourly.values()))
+        self.assertGreater(average, 0)
+        self.assertLess(average, max(hourly.values()))
 
         by_requirement = [
             self.preview.get_average_used_yard_capacity(storage_requirement=requirement)
             for requirement in StorageRequirement
         ]
-        self.assertTrue(all(0 <= value < 48 for value in by_requirement))
-        self.assertAlmostEqual(sum(by_requirement), 48)
+        self.assertTrue(all(0 <= value <= average for value in by_requirement))
+        self.assertAlmostEqual(sum(by_requirement), average)
 
     def test_single_schedule(self):
         arrival = datetime.datetime.now() + datetime.timedelta(days=2)
@@ -175,19 +176,15 @@ class TestYardCapacityPreview(unittest.TestCase):
             vehicle_arrives_every_k_days=-1,
         )
 
-        with mock.patch(
-            "conflowgen.previews.yard_capacity_preview."
-            "ContainerDwellTimeDistributionManager."
-            "get_average_container_dwell_time",
-            return_value=1,
-        ):
-            result = self.preview.get_used_yard_capacity_over_time(
-                smoothen_peaks=False
-            )
+        self.hypothesize_no_truck_deliveries()
+        result = self.preview.get_used_yard_capacity_over_time(
+            smoothen_peaks=False
+        )
 
         hour = arrival.replace(minute=0, second=0, microsecond=0)
         if hour in result.teu:
-            self.assertEqual(result.teu[hour], 600)
+            # the containers have not reached the minimum dwell time yet, so all of them are in the yard
+            self.assertAlmostEqual(result.teu[hour], 600)
             expected_containers = round(
                 600 / ContainerLengthDistributionRepository.get_teu_factor()
             )
@@ -224,6 +221,7 @@ class TestYardCapacityPreview(unittest.TestCase):
             vehicle_arrives_every_k_days=-1,
         )
 
+        self.hypothesize_no_truck_deliveries()
         result = self.preview.get_used_yard_capacity_over_time(
             storage_requirement=StorageRequirement.reefer
         )
@@ -256,6 +254,8 @@ class TestYardCapacityPreview(unittest.TestCase):
                 variance=100,
             ).where(ContainerDwellTimeDistribution.picked_up_by == picked_up_by).execute()
 
+        arrival_window = datetime.datetime(2025, 1, 1, 12)
+        results = {}
         for picked_up_by, hours in ((ModeOfTransport.train, 24), (ModeOfTransport.barge, 72)):
             self.preview.hypothesize_with_mode_of_transport_distribution({
                 delivered_by: {
@@ -264,7 +264,136 @@ class TestYardCapacityPreview(unittest.TestCase):
                 }
                 for delivered_by in ModeOfTransport
             })
-            self.assertAlmostEqual(self.preview.get_average_used_yard_capacity(), hours)
             result = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
-            occupied_hours = sum(teu > 0 for teu in result.teu.values())
-            self.assertEqual(occupied_hours, hours + 1)
+            self.assertAlmostEqual(
+                self.preview.get_average_used_yard_capacity(),
+                statistics.mean(
+                    self.preview.get_used_yard_capacity_over_time().teu.values()
+                ),
+            )
+            results[picked_up_by] = result
+            # all containers are still in the yard in the time window of the arrival
+            self.assertAlmostEqual(result.teu[arrival_window], 240)
+            # the integral of the survival function is the expected dwell time in hours
+            self.assertAlmostEqual(sum(result.teu.values()) / 240, hours, delta=2)
+        # a longer expected dwell time leads to a slower decay of the yard occupancy
+        later_window = arrival_window + datetime.timedelta(hours=48)
+        self.assertLess(
+            results[ModeOfTransport.train].teu[later_window],
+            results[ModeOfTransport.barge].teu[later_window],
+        )
+
+    def test_occupancy_follows_dwell_time_distribution_cdf(self):
+        start = datetime.date(2025, 1, 1)
+        end = datetime.date(2025, 1, 11)
+        self.preview.update(start_date=start, end_date=end)
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="One arrival",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=100,
+            average_inbound_container_volume=100,
+            vehicle_arrives_every_k_days=-1,
+        )
+        StorageRequirementDistributionRepository().set_distribution({
+            container_length: {
+                storage_requirement: float(
+                    storage_requirement == StorageRequirement.standard
+                )
+                for storage_requirement in StorageRequirement
+            }
+            for container_length in ContainerLength
+        })
+        ContainerDwellTimeDistribution.update(
+            distribution_name="lognormal",
+            average_number_of_hours=24,
+            minimum_number_of_hours=0,
+            maximum_number_of_hours=96,
+            variance=100,
+        ).where(
+            ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.feeder
+        ).execute()
+        # all containers delivered by the feeder are picked up by a train
+        self.preview.hypothesize_with_mode_of_transport_distribution({
+            delivered_by: {
+                mode_of_transport: float(
+                    mode_of_transport == ModeOfTransport.train
+                )
+                for mode_of_transport in ModeOfTransport
+            }
+            for delivered_by in ModeOfTransport
+        })
+
+        result = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
+
+        distribution = ClippedLogNormal(
+            average=24, variance=100, minimum=0, maximum=96, unit="h"
+        )
+        arrival_window = datetime.datetime(2025, 1, 1, 12)
+        for hours_since_arrival in (0, 12, 24, 48, 95):
+            expected_share = 1 - float(
+                distribution.get_cdf([hours_since_arrival])[0]
+            )
+            time_window = arrival_window + datetime.timedelta(
+                hours=hours_since_arrival
+            )
+            self.assertAlmostEqual(result.teu[time_window], 100 * expected_share)
+        # containers that have reached the maximum dwell time have left the yard
+        time_window = arrival_window + datetime.timedelta(hours=96)
+        self.assertAlmostEqual(result.teu[time_window], 0)
+
+    def test_export_trucks_deliver_before_scheduled_arrival(self) -> None:
+        start = datetime.date(2025, 1, 1)
+        arrival = datetime.datetime(2025, 1, 1, 12)
+        self.preview.update(start_date=start, end_date=datetime.date(2025, 1, 11))
+        Schedule.create(
+            vehicle_type=ModeOfTransport.feeder,
+            service_name="One arrival",
+            vehicle_arrives_at=start,
+            vehicle_arrives_at_time=datetime.time(12),
+            average_vehicle_capacity=240,
+            average_inbound_container_volume=240,
+            vehicle_arrives_every_k_days=-1,
+        )
+        ContainerDwellTimeDistribution.update(
+            distribution_name="lognormal",
+            average_number_of_hours=24,
+            minimum_number_of_hours=12,
+            maximum_number_of_hours=96,
+            variance=100,
+        ).where(
+            (ContainerDwellTimeDistribution.delivered_by == ModeOfTransport.truck)
+            & (ContainerDwellTimeDistribution.picked_up_by == ModeOfTransport.feeder)
+        ).execute()
+        # all containers picked up by the feeder are delivered by truck, all other
+        # containers are exchanged without any truck involvement
+        self.preview.hypothesize_with_mode_of_transport_distribution({
+            delivered_by: {
+                mode_of_transport: float(
+                    mode_of_transport == (
+                        ModeOfTransport.feeder if delivered_by == ModeOfTransport.truck
+                        else ModeOfTransport.barge
+                    )
+                )
+                for mode_of_transport in ModeOfTransport
+            }
+            for delivered_by in ModeOfTransport
+        })
+
+        result = self.preview.get_used_yard_capacity_over_time(smoothen_peaks=False)
+
+        distribution = ClippedLogNormal(
+            average=24, variance=100, minimum=12, maximum=96, unit="h"
+        )
+        # the export containers are already in the yard before the feeder arrives
+        self.assertLess(min(result.teu.values()), result.teu[arrival])
+        for hours_before_arrival in (1, 12, 24, 48, 95):
+            expected_share = 1 - float(
+                distribution.get_cdf([hours_before_arrival])[0]
+            )
+            time_window = arrival - datetime.timedelta(hours=hours_before_arrival)
+            self.assertAlmostEqual(result.teu[time_window], 240 * expected_share)
+        # containers that have reached the maximum dwell time have left the yard
+        time_window = arrival - datetime.timedelta(hours=96)
+        self.assertAlmostEqual(result.teu.get(time_window, 0), 0)

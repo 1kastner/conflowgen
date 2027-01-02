@@ -52,4 +52,4 @@ jobs:
     - name: Check code quality with ruff
       run: |
         ruff --version
-        ruff check
+        ruff check --output-format=github

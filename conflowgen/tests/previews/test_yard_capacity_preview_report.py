@@ -36,21 +36,29 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
         self.assertEqual(len(axes.lines), 0)
         self.assertTrue(any(text.get_text() == "No data" for text in axes.texts))
 
-    def test_graph_shows_average_as_horizontal_line(self):
+    def test_graph_shows_average_of_hourly_estimates_as_horizontal_line(self):
         time = datetime.datetime(2025, 1, 1)
-        hourly = UsedYardCapacityOverTime(teu={time: 100.0}, containers={time: 50})
+        later_time = datetime.datetime(2025, 1, 1, 1)
+        hourly = UsedYardCapacityOverTime(
+            teu={time: 60.0, later_time: 100.0}, containers={time: 30, later_time: 50}
+        )
         with mock.patch.object(
             self.report.preview, "get_used_yard_capacity_over_time", return_value=hourly
         ) as hourly_preview, mock.patch.object(
-            self.report.preview, "get_average_used_yard_capacity", return_value=42.5
+            self.report.preview,
+            "get_average_used_yard_capacity",
+            return_value=80.0,
         ) as average_preview:
             ax = self.report.get_report_as_graph(storage_requirement=StorageRequirement.standard)
 
         hourly_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
-        average_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
-        self.assertEqual(list(ax.lines[0].get_ydata()), [100.0])
+        average_preview.assert_called_once_with(
+            storage_requirement=StorageRequirement.standard
+        )
+        self.assertEqual(list(ax.lines[0].get_ydata()), [60.0, 100.0])
         self.assertEqual(len(ax.figure.axes), 1)
-        self.assertEqual(list(ax.lines[1].get_ydata()), [42.5, 42.5])
+        # the average estimate is the mean of the hourly estimates, not their maximum
+        self.assertEqual(list(ax.lines[1].get_ydata()), [80.0, 80.0])
 
     def test_get_used_yard_capacity_based_on_storage_requirement(self):
         """Test the private helper method that extracts storage requirement and capacity data."""

@@ -30,6 +30,26 @@ class TestClippedLogNormal(unittest.TestCase):
         probs_reversed = self.cln.get_probabilities([2, 5, 10], reversed_distribution=True)
         self.assertArrayEqual(list(probs_normal), list(probs_reversed[::-1]))
 
+    def test_cdf_is_zero_below_minimum(self):
+        self.assertArrayEqual(self.cln.get_cdf([0, 0.5, 0.99, 1]), [0, 0, 0, 0])
+
+    def test_cdf_is_one_at_maximum(self):
+        self.assertArrayEqual(self.cln.get_cdf([15, 15.1, 100]), [1, 1, 1])
+
+    def test_cdf_is_monotonically_increasing(self):
+        values = [1 + i * 14 / 99 for i in range(100)]
+        cdf = self.cln.get_cdf(values)
+        self.assertTrue(all(cdf[i] <= cdf[i + 1] for i in range(len(cdf) - 1)))
+
+    def test_cdf_accounts_for_clipping(self):
+        # the distribution is clipped to the interval [minimum, maximum], so the
+        # cumulative probabilities inside the interval are renormalized
+        cdf_at_maximum = self.cln._lognorm.cdf(15)  # pylint: disable=protected-access
+        self.assertAlmostEqual(
+            self.cln.get_cdf([5])[0],
+            self.cln._lognorm.cdf(5) / cdf_at_maximum,  # pylint: disable=protected-access
+        )
+
     def test_to_dict(self):
         result = self.cln.to_dict()
         self.assertEqual(result["distribution_name"], "lognormal")
