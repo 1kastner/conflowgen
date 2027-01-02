@@ -39,5 +39,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add debug-out4
           git diff --cached --quiet && echo "nothing to commit" && exit 0
-          git commit -m "lint log [skip ci]"
+          git commit -m "lint log"
           git push
