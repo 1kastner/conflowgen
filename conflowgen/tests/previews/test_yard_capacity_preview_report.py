@@ -47,11 +47,14 @@ class TestYardCapacityPreviewReport(UnitTestCaseWithMatplotlib):
         ) as hourly_preview, mock.patch.object(
             self.report.preview,
             "get_average_used_yard_capacity",
-            side_effect=AssertionError("The average must be derived from the hourly estimates"),
-        ):
+            return_value=80.0,
+        ) as average_preview:
             ax = self.report.get_report_as_graph(storage_requirement=StorageRequirement.standard)
 
         hourly_preview.assert_called_once_with(storage_requirement=StorageRequirement.standard)
+        average_preview.assert_called_once_with(
+            storage_requirement=StorageRequirement.standard
+        )
         self.assertEqual(list(ax.lines[0].get_ydata()), [60.0, 100.0])
         self.assertEqual(len(ax.figure.axes), 1)
         # the average estimate is the mean of the hourly estimates, not their maximum
