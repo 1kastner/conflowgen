@@ -1,53 +1,12 @@
-name: Debug real docs pipeline
+name: Debug real docs pipeline (disabled)
 
 on:
   push:
     branches: [debug/pandoc-table-repro]
 
-permissions:
-  contents: write
-
 jobs:
   debug:
+    if: false
     runs-on: ubuntu-latest
-    env:
-      MPLBACKEND: module://matplotlib_inline.backend_inline
     steps:
-      - uses: actions/checkout@v7
-        with:
-          lfs: false
-          fetch-depth: 0
-      - name: Install pandoc
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y pandoc
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-      - name: Download databases
-        run: |
-          curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_poc.sqlite"
-          curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_deham_cta.sqlite"
-          curl -LJO "https://media.tuhh.de/mls/software/conflowgen/docs/data/prepared_dbs/demo_continental_gateway.sqlite"
-          mkdir -p docs/notebooks/data/prepared_dbs
-          mv demo_poc.sqlite docs/notebooks/data/prepared_dbs/
-          mv demo_deham_cta.sqlite docs/notebooks/data/prepared_dbs/
-          mv demo_continental_gateway.sqlite docs/notebooks/data/prepared_dbs/
-      - name: Install Python dependencies
-        run: |
-          pip install --user -e .[dev]
-          plotly_get_chrome -y || true
-      - name: Build previews page with dumps
-        run: bash .github/debug_docs_build.sh
-      - name: Dump markdown outputs
-        run: |
-          cd debug-docs
-          python ../.github/debug_nb_dump.py
-      - name: Commit debug output
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add debug-out3
-          git diff --cached --quiet && echo "nothing to commit" && exit 0
-          git commit -m "debug output 4 [skip ci]"
-          git push
+      - run: echo disabled
