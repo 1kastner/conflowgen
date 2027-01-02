@@ -113,6 +113,21 @@ class ContinuousDistribution(abc.ABC):
             densities = np.zeros_like(xs)
         return densities
 
+    @abc.abstractmethod
+    def get_cdf(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
+        """
+        Args:
+            xs: Elements that are on the same scale as average, variance, minimum, and maximum
+
+        Returns:
+            The respective cumulative probability that a value smaller than or equal to
+            element x of xs is drawn from this distribution. The clipping to the interval
+            ``[minimum, maximum]`` is taken into account, i.e., the cumulative probability
+            is zero for values below the minimum and one for values above the maximum.
+        """
+
 
 class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
     def __init__(
@@ -151,6 +166,21 @@ class ClippedLogNormal(ContinuousDistribution, short_name="lognormal"):
     ) -> np.ndarray:
         return self._lognorm.pdf(xs)
 
+    def get_cdf(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
+        """
+        The distribution is clipped to the interval ``[minimum, maximum]``, so the cumulative
+        probabilities inside the interval are renormalized accordingly.
+        """
+        xs = np.array(xs, dtype=float)
+        cdf_at_maximum = float(self._lognorm.cdf(self.maximum))
+        cdf = self._lognorm.cdf(xs) / cdf_at_maximum
+        cdf = np.clip(cdf, 0.0, 1.0)
+        cdf[xs < self.minimum] = 0.0
+        cdf[xs >= self.maximum] = 1.0
+        return cdf
+
     @classmethod
     def from_database_entry(
         cls, entry: ContainerDwellTimeDistributionInterface
@@ -185,6 +215,13 @@ class Uniform(ContinuousDistribution, short_name="uniform"):
         self, xs: typing.Sequence[float]
     ) -> np.ndarray:
         return np.ones_like(xs)
+
+    def get_cdf(
+        self, xs: typing.Sequence[float]
+    ) -> np.ndarray:
+        xs = np.array(xs, dtype=float)
+        cdf = (xs - self.minimum) / (self.maximum - self.minimum)
+        return np.clip(cdf, 0.0, 1.0)
 
     @classmethod
     def from_database_entry(

@@ -26,6 +26,9 @@ class TestUniform(unittest.TestCase):
         probs_reversed = self.cln.get_probabilities([2, 5, 10], reversed_distribution=True)
         self.assertArrayEqual(list(probs_normal), list(probs_reversed[::-1]))
 
+    def test_cdf(self):
+        self.assertArrayEqual(self.cln.get_cdf([0, 1, 8, 15, 16]), [0, 0, 0.5, 1, 1])
+
     def test_to_dict(self):
         result = self.cln.to_dict()
         self.assertEqual(result["distribution_name"], "uniform")
