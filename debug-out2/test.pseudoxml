@@ -1,0 +1,1881 @@
+<document nbsphinx_assume_equations="1" nbsphinx_code_css="1" source="/home/runner/work/conflowgen/conflowgen/repro/src/test.ipynb" translation_progress="{'total': 0, 'translated': 0}" xmlns:c="https://www.sphinx-doc.org/" xmlns:changeset="https://www.sphinx-doc.org/" xmlns:citation="https://www.sphinx-doc.org/" xmlns:cpp="https://www.sphinx-doc.org/" xmlns:index="https://www.sphinx-doc.org/" xmlns:js="https://www.sphinx-doc.org/" xmlns:math="https://www.sphinx-doc.org/" xmlns:py="https://www.sphinx-doc.org/" xmlns:rst="https://www.sphinx-doc.org/" xmlns:std="https://www.sphinx-doc.org/">
+    <comment xml:space="preserve">
+    <section ids="Sample:-attached_note" names="sample:\ attached_note">
+        <title>
+            Sample: attached_note
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: attached_note
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="4">
+                            <colspec colwidth="76">
+                            <colspec colwidth="121">
+                            <colspec colwidth="144">
+                            <colspec colwidth="153">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound avg volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound max capacity (in TEU)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            deep sea vessel
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            92132.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            feeder
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            43750.8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            barge
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            4454.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            train
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            truck
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            -1
+                    <paragraph>
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
+    <section ids="Sample:-blankline_note" names="sample:\ blankline_note">
+        <title>
+            Sample: blankline_note
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: blankline_note
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="4">
+                            <colspec colwidth="76">
+                            <colspec colwidth="121">
+                            <colspec colwidth="144">
+                            <colspec colwidth="153">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound avg volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound max capacity (in TEU)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            deep sea vessel
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            92132.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            feeder
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            43750.8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            barge
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            4454.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            train
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            truck
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            -1
+                    <paragraph>
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
+    <section ids="Sample:-table_only" names="sample:\ table_only">
+        <title>
+            Sample: table_only
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: table_only
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="4">
+                            <colspec colwidth="76">
+                            <colspec colwidth="121">
+                            <colspec colwidth="144">
+                            <colspec colwidth="153">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound avg volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound max capacity (in TEU)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            deep sea vessel
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            92132.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            feeder
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            43750.8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            barge
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            4454.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            train
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            truck
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            -1
+        <comment xml:space="preserve">
+    <section ids="Sample:-wide_attached_note" names="sample:\ wide_attached_note">
+        <title>
+            Sample: wide_attached_note
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: wide_attached_note
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="7">
+                            <colspec colwidth="27">
+                            <colspec colwidth="87">
+                            <colspec colwidth="93">
+                            <colspec colwidth="85">
+                            <colspec colwidth="92">
+                            <colspec colwidth="48">
+                            <colspec colwidth="58">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU) from largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU) from 2nd largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            outbound volume (in TEU) to largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            outbound volume (in TEU) to 2nd largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            transshipment share (in %)
+                                    <entry>
+                                        <paragraph>
+                                            utilization of capacities (in %)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 1
+                                    <entry>
+                                        <paragraph>
+                                            100
+                                    <entry>
+                                        <paragraph>
+                                            50
+                                    <entry>
+                                        <paragraph>
+                                            90
+                                    <entry>
+                                        <paragraph>
+                                            40
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            13
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 2
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            100
+                                    <entry>
+                                        <paragraph>
+                                            180
+                                    <entry>
+                                        <paragraph>
+                                            80
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            26
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 3
+                                    <entry>
+                                        <paragraph>
+                                            300
+                                    <entry>
+                                        <paragraph>
+                                            150
+                                    <entry>
+                                        <paragraph>
+                                            270
+                                    <entry>
+                                        <paragraph>
+                                            120
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            39
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 4
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            360
+                                    <entry>
+                                        <paragraph>
+                                            160
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            52
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 5
+                                    <entry>
+                                        <paragraph>
+                                            500
+                                    <entry>
+                                        <paragraph>
+                                            250
+                                    <entry>
+                                        <paragraph>
+                                            450
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            65
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 6
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            300
+                                    <entry>
+                                        <paragraph>
+                                            540
+                                    <entry>
+                                        <paragraph>
+                                            240
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            78
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 7
+                                    <entry>
+                                        <paragraph>
+                                            700
+                                    <entry>
+                                        <paragraph>
+                                            350
+                                    <entry>
+                                        <paragraph>
+                                            630
+                                    <entry>
+                                        <paragraph>
+                                            280
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            91
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 8
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            720
+                                    <entry>
+                                        <paragraph>
+                                            320
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 9
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            450
+                                    <entry>
+                                        <paragraph>
+                                            810
+                                    <entry>
+                                        <paragraph>
+                                            360
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            17
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 10
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            500
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            30
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 11
+                                    <entry>
+                                        <paragraph>
+                                            1100
+                                    <entry>
+                                        <paragraph>
+                                            550
+                                    <entry>
+                                        <paragraph>
+                                            990
+                                    <entry>
+                                        <paragraph>
+                                            440
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            43
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 12
+                                    <entry>
+                                        <paragraph>
+                                            1200
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            1080
+                                    <entry>
+                                        <paragraph>
+                                            480
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            56
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 13
+                                    <entry>
+                                        <paragraph>
+                                            1300
+                                    <entry>
+                                        <paragraph>
+                                            650
+                                    <entry>
+                                        <paragraph>
+                                            1170
+                                    <entry>
+                                        <paragraph>
+                                            520
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            69
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 14
+                                    <entry>
+                                        <paragraph>
+                                            1400
+                                    <entry>
+                                        <paragraph>
+                                            700
+                                    <entry>
+                                        <paragraph>
+                                            1260
+                                    <entry>
+                                        <paragraph>
+                                            560
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            82
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 15
+                                    <entry>
+                                        <paragraph>
+                                            1500
+                                    <entry>
+                                        <paragraph>
+                                            750
+                                    <entry>
+                                        <paragraph>
+                                            1350
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            95
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 16
+                                    <entry>
+                                        <paragraph>
+                                            1600
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            1440
+                                    <entry>
+                                        <paragraph>
+                                            640
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 17
+                                    <entry>
+                                        <paragraph>
+                                            1700
+                                    <entry>
+                                        <paragraph>
+                                            850
+                                    <entry>
+                                        <paragraph>
+                                            1530
+                                    <entry>
+                                        <paragraph>
+                                            680
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            21
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 18
+                                    <entry>
+                                        <paragraph>
+                                            1800
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            1620
+                                    <entry>
+                                        <paragraph>
+                                            720
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            34
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 19
+                                    <entry>
+                                        <paragraph>
+                                            1900
+                                    <entry>
+                                        <paragraph>
+                                            950
+                                    <entry>
+                                        <paragraph>
+                                            1710
+                                    <entry>
+                                        <paragraph>
+                                            760
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            47
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 20
+                                    <entry>
+                                        <paragraph>
+                                            2000
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            1800
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            60
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 21
+                                    <entry>
+                                        <paragraph>
+                                            2100
+                                    <entry>
+                                        <paragraph>
+                                            1050
+                                    <entry>
+                                        <paragraph>
+                                            1890
+                                    <entry>
+                                        <paragraph>
+                                            840
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            73
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 22
+                                    <entry>
+                                        <paragraph>
+                                            2200
+                                    <entry>
+                                        <paragraph>
+                                            1100
+                                    <entry>
+                                        <paragraph>
+                                            1980
+                                    <entry>
+                                        <paragraph>
+                                            880
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            86
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 23
+                                    <entry>
+                                        <paragraph>
+                                            2300
+                                    <entry>
+                                        <paragraph>
+                                            1150
+                                    <entry>
+                                        <paragraph>
+                                            2070
+                                    <entry>
+                                        <paragraph>
+                                            920
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            99
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 24
+                                    <entry>
+                                        <paragraph>
+                                            2400
+                                    <entry>
+                                        <paragraph>
+                                            1200
+                                    <entry>
+                                        <paragraph>
+                                            2160
+                                    <entry>
+                                        <paragraph>
+                                            960
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            12
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 25
+                                    <entry>
+                                        <paragraph>
+                                            2500
+                                    <entry>
+                                        <paragraph>
+                                            1250
+                                    <entry>
+                                        <paragraph>
+                                            2250
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            25
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 26
+                                    <entry>
+                                        <paragraph>
+                                            2600
+                                    <entry>
+                                        <paragraph>
+                                            1300
+                                    <entry>
+                                        <paragraph>
+                                            2340
+                                    <entry>
+                                        <paragraph>
+                                            1040
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            38
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 27
+                                    <entry>
+                                        <paragraph>
+                                            2700
+                                    <entry>
+                                        <paragraph>
+                                            1350
+                                    <entry>
+                                        <paragraph>
+                                            2430
+                                    <entry>
+                                        <paragraph>
+                                            1080
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            51
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 28
+                                    <entry>
+                                        <paragraph>
+                                            2800
+                                    <entry>
+                                        <paragraph>
+                                            1400
+                                    <entry>
+                                        <paragraph>
+                                            2520
+                                    <entry>
+                                        <paragraph>
+                                            1120
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            64
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 29
+                                    <entry>
+                                        <paragraph>
+                                            2900
+                                    <entry>
+                                        <paragraph>
+                                            1450
+                                    <entry>
+                                        <paragraph>
+                                            2610
+                                    <entry>
+                                        <paragraph>
+                                            1160
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            77
+                    <paragraph>
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
+    <section ids="Sample:-wide_blankline_note" names="sample:\ wide_blankline_note">
+        <title>
+            Sample: wide_blankline_note
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: wide_blankline_note
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="7">
+                            <colspec colwidth="27">
+                            <colspec colwidth="87">
+                            <colspec colwidth="93">
+                            <colspec colwidth="85">
+                            <colspec colwidth="92">
+                            <colspec colwidth="48">
+                            <colspec colwidth="58">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU) from largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU) from 2nd largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            outbound volume (in TEU) to largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            outbound volume (in TEU) to 2nd largest vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            transshipment share (in %)
+                                    <entry>
+                                        <paragraph>
+                                            utilization of capacities (in %)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 1
+                                    <entry>
+                                        <paragraph>
+                                            100
+                                    <entry>
+                                        <paragraph>
+                                            50
+                                    <entry>
+                                        <paragraph>
+                                            90
+                                    <entry>
+                                        <paragraph>
+                                            40
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            13
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 2
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            100
+                                    <entry>
+                                        <paragraph>
+                                            180
+                                    <entry>
+                                        <paragraph>
+                                            80
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            26
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 3
+                                    <entry>
+                                        <paragraph>
+                                            300
+                                    <entry>
+                                        <paragraph>
+                                            150
+                                    <entry>
+                                        <paragraph>
+                                            270
+                                    <entry>
+                                        <paragraph>
+                                            120
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            39
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 4
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            360
+                                    <entry>
+                                        <paragraph>
+                                            160
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            52
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 5
+                                    <entry>
+                                        <paragraph>
+                                            500
+                                    <entry>
+                                        <paragraph>
+                                            250
+                                    <entry>
+                                        <paragraph>
+                                            450
+                                    <entry>
+                                        <paragraph>
+                                            200
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            65
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 6
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            300
+                                    <entry>
+                                        <paragraph>
+                                            540
+                                    <entry>
+                                        <paragraph>
+                                            240
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            78
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 7
+                                    <entry>
+                                        <paragraph>
+                                            700
+                                    <entry>
+                                        <paragraph>
+                                            350
+                                    <entry>
+                                        <paragraph>
+                                            630
+                                    <entry>
+                                        <paragraph>
+                                            280
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            91
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 8
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            720
+                                    <entry>
+                                        <paragraph>
+                                            320
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 9
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            450
+                                    <entry>
+                                        <paragraph>
+                                            810
+                                    <entry>
+                                        <paragraph>
+                                            360
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            17
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 10
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            500
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            400
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            30
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 11
+                                    <entry>
+                                        <paragraph>
+                                            1100
+                                    <entry>
+                                        <paragraph>
+                                            550
+                                    <entry>
+                                        <paragraph>
+                                            990
+                                    <entry>
+                                        <paragraph>
+                                            440
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            43
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 12
+                                    <entry>
+                                        <paragraph>
+                                            1200
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            1080
+                                    <entry>
+                                        <paragraph>
+                                            480
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            56
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 13
+                                    <entry>
+                                        <paragraph>
+                                            1300
+                                    <entry>
+                                        <paragraph>
+                                            650
+                                    <entry>
+                                        <paragraph>
+                                            1170
+                                    <entry>
+                                        <paragraph>
+                                            520
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            69
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 14
+                                    <entry>
+                                        <paragraph>
+                                            1400
+                                    <entry>
+                                        <paragraph>
+                                            700
+                                    <entry>
+                                        <paragraph>
+                                            1260
+                                    <entry>
+                                        <paragraph>
+                                            560
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            82
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 15
+                                    <entry>
+                                        <paragraph>
+                                            1500
+                                    <entry>
+                                        <paragraph>
+                                            750
+                                    <entry>
+                                        <paragraph>
+                                            1350
+                                    <entry>
+                                        <paragraph>
+                                            600
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            95
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 16
+                                    <entry>
+                                        <paragraph>
+                                            1600
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            1440
+                                    <entry>
+                                        <paragraph>
+                                            640
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 17
+                                    <entry>
+                                        <paragraph>
+                                            1700
+                                    <entry>
+                                        <paragraph>
+                                            850
+                                    <entry>
+                                        <paragraph>
+                                            1530
+                                    <entry>
+                                        <paragraph>
+                                            680
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            21
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 18
+                                    <entry>
+                                        <paragraph>
+                                            1800
+                                    <entry>
+                                        <paragraph>
+                                            900
+                                    <entry>
+                                        <paragraph>
+                                            1620
+                                    <entry>
+                                        <paragraph>
+                                            720
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            34
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 19
+                                    <entry>
+                                        <paragraph>
+                                            1900
+                                    <entry>
+                                        <paragraph>
+                                            950
+                                    <entry>
+                                        <paragraph>
+                                            1710
+                                    <entry>
+                                        <paragraph>
+                                            760
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            47
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 20
+                                    <entry>
+                                        <paragraph>
+                                            2000
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            1800
+                                    <entry>
+                                        <paragraph>
+                                            800
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            60
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 21
+                                    <entry>
+                                        <paragraph>
+                                            2100
+                                    <entry>
+                                        <paragraph>
+                                            1050
+                                    <entry>
+                                        <paragraph>
+                                            1890
+                                    <entry>
+                                        <paragraph>
+                                            840
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            73
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 22
+                                    <entry>
+                                        <paragraph>
+                                            2200
+                                    <entry>
+                                        <paragraph>
+                                            1100
+                                    <entry>
+                                        <paragraph>
+                                            1980
+                                    <entry>
+                                        <paragraph>
+                                            880
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            86
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 23
+                                    <entry>
+                                        <paragraph>
+                                            2300
+                                    <entry>
+                                        <paragraph>
+                                            1150
+                                    <entry>
+                                        <paragraph>
+                                            2070
+                                    <entry>
+                                        <paragraph>
+                                            920
+                                    <entry>
+                                        <paragraph>
+                                            2
+                                    <entry>
+                                        <paragraph>
+                                            99
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 24
+                                    <entry>
+                                        <paragraph>
+                                            2400
+                                    <entry>
+                                        <paragraph>
+                                            1200
+                                    <entry>
+                                        <paragraph>
+                                            2160
+                                    <entry>
+                                        <paragraph>
+                                            960
+                                    <entry>
+                                        <paragraph>
+                                            3
+                                    <entry>
+                                        <paragraph>
+                                            12
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 25
+                                    <entry>
+                                        <paragraph>
+                                            2500
+                                    <entry>
+                                        <paragraph>
+                                            1250
+                                    <entry>
+                                        <paragraph>
+                                            2250
+                                    <entry>
+                                        <paragraph>
+                                            1000
+                                    <entry>
+                                        <paragraph>
+                                            4
+                                    <entry>
+                                        <paragraph>
+                                            25
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 26
+                                    <entry>
+                                        <paragraph>
+                                            2600
+                                    <entry>
+                                        <paragraph>
+                                            1300
+                                    <entry>
+                                        <paragraph>
+                                            2340
+                                    <entry>
+                                        <paragraph>
+                                            1040
+                                    <entry>
+                                        <paragraph>
+                                            5
+                                    <entry>
+                                        <paragraph>
+                                            38
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 27
+                                    <entry>
+                                        <paragraph>
+                                            2700
+                                    <entry>
+                                        <paragraph>
+                                            1350
+                                    <entry>
+                                        <paragraph>
+                                            2430
+                                    <entry>
+                                        <paragraph>
+                                            1080
+                                    <entry>
+                                        <paragraph>
+                                            6
+                                    <entry>
+                                        <paragraph>
+                                            51
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 28
+                                    <entry>
+                                        <paragraph>
+                                            2800
+                                    <entry>
+                                        <paragraph>
+                                            1400
+                                    <entry>
+                                        <paragraph>
+                                            2520
+                                    <entry>
+                                        <paragraph>
+                                            1120
+                                    <entry>
+                                        <paragraph>
+                                            0
+                                    <entry>
+                                        <paragraph>
+                                            64
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type 29
+                                    <entry>
+                                        <paragraph>
+                                            2900
+                                    <entry>
+                                        <paragraph>
+                                            1450
+                                    <entry>
+                                        <paragraph>
+                                            2610
+                                    <entry>
+                                        <paragraph>
+                                            1160
+                                    <entry>
+                                        <paragraph>
+                                            1
+                                    <entry>
+                                        <paragraph>
+                                            77
+                    <paragraph>
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
+    <section ids="Sample:-plain_grid_mirror" names="sample:\ plain_grid_mirror">
+        <title>
+            Sample: plain_grid_mirror
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[1]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: plain_grid_mirror
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <FancyOutputNode prompt="">
+                <container classes="output_area ">
+                    <table>
+                        <tgroup cols="4">
+                            <colspec colwidth="76">
+                            <colspec colwidth="121">
+                            <colspec colwidth="144">
+                            <colspec colwidth="153">
+                            <thead>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            vehicle type
+                                    <entry>
+                                        <paragraph>
+                                            inbound volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound avg volume (in TEU)
+                                    <entry>
+                                        <paragraph>
+                                            outbound max capacity (in TEU)
+                            <tbody>
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            deep sea vessel
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            76777
+                                    <entry>
+                                        <paragraph>
+                                            92132.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            feeder
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            36459
+                                    <entry>
+                                        <paragraph>
+                                            43750.8
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            barge
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            3712
+                                    <entry>
+                                        <paragraph>
+                                            4454.4
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            train
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                    <entry>
+                                        <paragraph>
+                                            26784
+                                <row>
+                                    <entry>
+                                        <paragraph>
+                                            truck
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            33234.9
+                                    <entry>
+                                        <paragraph>
+                                            -1
+                    <paragraph>
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
+    <section ids="Sample:-stream_print" names="sample:\ stream_print">
+        <title>
+            Sample: stream_print
+        <comment xml:space="preserve">
+        <container classes="nbinput">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="[2]:" stderr="0">
+                <literal_block classes="input_area" language="python" linenos="0" xml:space="preserve">
+                    # sample: stream_print
+        <comment xml:space="preserve">
+        <container classes="nboutput nblast">
+            <comment xml:space="preserve">
+            <CodeAreaNode prompt="" stderr="0">
+                <container classes="output_area ">
+                    <raw classes="highlight" format="html" xml:space="preserve">
+                        <pre>
+                        | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                        |-----------------|---------------------------|--------------------------------|----------------------------------|
+                        | deep sea vessel |                   76777   |                        76777   |                          92132.4 |
+                        | feeder          |                   36459   |                        36459   |                          43750.8 |
+                        | barge           |                    3712   |                         3712   |                           4454.4 |
+                        | train           |                   26784   |                        26784   |                          26784   |
+                        | truck           |                   33234.9 |                        33234.9 |                             -1   |
+                        
+                        (rounding errors might exist)
+                        </pre>
+                    <raw format="latex" xml:space="preserve">
+                        \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                        | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                        |-----------------|---------------------------|--------------------------------|----------------------------------|
+                        | deep sea vessel |                   76777   |                        76777   |                          92132.4 |
+                        | feeder          |                   36459   |                        36459   |                          43750.8 |
+                        | barge           |                    3712   |                         3712   |                           4454.4 |
+                        | train           |                   26784   |                        26784   |                          26784   |
+                        | truck           |                   33234.9 |                        33234.9 |                             -1   |
+                        
+                        (rounding errors might exist)
+                        \end{sphinxVerbatim}
+                    <raw format="text" xml:space="preserve">
+                        | vehicle type    |   inbound volume (in TEU) |   outbound avg volume (in TEU) |   outbound max capacity (in TEU) |
+                        |-----------------|---------------------------|--------------------------------|----------------------------------|
+                        | deep sea vessel |                   76777   |                        76777   |                          92132.4 |
+                        | feeder          |                   36459   |                        36459   |                          43750.8 |
+                        | barge           |                    3712   |                         3712   |                           4454.4 |
+                        | train           |                   26784   |                        26784   |                          26784   |
+                        | truck           |                   33234.9 |                        33234.9 |                             -1   |
+                        
+                        (rounding errors might exist)
+        <comment xml:space="preserve">
