@@ -38,7 +38,13 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         style = DisplayAsMarkdown(displayed_text.append)
         markdown_table = "| vehicle type |\n|-------------|\n| feeder      |"
         style.display_verbatim(markdown_table)
-        self.assertEqual(displayed_text, [markdown_table])
+        self.assertEqual(displayed_text, [f"\n\n{markdown_table}\n\n"])
+
+    def test_display_verbatim_adds_missing_trailing_blank_line(self):
+        displayed_text = []
+        style = DisplayAsMarkdown(displayed_text.append)
+        style.display_verbatim("| heading |\n|---|\n| value |\n")
+        self.assertEqual(displayed_text, ["\n\n| heading |\n|---|\n| value |\n\n"])
 
     def test_display_verbatim_separates_table_from_preamble(self):
         displayed_text = []
@@ -47,7 +53,7 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         style.display_verbatim(report_text)
         self.assertEqual(
             displayed_text,
-            ["\nvehicle type = all\n\n| vehicle type | capacity |\n|---|---|\n| feeder | 42 |"],
+            ["\nvehicle type = all\n\n| vehicle type | capacity |\n|---|---|\n| feeder | 42 |\n\n"],
         )
 
     def test_display_verbatim_separates_table_from_text_before_and_after(self):

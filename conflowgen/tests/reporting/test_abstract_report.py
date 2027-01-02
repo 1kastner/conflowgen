@@ -1,4 +1,7 @@
 import datetime
+import importlib.util
+import shutil
+import subprocess
 import unittest
 from unittest import mock
 
@@ -17,6 +20,8 @@ from conflowgen.reporting import (
     AbstractReportWithMatplotlib,
     AbstractReportWithPlotly,
 )
+from conflowgen.reporting.auto_reporter import AutoReporter
+from conflowgen.reporting.output_style import DisplayAsMarkdown
 from conflowgen.tests.substitute_peewee_database import setup_sqlite_in_memory_db
 
 
@@ -71,6 +76,58 @@ class TestAbstractReport(unittest.TestCase):
         self.assertNotIn("+---", table)
         self.assertIn("| deep sea vessel |", table)
         self.assertIn("---", table)  # Markdown table alignment row
+
+    def test_auto_reporter_displays_spaced_markdown_tables(self):
+        displayed_text = []
+        reporter = AutoReporter(
+            as_text=True,
+            as_graph=False,
+            display_text_func=displayed_text.append,
+            display_in_markup_language="markdown",
+            static_graphs=False,
+            display_as_ipython_svg=False,
+            start_date=None,
+            end_date=None,
+        )
+
+        def table_report(report):
+            first = report._format_as_table([["feeder", 42]], headers=["vehicle", "capacity"])
+            second = report._format_as_table([["train", 10]], headers=["vehicle", "capacity"])
+            return f"Before\n{first}\nBetween\n{second}\nAfter"
+
+        with mock.patch.object(_ConcreteReport, "get_report_as_text", table_report):
+            reporter.present_reports([_ConcreteReport])
+
+        text = displayed_text[-1]
+        self.assertIn("Before\n\n|", text)
+        self.assertIn("|\n\nBetween\n\n|", text)
+        self.assertIn("|\n\nAfter", text)
+        self.assertNotIn("```", text)
+        self.assertNotIn("+---", text)
+
+    @unittest.skipUnless(
+        shutil.which("pandoc") and importlib.util.find_spec("docutils"),
+        "Pandoc and docutils are required to test Markdown conversion",
+    )
+    def test_markdown_tables_convert_without_empty_tables(self):
+        from docutils import nodes
+        from docutils.core import publish_doctree
+
+        self.report.table_format = "github"
+        first = self.report._format_as_table([["feeder", 42]], headers=["vehicle", "capacity"])
+        second = self.report._format_as_table([["train", 10]], headers=["vehicle", "capacity"])
+        displayed_text = []
+        DisplayAsMarkdown(displayed_text.append).display_verbatim(f"Before\n{first}\nBetween\n{second}\nAfter")
+        rst = subprocess.run(
+            ["pandoc", "--from=markdown", "--to=rst"],
+            input=displayed_text[0],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        tables = list(publish_doctree(rst).findall(nodes.table))
+        self.assertEqual(len(tables), 2)
+        self.assertTrue(all(list(table.findall(nodes.row)) for table in tables))
 
     def test_get_enum_or_enum_set_representation_all_string(self):
         result = AbstractReport._get_enum_or_enum_set_representation("all", ModeOfTransport)

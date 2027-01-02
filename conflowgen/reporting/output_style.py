@@ -114,11 +114,17 @@ class DisplayAsMarkdown(DisplayAsMarkupLanguage):
             is_table_line = line.lstrip().startswith("|")
             previous_line = result[-1] if result else ""
             previous_line_is_table_line = previous_line.lstrip().startswith("|")
+            if is_table_line and not result:
+                result.extend(["", ""])
             if is_table_line and not previous_line_is_table_line and previous_line.strip():
                 result.append("")
             if line.strip() and not is_table_line and previous_line_is_table_line:
                 result.append("")
             result.append(line)
+        if result and result[-1].lstrip().startswith("|"):
+            result.extend(["", ""])
+        elif len(result) > 1 and not result[-1] and result[-2].lstrip().startswith("|"):
+            result.append("")
         return "\n".join(result)
 
     def display_verbatim(self, text: str) -> None:
