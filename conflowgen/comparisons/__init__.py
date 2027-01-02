@@ -70,6 +70,8 @@ def run_all_comparisons(
         display_in_markup_language: The markup language to use. Currently, the options 'markdown' and 'plaintext' exist.
             Defaults to :class:`.DisplayAsPlainText` (same as 'plaintext'), users can provide their own approach with
             :class:`.DisplayAsMarkupLanguage`.
+            When set to ``"markdown"``, the tables in the text reports are formatted as Markdown tables so that they
+            are rendered, e.g., in Jupyter Notebooks.
         static_graphs: Whether the graphs should be static. The current comparison reports use Matplotlib and are
             already static.
         display_as_ipython_svg: Whether to use IPython functionality for graphs. This option is accepted for
