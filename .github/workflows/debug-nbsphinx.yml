@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir -p repro/src debug-out2
           cp .github/debug2_samples.py repro/src/debug2_samples.py
+cp .github/debug2_samples.py repro/debug2_samples.py
           cp .github/make_nb.py repro/make_nb.py
           cat > repro/src/conf.py <<'EOF'
 extensions = ["nbsphinx"]
