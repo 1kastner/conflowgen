@@ -93,13 +93,15 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         self.assertEqual(
             displayed_text,
             [
-                "\n"
-                "| vehicle type    |   inbound volume (in TEU) |\n"
-                "|-----------------+---------------------------|\n"
-                "| deep sea vessel |                   76777.0 |\n"
-                "| feeder          |                   36459.0 |\n"
-                "\n"
-                "(rounding errors might exist)"
+                (
+                    "\n"
+                    "| vehicle type    |   inbound volume (in TEU) |\n"
+                    "|-----------------+---------------------------|\n"
+                    "| deep sea vessel |                   76777.0 |\n"
+                    "| feeder          |                   36459.0 |\n"
+                    "\n"
+                    "(rounding errors might exist)"
+                )
             ],
         )
 
@@ -123,13 +125,15 @@ class TestDisplayAsMarkdown(unittest.TestCase):
         self.assertEqual(
             displayed_text,
             [
-                "Expected daily truck gate throughput:\n"
-                "\n"
-                "| date                |   Trucks |\n"
-                "|---------------------+----------|\n"
-                "| 2021-07-01 00:00:00 |  1831.95 |\n"
-                "\n"
-                "(rounding errors might exist)"
+                (
+                    "Expected daily truck gate throughput:\n"
+                    "\n"
+                    "| date                |   Trucks |\n"
+                    "|---------------------+----------|\n"
+                    "| 2021-07-01 00:00:00 |  1831.95 |\n"
+                    "\n"
+                    "(rounding errors might exist)"
+                )
             ],
         )
 

@@ -57,21 +57,17 @@ class TestAbstractReport(unittest.TestCase):
         self.assertEqual(self.report.table_format, "psql")
 
     def test_format_as_table_uses_table_format_attribute(self):
-        table = _ConcreteReport._format_as_table(
+        table = self.report._format_as_table(
             [["deep sea vessel", 42.0]], headers=["vehicle type", "capacity (in TEU)"], floatfmt=".1f"
         )
         self.assertIn("+---", table)  # psql style
         self.assertIn("| deep sea vessel |", table)
 
-    def test_format_as_table_with_overwritten_table_format(self):
-        original_table_format = _ConcreteReport.table_format
-        _ConcreteReport.table_format = "github"
-        try:
-            table = _ConcreteReport._format_as_table(
-                [["deep sea vessel", 42.0]], headers=["vehicle type", "capacity (in TEU)"], floatfmt=".1f"
-            )
-        finally:
-            _ConcreteReport.table_format = original_table_format
+    def test_format_as_table_with_instance_table_format_override(self):
+        self.report.table_format = "github"
+        table = self.report._format_as_table(
+            [["deep sea vessel", 42.0]], headers=["vehicle type", "capacity (in TEU)"], floatfmt=".1f"
+        )
         self.assertNotIn("+---", table)
         self.assertIn("| deep sea vessel |", table)
         self.assertIn("---", table)  # Markdown table alignment row

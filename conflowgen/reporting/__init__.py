@@ -36,7 +36,7 @@ class AbstractReport(abc.ABC):
     #: The table format used by the tabulate library in the text reports, e.g., ``"psql"`` or ``"github"``. Users can
     #: overwrite this attribute on a report (sub)class or a report instance to obtain a different table style, e.g.,
     #: Markdown-compatible tables with ``"github"``.
-    table_format: typing.ClassVar[str] = "psql"
+    table_format: str = "psql"
 
     #: Some entries are too long to be printed to console, such as vehicle identifiers
     maximum_length_for_readable_name = 50
@@ -124,8 +124,7 @@ class AbstractReport(abc.ABC):
         The additional keyword arguments are passed to the analysis instance in case it accepts them.
         """
 
-    @classmethod
-    def _format_as_table(cls, rows, headers, **kwargs) -> str:
+    def _format_as_table(self, rows, headers, **kwargs) -> str:
         """Format tabular data with the tabulate library so that all text-based reports share a consistent look.
 
         The table style is taken from :attr:`.AbstractReport.table_format` so that users can overwrite it, e.g., to
@@ -138,7 +137,7 @@ class AbstractReport(abc.ABC):
             kwargs: Additional keyword arguments are passed to :func:`tabulate.tabulate`, e.g., ``floatfmt``.
         """
         kwargs.setdefault("intfmt", "d")
-        return tabulate(rows, headers=headers, tablefmt=cls.table_format, **kwargs)
+        return tabulate(rows, headers=headers, tablefmt=self.table_format, **kwargs)
 
     @staticmethod
     def _get_enum_or_enum_set_representation(
