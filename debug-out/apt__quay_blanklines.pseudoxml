@@ -1,0 +1,26 @@
+<document ids="test" names="test" source="<string>" title="Test">
+    <title>
+        Test
+    <container>
+        <table>
+            <tgroup cols="2">
+                <colspec colwidth="26">
+                <colspec colwidth="22">
+                <thead>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                discharged (in containers)
+                        <entry>
+                            <paragraph>
+                                loaded (in containers)
+                <tbody>
+                    <row>
+                        <entry>
+                            <paragraph>
+                                67806
+                        <entry>
+                            <paragraph>
+                                67323
+        <paragraph>
+            (rounding errors might exist)
