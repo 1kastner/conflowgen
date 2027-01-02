@@ -1,11 +1,10 @@
 import abc
+import re
 from collections.abc import Callable
 from textwrap import dedent, fill
 
-
 def _remove_unnecessary_spaces(text):
     return dedent(text).strip()
-
 
 class DisplayAsMarkupLanguage(abc.ABC):
     """
@@ -47,7 +46,6 @@ class DisplayAsMarkupLanguage(abc.ABC):
                   Different paragraphs are separated by repeated invocations of this method.
         """
 
-
 class DisplayAsPlainText(DisplayAsMarkupLanguage):
     """
     With this style, the output is simply returned in a plain manner.
@@ -70,7 +68,6 @@ class DisplayAsPlainText(DisplayAsMarkupLanguage):
         text = fill(_remove_unnecessary_spaces(text), width=self.DESIRED_LINE_LENGTH)
         self.display_func(text)
 
-
 class DisplayAsMarkdown(DisplayAsMarkupLanguage):
     """
     With this style, the output is set in Markdown.
@@ -82,6 +79,21 @@ class DisplayAsMarkdown(DisplayAsMarkupLanguage):
 
     def display_headline(self, text: str, level: int = 4) -> None:
         self.display_func("#" * level + " " + text + "\n")
+
+    @staticmethod
+    def _remove_table_borders(text: str) -> str:
+        """The tabulate library draws borders such as "+-----+" above and below GitHub-flavored Markdown tables.
+        Such borders are not part of the pipe table syntax and confuse Markdown parsers: pandoc, e.g., turns a
+        border that is separated from the table into an empty table and merges a trailing border with the
+        following text. This is, e.g., relevant for the reports where explanatory lines such as
+        "(rounding errors might exist)" are placed directly after the table.
+        Borders are removed instead of being kept in place because they are not needed for rendering the table.
+        """
+        return "\n".join(
+            line
+            for line in text.split("\n")
+            if not re.fullmatch(r"\s*\+[+-]+\+\s*", line)
+        )
 
     @staticmethod
     def _separate_tables_with_blank_lines(text: str) -> str:
@@ -109,8 +121,10 @@ class DisplayAsMarkdown(DisplayAsMarkupLanguage):
         if any(line.lstrip().startswith("|") for line in text.split("\n")):
             # The text contains a Markdown table (e.g., created by the tabulate library with the table format
             # "github"), so it is handed over as-is instead of being wrapped into a verbatim block. This way, the
-            # table is rendered instead of being shown in its plain text form. Where needed, blank lines are added
-            # around the table so that Markdown parsers actually recognize the table.
+            # table is rendered instead of being shown in its plain text form. Beforehand, the borders drawn by
+            # the tabulate library around the table are removed and, where needed, blank lines are added around
+            # the table so that Markdown parsers actually recognize the table.
+            text = self._remove_table_borders(text)
             self.display_func(self._separate_tables_with_blank_lines(text))
             return
         self.display_func("\n```\n" + text + "\n```\n")

@@ -74,6 +74,65 @@ class TestDisplayAsMarkdown(unittest.TestCase):
             ],
         )
 
+    def test_display_verbatim_removes_borders_around_tables(self):
+        # As created by the tabulate library with the table format "github", e.g., used by
+        # InboundAndOutboundVehicleCapacityPreviewReport.
+        displayed_text = []
+        style = DisplayAsMarkdown(displayed_text.append)
+        report_text = (
+            "\n"
+            "+-----------------+---------------------------+\n"
+            "| vehicle type    |   inbound volume (in TEU) |\n"
+            "|-----------------+---------------------------|\n"
+            "| deep sea vessel |                   76777.0 |\n"
+            "| feeder          |                   36459.0 |\n"
+            "+-----------------+---------------------------+\n"
+            "(rounding errors might exist)"
+        )
+        style.display_verbatim(report_text)
+        self.assertEqual(
+            displayed_text,
+            [
+                "\n"
+                "| vehicle type    |   inbound volume (in TEU) |\n"
+                "|-----------------+---------------------------|\n"
+                "| deep sea vessel |                   76777.0 |\n"
+                "| feeder          |                   36459.0 |\n"
+                "\n"
+                "(rounding errors might exist)"
+            ],
+        )
+
+    def test_display_verbatim_removes_borders_and_separates_table_from_surrounding_text(self):
+        # As created by the tabulate library with the table format "github", e.g., used by
+        # TruckGateThroughputForecastPreviewReport.
+        displayed_text = []
+        style = DisplayAsMarkdown(displayed_text.append)
+        report_text = (
+            "Expected daily truck gate throughput:\n"
+            "+---------------------+----------+\n"
+            "\n"
+            "| date                |   Trucks |\n"
+            "|---------------------+----------|\n"
+            "| 2021-07-01 00:00:00 |  1831.95 |\n"
+            "\n"
+            "+---------------------+----------+\n"
+            "(rounding errors might exist)"
+        )
+        style.display_verbatim(report_text)
+        self.assertEqual(
+            displayed_text,
+            [
+                "Expected daily truck gate throughput:\n"
+                "\n"
+                "| date                |   Trucks |\n"
+                "|---------------------+----------|\n"
+                "| 2021-07-01 00:00:00 |  1831.95 |\n"
+                "\n"
+                "(rounding errors might exist)"
+            ],
+        )
+
     def test_display_verbatim_keeps_existing_blank_lines_around_tables(self):
         displayed_text = []
         style = DisplayAsMarkdown(displayed_text.append)
