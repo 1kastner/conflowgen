@@ -1,0 +1,510 @@
+<document nbsphinx_code_css="1" source="/home/runner/work/conflowgen/conflowgen/debug-docs/notebooks/comparisons.ipynb" translation_progress="{'total': 0, 'translated': 0}">
+    <raw format="html" xml:space="preserve">
+        <!-- nbsphinx prolog - start -->
+        
+        <style>
+            /* Hide the prompts, i.e. the leading numbers in square brackets of Jupyter Notebooks such as '[1]' */
+            .nbinput .prompt,
+            .nboutput .prompt {
+                display: none;
+            }
+        
+            /* Set output in gray to distinguish it from the remaining Jupyter Notebook */
+            div.nboutput.container {
+                background-color: #efefef;
+            }
+        
+            /* Add some white space between the input cell and the remaining cells, especially to the output */
+            div.nbinput {
+                padding-top: 5px;
+                padding-bottom: 5px;
+            }
+        
+            /* Some of the log statements are too long and a scrolling bar appears. This needs to be avoided */
+            div pre {
+                white-space: pre-wrap !important;
+            }
+        
+            /* Add listing symbol (without this, the template does not create a proper list but just paragraphs) */
+            ul.simple>li {
+                list-style: square;
+                margin: 20px;
+            }
+        
+        </style>
+        
+        <div class="admonition note">
+            This page was generated from
+            <a class="reference external" href="https://github.com/1kastner/conflowgen/blob/main/docs/notebooks/comparisons.ipynb">
+                docs/notebooks/comparisons.ipynb
+            </a>.
+        
+            Interactive online version:
+            <span style="white-space: nowrap;"><a href="https://mybinder.org/v2/gh/1kastner/conflowgen/main?filepath=docs/notebooks/comparisons.ipynb">
+                <img alt="Binder badge" src="https://mybinder.org/badge_logo.svg" style="vertical-align:text-bottom"></a>.
+            </span>
+        
+            <a href="comparisons.ipynb" class="reference download internal" download>
+                Download notebook
+            </a>.
+        </div>
+    <only expr="latex">
+        <raw format="latex" xml:space="preserve">
+            \nbsphinxstartnotebook{\scriptsize\noindent\strut
+            \textcolor{gray}{The following section was generated from
+            \sphinxcode{\sphinxupquote{\strut docs/notebooks/comparisons.ipynb}} \dotfill}}
+            
+            <!-- nbsphinx prolog - end -->
+    <highlightlang force="0" lang="none" linenothreshold="9223372036854775807">
+    <comment xml:space="preserve">
+    <section ids="Comparisons" names="comparisons">
+        <title>
+            Comparisons
+        <paragraph>
+            After 
+            <pending_xref py:class="True" py:module="True" refdoc="notebooks/comparisons" refdomain="py" refexplicit="0" refspecific="1" reftarget="ContainerFlowGenerationManager.generate" reftype="meth" refwarn="0">
+                <literal classes="xref py py-meth">
+                    ContainerFlowGenerationManager.generate()
+            , comparisons help identify deviations between the expected
+            container flow (previews) and the actual generated container flow (analyses).
+            Both are based on the same database: the preview is recalculated from the currently stored schedules and input
+            distributions.
+            The following example uses the same prepared database as the analyses notebook.
+        <comment xml:space="preserve">
+        <section ids="Setup" names="setup">
+            <title>
+                Setup
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [1]:
+                <CodeAreaNode prompt="[1]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        import conflowgen
+                        from IPython.display import Markdown, display
+                        
+                        database_chooser = conflowgen.DatabaseChooser(
+                            sqlite_databases_directory="./data/prepared_dbs"  # subdirectory relative to Jupyter Notebook
+                        )
+                        database_chooser.load_existing_sqlite_database("demo_poc.sqlite")
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            The SQLite database was created with ConFlowGen version 2.1.1, but the current version is 3.0.1. Consider recreating the database.
+            <comment xml:space="preserve">
+        <section ids="Running-All-Comparisons" names="running\ all\ comparisons">
+            <title>
+                Running All Comparisons
+            <paragraph>
+                As with previews and analyses, all reports can be displayed together using a convenience function. Each graph shows the two time series and their signed difference (analysis minus preview).
+            <comment xml:space="preserve">
+            <container classes="nbinput">
+                <only expr="html">
+                    <literal_block classes="prompt" language="none" xml:space="preserve">
+                        [2]:
+                <CodeAreaNode prompt="[2]:" stderr="0">
+                    <literal_block classes="input_area" language="ipython3" xml:space="preserve">
+                        conflowgen.run_all_comparisons(
+                            as_text=True,
+                            as_graph=True,
+                            display_text_func=lambda text: display(Markdown(text)),
+                            display_in_markup_language="markdown",
+                            display_as_ipython_svg=True,
+                        )
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Run all comparisons between the previews and the analyses.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Quay-Side-Throughput-Comparison-Report" names="quay\ side\ throughput\ comparison\ report">
+                            <title>
+                                Quay Side Throughput Comparison Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Compares quay-side container movements (daily by default), including inbound and outbound vessel movements. Scenario: 2024-05-26 to 2024-06-16. The preview is reconstructed from the currently stored schedules and input distributions. The lower graph shows analysis minus preview.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Quay-side throughput comparison: 17 comparable time buckets; mean signed difference (analysis - preview): -8.78.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_6.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_6.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Truck-Gate-Throughput-Comparison-Report" names="truck\ gate\ throughput\ comparison\ report">
+                            <title>
+                                Truck Gate Throughput Comparison Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Compares hourly truck arrivals across the complete scenario. The preview estimates arrivals using the recurring weekly truck arrival distribution. Scenario: 2024-05-26 to 2024-06-16. The preview is reconstructed from the currently stored schedules and input distributions. The lower graph shows analysis minus preview.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Truck-gate throughput comparison: 528 comparable time buckets; mean signed difference (analysis - preview): -0.18.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_12.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_12.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Rail-Gate-Throughput-Comparison-Report" names="rail\ gate\ throughput\ comparison\ report">
+                            <title>
+                                Rail Gate Throughput Comparison Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Compares daily rail gate throughput in TEU. The preview assumes balanced inbound and outbound container flows. Scenario: 2024-05-26 to 2024-06-16. The preview is reconstructed from the currently stored schedules and input distributions. The lower graph shows analysis minus preview.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Rail-gate throughput comparison: 22 comparable time buckets; mean signed difference (analysis - preview): -7.14.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_18.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_18.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Yard-Capacity-Comparison-Report" names="yard\ capacity\ comparison\ report">
+                            <title>
+                                Yard Capacity Comparison Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Compares estimated and generated hourly yard occupancy in TEU, with smoothed peaks by default. The preview is based on scheduled container flows and estimated dwell times. Scenario: 2024-05-26 to 2024-06-16. The preview is reconstructed from the currently stored schedules and input distributions. The lower graph shows analysis minus preview.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Yard capacity comparison: 607 comparable time buckets; mean signed difference (analysis - preview): -21.98.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_24.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_24.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <section ids="Yard-Throughput-Comparison-Report" names="yard\ throughput\ comparison\ report">
+                            <title>
+                                Yard Throughput Comparison Report
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            Compares yard container movements (daily by default). The preview considers scheduled vehicle arrivals, but not unscheduled truck deliveries and pickups. Scenario: 2024-05-26 to 2024-06-16. The preview is reconstructed from the currently stored schedules and input distributions. The lower graph shows analysis minus preview.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <literal_block xml:space="preserve">
+                            Yard throughput comparison: 21 comparable time buckets; mean signed difference (analysis - preview): 10.70.
+            <comment xml:space="preserve">
+            <container classes="nboutput">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <CodeAreaNode prompt="" stderr="1">
+                    <container classes="output_area stderr">
+                        <raw classes="highlight" format="html" xml:space="preserve">
+                            <pre>
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            </pre>
+                        <raw format="latex" xml:space="preserve">
+                            \begin{sphinxVerbatim}[commandchars=\\\{\}]
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+                            \end{sphinxVerbatim}
+                        <raw format="text" xml:space="preserve">
+                            Cannot verify whether the container flow data matches the preview inputs: no successful tracked generation is available. The comparison will continue, but consider regenerating the container flow.
+            <comment xml:space="preserve">
+            <only expr="html">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_30.svg">
+            <only expr="latex">
+                <container classes="nboutput">
+                    <only expr="html">
+                        <container classes="prompt empty">
+                    <FancyOutputNode prompt="">
+                        <container classes="output_area ">
+                            <image uri="../../debug-html/.doctrees/nbsphinx/notebooks_comparisons_4_30.pdf">
+            <comment xml:space="preserve">
+            <container classes="nboutput nblast">
+                <only expr="html">
+                    <container classes="prompt empty">
+                <FancyOutputNode prompt="">
+                    <container classes="output_area ">
+                        <paragraph>
+                            All comparisons have been presented.
+            <comment xml:space="preserve">
+            <paragraph>
+                For individual comparisons and their reports, see the API reference at 
+                <pending_xref refdoc="notebooks/comparisons" refdomain="std" refexplicit="0" reftarget="running comparisons" reftype="ref" refwarn="1">
+                    <inline classes="xref std std-ref">
+                        Running comparisons
+                .
+            <comment xml:space="preserve">

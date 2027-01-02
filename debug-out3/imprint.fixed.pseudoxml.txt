@@ -1,0 +1,18 @@
+<document source="/home/runner/work/conflowgen/conflowgen/debug-docs/imprint.rst" translation_progress="{'total': 0, 'translated': 0}">
+    <substitution_definition ltrim="1" names="nbsp" rtrim="1">
+         
+    <section ids="imprint" names="imprint">
+        <title>
+            Imprint
+        <paragraph>
+            The development and maintenance of ConFlowGen is currently majorly organized by the
+            Institute of Maritime Logistics at the Hamburg University of Technology.
+            More details on the institute are available at 
+            <reference refuri="https://www.tuhh.de/mls/en/">
+                https://www.tuhh.de/mls/en/
+            .
+            The institute is legally represented by the university.
+            The corresponding imprint is located at
+            <reference refuri="https://www.tuhh.de/tuhh/en/imprint.html">
+                https://www.tuhh.de/tuhh/en/imprint.html
+            .

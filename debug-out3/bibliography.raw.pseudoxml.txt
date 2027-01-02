@@ -1,0 +1,8 @@
+<document source="/home/runner/work/conflowgen/conflowgen/debug-docs/bibliography.rst" translation_progress="{'total': 0, 'translated': 0}">
+    <substitution_definition ltrim="1" names="nbsp" rtrim="1">
+         
+    <only expr="not latex">
+        <section ids="bibliography" names="bibliography">
+            <title>
+                Bibliography
+    <bibliography docname="bibliography" ids="id1">
