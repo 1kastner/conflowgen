@@ -21,8 +21,8 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
     report_description = """
     Preview the used capacity in the yard based on scheduled arrivals and the container dwell time distributions.
     This estimate does not use generated container instances and can differ from the post-generation analysis.
-    The graph also shows a horizontal line with the average estimate for the selected storage requirements, based on
-    the scheduled inbound volume and the scenario duration; it is not an estimate of peak capacity.
+    The graph also shows a horizontal line with the average of the hourly estimates for the selected storage
+    requirements.
     """
 
     def __init__(self):
@@ -63,8 +63,10 @@ class YardCapacityPreviewReport(AbstractReportWithMatplotlib):
         storage_requirement, yard_capacity = (
             self._get_used_yard_capacity_based_on_storage_requirement(kwargs)
         )
-        average_capacity = self.preview.get_average_used_yard_capacity(
-            storage_requirement=storage_requirement
+        # the average estimate is the mean of the hourly estimates, so unlike the
+        # maximum of the hourly estimates it accounts for ramp-up and ramp-down periods
+        average_capacity = (
+            statistics.mean(yard_capacity.values()) if yard_capacity else 0
         )
         _fig, ax = plt.subplots()
         if not yard_capacity:
