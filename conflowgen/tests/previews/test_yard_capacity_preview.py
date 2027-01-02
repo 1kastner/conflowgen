@@ -1,6 +1,7 @@
 import datetime
 import statistics
 import unittest
+
 from conflowgen.data_summaries.data_summaries_cache import DataSummariesCache
 from conflowgen.database_connection.create_tables import create_tables
 from conflowgen.domain_models.data_types.container_length import ContainerLength
@@ -31,7 +32,7 @@ class TestYardCapacityPreview(unittest.TestCase):
         self.preview.hypothesize_with_mode_of_transport_distribution({
             delivered_by: {
                 mode_of_transport: float(
-                    (delivered_by == ModeOfTransport.truck) == (mode_of_transport == ModeOfTransport.truck)
+                    delivered_by == mode_of_transport
                 )
                 for mode_of_transport in ModeOfTransport
             }
@@ -370,8 +371,10 @@ class TestYardCapacityPreview(unittest.TestCase):
         self.preview.hypothesize_with_mode_of_transport_distribution({
             delivered_by: {
                 mode_of_transport: float(
-                    (delivered_by == ModeOfTransport.truck)
-                    == (mode_of_transport == ModeOfTransport.feeder)
+                    mode_of_transport == (
+                        ModeOfTransport.feeder if delivered_by == ModeOfTransport.truck
+                        else ModeOfTransport.barge
+                    )
                 )
                 for mode_of_transport in ModeOfTransport
             }
