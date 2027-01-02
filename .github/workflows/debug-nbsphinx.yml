@@ -1,9 +1,12 @@
 name: Debug nbsphinx pipeline
+
 on:
   push:
     branches: [debug/pandoc-table-repro]
+
 permissions:
   contents: write
+
 jobs:
   debug:
     runs-on: ubuntu-latest
@@ -12,64 +15,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-        continue-on-error: true
       - name: Install dependencies
-        continue-on-error: true
         run: |
-          set -x
-          sudo apt-get update -qq && sudo apt-get install -y -qq pandoc
-          pip install sphinx nbsphinx ipykernel nbclient 2>&1 | tail -20
-      - name: Set up repro
-        continue-on-error: true
-        run: |
-          set -x
-          mkdir -p repro/src debug-out2
-          cp .github/debug2_samples.py repro/src/debug2_samples.py
-          cp .github/debug2_samples.py repro/debug2_samples.py
-          cat > repro/src/conf.py <<'EOF'
-extensions = ["nbsphinx"]
-master_doc = "index"
-exclude_patterns = ["_build"]
-EOF
-          cat > repro/src/index.rst <<'EOF'
-Test
-====
-
-.. toctree::
-
-   test
-EOF
-      - name: Make notebook
-        continue-on-error: true
-        working-directory: repro
-        run: python make_nb.py 2>&1 | tee ../debug-out2/make_nb.log
-      - name: Execute notebook
-        continue-on-error: true
-        working-directory: repro
-        run: jupyter nbconvert --to notebook --execute --inplace src/test.ipynb 2>&1 | tee ../debug-out2/execute.log
-      - name: Build pseudoxml and html
-        continue-on-error: true
-        working-directory: repro
-        run: |
-          set -x
-          python -m sphinx -b pseudoxml src out_pseudo 2>&1 | tee ../debug-out2/pseudo.log
-          python -m sphinx -b html src out_html 2>&1 | tee ../debug-out2/html.log
-      - name: Collect results
-        if: always()
-        run: |
-          cp repro/src/test.ipynb debug-out2/test_executed.ipynb 2>/dev/null || true
-          cp repro/out_pseudo/test.pseudoxml debug-out2/test.pseudoxml 2>/dev/null || true
-          cp repro/out_html/test.html debug-out2/test.html 2>/dev/null || true
-          pandoc --version | head -1 > debug-out2/versions.txt
-          pip list 2>/dev/null | grep -i -E "sphinx|nbsphinx|docutils|nbconvert|ipykernel" >> debug-out2/versions.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pandoc
+          pip install sphinx nbsphinx tabulate
+      - name: Run repro
+        run: python .github/debug_nb_build.py
       - name: Commit debug output
-        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add debug-out2 || true
-          git commit -m "add nbsphinx debug output [skip ci]" --allow-empty || true
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash origin debug/pandoc-table-repro && git push && break
-            sleep 15
-          done
+          git add debug-out2
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "debug output [skip ci]"
+          git push
